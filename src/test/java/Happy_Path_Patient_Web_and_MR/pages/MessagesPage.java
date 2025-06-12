@@ -1679,7 +1679,7 @@ public class MessagesPage extends BasePage {
                 waitForSeconds(2);
                 txtBoxMessages.click();
                 waitForSeconds(2);
-                driver.switchTo().activeElement().sendKeys(strMessage);
+                driver.switchTo().activeElement().sendKeys(strMessage.concat(strExecutionID));
                 waitForSeconds(2);
 //                takeScreenshot(driver);
                 waitForSeconds(2);
@@ -1798,7 +1798,7 @@ public class MessagesPage extends BasePage {
                 waitForSeconds(2);
                 txtBoxMessages.click();
                 waitForSeconds(2);
-                driver.switchTo().activeElement().sendKeys(strMessage);
+                driver.switchTo().activeElement().sendKeys(strMessage.concat(strExecutionID));
                 waitForSeconds(2);
 //                takeScreenshot(driver);
 
@@ -1958,7 +1958,7 @@ public class MessagesPage extends BasePage {
                 waitForSeconds(2);
                 txtBoxMessages.click();
                 waitForSeconds(2);
-                driver.switchTo().activeElement().sendKeys(strMessage);
+                driver.switchTo().activeElement().sendKeys(strMessage.concat(strExecutionID));
                 waitForSeconds(2);
 //                takeScreenshot(driver);
                 waitForSeconds(2);
@@ -2016,7 +2016,7 @@ public class MessagesPage extends BasePage {
             System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
             waitForElement(btnAttachFile);
 //            driver.switchTo().frame(frameCompose);
-            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
+            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
             jsScrollIntoView(txtSignature);
             waitForElement(txtSignature);
             verifyElement(txtSignature);
@@ -2154,15 +2154,15 @@ public class MessagesPage extends BasePage {
 //            click(chkboxAutomaticReply);
             driver.switchTo().frame(frameAutomaticReplies);
             waitForSeconds(3);
-            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
-            WebElement txtAutomaticRepliesMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
+            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID))));
+            WebElement txtAutomaticRepliesMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
             jsScrollIntoView(txtAutomaticRepliesMessage);
             waitForElement(txtAutomaticRepliesMessage);
             verifyElement(txtAutomaticRepliesMessage);
             String automaticRepliesMessageText = txtAutomaticRepliesMessage.getText();
             System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + automaticRepliesMessageText);
 //            takeScreenshot(driver);
-            if (automaticRepliesMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
+            if (automaticRepliesMessageText.concat(strExecutionID).equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
                 System.out.println("Verified Automatic Replies Message text Message successfully >>> ::");
                 blResult = true;
             }
@@ -2776,7 +2776,7 @@ public class MessagesPage extends BasePage {
             waitForSeconds(1);
             txtBoxSubjectPatient.clear();
             waitForSeconds(1);
-            txtBoxSubjectPatient.sendKeys(TestDataUtil.getValue(strSubject));
+            txtBoxSubjectPatient.sendKeys(TestDataUtil.getValue(strSubject.concat(strExecutionID)));
 //            takeScreenshot(driver);
             waitForSeconds(3);
             blResult = true;
@@ -2884,7 +2884,7 @@ public class MessagesPage extends BasePage {
             waitForSeconds(2);
             txtBoxMessageBody.click();
             waitForSeconds(2);
-            driver.switchTo().activeElement().sendKeys(strBodyMessage);
+            driver.switchTo().activeElement().sendKeys(strBodyMessage.concat(strExecutionID));
 //            takeScreenshot(driver);
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -3264,7 +3264,7 @@ public class MessagesPage extends BasePage {
             waitForSeconds(2);
             btnWriteMessage.click();
             waitForSeconds(2);
-            driver.switchTo().activeElement().sendKeys(strConditionName);
+            driver.switchTo().activeElement().sendKeys(strConditionName.concat(strExecutionID));
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
 
@@ -3660,7 +3660,7 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(2);
-            WebElement Subject = waitForElement(By.xpath(draftSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails.get(5)))));
+            WebElement Subject = waitForElement(By.xpath(draftSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails.get(5).concat(strExecutionID)))));
             System.out.println(">>>>>>>>>>>>" + Subject);
             waitForElement(Subject);
             waitForElementClickable(Subject);
