@@ -9,6 +9,7 @@ import org.testng.annotations.AfterClass;
 
 import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
 
+
 @CucumberOptions(features = {"src/test/resources/Happy_Path_Patient_Web_and_MR"},
         monochrome = true,
         tags = "@MESSAGES",
@@ -33,7 +34,6 @@ public class DemoWebCukes extends AbstractTestNGCucumberTests {
         ExtentService.getInstance().setSystemInfo("Browser Version", strBrowserVersion);
         ExtentService.getInstance().setSystemInfo("Execution Machine", strSystemName);
         ExtentService.getInstance().setSystemInfo("Automation QA", System.getProperty("user.name"));
-        System.setProperty("webdriver.chrome.verboseLogging", "true");
 
     }
 }

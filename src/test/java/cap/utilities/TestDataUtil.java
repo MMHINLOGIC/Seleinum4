@@ -81,9 +81,12 @@ public class TestDataUtil {
 
     public static String getValue(String strKey) {
         String strValue = strKey;
+//        String strValue = (strKey != null) ? strKey.toString() : "default";
         String strRandomPattern = Constants.RANDOM_STRING;
         String strRegularExpressionPattern = "&(.*)&";
         try {
+            System.out.println("strValue :: "+strValue);
+
             if (strValue.matches(strRegularExpressionPattern)) {
                 strValue = PatternHandlerUtil.getMatchContent(strRegularExpressionPattern, strValue);
                 if (System.getProperties().containsKey(strValue.toUpperCase().trim())) {

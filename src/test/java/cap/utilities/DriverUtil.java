@@ -140,7 +140,15 @@ public class DriverUtil {
         String strDownloadLocation = new StringBuilder(strWorkingDirectory)
                 .append(File.separator).append(Constants.DOWNLOAD_PATH).toString();
 
+        System.setProperty("webdriver.chrome.silentOutput", "true");
+
         ChromeOptions options = new ChromeOptions();
+        options.addArguments("--disable-blink-features=AutomationControlled");
+        options.addArguments("--disable-infobars");
+        options.addArguments("--disable-dev-shm-usage");
+
+//        options.addArguments("--headless=new");
+//        options.addArguments("--disable-gpu");
 
         options.addArguments("--disable-autofill-keyboard-accessory-view");
         options.addArguments("--disable-save-password-bubble");
@@ -173,6 +181,9 @@ public class DriverUtil {
         options.setCapability("goog:chromeOptions", true);
 //        options.setCapability("chromedriver_autodownload", true);
         options.setHeadless(false);
+
+
+
 
 
         DesiredCapabilities cap = new DesiredCapabilities();

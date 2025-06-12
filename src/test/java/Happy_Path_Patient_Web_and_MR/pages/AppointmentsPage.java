@@ -57,7 +57,7 @@ public class AppointmentsPage extends BasePage {
     })
     protected WebElement elmntSlotTime;
 
-    protected String strActiveHeader = new StringBuilder().append("//h3[contains(text(),'").append("<<TAB>>").append("')]").toString();
+    protected String strActiveHeader = new StringBuilder().append("(//h3[contains(text(),'").append("<<TAB>>").append("')])[1]").toString();
 
     protected String strMobileActiveHeader = new StringBuilder().append("(//h3[contains(text(),'").append("<<TAB>>").append("')])[2]").toString();
 
@@ -127,6 +127,18 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='healthCenter']")
     protected WebElement elmntHealtCenter;
 
+    @FindBy(how = How.XPATH, using = " //div[contains(text(),'Display Additional Assistance Textbox')]")
+    protected WebElement elmntAdditionalAssistanceTextbox;
+
+    @FindBy(how = How.XPATH, using = "(//label[contains(text(),'Yes')])[3]")
+    protected WebElement elmntAdditionalAssistanceTextboxYesButton;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Enable Accident/Injury Option')]")
+    protected WebElement elmntAccidentInjuryOption;
+
+    @FindBy(how = How.XPATH, using = "(//label[contains(text(),'Yes')])[4]")
+    protected WebElement elmntEnableAccidentInjuryYesButton;
+
     @FindBy(how = How.XPATH, using = "//div[contains(text(),'Upcoming Appointments')]")
     protected WebElement elmntfuturetab;
 
@@ -134,10 +146,10 @@ public class AppointmentsPage extends BasePage {
 
     protected String elmntAppointmentPreScreening1 = "//span[contains(text(),'Do any of these apply to you?')]";
 
-    @FindBy (how = How.XPATH, using = "//span[text()='Appointments']")
+    @FindBy(how = How.XPATH, using = "//span[text()='Appointments']")
     protected WebElement elmntAppointment;
 
-    @FindBy (how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]")
     protected WebElement elmntPatientBookAppointment;
 
     protected String elmntHealthCenter = new StringBuilder().append("//h6[text()='")
@@ -166,10 +178,10 @@ public class AppointmentsPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locationCenter']")
     protected WebElement elmntLocationCenter;
-@FindAll({
-        @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']"),
-        @FindBy(how = How.XPATH, using = "//mat-select[@formcontolname='locations']")
-})
+    @FindAll({
+            @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']"),
+            @FindBy(how = How.XPATH, using = "//mat-select[@formcontolname='locations']")
+    })
 
     protected WebElement elmntProviderLocationCenter;
 
@@ -212,6 +224,9 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label'])[1]")
     protected WebElement getDefaultLocationDoctorName;
 
+
+    @FindBy(how = How.XPATH, using = "//div[@class='doctor-list']")
+    protected List<WebElement> GetLocation1Doctornames;
     @FindBy(how = How.XPATH, using = "//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label']")
     protected List<WebElement> elmntsAppointmentDatesIn;
 
@@ -227,6 +242,12 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'NO')]/parent::button")
     protected WebElement elmntDeclineCovidPreScreening;
 
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Accident / Injury related?')]")
+    protected WebElement elmntAccidentInjuryrelatedOption;
+
+    @FindBy(how = How.XPATH, using = "//label[contains(text(),'Yes')]")
+    protected WebElement clickAccidentInjuryYesrelatedOption;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Do any of these apply to you?')]")
     protected WebElement elmntAppointmentPreScreening;
@@ -265,7 +286,6 @@ public class AppointmentsPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//i[@class='icon-cent-calendar-date']")
     protected WebElement elmntDateIcon;
-
 
 
     @FindBy(how = How.XPATH, using = "//div[@class='doctor mobile-view']")
@@ -502,7 +522,7 @@ public class AppointmentsPage extends BasePage {
             @FindBy(how = How.XPATH, using = "//mat-dialog-container//div/div[contains(text(),'Your appointment is not scheduled for today.')]"),
             @FindBy(how = How.XPATH, using = "//mat-dialog-container//div/div[contains(text(),'Please join the Video Call just 15 mins before your appointment time at')]")
 
-            })
+    })
     protected WebElement elmntAppointmentsisNotForTodayPopup;
 
 
@@ -565,7 +585,7 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//button[contains(text(),'Yes')]")
     protected WebElement btnYes;
 
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='phoneCode']")
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='contactNumber']")
     protected WebElement elmntPhoneCode;
 
     @FindBy(how = How.XPATH, using = "//div[@class='alert-header-content']/h3[contains(text(),'Payment')]")
@@ -677,8 +697,6 @@ public class AppointmentsPage extends BasePage {
     //td[contains(text(),'24 Feb 2024')]//following::td//following::td//span[contains(text(),'Join')]
 
 
-
-
     public boolean navigateToBookAppointmentPage(String strAppointment) {
         boolean blResult = false;
         try {
@@ -700,15 +718,16 @@ public class AppointmentsPage extends BasePage {
     public boolean navigateToPastAppointmentPage(String strAppointment) {
         boolean blResult = false;
         try {
+            waitForSeconds(3);
 //            waitForElement(elmntWelcomeMessage);
             WebElement elmntBookAppointment = waitForElement(By.xpath(strAppointments.replace("<<REPLACEMENT>>", strAppointment)));
-            System.out.println(">>>>>>>>>>>>>>>>>"+elmntBookAppointment);
-            click(elmntBookAppointment);
+            System.out.println(">>>>>>>>>>>>>>>>>" + elmntBookAppointment);
+            jsClick(elmntBookAppointment);
 //            waitForElement(elmntAppointmentPanel);
 //            waitForElement(elmntBookAppointment);
 //            click(elmntBookAppointment);
 //            waitForElement(VerflyMobileBookAppointmentPage);
-            blResult=true;
+            blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -800,7 +819,7 @@ public class AppointmentsPage extends BasePage {
             click(elmntMobileUpcomingAppointmentPanel);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentPanel);
-            blResult =  verifyElement(elmntAppointmentPanel);
+            blResult = verifyElement(elmntAppointmentPanel);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -819,7 +838,7 @@ public class AppointmentsPage extends BasePage {
             click(elmntMobilePastAppointmentPanel);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentPanel);
-            blResult =  verifyElement(elmntAppointmentPanel);
+            blResult = verifyElement(elmntAppointmentPanel);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -838,7 +857,7 @@ public class AppointmentsPage extends BasePage {
             click(elmntMobileVideoInvationAppointmentPanel);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentPanel);
-            blResult =  verifyElement(elmntAppointmentPanel);
+            blResult = verifyElement(elmntAppointmentPanel);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -865,6 +884,45 @@ public class AppointmentsPage extends BasePage {
 
         return blResult;
     }
+
+    public boolean ProviderDisabledAdditionalAssistanceTextbox() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAdditionalAssistanceTextbox);
+            verifyElement(elmntAdditionalAssistanceTextbox);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAdditionalAssistanceTextboxYesButton);
+            jsClick(elmntAdditionalAssistanceTextboxYesButton);
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return blResult;
+    }
+
+    public boolean ProviderDisabledAccidentInjuryOption() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAccidentInjuryOption);
+            verifyElement(elmntAccidentInjuryOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntEnableAccidentInjuryYesButton);
+            jsClick(elmntEnableAccidentInjuryYesButton);
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return blResult;
+    }
+
     public boolean selectHealthCenter(String strHealthCenter) {
         boolean blResult = false;
         try {
@@ -883,16 +941,83 @@ public class AppointmentsPage extends BasePage {
         return blResult;
     }
 
+    public boolean VerifydeclineCovidPreScreeningPopupNotDisplayed() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(5);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+//            waitForElementToAppear(driver, By.xpath(elmntAppointmentPreScreening1));
+
+            if (!isElementDisplayed(elmntAppointmentPreScreening)) {
+                System.out.println("Covid Pre-screening popup is not displayed");
+                blResult = verifyElement(elmntAppointmentPanel);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+        } catch (Exception e) {
+            System.out.println("Cannot Verify Covid Pre-screening popup");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean VerifydeclineCovidPreScreeningPopupDisplayed() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(5);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementToAppear(driver, By.xpath(elmntAppointmentPreScreening1));
+            if (isElementDisplayed(elmntAppointmentPreScreening)) {
+                System.out.println("Covid Pre-screening popup is displayed");
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(elmntDeclineCovidPreScreening);
+                jsClick(elmntDeclineCovidPreScreening);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(elmntAppointmentPanel);
+        } catch (Exception e) {
+            System.out.println("Cannot Verify Covid Pre-screening popup");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyandselectAccidentInjuryRelated() {
+        boolean blResult = false;
+        try {
+            if (verifyElement(elmntAccidentInjuryrelatedOption)) {
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementClickable(elmntAccidentInjuryrelatedOption);
+                verifyElement(elmntAccidentInjuryrelatedOption);
+                waitForElement(clickAccidentInjuryYesrelatedOption);
+                verifyElement(clickAccidentInjuryYesrelatedOption);
+                jsClick(clickAccidentInjuryYesrelatedOption);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementClickable(elmntAccidentInjuryrelatedOption);
+                blResult = verifyElement(elmntAccidentInjuryrelatedOption);
+                System.out.println("Successfully Verified  to AccidentInjury Option Displayed>>> :: ");
+            } else {
+                System.out.println("Successfully Verified  to AccidentInjury Option Is Not Displayed>>> :: ");
+                blResult = isElementNotDisplayed(elmntAccidentInjuryrelatedOption);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to select Relationship>>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
     public boolean ProviderselectLocation(String strLocation) {
         boolean blResult = false;
-        try {  waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntProviderLocationCenter);
             jsClick(elmntProviderLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntSelectLocation = waitForElement(By.xpath(MyAppointmentProviderLocation.replace("<<REPLACEMENT>>", strLocation)));
-            System.out.println(">>>>>>>>>>>>>>"+elmntSelectLocation);
+            System.out.println(">>>>>>>>>>>>>>" + elmntSelectLocation);
             mouseClick(elmntSelectLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = verifyElement(elmntProviderLocationCenter);
@@ -901,6 +1026,7 @@ public class AppointmentsPage extends BasePage {
         }
         return blResult;
     }
+
     public boolean selectLocation(String strLocation) {
         boolean blResult = false;
         try {
@@ -910,7 +1036,7 @@ public class AppointmentsPage extends BasePage {
             jsClick(elmntPatientLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntSelectLocation = waitForElement(By.xpath(elmntHealthCenter.replace("<<REPLACEMENT>>", strLocation)));
-            System.out.println(">>>>>>>>>>>>>>"+elmntSelectLocation);
+            System.out.println(">>>>>>>>>>>>>>" + elmntSelectLocation);
             mouseClick(elmntSelectLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntPatientLocationCenter);
@@ -926,18 +1052,18 @@ public class AppointmentsPage extends BasePage {
         try {
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElementToAppear(driver,By.xpath(elmntAppointmentPreScreening1));
-         if (isElementDisplayed(elmntAppointmentPreScreening)) {
-             System.out.println("Covid Prescreening popup is displayed");
-             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-             waitForElement(elmntDeclineCovidPreScreening);
-             jsClick(elmntDeclineCovidPreScreening);
-         }
-         if (!isElementDisplayed(elmntAppointmentPreScreening)){
-             System.out.println("Covid Prescreening popup is not displayed");
-         }
+            waitForElementToAppear(driver, By.xpath(elmntAppointmentPreScreening1));
+            if (isElementDisplayed(elmntAppointmentPreScreening)) {
+                System.out.println("Covid Prescreening popup is displayed");
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(elmntDeclineCovidPreScreening);
+                jsClick(elmntDeclineCovidPreScreening);
+            }
+            if (!isElementDisplayed(elmntAppointmentPreScreening)) {
+                System.out.println("Covid Prescreening popup is not displayed");
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-         blResult = verifyElement(elmntAppointmentPanel);
+            blResult = verifyElement(elmntAppointmentPanel);
         } catch (Exception e) {
             System.out.println("Cannot Verify Covid Prescreening popup ");
             e.printStackTrace();
@@ -950,12 +1076,12 @@ public class AppointmentsPage extends BasePage {
         try {
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElementToAppear(driver,By.xpath(elmntAppointmentPreScreening1));
+            waitForElementToAppear(driver, By.xpath(elmntAppointmentPreScreening1));
             if (isElementDisplayed(elmntAppointmentPreScreening)) {
                 System.out.println("Covid Prescreening popup is displayed");
                 WebElement elmntSelectHealthCenter = waitForElement(By.xpath(elmntPreScreenQuesText.replace("<<REPLACEMENT>>", Strdata)));
                 waitForElement(elmntSelectHealthCenter);
-               verifyElement(elmntSelectHealthCenter);
+                verifyElement(elmntSelectHealthCenter);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(elmntDeclineCovidPreScreening);
                 jsClick(elmntDeclineCovidPreScreening);
@@ -973,12 +1099,12 @@ public class AppointmentsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (!verifyElement(elmntAllTab)){
+            if (!verifyElement(elmntAllTab)) {
                 System.out.println("FlexibleAppointment Enable Provider Side");
-                blResult=!verifyElement(elmntAllTab);
-            }else {
+                blResult = !verifyElement(elmntAllTab);
+            } else {
                 System.out.println("FlexibleAppointment isNot EnableProvider Side");
-                blResult=verifyElement(elmntAllTab);
+                blResult = verifyElement(elmntAllTab);
             }
 
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -989,9 +1115,9 @@ public class AppointmentsPage extends BasePage {
         return blResult;
     }
 
-    public boolean clickPatientBookAppointment(){
+    public boolean clickPatientBookAppointment() {
         boolean blresult = false;
-        try{
+        try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntAppointment);
             jsClick(elmntAppointment);
@@ -1000,7 +1126,7 @@ public class AppointmentsPage extends BasePage {
             jsClick(elmntPatientBookAppointment);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Failed to Click Patient Book Appointment >>> :: ");
             e.printStackTrace();
         }
@@ -1015,7 +1141,7 @@ public class AppointmentsPage extends BasePage {
             waitForElementClickable(elmntFamilyMemberCenter);
             jsClick(elmntFamilyMemberCenter);
             WebElement elmntSelectFamilyMember = waitForElementFewSeconds(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember)));
-            System.out.println(">>>>>"+elmntSelectFamilyMember);
+            System.out.println(">>>>>" + elmntSelectFamilyMember);
             waitForElement(elmntSelectFamilyMember);
             jsClick(elmntSelectFamilyMember);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1093,7 +1219,7 @@ public class AppointmentsPage extends BasePage {
             waitForSeconds(2);
             elmntReason.sendKeys(Keys.ENTER);
             WebElement elmntTypeOfAppointment = waitForElement(By.xpath(VerifyAppointmentReason.replace("<<REPLACEMENT>>", strReason.concat(strExecutionID))));
-            System.out.println("elmntTypeOfAppointment"+elmntTypeOfAppointment);
+            System.out.println("elmntTypeOfAppointment" + elmntTypeOfAppointment);
             blResult = verifyElement(elmntTypeOfAppointment);
         } catch (Exception e) {
             e.printStackTrace();
@@ -1108,7 +1234,7 @@ public class AppointmentsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntBookingTypeContainer);
             WebElement elmntTypeOfAppointment = waitForElement(By.xpath(elmntBookingType.replace("<<REPLACEMENT>>", strBookingType)));
-            System.out.println(">>>>>>>"+elmntTypeOfAppointment);
+            System.out.println(">>>>>>>" + elmntTypeOfAppointment);
             click(elmntTypeOfAppointment);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
@@ -1124,7 +1250,7 @@ public class AppointmentsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntBookingTypeContainer);
             WebElement elmntTypeOfAppointment = waitForElement(By.xpath(elmntPhoneBookingType.replace("<<REPLACEMENT>>", strBookingType)));
-            System.out.println(">>>>>>>"+elmntTypeOfAppointment);
+            System.out.println(">>>>>>>" + elmntTypeOfAppointment);
             click(elmntTypeOfAppointment);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
@@ -1142,7 +1268,7 @@ public class AppointmentsPage extends BasePage {
             By elmntProvider = By.xpath(elmntSelectProviderMobileView.replace("<<REPLACEMENT>>", strProvider));
             System.out.println("elmntPackName>>>>>> " + elmntProvider);
             waitForSeconds(2);
-            while (!(verifyElement(elmntProvider))){
+            while (!(verifyElement(elmntProvider))) {
                 waitForSeconds(2);
                 click(btnNextArrow);
                 waitForSeconds(2);
@@ -1153,7 +1279,7 @@ public class AppointmentsPage extends BasePage {
             isElementDisplayed(elmntProvider1);
             mouseClick(elmntProvider1);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -1181,7 +1307,7 @@ public class AppointmentsPage extends BasePage {
             try {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 WebElement elmntDate = waitForElementClickable(By.xpath(elmntDatePicker.replace("<<REPLACEMENT>>", strDateValue)));
-                System.out.println("elmntDate"+elmntDate);
+                System.out.println("elmntDate" + elmntDate);
                 verifyElement(elmntDate);
                 waitForElementClickable(elmntDate);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1224,7 +1350,7 @@ public class AppointmentsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 //            WebElement elmntAppointmentSlot = waitForElement(By.xpath(elmntSlots.replace("<<REPLACEMENT>>", strSlotsTime)));
 //            click(elmntAppointmentSlot);
-            System.out.println("lstAvailableSlots"+lstAvailableSlots);
+            System.out.println("lstAvailableSlots" + lstAvailableSlots);
 
 //            for (WebElement ele: lstAvailableSlots) {
 //                waitForSeconds(5);
@@ -1233,11 +1359,32 @@ public class AppointmentsPage extends BasePage {
 //                System.out.println("Available Slots" +ele.getText());
 //            }
             lstAvailableSlots.size();
-            System.out.println("Available Slots" +   lstAvailableSlots.size());
+            System.out.println("Available Slots" + lstAvailableSlots.size());
 
             System.out.println("Available Slots" + lstAvailableSlots);
+
+
             waitForSeconds(3);
-            strSlotDate=elmntSlotTime.getText().trim().substring(6,13);
+            String Time = elmntSlotTime.getText().toString();
+            System.out.println("Time :: " + Time);
+
+            String AppointmentType = elmntSlotTime.getText().trim().substring(0, 5);
+            System.out.println("AppointmentType :: " + AppointmentType);
+
+            if (AppointmentType.contains("Visit")) {
+
+                strSlotDate = elmntSlotTime.getText().trim().substring(6, 13);
+            }
+            if (AppointmentType.contains("Video")) {
+
+                strSlotDate = elmntSlotTime.getText().trim().substring(6, 14);
+            }
+            if (AppointmentType.contains("Phone")) {
+                System.out.println("Phone");
+                strSlotDate = elmntSlotTime.getText().trim().substring(6, 13);
+                System.out.println("Phone :: " + strSlotDate);
+            }
+
 //            strSlotDate = lstAvailableSlots.get(0).getText().trim();
             //strong[text()=' 8:00 AM']
 
@@ -1264,15 +1411,15 @@ public class AppointmentsPage extends BasePage {
         try {
             if (!verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment Phone TimeSlot is Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 PhoneslotTimeslotCount = veriflyPhoneSlotTimesIsAvailable.size();
                 System.out.println(">>>>>PhoneTimeslotCount" + PhoneslotTimeslotCount);
                 waitForElement(clickVisitIcon);
                 click(clickVisitIcon);
             }
-            if (verifyElement(veriflySlotTimesIsNotAvailable)){
+            if (verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment PhoneTimeSlot is Not Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
             }
             blResult = true;
         } catch (Exception e) {
@@ -1286,15 +1433,15 @@ public class AppointmentsPage extends BasePage {
         try {
             if (!verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment Phone TimeSlot is Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 Rule2PhoneslotTimeslotCount = veriflyPhoneSlotTimesIsAvailable.size();
                 System.out.println(">>>>>Rule2PhoneslotTimeslotCount" + Rule2PhoneslotTimeslotCount);
                 waitForElement(clickVisitIcon);
                 click(clickVisitIcon);
             }
-            if (verifyElement(veriflySlotTimesIsNotAvailable)){
+            if (verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment PhoneTimeSlot is Not Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
             }
             blResult = true;
         } catch (Exception e) {
@@ -1308,14 +1455,14 @@ public class AppointmentsPage extends BasePage {
         try {
             if (!verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment TimeSlot is Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 visitslotTimeslotCount = veriflyVisitSlotTimesIsAvailable.size();
                 System.out.println(">>>>>VisitTimeslotCount" + visitslotTimeslotCount);
 
             }
-            if (verifyElement(veriflySlotTimesIsNotAvailable)){
+            if (verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment TimeSlot is Not Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
             }
             AppointmentslotTimecount = visitslotTimeslotCount + PhoneslotTimeslotCount;
             System.out.println(">>>>>TotaltimeslotCount" + AppointmentslotTimecount);
@@ -1330,8 +1477,8 @@ public class AppointmentsPage extends BasePage {
         boolean blResult = false;
         try {
             jsScrollIntoView(elmtclickDashboard);
-           waitForElement(elmtclickDashboard);
-           click(elmtclickDashboard);
+            waitForElement(elmtclickDashboard);
+            click(elmtclickDashboard);
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to click Provider ManageMyHealth Logo >>> :: ");
@@ -1345,13 +1492,13 @@ public class AppointmentsPage extends BasePage {
         try {
             if (!verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment TimeSlot is Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 visitslotTimeslotCount = veriflyVisitSlotTimesIsAvailable.size();
                 System.out.println(">>>>>VisitTimeslotCount" + visitslotTimeslotCount);
             }
-            if (verifyElement(veriflySlotTimesIsNotAvailable)){
+            if (verifyElement(veriflySlotTimesIsNotAvailable)) {
                 System.out.println("Appointment TimeSlot is Not Displayed");
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
             }
             blResult = true;
         } catch (Exception e) {
@@ -1363,9 +1510,9 @@ public class AppointmentsPage extends BasePage {
     public boolean veriflyVisitTimeShowedPhoneSlotTime() {
         boolean blResult = false;
         try {
-            System.out.println(">>>Rule2PhoneslotTimeslotCount"+Rule2PhoneslotTimeslotCount);
-            System.out.println(">>>AppointmentslotTimecount"+AppointmentslotTimecount);
-            if (Rule2PhoneslotTimeslotCount==AppointmentslotTimecount){
+            System.out.println(">>>Rule2PhoneslotTimeslotCount" + Rule2PhoneslotTimeslotCount);
+            System.out.println(">>>AppointmentslotTimecount" + AppointmentslotTimecount);
+            if (Rule2PhoneslotTimeslotCount == AppointmentslotTimecount) {
                 System.out.println("The BLANK Rule Succesfully Verified");
                 blResult = true;
             }
@@ -1378,59 +1525,57 @@ public class AppointmentsPage extends BasePage {
     }
 
 
-
-
     public boolean VerifyAvialableSlotDateTimeIsNotDisplayed(String strSlotsTime) {
         boolean blResult = false;
         try {
-           waitForElement(elmntSlotTimesIsNotAvailable);
-           verifyElement(elmntSlotTimesIsNotAvailable);
-           if (!verifyElement(elmntSlotTimesIsNotAvailable)){
-               System.out.println("Appointments SlotTime is Displaying ");
-           }
-           blResult = true;
+            waitForElement(elmntSlotTimesIsNotAvailable);
+            verifyElement(elmntSlotTimesIsNotAvailable);
+            if (!verifyElement(elmntSlotTimesIsNotAvailable)) {
+                System.out.println("Appointments SlotTime is Displaying ");
+            }
+            blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
         }
         return blResult;
     }
 
-    public boolean verifyZeroPayments(){
+    public boolean verifyZeroPayments() {
         boolean blresult = false;
-        try{
+        try {
             jsScrollIntoView(VerifyConfirmButton);
             waitForElement(VerifyZeroPayments);
             verifyElement(VerifyZeroPayments);
-            String AmountValue=VerifyZeroPayments.getText().trim();
-            System.out.println(">>>>>>>>AmountValue>>>>>"+AmountValue);
-            String Value=AmountValue.substring(7,11);
-            System.out.println(">>>>Value>>>>>>>>>"+Value);
-            if (AmountValue.equals("Fee : $0.00 (Incl. GST)")){
+            String AmountValue = VerifyZeroPayments.getText().trim();
+            System.out.println(">>>>>>>>AmountValue>>>>>" + AmountValue);
+            String Value = AmountValue.substring(7, 11);
+            System.out.println(">>>>Value>>>>>>>>>" + Value);
+            if (AmountValue.equals("Fee : $0.00 (Incl. GST)")) {
                 System.out.println("Appointment Booked For Zero Payments");
 //                click(VerifyConfirmButton);
             }
-            if (!AmountValue.equals("Fee : $0.00 (Incl. GST)")){
+            if (!AmountValue.equals("Fee : $0.00 (Incl. GST)")) {
                 System.out.println("Appointment Booked For Payments");
 //                click(VerifyConfirmButton);
 
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify Zero Payments");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyPatientvisitAppointmentsLocation(List<String> strData){
+    public boolean verifyPatientvisitAppointmentsLocation(List<String> strData) {
         boolean blresult = false;
-        try{
+        try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(8)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -1440,16 +1585,16 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
                 verifyElement(elmntSelectLocation2);
                 click(elmntSelectLocation2);
                 declineCovidPreScreeningPopup();
                 System.out.println("Successfully Verified the Rule A");
                 System.out.println("Successfully Verified the Rule E");
-            }else {
-                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(8)))));
-                System.out.println("elmntSelectLocation"+elmntSelectLocatio);
+            } else {
+                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
+                System.out.println("elmntSelectLocation" + elmntSelectLocatio);
                 click(elmntSelectLocatio);
                 declineCovidPreScreeningPopup();
                 System.out.println("Successfully Verified the Rule B");
@@ -1457,16 +1602,53 @@ public class AppointmentsPage extends BasePage {
                 System.out.println("Successfully Verified the Rule D");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the  Patient visit Appointments Location");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyPatientPhoneAppointmentsLocation(List<String> strData){
+
+    public boolean verifyRistrickDefaultLocationDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
+        try {
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntLocationCenter);
+            waitForElement(elmntLocationCenter);
+            click(elmntLocationCenter);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
+            waitForElement(elmntSelectLocation);
+            verifyElement(elmntSelectLocation);
+            click(elmntSelectLocation);
+            waitForSeconds(3);
+            declineCovidPreScreeningPopup();
+            waitForElement(elmntVisitAppointmentIcon);
+            click(elmntVisitAppointmentIcon);
+            waitForSeconds(3);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(1)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(1)))) {
+                jsScrollIntoView(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
+                System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
+            }
+
+        } catch (Exception e) {
+            System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
+            e.printStackTrace();
+        }
+        return blresult;
+    }
+
+    public boolean verifyPatientPhoneAppointmentsLocation(List<String> strData) {
+        boolean blresult = false;
+        try {
             waitForElement(elmntPhoneAppointmentIcon);
             jsClick(elmntPhoneAppointmentIcon);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1474,8 +1656,8 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -1486,17 +1668,17 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(11)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(11)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(11)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(11)))));
                 verifyElement(elmntSelectLocation2);
                 click(elmntSelectLocation2);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
                 System.out.println("Successfully Verified the Rule A");
                 System.out.println("Successfully Verified the Rule E");
-            }else {
-                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
-                System.out.println("elmntSelectLocation"+elmntSelectLocatio);
+            } else {
+                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
+                System.out.println("elmntSelectLocation" + elmntSelectLocatio);
                 jsClick(elmntSelectLocatio);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
@@ -1505,24 +1687,24 @@ public class AppointmentsPage extends BasePage {
                 System.out.println("Successfully Verified the Rule D");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the  Patient Phone Appointments Location");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyPatientVideoAppointmentsLocation(List<String> strData){
+    public boolean verifyPatientVideoAppointmentsLocation(List<String> strData) {
         boolean blresult = false;
-        try{
+        try {
             waitForElement(elmntVideoAppointmentIcon);
             click(elmntVideoAppointmentIcon);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -1533,16 +1715,16 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
                 verifyElement(elmntSelectLocation2);
                 click(elmntSelectLocation2);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
                 System.out.println("Successfully Verified the Rule A");
-            }else {
-                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
-                System.out.println("elmntSelectLocation"+elmntSelectLocatio);
+            } else {
+                WebElement elmntSelectLocatio = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
+                System.out.println("elmntSelectLocation" + elmntSelectLocatio);
                 click(elmntSelectLocatio);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
@@ -1551,7 +1733,7 @@ public class AppointmentsPage extends BasePage {
                 System.out.println("Successfully Verified the Rule D");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the  Patient Video Appointments Location");
             e.printStackTrace();
         }
@@ -1565,12 +1747,17 @@ public class AppointmentsPage extends BasePage {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(2);
-              jsScrollIntoView(btnConfirmDesktop);
-                waitForElement(btnConfirmDesktop);
-                click(btnConfirmDesktop);
-                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForSeconds(5);
-                blResult = true;
+                if (verifyElement(btnConfirmDesktop)) {
+                    jsScrollIntoView(btnConfirmDesktop);
+//                    waitForElement(btnConfirmDesktop);
+                    click(btnConfirmDesktop);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    waitForSeconds(5);
+                    blResult = true;
+                } else {
+                    blResult = true;
+                }
+
             }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1628,8 +1815,8 @@ public class AppointmentsPage extends BasePage {
     public boolean verifyDetailsOfCreatedAppointment(List<String> lstDetails, String strFutureDate) {
         boolean blResult = false;
         try {
-            System.out.println(">>>>>>>>>>>>>"+lstDetails);
-            System.out.println(">>>>>>>>>>>>>"+TestDataUtil.getValue(strFutureDate));
+            System.out.println(">>>>>>>>>>>>>" + lstDetails);
+            System.out.println(">>>>>>>>>>>>>" + TestDataUtil.getValue(strFutureDate));
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(2);
@@ -1653,7 +1840,7 @@ public class AppointmentsPage extends BasePage {
                     blResult = verifyElement(elmntReservationDetails);
                 }
             }
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             try {
@@ -1682,7 +1869,7 @@ public class AppointmentsPage extends BasePage {
 
                 System.out.println("Catch Block 1 executed");
 
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = true;
 
             } catch (Exception d) {
@@ -1693,14 +1880,14 @@ public class AppointmentsPage extends BasePage {
         return blResult;
 
     }
+
     public boolean VerifyTypeOfVideoAppointmentPopupNotDisplayed() {
         boolean blResult = false;
         try {
             if (!verifyElement(elmntVideoBookingTypeOkButton)) {
                 blResult = true;
-            }
-            else{
-                blResult=false;
+            } else {
+                blResult = false;
             }
 
         } catch (Exception e) {
@@ -1721,7 +1908,7 @@ public class AppointmentsPage extends BasePage {
             if (verifyElement(clickMobileFutureAppointmentTab)) {
                 waitForElement(clickMobileFutureAppointmentTab);
                 click(clickMobileFutureAppointmentTab);
-            }else{
+            } else {
                 System.out.println("User Already Upcomming Appointments Page");
             }
             waitForSeconds(2);
@@ -1760,7 +1947,7 @@ public class AppointmentsPage extends BasePage {
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))
                     .replace("<<REPLACEMENT4>>", lstDetails.get(2))));
             System.out.println("TEST" + lstDetails.get(1));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntReservationDetails);
 
 
@@ -1793,7 +1980,7 @@ public class AppointmentsPage extends BasePage {
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = verifyElement(elmntReservationDetails);
             } catch (Exception d) {
                 e.printStackTrace();
@@ -1836,7 +2023,7 @@ public class AppointmentsPage extends BasePage {
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))
                     .replace("<<REPLACEMENT4>>", lstDetails.get(3))));
             System.out.println("TEST" + lstDetails.get(1));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntReservationDetails);
 
         } catch (Exception e) {
@@ -1866,7 +2053,7 @@ public class AppointmentsPage extends BasePage {
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = verifyElement(elmntReservationDetails);
             } catch (Exception d) {
                 e.printStackTrace();
@@ -1994,7 +2181,7 @@ public class AppointmentsPage extends BasePage {
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntReservationDetails);
 
         } catch (Exception e) {
@@ -2024,7 +2211,7 @@ public class AppointmentsPage extends BasePage {
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = verifyElement(elmntReservationDetails);
             } catch (Exception d) {
                 e.printStackTrace();
@@ -2040,13 +2227,13 @@ public class AppointmentsPage extends BasePage {
             waitForSeconds(5);
             if (verifyElement(elmntMobileUpComingAppointmentAdd)) {
                 waitForElement(elmntMobileUpComingAppointmentAdd);
-            verifyElement(elmntMobileUpComingAppointmentAdd);
-            click(elmntMobileUpComingAppointmentAdd);
-        }
+                verifyElement(elmntMobileUpComingAppointmentAdd);
+                click(elmntMobileUpComingAppointmentAdd);
+            }
             if (verifyElement(clickMobileFutureAppointmentTab)) {
                 waitForElement(clickMobileFutureAppointmentTab);
                 click(clickMobileFutureAppointmentTab);
-            }else{
+            } else {
                 System.out.println("User Already Upcomming Appointments Page");
             }
             waitForSeconds(2);
@@ -2078,7 +2265,7 @@ public class AppointmentsPage extends BasePage {
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntReservationDetails);
 
         } catch (Exception e) {
@@ -2110,7 +2297,7 @@ public class AppointmentsPage extends BasePage {
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = verifyElement(elmntReservationDetails);
             } catch (Exception d) {
                 e.printStackTrace();
@@ -2135,11 +2322,10 @@ public class AppointmentsPage extends BasePage {
                 waitForElement(elmntVideoBookingTypeOkButton);
                 click(elmntVideoBookingTypeOkButton);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 blResult = true;
-            }
-            else{
-               System.out.println("Video Popup is not displayed");
+            } else {
+                System.out.println("Video Popup is not displayed");
             }
             blResult = true;
         } catch (Exception e) {
@@ -2158,9 +2344,9 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntProvider);
             jsClick(elmntProvider);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElement(elmntDateIcon);
-            blResult =verifyElement(elmntDateIcon);
+            blResult = verifyElement(elmntDateIcon);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -2188,7 +2374,7 @@ public class AppointmentsPage extends BasePage {
             jsClick(elmntProvider1);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -2406,11 +2592,11 @@ public class AppointmentsPage extends BasePage {
         boolean isVerifed = false;
         for (String strDate : listAllAppoinmentDatesInCard) {
             LocalDate localDate1 = LocalDate.now(ZoneId.systemDefault());
-            System.out.println(">>>localDate1"+localDate1);
+            System.out.println(">>>localDate1" + localDate1);
             DateTimeFormatter dtf1 = DateTimeFormatter.ofPattern("dd-MMM-yyyy");
-            System.out.println(">>>>>dtf1"+dtf1);
+            System.out.println(">>>>>dtf1" + dtf1);
             LocalDate inputDate1 = LocalDate.parse(strDate, dtf1);
-            System.out.println(">>>>>"+inputDate1);
+            System.out.println(">>>>>" + inputDate1);
             boolean isDateCorrect = inputDate1.isAfter(localDate1);
             if (!isDateCorrect) {
                 isDateCorrect = inputDate1.isEqual(localDate1);
@@ -2600,7 +2786,7 @@ public class AppointmentsPage extends BasePage {
         elmntDownArrow.sendKeys(Keys.ARROW_DOWN);
         elmntDownArrow.sendKeys(Keys.ARROW_DOWN);
         elmntDownArrow.sendKeys(Keys.ENTER);
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
 //        waitForElement(elmntMaxValue);
 //        click(elmntMaxValue);
 
@@ -2643,9 +2829,9 @@ public class AppointmentsPage extends BasePage {
         String strDatePattern1 = "dd MMM yyyy";
         String strDate = TestDataUtil.getValue(data.get(0));
         String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
-        System.out.println(">>>>>>>>>strDateValue"+strDateValue);
+        System.out.println(">>>>>>>>>strDateValue" + strDateValue);
         WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntVideoAppointment.replace("<<REPLACEMENT1>>", strDateValue).replace("<<REPLACEMENT2>>", data.get(1))));
-        System.out.println(">>>>>>>>>elmntAppointmentDetails"+elmntAppointmentDetails);
+        System.out.println(">>>>>>>>>elmntAppointmentDetails" + elmntAppointmentDetails);
         waitForElement(elmntAppointmentDetails);
         verifyElement(elmntAppointmentDetails);
         jsClick(elmntAppointmentDetails);
@@ -2655,7 +2841,7 @@ public class AppointmentsPage extends BasePage {
         boolean isVerifed = false;
         for (String strCurrentIcon : strAllIcons) {
             System.out.println("Current Icon::" + strCurrentIcon);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             WebElement elmntCurrentIcon = waitForElement(By.xpath(strIcon.replace("<<REPLACEMENT>>", strCurrentIcon)));
             if (!verifyElement(elmntCurrentIcon)) {
                 isVerifed = false;
@@ -2683,6 +2869,7 @@ public class AppointmentsPage extends BasePage {
             jsClick(elmntPhoneCode);
             WebElement elmntSelectPhoneCode = waitForElement(By.xpath(elmntPhoneID.replace("<<REPLACEMENT>>", strPhoneID)));
             waitForElement(elmntSelectPhoneCode);
+            jsScrollIntoView(elmntSelectPhoneCode);
             jsClick(elmntSelectPhoneCode);
             jsScrollUp();
             blResult = true;
@@ -2694,7 +2881,8 @@ public class AppointmentsPage extends BasePage {
 
     public boolean enterPhoneNumber(String strPhoneNumber) {
         boolean blResult = false;
-        try {jsScrollIntoView(txtPhoneNumber);
+        try {
+            jsScrollIntoView(txtPhoneNumber);
             waitForElement(elmntPhoneCode);
             jsClick(txtPhoneNumber);
             waitForSeconds(2);
@@ -2726,7 +2914,7 @@ public class AppointmentsPage extends BasePage {
     public boolean acceptThePaymentPopup() {
         boolean blResult = false;
         try {
-            waitForElementToAppear(driver , By.xpath(elmntPaymentPopup1));
+            waitForElementToAppear(driver, By.xpath(elmntPaymentPopup1));
             waitForElement(elmntPaymentPopup);
             verifyElement(btnPaymentPopupOK);
             click(btnPaymentPopupOK);
@@ -2800,19 +2988,19 @@ public class AppointmentsPage extends BasePage {
     public boolean selectExpiryDate() {
         boolean blResult = false;
         try {
-//            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
-//
-////                if (System.getProperty("deviceName").equalsIgnoreCase("Galaxy M52")) {
-////                    waitForSeconds(2);
-////                    jsScrollUp();
-////                    Select DateExpiryMonth = new Select(driver.findElement(By.id("DateExpiry_1")));
-////                    DateExpiryMonth.selectByVisibleText("02");
-////                    jsScrollUp();
-////                    Select DateExpiryYear = new Select(driver.findElement(By.id("DateExpiry_2")));
-////                    DateExpiryYear.selectByVisibleText("24");
-////                    System.out.printf("Successflly select DateExpiryMonth");
-////                }
-//
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
+
+//                if (System.getProperty("deviceName").equalsIgnoreCase("Galaxy M52")) {
+//                    waitForSeconds(2);
+//                    jsScrollUp();
+//                    Select DateExpiryMonth = new Select(driver.findElement(By.id("DateExpiry_1")));
+//                    DateExpiryMonth.selectByVisibleText("02");
+//                    jsScrollUp();
+//                    Select DateExpiryYear = new Select(driver.findElement(By.id("DateExpiry_2")));
+//                    DateExpiryYear.selectByVisibleText("24");
+//                    System.out.printf("Successflly select DateExpiryMonth");
+//                }
+
 //                if (System.getProperty("deviceName").equalsIgnoreCase("Galaxy M53")) {
 //                    DesiredCapabilities capabilities = new DesiredCapabilities();
 //                    capabilities.setCapability("autoGrantPermissions", "true");
@@ -2883,8 +3071,8 @@ public class AppointmentsPage extends BasePage {
 //                    }
 //
 //                }
-//
-//            }
+
+            }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
                 waitForSeconds(2);
                 jsScrollUp();
@@ -2920,14 +3108,13 @@ public class AppointmentsPage extends BasePage {
     public boolean enterCVCNumber(String strCVCNumber) {
         boolean blResult = false;
         try {
-            if (System.getProperty(Constants.ENV_VARIABLE_BROWSER_NAME,"").equalsIgnoreCase("safari")){
+            if (System.getProperty(Constants.ENV_VARIABLE_BROWSER_NAME, "").equalsIgnoreCase("safari")) {
                 Actions builder = new Actions(driver);
                 builder.moveToElement(driver.findElement(By.xpath("//input[@name='Cvc2']"))).click().build().perform();
                 waitForSeconds(2);
                 builder.moveToElement(driver.findElement(By.xpath("//input[@name='Cvc2']"))).sendKeys(strCVCNumber).build().perform();
 
-            }
-            else {
+            } else {
 //                waitForElement(txtCVCNumber);
 //                enterValue(txtCVCNumber, strCVCNumber);
                 waitForSeconds(2);
@@ -2970,7 +3157,7 @@ public class AppointmentsPage extends BasePage {
             jsScrollIntoView(btnNext);
             jsClick(btnNext);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -2997,21 +3184,50 @@ public class AppointmentsPage extends BasePage {
     public boolean clickCancelButtonForTheCreatedAppointment(List<String> lstDetails) {
         boolean blResult = false;
 
-            try {
+        try {
 
+            System.out.println("lstDetails : :" + lstDetails);
+            waitForSeconds(2);
+            waitForElement(elmntFutureAppointmentTab);
+            String strDatePattern1 = "dd MMM yyyy";
+            String strDate = TestDataUtil.getValue(lstDetails.get(2));
+            String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
+            System.out.println("DATE : " + strDateValue);
+
+            String strDateMonth = strDateValue;
+            String strTime = strSlotDate;
+            System.out.println("CANCEL TIME : " + strTime);
+            String strConvertedTime = strTime;
+            strConvertedTime = "0" + strConvertedTime;
+            String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
+            System.out.println(strFinalOutDateTime);
+            WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
+            verifyElement(elmntAppointmentDetails);
+            jsScrollIntoView(elmntAppointmentDetails);
+
+            System.out.println("TEST" + lstDetails.get(1));
+            WebElement elmntReservationDetails = waitForElement(By.xpath(btnCancelForCreatedAppointment
+                    .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
+                    .replace("<<REPLACEMENT2>>", lstDetails.get(0))
+                    .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
+            System.out.println("elmntReservationDetails" + elmntReservationDetails);
+            verifyElement(elmntReservationDetails);
+//                takeScreenshot(driver);
+            click(elmntReservationDetails);
+            waitForSeconds(3);
+            blResult = true;
+
+        } catch (Exception e) {
+            try {
                 waitForSeconds(2);
                 waitForElement(elmntFutureAppointmentTab);
                 String strDatePattern1 = "dd MMM yyyy";
                 String strDate = TestDataUtil.getValue(lstDetails.get(2));
                 String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
-                System.out.println("DATE : " + strDateValue);
-
+                System.out.println("DATE" + strDateValue);
                 String strDateMonth = strDateValue;
                 String strTime = strSlotDate;
-                System.out.println("CANCEL TIME : " + strTime);
-                String strConvertedTime = strTime;
-                strConvertedTime = "0" + strConvertedTime;
-                String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
+                String strFinalOutDateTime = strDateMonth + " " + strTime;
                 System.out.println(strFinalOutDateTime);
                 WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
                 verifyElement(elmntAppointmentDetails);
@@ -3022,57 +3238,29 @@ public class AppointmentsPage extends BasePage {
                         .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
-                System.out.println("TEST" + lstDetails.get(1));
+                System.out.println("elmntReservationDetails" + elmntReservationDetails);
                 verifyElement(elmntReservationDetails);
-                takeScreenshot(driver);
+//                    takeScreenshot(driver);
                 click(elmntReservationDetails);
                 waitForSeconds(3);
                 blResult = true;
-
-            } catch (Exception e) {
-                try {
-                    waitForSeconds(2);
-                    waitForElement(elmntFutureAppointmentTab);
-                    String strDatePattern1 = "dd MMM yyyy";
-                    String strDate = TestDataUtil.getValue(lstDetails.get(2));
-                    String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
-                    System.out.println("DATE" + strDateValue);
-                    String strDateMonth = strDateValue;
-                    String strTime = strSlotDate;
-                    String strFinalOutDateTime = strDateMonth + " " + strTime;
-                    System.out.println(strFinalOutDateTime);
-                    WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
-                    verifyElement(elmntAppointmentDetails);
-                    jsScrollIntoView(elmntAppointmentDetails);
-
-                    System.out.println("TEST" + lstDetails.get(1));
-                    WebElement elmntReservationDetails = waitForElement(By.xpath(btnCancelForCreatedAppointment
-                            .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
-                            .replace("<<REPLACEMENT2>>", lstDetails.get(0))
-                            .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
-                    System.out.println("TEST" + lstDetails.get(1));
-                    verifyElement(elmntReservationDetails);
-                    takeScreenshot(driver);
-                    click(elmntReservationDetails);
-                    waitForSeconds(3);
-                    blResult = true;
-                } catch (Exception d) {
-                    e.printStackTrace();
-                }
-
+            } catch (Exception d) {
+                e.printStackTrace();
             }
-            return blResult;
+
         }
+        return blResult;
+    }
 
     public boolean clickMobileCancelButtonForTheCreatedAppointment(List<String> lstDetails) {
         boolean blResult = false;
 
         try {
-waitForSeconds(5);
+            waitForSeconds(5);
             if (verifyElement(clickMobileFutureAppointmentTab)) {
                 waitForElement(clickMobileFutureAppointmentTab);
                 click(clickMobileFutureAppointmentTab);
-            }else{
+            } else {
                 System.out.println("User Already Upcomming Appointments Page");
             }
 
@@ -3089,7 +3277,7 @@ waitForSeconds(5);
             String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
             System.out.println(strFinalOutDateTime);
 //            String strFinalOutDateTime = strDateMonth + " " + strTime;
-                System.out.println(strFinalOutDateTime);
+            System.out.println(strFinalOutDateTime);
             WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
             verifyElement(elmntAppointmentDetails);
             jsScrollIntoView(elmntAppointmentDetails);
@@ -3103,7 +3291,7 @@ waitForSeconds(5);
             System.out.println("elmntAddToCalender" + elmntAddToCalender);
             verifyElement(elmntAddToCalender);
             click(elmntAddToCalender);
-            if (verifyElement(elmntAddToGoogle)){
+            if (verifyElement(elmntAddToGoogle)) {
                 waitForElement(elmntAddToGoogle);
                 jsClick(elmntAddToGoogle);
                 waitForElement(elmntAddToOutLook);
@@ -3112,10 +3300,10 @@ waitForSeconds(5);
                 verifyElement(elmntAddToIcal);
                 focusWindow(2);
                 waitForSeconds(2);
-                String getUrl=driver.getCurrentUrl();
+                String getUrl = driver.getCurrentUrl();
                 String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
                 Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-                System.out.println("getUrl ::"+getUrl);
+                System.out.println("getUrl ::" + getUrl);
                 waitForSeconds(2);
                 closeWindow(2);
                 focusWindow(1);
@@ -3128,9 +3316,9 @@ waitForSeconds(5);
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
-            System.out.println("elmntReservationDetails :: "+elmntReservationDetails);
+            System.out.println("elmntReservationDetails :: " + elmntReservationDetails);
             verifyElement(elmntReservationDetails);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             click(elmntReservationDetails);
             waitForSeconds(3);
             blResult = true;
@@ -3162,7 +3350,7 @@ waitForSeconds(5);
                 System.out.println("TEST" + elmntAddToCalender);
                 verifyElement(elmntAddToCalender);
                 click(elmntAddToCalender);
-                if (verifyElement(elmntAddToGoogle)){
+                if (verifyElement(elmntAddToGoogle)) {
                     waitForElement(elmntAddToGoogle);
                     jsClick(elmntAddToGoogle);
                     waitForElement(elmntAddToOutLook);
@@ -3171,10 +3359,10 @@ waitForSeconds(5);
                     verifyElement(elmntAddToIcal);
                     focusWindow(2);
                     waitForSeconds(2);
-                    String getUrl=driver.getCurrentUrl();
+                    String getUrl = driver.getCurrentUrl();
                     String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
                     Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-                    System.out.println("getUrl ::"+getUrl);
+                    System.out.println("getUrl ::" + getUrl);
                     waitForSeconds(2);
                     closeWindow(2);
                     focusWindow(1);
@@ -3187,9 +3375,9 @@ waitForSeconds(5);
                         .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
-                System.out.println("elmntReservationDetails"+elmntReservationDetails);
+                System.out.println("elmntReservationDetails" + elmntReservationDetails);
                 verifyElement(elmntReservationDetails);
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 click(elmntReservationDetails);
                 waitForSeconds(3);
                 blResult = true;
@@ -3231,7 +3419,7 @@ waitForSeconds(5);
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
             verifyElement(elmntReservationDetails);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             click(elmntReservationDetails);
             waitForSeconds(3);
             blResult = true;
@@ -3263,7 +3451,7 @@ waitForSeconds(5);
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
                 verifyElement(elmntReservationDetails);
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 click(elmntReservationDetails);
                 waitForSeconds(3);
                 blResult = true;
@@ -3294,7 +3482,7 @@ waitForSeconds(5);
         boolean blResult = false;
         try {
             verifyElement(btnConfirmCancellAppointment);
-            click(btnConfirmCancellAppointment);
+            jsClick(btnConfirmCancellAppointment);
             waitForElement(elmntAppoinmentCancelMessage);
             driver.navigate().refresh();
             blResult = true;
@@ -3311,7 +3499,7 @@ waitForSeconds(5);
             if (verifyElement(clickMobileFutureAppointmentTab)) {
                 waitForElement(clickMobileFutureAppointmentTab);
                 jsClick(clickMobileFutureAppointmentTab);
-            }else {
+            } else {
                 System.out.println("User already upcomming Appoinments page");
             }
             waitForSeconds(2);
@@ -3345,7 +3533,7 @@ waitForSeconds(5);
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
             verifyElement(elmntReservationDetails);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForSeconds(3);
             blResult = true;
 
@@ -3354,7 +3542,7 @@ waitForSeconds(5);
                 if (verifyElement(clickMobileFutureAppointmentTab)) {
                     waitForElement(clickMobileFutureAppointmentTab);
                     jsClick(clickMobileFutureAppointmentTab);
-                }else {
+                } else {
                     System.out.println("User already upcomming Appoinments page");
                 }
                 waitForSeconds(2);
@@ -3379,7 +3567,7 @@ waitForSeconds(5);
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
                 verifyElement(elmntReservationDetails);
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 waitForSeconds(3);
                 blResult = true;
             } catch (Exception d) {
@@ -3411,7 +3599,7 @@ waitForSeconds(5);
             if (verifyElement(clickMobileFutureAppointmentTab)) {
                 waitForElement(clickMobileFutureAppointmentTab);
                 click(clickMobileFutureAppointmentTab);
-            }else{
+            } else {
                 System.out.println("User Already Upcomming Appointments Page");
             }
 //            waitForElement(elmntFutureAppointmentTab);
@@ -3445,7 +3633,7 @@ waitForSeconds(5);
             System.out.println("TEST" + elmntAddToCalender);
             verifyElement(elmntAddToCalender);
             click(elmntAddToCalender);
-            if (verifyElement(elmntAddToGoogle)){
+            if (verifyElement(elmntAddToGoogle)) {
                 waitForElement(elmntAddToGoogle);
                 jsClick(elmntAddToGoogle);
                 waitForElement(elmntAddToOutLook);
@@ -3454,10 +3642,10 @@ waitForSeconds(5);
                 verifyElement(elmntAddToIcal);
                 focusWindow(2);
                 waitForSeconds(2);
-                String getUrl=driver.getCurrentUrl();
+                String getUrl = driver.getCurrentUrl();
                 String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
                 Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-                System.out.println("getUrl ::"+getUrl);
+                System.out.println("getUrl ::" + getUrl);
                 waitForSeconds(2);
                 closeWindow(2);
                 focusWindow(1);
@@ -3468,7 +3656,7 @@ waitForSeconds(5);
                     .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
-            System.out.println("TEST" +elmntReservationDetails);
+            System.out.println("TEST" + elmntReservationDetails);
             verifyElement(elmntReservationDetails);
             click(elmntReservationDetails);
             waitForSeconds(3);
@@ -3500,7 +3688,7 @@ waitForSeconds(5);
                 System.out.println("TEST" + elmntAddToCalender);
                 verifyElement(elmntAddToCalender);
                 click(elmntAddToCalender);
-                if (verifyElement(elmntAddToGoogle)){
+                if (verifyElement(elmntAddToGoogle)) {
                     waitForElement(elmntAddToGoogle);
                     jsClick(elmntAddToGoogle);
                     waitForElement(elmntAddToOutLook);
@@ -3509,10 +3697,10 @@ waitForSeconds(5);
                     verifyElement(elmntAddToIcal);
                     focusWindow(2);
                     waitForSeconds(2);
-                    String getUrl=driver.getCurrentUrl();
+                    String getUrl = driver.getCurrentUrl();
                     String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
                     Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-                    System.out.println("getUrl ::"+getUrl);
+                    System.out.println("getUrl ::" + getUrl);
                     waitForSeconds(2);
                     closeWindow(2);
                     focusWindow(1);
@@ -3568,7 +3756,6 @@ waitForSeconds(5);
             System.out.println("TEST" + lstDetails.get(1));
 
 
-
             WebElement elmntAddToCalender = waitForElement(By.xpath(btnAddToCalender
                     .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
@@ -3576,24 +3763,24 @@ waitForSeconds(5);
             System.out.println("TEST" + elmntAddToCalender);
             verifyElement(elmntAddToCalender);
             click(elmntAddToCalender);
-if (verifyElement(elmntAddToGoogle)){
-            waitForElement(elmntAddToGoogle);
-            jsClick(elmntAddToGoogle);
-            waitForElement(elmntAddToOutLook);
-            verifyElement(elmntAddToOutLook);
-            waitForElement(elmntAddToIcal);
-            verifyElement(elmntAddToIcal);
-            focusWindow(2);
-            waitForSeconds(2);
-            String getUrl=driver.getCurrentUrl();
-            String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
-            Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-            System.out.println("getUrl ::"+getUrl);
-            waitForSeconds(2);
-            closeWindow(2);
-            focusWindow(1);
-}
-waitForSeconds(4);
+            if (verifyElement(elmntAddToGoogle)) {
+                waitForElement(elmntAddToGoogle);
+                jsClick(elmntAddToGoogle);
+                waitForElement(elmntAddToOutLook);
+                verifyElement(elmntAddToOutLook);
+                waitForElement(elmntAddToIcal);
+                verifyElement(elmntAddToIcal);
+                focusWindow(2);
+                waitForSeconds(2);
+                String getUrl = driver.getCurrentUrl();
+                String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
+                Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
+                System.out.println("getUrl ::" + getUrl);
+                waitForSeconds(2);
+                closeWindow(2);
+                focusWindow(1);
+            }
+            waitForSeconds(4);
             WebElement elmntReservationDetails = waitForElement(By.xpath(btnJoinVideoConsultingForCreatedAppointment
                     .replace("<<REPLACEMENT1>>", strFinalOutDateTime)
                     .replace("<<REPLACEMENT2>>", lstDetails.get(0))
@@ -3632,7 +3819,7 @@ waitForSeconds(4);
                 System.out.println("TEST" + elmntAddToCalender);
                 verifyElement(elmntAddToCalender);
                 click(elmntAddToCalender);
-                if (verifyElement(elmntAddToGoogle)){
+                if (verifyElement(elmntAddToGoogle)) {
                     waitForElement(elmntAddToGoogle);
                     jsClick(elmntAddToGoogle);
                     waitForElement(elmntAddToOutLook);
@@ -3641,10 +3828,10 @@ waitForSeconds(4);
                     verifyElement(elmntAddToIcal);
                     focusWindow(2);
                     waitForSeconds(2);
-                    String getUrl=driver.getCurrentUrl();
+                    String getUrl = driver.getCurrentUrl();
                     String expectedUrl = "https://workspace.google.com/intl/en-US/products/calendar/";
                     Assert.assertEquals(getUrl, expectedUrl, "URL did not match!");
-                    System.out.println("getUrl ::"+getUrl);
+                    System.out.println("getUrl ::" + getUrl);
                     waitForSeconds(2);
                     closeWindow(2);
                     focusWindow(1);
@@ -3666,9 +3853,11 @@ waitForSeconds(4);
         }
         return blResult;
     }
+
     public boolean verifySucessMessage() {
         boolean blResult = false;
-        try {  waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             if (verifyElement(btnNextA2A)) {
@@ -3739,7 +3928,7 @@ waitForSeconds(4);
             if (!isVerifed) {
                 break;
             }
-            isVerifed=true;
+            isVerifed = true;
         }
         return isVerifed;
     }
@@ -3782,7 +3971,7 @@ waitForSeconds(4);
         boolean isVerified = false;
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElementToAppear(driver,By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(5);    //wait until 'loader'  loading
                 if (verifyElement(elmntCancelAppointments)) {
@@ -3837,10 +4026,10 @@ waitForSeconds(4);
                         System.out.println("btnCancel exists and size=>" + btnCancel.size());
                         int page_no = btnCancel.size();
                         for (int i = 1; i <= btnCancel.size(); i++) {
-                            if (verifyElement(elmntMobileUpcomingAppointments)){
+                            if (verifyElement(elmntMobileUpcomingAppointments)) {
                                 waitForElement(elmntMobileUpcomingAppointments);
                                 click(elmntMobileUpcomingAppointments);
-                            }else {
+                            } else {
                                 System.out.println("Already user in Upcoming Appointments page");
                             }
                             if (verifyElement(elmntfuturetab)) {
@@ -3906,11 +4095,11 @@ waitForSeconds(4);
         return blResult;
     }
 
-    public boolean verifyPatientDoctorNamesforvisitappoinments(List<String> strData,List<String> Practice_Loc1_DoctorNames,List<String> Pratice_Loc2_DoctorNames){
+    public boolean verifyPatientDoctorNamesforvisitappoinments(List<String> strData, List<String> Practice_Loc1_DoctorNames, List<String> Pratice_Loc2_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>Practice_Loc1_DoctorNames>>"+Practice_Loc1_DoctorNames);
-            System.out.println(">>>Practice_Loc2_DoctorNames>>"+Pratice_Loc2_DoctorNames);
+        try {
+            System.out.println(">>>Practice_Loc1_DoctorNames>>" + Practice_Loc1_DoctorNames);
+            System.out.println(">>>Practice_Loc2_DoctorNames>>" + Pratice_Loc2_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntVisitAppointmentIcon);
             click(elmntVisitAppointmentIcon);
@@ -3918,18 +4107,18 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             click(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(8)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             click(elmntSelectLocation);
             waitForSeconds(3);
             declineCovidPreScreeningPopup();
             waitForSeconds(3);
-            for (String strdata:Practice_Loc1_DoctorNames){
-                System.out.println(">>>Practice_Loc1_DoctorNames>>"+strdata);
+            for (String strdata : Practice_Loc1_DoctorNames) {
+                System.out.println(">>>Practice_Loc1_DoctorNames>>" + strdata);
                 WebElement elmntProviderName = waitForElementClickable(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
-                System.out.println("elmntProviderName"+elmntProviderName);
+                System.out.println("elmntProviderName" + elmntProviderName);
                 jsScrollIntoView(elmntProviderName);
                 verifyElement(elmntProviderName);
                 System.out.println("Successfully Practice_Loc1 Verified the Location Provider Names");
@@ -3940,24 +4129,24 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
                 verifyElement(elmntSelectLocation2);
                 click(elmntSelectLocation2);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
                 waitForSeconds(3);
                 System.out.println("Successfully Verified the Rule A");
-                for (String strdata:Pratice_Loc2_DoctorNames){
-                    System.out.println(">>>Pratice_Loc2_DoctorNames>>"+strdata);
-                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                    System.out.println("elmntProviderName"+elmntProviderName);
+                for (String strdata : Pratice_Loc2_DoctorNames) {
+                    System.out.println(">>>Pratice_Loc2_DoctorNames>>" + strdata);
+                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                    System.out.println("elmntProviderName" + elmntProviderName);
                     jsScrollIntoView(elmntProviderName);
                     verifyElement(elmntProviderName);
                     System.out.println("Successfully Verified the Pratice_Loc2 Provider Names");
                 }
-            }else {
-                WebElement elmntSelectVM03Location = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(8)))));
+            } else {
+                WebElement elmntSelectVM03Location = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
                 click(elmntSelectVM03Location);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
@@ -3965,24 +4154,24 @@ waitForSeconds(4);
                 System.out.println("Successfully Verified the Rule C");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the verify Patient Doctor Names");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyDefaultLocationDoctorNamesforphoneAppointments(List<String> strData,List<String> VM03PraticeDoctorNames){
+    public boolean verifyDefaultLocationDoctorNamesforphoneAppointments(List<String> strData, List<String> VM03PraticeDoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>VM03PraticeDoctorNames>>"+VM03PraticeDoctorNames);
+        try {
+            System.out.println(">>>VM03PraticeDoctorNames>>" + VM03PraticeDoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             click(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             click(elmntSelectLocation);
@@ -3991,33 +4180,34 @@ waitForSeconds(4);
             waitForElement(elmntPhoneAppointmentIcon);
             click(elmntPhoneAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName:: "+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))));
-                System.out.println("elmntProviderName"+elmntProviderName);
-                if (strdata.equals(TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))){
-                    jsScrollIntoView(elmntProviderName);
-                    blresult=verifyElement(elmntProviderName);
-                    System.out.println("Successfully Verified the VM03Location Default Provider Name");
-                }
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName:: " + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))) {
+                jsScrollIntoView(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
+                System.out.println("Successfully Verified the VM03Location Default Provider Name");
+            }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the VM03Location Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
-    public boolean verifyDefaultLocationDoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
+
+    public boolean verifyDefaultLocationDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
+        try {
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(0)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(0)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -4026,35 +4216,35 @@ waitForSeconds(4);
             waitForElement(elmntVisitAppointmentIcon);
             jsClick(elmntVisitAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
             if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyRuleADoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
+    public boolean verifyRuleADoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
+        try {
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(1)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(1)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -4063,35 +4253,36 @@ waitForSeconds(4);
             waitForElement(elmntVisitAppointmentIcon);
             jsClick(elmntVisitAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
             if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))) {
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyRuleBDoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
+    public boolean verifyRuleBDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
+        try {
+
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(1)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(1)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -4100,109 +4291,58 @@ waitForSeconds(4);
             waitForElement(elmntVisitAppointmentIcon);
             jsClick(elmntVisitAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
-            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))) {
-                jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
-                System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
-            }
 
-        }catch (Exception e){
-            System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
-            e.printStackTrace();
-        }
-        return blresult;
-    }
 
-    public boolean verifyRuleCDoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
-        boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntLocationCenter);
-            waitForElement(elmntLocationCenter);
-            jsClick(elmntLocationCenter);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(1)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
-            waitForElement(elmntSelectLocation);
-            verifyElement(elmntSelectLocation);
-            jsClick(elmntSelectLocation);
-            waitForSeconds(3);
-            declineCovidPreScreeningPopup();
-            waitForElement(elmntVisitAppointmentIcon);
-            jsClick(elmntVisitAppointmentIcon);
-            waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
-            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))) {
-                jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
-                System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
-            }
+//           for (WebElement Getdoctor:GetLocation1Doctornames){
+//               System.out.println("Getdoctor :: "+Getdoctor.getText());
+//           }
+//           for (String testdataDoctorName:Auto_Pra_Loc1_DoctorNames){
+//
+//               System.out.println("testdataDoctorName :: "+testdataDoctorName);
+//           }
+//
+//            for (WebElement doctorElement : GetLocation1Doctornames) {
+//                Auto_Pra_Loc1_DoctorNames.add(doctorElement.getText().trim());
+//            }
+//            for (String expectedDoctor : Auto_Pra_Loc1_DoctorNames) {
+//                if (Auto_Pra_Loc1_DoctorNames.contains(expectedDoctor)) {
+//                    System.out.println("✅ Match Found: " + expectedDoctor);
+//                    blresult=true;
+//                } else {
+//                    System.out.println("❌ Missing in UI: " + expectedDoctor);
+//                    blresult=false;
+//                }
+//            }
 
-        }catch (Exception e){
-            System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
-            e.printStackTrace();
-        }
-        return blresult;
-    }
-
-    public boolean verifyRuleDdoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
-        boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntLocationCenter);
-            waitForElement(elmntLocationCenter);
-            jsClick(elmntLocationCenter);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(1)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
-            waitForElement(elmntSelectLocation);
-            verifyElement(elmntSelectLocation);
-            jsClick(elmntSelectLocation);
-            waitForSeconds(3);
-            declineCovidPreScreeningPopup();
-            waitForElement(elmntVisitAppointmentIcon);
-            jsClick(elmntVisitAppointmentIcon);
-            waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
             if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyRuleEDoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
+    public boolean verifyRuleCDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
+        try {
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(0)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(1)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             jsClick(elmntSelectLocation);
@@ -4211,34 +4351,108 @@ waitForSeconds(4);
             waitForElement(elmntVisitAppointmentIcon);
             jsClick(elmntVisitAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
-            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(0)))) {
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyNonRistrickDefaultLocationDoctorNames(List<String> strData,List<String> Auto_Pra_Loc1_DoctorNames){
+    public boolean verifyRuleDdoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>"+Auto_Pra_Loc1_DoctorNames);
+        try {
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntLocationCenter);
+            waitForElement(elmntLocationCenter);
+            jsClick(elmntLocationCenter);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(1)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
+            waitForElement(elmntSelectLocation);
+            verifyElement(elmntSelectLocation);
+            jsClick(elmntSelectLocation);
+            waitForSeconds(3);
+            declineCovidPreScreeningPopup();
+            waitForElement(elmntVisitAppointmentIcon);
+            jsClick(elmntVisitAppointmentIcon);
+            waitForSeconds(3);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
+                jsScrollIntoView(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
+                System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
+            }
+
+        } catch (Exception e) {
+            System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
+            e.printStackTrace();
+        }
+        return blresult;
+    }
+
+    public boolean verifyRuleEDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
+        boolean blresult = false;
+        try {
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntLocationCenter);
+            waitForElement(elmntLocationCenter);
+            jsClick(elmntLocationCenter);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(0)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
+            waitForElement(elmntSelectLocation);
+            verifyElement(elmntSelectLocation);
+            jsClick(elmntSelectLocation);
+            waitForSeconds(3);
+            declineCovidPreScreeningPopup();
+            waitForElement(elmntVisitAppointmentIcon);
+            jsClick(elmntVisitAppointmentIcon);
+            waitForSeconds(3);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
+                jsScrollIntoView(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
+                System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
+            }
+
+        } catch (Exception e) {
+            System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
+            e.printStackTrace();
+        }
+        return blresult;
+    }
+
+    public boolean verifyNonRistrickDefaultLocationDoctorNames(List<String> strData, List<String> Auto_Pra_Loc1_DoctorNames) {
+        boolean blresult = false;
+        try {
+            System.out.println(">>>Auto_Practice_Loc1_DoctorNames>>" + Auto_Pra_Loc1_DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             click(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(8)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(8)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             click(elmntSelectLocation);
@@ -4247,34 +4461,34 @@ waitForSeconds(4);
             waitForElement(elmntVisitAppointmentIcon);
             click(elmntVisitAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName::::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName::::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
             if (strdata.equals(TestDataUtil.getValue(Auto_Pra_Loc1_DoctorNames.get(2)))) {
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the Auto Practice Loc1 Location Default Provider Name");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the Auto Practice Loc1 Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyDefaultLocationDoctorNamesforvideoAppointments(List<String> strData,List<String> VM03PraticeDoctorNames){
+    public boolean verifyDefaultLocationDoctorNamesforvideoAppointments(List<String> strData, List<String> VM03PraticeDoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>VM03PraticeDoctorNames>>"+VM03PraticeDoctorNames);
+        try {
+            System.out.println(">>>VM03PraticeDoctorNames>>" + VM03PraticeDoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntLocationCenter);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(1)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(1)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             click(elmntSelectLocation);
@@ -4283,27 +4497,27 @@ waitForSeconds(4);
             waitForElement(elmntVideoAppointmentIcon);
             click(elmntVideoAppointmentIcon);
             waitForSeconds(3);
-            String strdata=getDefaultLocationDoctorName.getText().trim();
-            System.out.println("GetTextProviderName:::"+strdata);
-            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))));
-            System.out.println("elmntProviderName"+elmntProviderName);
-            if (strdata.equals(TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))){
+            String strdata = getDefaultLocationDoctorName.getText().trim();
+            System.out.println("GetTextProviderName:::" + strdata);
+            WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))));
+            System.out.println("elmntProviderName" + elmntProviderName);
+            if (strdata.equals(TestDataUtil.getValue(VM03PraticeDoctorNames.get(2)))) {
                 jsScrollIntoView(elmntProviderName);
                 verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the VM03Location Default Provider Name");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verified the VM03Location Default Provider Name");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyAnyLocationDoctorNames(List<String> strData,List<String> VM03PraticeDoctorNames){
+    public boolean verifyAnyLocationDoctorNames(List<String> strData, List<String> VM03PraticeDoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>VM03PraticeDoctorNames>>"+VM03PraticeDoctorNames);
+        try {
+            System.out.println(">>>VM03PraticeDoctorNames>>" + VM03PraticeDoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntVisitAppointmentIcon);
             jsClick(elmntVisitAppointmentIcon);
@@ -4311,37 +4525,37 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(0)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(0)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
             click(elmntSelectLocation);
             waitForSeconds(3);
             declineCovidPreScreeningPopup();
             waitForSeconds(3);
-            for (String strdata:VM03PraticeDoctorNames){
-                System.out.println(">>>VM03Praticedata>>"+strdata);
-                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                System.out.println("elmntProviderName"+elmntProviderName);
+            for (String strdata : VM03PraticeDoctorNames) {
+                System.out.println(">>>VM03Praticedata>>" + strdata);
+                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                System.out.println("elmntProviderName" + elmntProviderName);
                 jsScrollIntoView(elmntProviderName);
                 verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the VM03Location Provider Names");
             }
 
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the verify Patient Doctor Names");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyPhoneAppointmentAnyLocationDoctorNames(List<String> strData,List<String> VM03PraticeDoctorNames,List<String> VM03Pratice2DoctorNames){
+    public boolean verifyPhoneAppointmentAnyLocationDoctorNames(List<String> strData, List<String> VM03PraticeDoctorNames, List<String> VM03Pratice2DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>strData>>"+strData);
-            System.out.println(">>>VM03PraticeDoctorNames>>"+VM03PraticeDoctorNames);
-            System.out.println(">>>VM03Pratice2DoctorNames>>"+VM03Pratice2DoctorNames);
+        try {
+            System.out.println(">>>strData>>" + strData);
+            System.out.println(">>>VM03PraticeDoctorNames>>" + VM03PraticeDoctorNames);
+            System.out.println(">>>VM03Pratice2DoctorNames>>" + VM03Pratice2DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntPhoneAppointmentIcon);
             jsClick(elmntPhoneAppointmentIcon);
@@ -4349,8 +4563,8 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             jsScrollIntoView(elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
@@ -4358,12 +4572,12 @@ waitForSeconds(4);
             waitForSeconds(3);
             declineCovidPreScreeningPopup();
             waitForSeconds(3);
-            for (String strdata:VM03PraticeDoctorNames){
-                System.out.println(">>>VM03Praticedata>>"+strdata);
-                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                System.out.println("elmntProviderName"+elmntProviderName);
+            for (String strdata : VM03PraticeDoctorNames) {
+                System.out.println(">>>VM03Praticedata>>" + strdata);
+                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                System.out.println("elmntProviderName" + elmntProviderName);
                 jsScrollIntoView(elmntProviderName);
-                blresult=verifyElement(elmntProviderName);
+                blresult = verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the VM03Location Provider Names");
             }
             waitForElement(elmntPhoneAppointmentIcon);
@@ -4372,25 +4586,25 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(11)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(11)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(11)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(11)))));
                 verifyElement(elmntSelectLocation2);
                 jsClick(elmntSelectLocation2);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
                 waitForSeconds(3);
                 System.out.println("Successfully Verified the Rule A");
-                for (String strdata:VM03Pratice2DoctorNames){
-                    System.out.println(">>>VM03Pratice2data>>"+strdata);
-                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                    System.out.println("elmntProviderName"+elmntProviderName);
+                for (String strdata : VM03Pratice2DoctorNames) {
+                    System.out.println(">>>VM03Pratice2data>>" + strdata);
+                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                    System.out.println("elmntProviderName" + elmntProviderName);
                     jsScrollIntoView(elmntProviderName);
-                    blresult=verifyElement(elmntProviderName);
+                    blresult = verifyElement(elmntProviderName);
                     System.out.println("Successfully Verified the VM03Location2 Provider Names");
                 }
-            }else {
-                WebElement elmntSelectVM03Location = waitForElementClickable(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
-                System.out.println("elmntSelectVM03Location"+elmntSelectVM03Location);
+            } else {
+                WebElement elmntSelectVM03Location = waitForElementClickable(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
+                System.out.println("elmntSelectVM03Location" + elmntSelectVM03Location);
                 jsScrollIntoView(elmntSelectVM03Location);
                 jsClick(elmntSelectVM03Location);
                 waitForSeconds(3);
@@ -4399,18 +4613,18 @@ waitForSeconds(4);
                 System.out.println("Successfully Verified the Rule C");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the verify Patient Doctor Names");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyVideoAppointmentAnyLocationDoctorNames(List<String> strData,List<String> VM03PraticeDoctorNames,List<String> VM03Pratice2DoctorNames){
+    public boolean verifyVideoAppointmentAnyLocationDoctorNames(List<String> strData, List<String> VM03PraticeDoctorNames, List<String> VM03Pratice2DoctorNames) {
         boolean blresult = false;
-        try{
-            System.out.println(">>>VM03PraticeDoctorNames>>"+VM03PraticeDoctorNames);
-            System.out.println(">>>VM03Pratice2DoctorNames>>"+VM03Pratice2DoctorNames);
+        try {
+            System.out.println(">>>VM03PraticeDoctorNames>>" + VM03PraticeDoctorNames);
+            System.out.println(">>>VM03Pratice2DoctorNames>>" + VM03Pratice2DoctorNames);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntPhoneAppointmentIcon);
             jsClick(elmntPhoneAppointmentIcon);
@@ -4418,8 +4632,8 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
-            System.out.println("elmntSelectLocation"+elmntSelectLocation);
+            WebElement elmntSelectLocation = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
+            System.out.println("elmntSelectLocation" + elmntSelectLocation);
             jsScrollIntoView(elmntSelectLocation);
             waitForElement(elmntSelectLocation);
             verifyElement(elmntSelectLocation);
@@ -4427,10 +4641,10 @@ waitForSeconds(4);
             waitForSeconds(3);
             declineCovidPreScreeningPopup();
             waitForSeconds(3);
-            for (String strdata:VM03PraticeDoctorNames){
-                System.out.println(">>>VM03Praticedata>>"+strdata);
-                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                System.out.println("elmntProviderName"+elmntProviderName);
+            for (String strdata : VM03PraticeDoctorNames) {
+                System.out.println(">>>VM03Praticedata>>" + strdata);
+                WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                System.out.println("elmntProviderName" + elmntProviderName);
                 jsScrollIntoView(elmntProviderName);
                 verifyElement(elmntProviderName);
                 System.out.println("Successfully Verified the VM03Location Provider Names");
@@ -4441,25 +4655,25 @@ waitForSeconds(4);
             waitForElement(elmntLocationCenter);
             jsClick(elmntLocationCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))))) {
-                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(10)))));
+            if (verifyElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))))) {
+                WebElement elmntSelectLocation2 = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(10)))));
                 verifyElement(elmntSelectLocation2);
                 jsClick(elmntSelectLocation2);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
                 waitForSeconds(3);
                 System.out.println("Successfully Verified the Rule A");
-                for (String strdata:VM03Pratice2DoctorNames){
-                    System.out.println(">>>VM03Pratice2data>>"+strdata);
-                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strdata))));
-                    System.out.println("elmntProviderName"+elmntProviderName);
+                for (String strdata : VM03Pratice2DoctorNames) {
+                    System.out.println(">>>VM03Pratice2data>>" + strdata);
+                    WebElement elmntProviderName = waitForElement(By.xpath(elmntProviderNames.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strdata))));
+                    System.out.println("elmntProviderName" + elmntProviderName);
                     jsScrollIntoView(elmntProviderName);
                     verifyElement(elmntProviderName);
                     System.out.println("Successfully Verified the VM03Location2 Provider Names");
                 }
-            }else {
-                WebElement elmntSelectVM03Location = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strData.get(9)))));
-                System.out.println("elmntSelectVM03Location"+elmntSelectVM03Location);
+            } else {
+                WebElement elmntSelectVM03Location = waitForElement(By.xpath(elmntLocation.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strData.get(9)))));
+                System.out.println("elmntSelectVM03Location" + elmntSelectVM03Location);
                 jsClick(elmntSelectVM03Location);
                 waitForSeconds(3);
                 declineCovidPreScreeningPopup();
@@ -4467,28 +4681,28 @@ waitForSeconds(4);
                 System.out.println("Successfully Verified the Rule C");
             }
             blresult = true;
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot verify the verify Patient Doctor Names");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyRestrictProviderIsNotDisplayed(List<String> strData){
+    public boolean verifyRestrictProviderIsNotDisplayed(List<String> strData) {
         boolean blresult = false;
-        try{
+        try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            int RestrictProviderCount=elmntsAppointmentDatesIn.size();
-            System.out.println(">>>>RestrictProviderCount>>>::"+RestrictProviderCount);
-            if(RestrictProviderCount==1) {
+            int RestrictProviderCount = elmntsAppointmentDatesIn.size();
+            System.out.println(">>>>RestrictProviderCount>>>::" + RestrictProviderCount);
+            if (RestrictProviderCount == 1) {
                 for (WebElement ele : elmntsAppointmentDatesIn) {
                     String GetTextData = ele.getText();
                     for (String RestrictProviderTestData : strData) {
                         if (RestrictProviderTestData.equals(GetTextData)) {
-                        System.out.println("<<<DefaultProviderDoctorNAME>>>>>::" + RestrictProviderTestData);
-                        System.out.println("<<<DefaultProviderDoctorNAME>>GetTextData>>>::" + GetTextData);
+                            System.out.println("<<<DefaultProviderDoctorNAME>>>>>::" + RestrictProviderTestData);
+                            System.out.println("<<<DefaultProviderDoctorNAME>>GetTextData>>>::" + GetTextData);
                             System.out.println("Show Default Provider Name Only");
-                            blresult=true;
+                            blresult = true;
                         }
 
                     }
@@ -4496,22 +4710,22 @@ waitForSeconds(4);
                 System.out.println("Successfully Verified Check Restricted provider are not displayed for Online appointments(Visit / Phone / Video)");
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verify Check Restricted provider are not displayed for Online appointments(Visit / Phone / Video)");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean verifyNotRestrictProviderIsDisplayed(List<String> strData){
+    public boolean verifyNotRestrictProviderIsDisplayed(List<String> strData) {
         boolean blresult = false;
-        try{
+        try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            int RestrictProviderCount=elmntsAppointmentDatesIn.size();
-            int NotRestrictProviderTestData=strData.size();
-            System.out.println(">>>>GetTextDataRestrictProviderCount>>>::"+RestrictProviderCount);
-            System.out.println(">>>>Testdata>>RestrictProviderCountTestdataCount>>>::"+NotRestrictProviderTestData);
-            if(RestrictProviderCount==NotRestrictProviderTestData) {
+            int RestrictProviderCount = elmntsAppointmentDatesIn.size();
+            int NotRestrictProviderTestData = strData.size();
+            System.out.println(">>>>GetTextDataRestrictProviderCount>>>::" + RestrictProviderCount);
+            System.out.println(">>>>Testdata>>RestrictProviderCountTestdataCount>>>::" + NotRestrictProviderTestData);
+            if (RestrictProviderCount == NotRestrictProviderTestData) {
                 for (WebElement ele : elmntsAppointmentDatesIn) {
                     String GetTextData = ele.getText();
 //                    System.out.println(">>>>>>>>>>>>>>>>>>GetTextEntryData>>>>>>>>>>::"+GetTextData);
@@ -4529,9 +4743,9 @@ waitForSeconds(4);
                 blresult = true;
                 System.out.println("Successfully Verified All UnCheck Restricted provider are displayed for Online appointments(Visit / Phone / Video)");
             }
-            blresult=true;
+            blresult = true;
 
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Cannot Verify Check Restricted provider are not displayed for Online appointments(Visit / Phone / Video)");
             e.printStackTrace();
         }
@@ -4543,27 +4757,29 @@ waitForSeconds(4);
         try {
 
 //            List<String>strdata=TestDataUtil.getListOfValue(strFamilyMember);
-            System.out.println(">>>>>>>strdata"+TestDataUtil.getValue(strFamilyMember.get(0)));
+            System.out.println(">>>>>>>strdata" + TestDataUtil.getValue(strFamilyMember.get(0)));
 //            System.out.println(">>>>>>>strdata1"+TestDataUtil.getValue(strFamilyMember.get(1)));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(4);
             waitForElementClickable(elmntFamilyMemberCenter);
             waitForSeconds(2);
             jsClick(elmntFamilyMemberCenter);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             WebElement elmntSelectFamilyMember = waitForElementFewSeconds(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember.get(0))));
-            if (verifyElement(elmntSelectFamilyMember)){
+            if (verifyElement(elmntSelectFamilyMember)) {
                 waitForElement(elmntSelectFamilyMember);
                 jsClick(elmntSelectFamilyMember);
                 System.out.println("Succcessfully Verified Myself");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsClick(elmntFamilyMemberCenter);
-            WebElement elmntSelectFamilyMember2 = waitForElementFewSeconds(By.xpath(elmntFamilyMember1.replace("<<REPLACEMENT>>", strFamilyMember.get(1))));
-            if (verifyElement(elmntSelectFamilyMember2)){
+            WebElement elmntSelectFamilyMember2 = waitForElement(By.xpath(elmntFamilyMember1.replace("<<REPLACEMENT>>", strFamilyMember.get(1))));
+            if (verifyElement(elmntSelectFamilyMember2)) {
                 waitForElement(elmntSelectFamilyMember2);
                 jsClick(elmntSelectFamilyMember2);
                 System.out.println("Succcessfully Verified Family/Friends ");
+            } else {
+                System.out.println("Not Displayed Family/Friends ");
             }
 
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -4576,10 +4792,47 @@ waitForSeconds(4);
         return blResult;
     }
 
+    public boolean VerifyAppointmentIsForDropdownDetailsNotDisplayed(List<String> strFamilyMember) {
+        boolean blResult = false;
+        try {
+
+//            List<String>strdata=TestDataUtil.getListOfValue(strFamilyMember);
+            System.out.println(">>>>>>>strdata" + TestDataUtil.getValue(strFamilyMember.get(0)));
+//            System.out.println(">>>>>>>strdata1"+TestDataUtil.getValue(strFamilyMember.get(1)));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(4);
+            waitForElementClickable(elmntFamilyMemberCenter);
+            waitForSeconds(2);
+            jsClick(elmntFamilyMemberCenter);
+//            takeScreenshot(driver);
+            WebElement elmntSelectFamilyMember = waitForElementFewSeconds(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember.get(0))));
+            if (verifyElement(elmntSelectFamilyMember)) {
+                waitForElement(elmntSelectFamilyMember);
+                jsClick(elmntSelectFamilyMember);
+                System.out.println("Succcessfully Verified Myself");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsClick(elmntFamilyMemberCenter);
+            if (!verifyElement(By.xpath(elmntFamilyMember1.replace("<<REPLACEMENT>>", strFamilyMember.get(1))))) {
+                System.out.println("Not Displayed Family/Friends ");
+                blResult = true;
+            } else {
+                blResult = false;
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementClickable(elmntAppointmentPanel);
+            verifyElement(elmntAppointmentPanel);
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Failed to Verify Appointment Is For Dropdown Details >>> :: ");
+        }
+        return blResult;
+    }
+
     public boolean EnterFamilyMemberName(String strFamilyMember) {
         boolean blResult = false;
         try {
-            System.out.println(">>>>>strFamilyMember"+strFamilyMember);
+            System.out.println(">>>>>strFamilyMember" + strFamilyMember);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             waitForElementClickable(SelectFamilyMemberDropDown);
@@ -4603,7 +4856,7 @@ waitForSeconds(4);
             waitForSeconds(2);
             click(elmntRelationShipDropDown);
             WebElement elmntSelectFamilyMember = waitForElementFewSeconds(By.xpath(strReasonForAppointment.replace("<<REPLACEMENT>>", strFamilyMember)));
-            System.out.println(">>>elmntSelectFamilyMember ::"+elmntSelectFamilyMember);
+            System.out.println(">>>elmntSelectFamilyMember ::" + elmntSelectFamilyMember);
             click(elmntSelectFamilyMember);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntAppointmentPanel);
@@ -4618,23 +4871,23 @@ waitForSeconds(4);
     public boolean VerifyAppointmentIsForDropdownDetailsisnotDisplayed(List<String> strFamilyMember) {
         boolean blResult = false;
         try {
-            System.out.println(">>>>>>>strdata"+TestDataUtil.getValue(strFamilyMember.get(0)));
-            System.out.println(">>>>>>>strdata1"+TestDataUtil.getValue(strFamilyMember.get(1)));
+            System.out.println(">>>>>>>strdata" + TestDataUtil.getValue(strFamilyMember.get(0)));
+            System.out.println(">>>>>>>strdata1" + TestDataUtil.getValue(strFamilyMember.get(1)));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(4);
             waitForElementClickable(elmntFamilyMemberCenter);
             waitForSeconds(2);
             jsClick(elmntFamilyMemberCenter);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             WebElement elmntSelectFamilyMember = waitForElementFewSeconds(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember.get(0))));
-            if (verifyElement(elmntSelectFamilyMember)){
+            if (verifyElement(elmntSelectFamilyMember)) {
                 waitForElement(elmntSelectFamilyMember);
                 jsClick(elmntSelectFamilyMember);
                 System.out.println("Succcessfully Verified Myself");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsClick(elmntFamilyMemberCenter);
-            if (!verifyElement(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember.get(1))))){
+            if (!verifyElement(By.xpath(elmntFamilyMember.replace("<<REPLACEMENT>>", strFamilyMember.get(1))))) {
                 System.out.println("Succcessfully Verified Family/Friends option is not showing");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -4652,10 +4905,10 @@ waitForSeconds(4);
         try {
             waitForElement(elmntBlockAppointmentsForProvider);
             jsClick(elmntBlockAppointmentsForProvider);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElement(elmntBlockAppointmentsForProviderHeader);
             verifyElement(elmntBlockAppointmentsForProviderHeader);
-            blresult =true;
+            blresult = true;
         } catch (Exception e) {
             System.out.println("Failed to click Block Appointments For Provider >>> :: ");
         }
@@ -4730,7 +4983,7 @@ waitForSeconds(4);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(ProviderBlockAppointmentSettingSavedPopup);
             blResult = verifyElement(ProviderBlockAppointmentSettingSavedPopup);
-             strTime = getCurrentDate("h:mm aaa");
+            strTime = getCurrentDate("h:mm aaa");
         } catch (Exception e) {
             System.out.println("Failed to select Save Button >>> :: ");
             e.printStackTrace();
@@ -4741,18 +4994,18 @@ waitForSeconds(4);
     public boolean VerifyBlockAppointmentProviderNamesPatientSide(String strProvider) {
         boolean blResult = false;
         try {
-         String DoctorName=TestDataUtil.getValue(strProvider);
+            String DoctorName = TestDataUtil.getValue(strProvider);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             for (WebElement ele : elmntsAppointmentDatesIn) {
-                    String GetTextData = ele.getText();
-                    if (GetTextData.equals(DoctorName)) {
-                        System.out.println(">>>>>>>>DoctorName"+DoctorName);
-                        System.out.println(">>>>>>>>GetTextData"+GetTextData);
-                        System.out.println("Block Appointment Doctor Displayed In Patient Side");
-                    }
+                String GetTextData = ele.getText();
+                if (GetTextData.equals(DoctorName)) {
+                    System.out.println(">>>>>>>>DoctorName" + DoctorName);
+                    System.out.println(">>>>>>>>GetTextData" + GetTextData);
+                    System.out.println("Block Appointment Doctor Displayed In Patient Side");
+                }
                 if (!GetTextData.equals(DoctorName)) {
-                    System.out.println(">>>>>>>>DoctorName"+DoctorName);
-                    System.out.println(">>>>>>>>GetTextData"+GetTextData);
+                    System.out.println(">>>>>>>>DoctorName" + DoctorName);
+                    System.out.println(">>>>>>>>GetTextData" + GetTextData);
                     System.out.println("Block Appointment Doctor Not Displayed In Patient Side");
                 }
             }
@@ -4793,7 +5046,7 @@ waitForSeconds(4);
                     .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
             System.out.println("TEST" + lstDetails.get(1));
             verifyElement(elmntReservationDetails);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            click(elmntReservationDetails);
             waitForSeconds(3);
             blResult = true;
@@ -4823,7 +5076,7 @@ waitForSeconds(4);
                         .replace("<<REPLACEMENT3>>", lstDetails.get(1))));
                 System.out.println("TEST" + lstDetails.get(1));
                 verifyElement(elmntReservationDetails);
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
 //                click(elmntReservationDetails);
                 waitForSeconds(3);
                 blResult = true;
@@ -4835,54 +5088,55 @@ waitForSeconds(4);
         }
         return blResult;
     }
+
     public boolean selectMyAppointmentsFutureDateOnCalender(String strFutureDate) {
         boolean blResult = false;
         try {
 
-                    waitForSeconds(3);
-                    waitForElement(elmntCalendar);
-                    waitForElementClickable(elmntCalendar);
-                    waitAndClick(elmntCalendar);
+            waitForSeconds(3);
+            waitForElement(elmntCalendar);
+            waitForElementClickable(elmntCalendar);
+            waitAndClick(elmntCalendar);
 
-                    waitForSeconds(3);
-                    waitForElement(elmntMonthAndYear);
-                    waitForElementClickable(elmntMonthAndYear);
-                    waitAndClick(elmntMonthAndYear);
-
-
-                    String date = getDayAfterTommorrowDate("d");
-                    String month = getDayAfterTommorrowDate("MMM").toUpperCase();
-                    String year = getDayAfterTommorrowDate("YYYY");
-
-                    System.out.println("getDayAfterTomorrowDate >>> :: " + date);
-                    System.out.println("getDayAfterTomorrowDate >>> :: " + month);
-                    System.out.println("getDayAfterTomorrowDate >>> :: " + year);
+            waitForSeconds(3);
+            waitForElement(elmntMonthAndYear);
+            waitForElementClickable(elmntMonthAndYear);
+            waitAndClick(elmntMonthAndYear);
 
 
-                    System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", year));
-                    WebElement selectYear = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", year)));
+            String date = getDayAfterTommorrowDate("d");
+            String month = getDayAfterTommorrowDate("MMM").toUpperCase();
+            String year = getDayAfterTommorrowDate("YYYY");
 
-                    waitForSeconds(3);
-                    waitForElement(selectYear);
-                    waitForElementClickable(selectYear);
-                    waitAndClick(selectYear);
+            System.out.println("getDayAfterTomorrowDate >>> :: " + date);
+            System.out.println("getDayAfterTomorrowDate >>> :: " + month);
+            System.out.println("getDayAfterTomorrowDate >>> :: " + year);
 
-                    System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", month));
-                    WebElement selectMonth = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", month)));
 
-                    waitForSeconds(3);
-                    waitForElement(selectMonth);
-                    waitForElementClickable(selectMonth);
-                    waitAndClick(selectMonth);
+            System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", year));
+            WebElement selectYear = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", year)));
 
-                    System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", date));
-                    WebElement selectDate = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", date)));
+            waitForSeconds(3);
+            waitForElement(selectYear);
+            waitForElementClickable(selectYear);
+            waitAndClick(selectYear);
 
-                    waitForSeconds(3);
-                    waitForElement(selectDate);
-                    waitForElementClickable(selectDate);
-                    waitAndClick(selectDate);
-                    blResult = verifyElement(elmntMyAppointmentFromDateCalendar);
+            System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", month));
+            WebElement selectMonth = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", month)));
+
+            waitForSeconds(3);
+            waitForElement(selectMonth);
+            waitForElementClickable(selectMonth);
+            waitAndClick(selectMonth);
+
+            System.out.println("X-Path for Year >>> :: " + futureDate.replace("<<REPLACEMENT>>", date));
+            WebElement selectDate = waitForElement(By.xpath(futureDate.replace("<<REPLACEMENT>>", date)));
+
+            waitForSeconds(3);
+            waitForElement(selectDate);
+            waitForElementClickable(selectDate);
+            waitAndClick(selectDate);
+            blResult = verifyElement(elmntMyAppointmentFromDateCalendar);
         } catch (Exception e) {
             System.out.println("Failed to select My Appointments Future Date On Calender >>> :: ");
             e.printStackTrace();
@@ -4934,11 +5188,12 @@ waitForSeconds(4);
         }
         return blResult;
     }
+
     public boolean VerifyMyAppointmentTableData(List<String> lstDetails) {
         boolean blResult = false;
         try {
-System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDetails);
-            String AfterFourDaysDate = getDate("AFTER_THREE_DAYS","dd MMM yyyy");
+            System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails" + lstDetails);
+            String AfterFourDaysDate = getDate("AFTER_THREE_DAYS", "dd MMM yyyy");
             WebElement elmntMyAppointmentTableData = waitForElementFewSeconds(By.xpath(strMyAppointmentContentLocator
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(AfterFourDaysDate))
                     .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(strSlotDate))
@@ -4949,7 +5204,7 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
                     .replace("<<REPLACEMENT7>>", TestDataUtil.getValue(lstDetails.get(7)))));
             waitForElement(elmntMyAppointmentTableData);
             verifyElement(elmntMyAppointmentTableData);
-            blResult =true;
+            blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to Verify MyAppointment Table Data >>> :: ");
             e.printStackTrace();
@@ -4966,7 +5221,7 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
             click(elmntSelectProviderdropdown);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntSelectLocation = waitForElement(By.xpath(ProviderLocation.replace("<<REPLACEMENT>>", strLocation)));
-            System.out.println(">>>>>>>>>>>>>>"+elmntSelectLocation);
+            System.out.println(">>>>>>>>>>>>>>" + elmntSelectLocation);
             mouseClick(elmntSelectLocation);
             waitForSeconds(10);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -4983,9 +5238,9 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
         try {
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-         waitForElement(elmntSearchButton);
-         jsClick(elmntSearchButton);
-         waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntSearchButton);
+            jsClick(elmntSearchButton);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to select Search Button >>> :: ");
@@ -4997,11 +5252,11 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
     public boolean selectSearchTextBox(String strdata) {
         boolean blResult = false;
         try {
-            System.out.println(">>>>>>>>>>>>>>>>>>strdata"+strdata);
+            System.out.println(">>>>>>>>>>>>>>>>>>strdata" + strdata);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntSearchTextBox,strdata);
+            enterValue(elmntSearchTextBox, strdata);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult =verifyElement(elmntSearchTextBox);
+            blResult = verifyElement(elmntSearchTextBox);
         } catch (Exception e) {
             System.out.println("Failed to select Search TextBox >>> :: ");
             e.printStackTrace();
@@ -5029,7 +5284,7 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntVerfied);
-            blResult =   verifyElement(elmntVerfied);
+            blResult = verifyElement(elmntVerfied);
         } catch (Exception e) {
             System.out.println("Failed to Verify Elements>>> :: ");
             e.printStackTrace();
@@ -5044,8 +5299,8 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
             waitForElementClickable(clickAlternativeProviders);
             jsClick(clickAlternativeProviders);
             waitForSeconds(2);
-            String img=verifyimg.getAttribute("src");
-            System.out.println("img"+img);
+            String img = verifyimg.getAttribute("src");
+            System.out.println("img" + img);
             click(verifyimg);
             blResult = true;
         } catch (Exception e) {
@@ -5059,13 +5314,13 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if(!verifyElement(clickAlternativeProviders)){
-                blResult=true;
+            if (!verifyElement(clickAlternativeProviders)) {
+                blResult = true;
             }
-            if (verifyElement(clickAlternativeProviders)){
+            if (verifyElement(clickAlternativeProviders)) {
                 waitForElementClickable(clickAlternativeProviders);
                 jsClick(clickAlternativeProviders);
-                blResult=false;
+                blResult = false;
             }
 
         } catch (Exception e) {
@@ -5073,6 +5328,44 @@ System.out.println(">>>>>>>>>>>>>VerifyMyAppointmentTableDatalstDetails"+lstDeta
         }
         return blResult;
 
+    }
+
+    public boolean ProviderEnabledAdditionalAssistanceTextbox() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAdditionalAssistanceTextbox);
+            verifyElement(elmntAdditionalAssistanceTextbox);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAdditionalAssistanceTextboxYesButton);
+            jsClick(elmntAdditionalAssistanceTextboxYesButton);
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return blResult;
+    }
+
+    public boolean ProviderEnabledAccidentInjuryOption() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAccidentInjuryOption);
+            verifyElement(elmntAccidentInjuryOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntEnableAccidentInjuryYesButton);
+            jsClick(elmntEnableAccidentInjuryYesButton);
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return blResult;
     }
 
 }

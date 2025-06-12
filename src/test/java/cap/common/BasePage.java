@@ -56,8 +56,8 @@ public class BasePage {
         public BasePage(WebDriver driver) {
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
         this.driver = driver;
-        wait = new WebDriverWait(this.driver, Duration.ofSeconds(30));
-        invisibleWait = new WebDriverWait(this.driver, Duration.ofSeconds(30));
+        wait = new WebDriverWait(this.driver, Duration.ofSeconds(10));
+        invisibleWait = new WebDriverWait(this.driver, Duration.ofSeconds(10));
     }
     StopWatch pageLoad = new StopWatch();
 /**The visit Method used to get URL in testdata.  */

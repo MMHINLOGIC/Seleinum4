@@ -11,6 +11,8 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
 import org.testng.Assert;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -121,10 +123,6 @@ public class HomePage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "(//img[@alt='ManageMyHealth'])[1]")
     protected WebElement elmntMMHLogo;
-
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]")
-    protected WebElement elmntLoginSuccessfulPopup;
-
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Your session is about to expire!')]")
     protected WebElement elmntLogoutPopup;
@@ -309,7 +307,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//div[contains(text(),'Sign out')])[1]")
     protected WebElement btnExitApp;
 
-    @FindBy(how = How.XPATH, using = "//mat-icon[contains(text(),'exit_to_app')]")
+    @FindBy(how = How.XPATH, using = "(//div[contains(text(),'Sign out')]//following::span[@class='mat-mdc-button-touch-target'])[1]")
     protected WebElement btnExitAppMobile;
 
     //mat-icon[contains(text(),'exit_to_app')]
@@ -317,7 +315,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//input[@id='UserName']")
     protected WebElement txtEmail;
 
-    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Provider Login')])[1]")
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Join meeting')])[1]")
     protected WebElement txtProviderPortal;
 
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'sign up')])[1]")
@@ -363,8 +361,8 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//*[contains(text(),'Home')and contains(text(),'My Home page') or contains(text(),'Start managing your health, today')]")
     protected WebElement verifyPatientHomePage;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'SIGN OUT')]")
-    protected WebElement elmntLogOut;
+    @FindBy(how = How.XPATH, using = "//span[text()='Sign in']")
+    protected WebElement elmntSignIn;
 
     @FindBy(how = How.XPATH, using = "//h3[text()=' Future Appointments']")
     protected WebElement elmntFutureAppointments;
@@ -387,7 +385,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//kendo-grid-group-panel[contains(@class,'grouping-header')]")
     protected WebElement elmntGroupingHeader;
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder='Email Address' or @placeholder='Email address']")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Email Address' or @placeholder='Email address' or @name='UserName']")
     protected WebElement txtBoxEmail;
 
     @FindAll({
@@ -410,7 +408,7 @@ public class HomePage extends BasePage {
 //    protected WebElement txtBoxPassword;
 
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder='Password']")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Password' or @name='EncrySecuredPassword']")
     protected WebElement txtBoxPassword;
 
 
@@ -419,43 +417,18 @@ public class HomePage extends BasePage {
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
-//    public void clickSignInButton() {
-//        waitForSeconds(3);
-//        if (verifyElement(SignInBtn)) {
-//            waitForElement(SignInBtn);
-//            jsClick(SignInBtn);
-//            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            waitForElement(elmntLoginSuccessfulPopup);
-//        } else if (!verifyElement(SignInBtn)) {
-//            System.out.println("user already in the home page");
-//        }
-//    }
+    protected String elmntLoginSuccessful = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]";
 
-    public boolean clickSignInButton() {
-        boolean isverified = false;
-        try {
+    public void clickSignInButton() {
+        waitForSeconds(3);
+        if (verifyElement(SignInBtn)) {
+            waitForElement(SignInBtn);
+            jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForSeconds(3);
-            if (verifyElement(SignInBtn)) {
-                waitForElement(SignInBtn);
-                jsClick(SignInBtn);
-                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElement(elmntLoginSuccessfulPopup);
-                isverified=verifyElement(elmntLoginSuccessfulPopup);
-            } else if (!verifyElement(SignInBtn)) {
-                System.out.println("user already in the home page");
-                isverified=true;
-            }
-
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        } else if (!verifyElement(SignInBtn)) {
+            System.out.println("user already in the home page");
         }
-
-        return isverified;
     }
-
-
 
 
     public void BTBvisit() {
@@ -955,9 +928,9 @@ public class HomePage extends BasePage {
     public boolean VisitGmail(String data) {
         boolean isverified = false;
         try {
-            ((JavascriptExecutor) driver).executeScript("window.open()");
-            ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
-            driver.switchTo().window(tabs.get(1));
+//            ((JavascriptExecutor) driver).executeScript("window.open()");
+//            ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
+//            driver.switchTo().window(tabs.get(1));
             focusWindow(3);
             visit(TestDataUtil.getValue(data));
             isverified = true;
@@ -1104,18 +1077,18 @@ public class HomePage extends BasePage {
     public void visit() {
         int WindowsCount = driver.getWindowHandles().size();
         System.out.println("===============>WindowsCount::" + WindowsCount);
-        if (WindowsCount == 2) {
-            focusWindow(1);
-            if (verifyElement(txtPatientWelcomePage)) {
-                driver.manage().deleteAllCookies();
-                System.out.println("User here in Provider home page");
-            } else {
-//                System.out.println("Else Part ::::::Window Count 2");
-                driver.manage().deleteAllCookies();
-                visit(TestDataUtil.getValue("&URL&"));
-
-            }
-        }
+//        if (WindowsCount == 2) {
+//            focusWindow(1);
+//            if (verifyElement(txtPatientWelcomePage)) {
+//                driver.manage().deleteAllCookies();
+//                System.out.println("User here in Provider home page");
+//            } else {
+////                System.out.println("Else Part ::::::Window Count 2");
+//                driver.manage().deleteAllCookies();
+//                visit(TestDataUtil.getValue("&URL&"));
+//
+//            }
+//        }
         if (WindowsCount == 1) {
             waitForSeconds(5);
             focusWindow(1);
@@ -1126,7 +1099,7 @@ public class HomePage extends BasePage {
             if (isElementDisplayed(txtPatientWelcomePage)) {
                 driver.manage().deleteAllCookies();
                 System.out.println("User here in Provider home page");
-                takeScreenshot(driver);
+////                takeScreenshot(driver);
             } else {
                 waitForSeconds(3);
                 visit(TestDataUtil.getValue("&URL&"));
@@ -1164,7 +1137,7 @@ public class HomePage extends BasePage {
     public boolean waitForMMHLoginPage() {
         System.out.println("\n >>> Get First Line :: ");
         waitForElement(elmntLogo);
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         waitForElement(btnLogin);
         System.out.println("----> BLN elmntMainHeader : " + verifyElement(btnLogin));
         return verifyElement(btnLogin);
@@ -1429,18 +1402,18 @@ public class HomePage extends BasePage {
 //                    }
 
 //                }
-            if (WindowsCount == 1) {
+
                 driver.manage().deleteAllCookies();
-                waitForSeconds(10);
+                waitForSeconds(2);
                 waitForElement(elmntLoginBtn);
                 click(elmntLoginBtn);
                 driver.manage().deleteAllCookies();
                 blResult = true;
-            }
-            if (WindowsCount == 2) {
-                focusWindow(1);
-                System.out.println("user in Provider Home Page");
-            }
+
+//            if (WindowsCount == 2) {
+//                focusWindow(1);
+//                System.out.println("user in Provider Home Page");
+//            }
             System.out.println("Try Block 1 executed");
         } catch (Exception e) {
             try {
@@ -1557,28 +1530,66 @@ public class HomePage extends BasePage {
         return isVerified;
     }
 
-    public boolean verifyHomePageOfMMHPortal() {
-        waitForSeconds(5);
+//    public boolean verifyHomePageOfMMHPortal() {
+//        waitForSeconds(5);
+////        waitForElement(elmntVerifyHomePage);
+//        if (verifyElement(txtAppVersion)) {
+//            strAppVersion = txtAppVersion.getText();
+//            System.out.printf("TxtAPPVersion" + strAppVersion);
+//        }
+//        Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
+//        strBrowserName = cap.getBrowserName();
+//        strBrowserVersion = cap.getVersion();
+//        try {
+//            strSystemName = InetAddress.getLocalHost().getHostName();
+//        } catch (UnknownHostException e) {
+//            e.printStackTrace();
+//        }
+//        takeScreenshot(driver);
 //        waitForElement(elmntVerifyHomePage);
+//        return verifyElement(elmntVerifyHomePage);
+//    }
+
+
+    public boolean verifyHomePageOfMMHPortal() {
+
+        waitForSeconds(2);
         if (verifyElement(txtAppVersion)) {
             strAppVersion = txtAppVersion.getText();
-            System.out.printf("TxtAPPVersion" + strAppVersion);
+            System.out.println("TxtAPPVersion ::" + strAppVersion);
+
+
+
+            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+                writer.write("APP_VERSION=" + strAppVersion + "\n");
+                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+                writer.write("APP_VERSION=" + strAppVersion + "\n");
+                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
+
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
         strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
-
-//        strBrowserName = cap.getBrowserName();
-//        strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
+
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
+        waitForElement(elmntVerifyHomePage);
         return verifyElement(elmntVerifyHomePage);
     }
-
     public boolean clickPatientDashBoard() {
         boolean isVerified = false;
         jsScrollIntoView(elmntDashboard);
@@ -1589,7 +1600,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1602,7 +1613,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1624,17 +1635,13 @@ public class HomePage extends BasePage {
         }
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-         strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
-
-
-
-
+        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(elmntVerifyBTBHomePage);
     }
 
@@ -1653,7 +1660,7 @@ public class HomePage extends BasePage {
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(elmntVerifyProviderBTBHomePage);
     }
 
@@ -1666,13 +1673,13 @@ public class HomePage extends BasePage {
         }
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
+        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line  strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(txtProviderPortalWelcomePage);
     }
 
@@ -1807,7 +1814,7 @@ public class HomePage extends BasePage {
 
     public boolean verifyFutureAppoinmentsPage() {
         waitForElement(elmntFutureAppointments);
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(elmntFutureAppointments);
     }
 
@@ -1820,14 +1827,14 @@ public class HomePage extends BasePage {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForElement(elmntGroupingHeader);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             isVerified = verifyElement(elmntTableView);
 
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
             System.out.println("INTO MOBILE VIEW");
             waitForElement(elmntMobileView);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             isVerified = verifyElement(elmntMobileView);
         }
         return isVerified;
@@ -1840,7 +1847,7 @@ public class HomePage extends BasePage {
 
     public boolean verifyAppointmentsInGridView() {
         waitForElement(elmntGridView);
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(elmntGridView);
     }
 
@@ -1884,7 +1891,6 @@ public class HomePage extends BasePage {
     }
 
     public boolean clickDashBoardForMobile() {
-        System.out.println("Enetr");
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(5);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1912,7 +1918,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1925,7 +1931,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1948,7 +1954,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1961,7 +1967,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1977,7 +1983,7 @@ public class HomePage extends BasePage {
     public boolean clickLogoutButton() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForSeconds(3);
@@ -2008,7 +2014,7 @@ public class HomePage extends BasePage {
     public boolean clickProviderLogoutButton() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForSeconds(3);
@@ -2088,13 +2094,13 @@ public class HomePage extends BasePage {
                     }
                 }
                 if (WindowsCount == 1) {
-                    ((JavascriptExecutor) driver).executeScript("window.open()");
-                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
-                    driver.switchTo().window(tabs.get(1));
+//                    ((JavascriptExecutor) driver).executeScript("window.open()");
+//                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
+//                    driver.switchTo().window(tabs.get(1));
                     visit(TestDataUtil.getValue("&URL&"));
                     waitForSeconds(4);
-                    waitForElementClickable(elmntLogOut);
-                    jsClick(elmntLogOut);
+                    waitForElementClickable(elmntSignIn);
+                    jsClick(elmntSignIn);
                     waitForSeconds(2);
                     visit(TestDataUtil.getValue("&URL&"));
                 }
@@ -2110,9 +2116,9 @@ public class HomePage extends BasePage {
                     visit(TestDataUtil.getValue("&URL&"));
                 }
                 if (WindowsCount == 1) {
-                    ((JavascriptExecutor) driver).executeScript("window.open()");
-                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
-                    driver.switchTo().window(tabs.get(1));
+//                    ((JavascriptExecutor) driver).executeScript("window.open()");
+//                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
+//                    driver.switchTo().window(tabs.get(1));
                     visit(TestDataUtil.getValue("&URL&"));
                     waitForSeconds(4);
                     waitForElementClickable(elmntMobileLogOut);
@@ -2156,7 +2162,7 @@ public class HomePage extends BasePage {
     public boolean clickMMHLogo() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElement(elmntMMHLogo);
             click(elmntMMHLogo);
             waitForElement(txtProviderPortal);
@@ -2181,6 +2187,28 @@ public class HomePage extends BasePage {
             System.out.println("User here in home page");
         }
 
+    }
+
+    public boolean clickMarketSignInButton() {
+        boolean isverified = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            if (verifyElement(SignInBtn)) {
+                waitForElement(SignInBtn);
+                jsClick(SignInBtn);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+//                waitForElement(elmntLoginSuccessfulPopup);
+                isverified = true;
+            }
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return isverified;
     }
 }
 

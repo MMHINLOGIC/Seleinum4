@@ -1,0 +1,52 @@
+Feature: Common Logins
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario Template: Changing machines timezone
+
+    Given I change Windows "<TimeZone>"
+
+    Examples:
+      | TimeZone                  |
+      | New Zealand Standard Time |
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario Template: User Successfully logs in to the v1 MMH Portal.
+
+    Given As a user I am on MMH Vone login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Login button
+    Then I should see user successfully logs in to the MMH Provider Portal Dashboard Page
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
+
+    Given As a user I am on MMH Beating the Blues login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH BTB Dashboard Page
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&       | &PASSWORD& |
+
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario Template: User Successfully logs in to the Health Marketplace MMH Portal.
+
+    Given As a user I am on MMH Health Marketplace login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Market SignIn button
+
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&       | &PASSWORD& |
+
+
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
+
+    Given As a user I am on MMH Seek My Health login Page

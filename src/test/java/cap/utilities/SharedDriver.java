@@ -51,6 +51,7 @@ public class SharedDriver {
         } else if (strExecutionType.equalsIgnoreCase("MOBILE")) {
             // Mobile Driver
             mobileDriver = DriverUtil.getMobileDriver();
+
             System.out.println("<----------------------Mobile Driver is launched---------------------->");
         } else if (strExecutionType.equalsIgnoreCase("WEBMOBILE")) {
             //Launch WebDriver

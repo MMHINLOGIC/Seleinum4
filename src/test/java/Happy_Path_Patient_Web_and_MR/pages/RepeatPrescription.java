@@ -94,6 +94,15 @@ public class RepeatPrescription extends BasePage {
             .append("<<REPLACEMENT>>")
             .append("')]").toString();
 
+    @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Information')]")
+    protected WebElement VerifyInformation;
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'It is not possible to amend this request once saved. Do you want to continue?')]")
+    protected WebElement VerifyInformationText;
+
+    @FindBy(how = How.XPATH, using = "//button[contains(text(),'Yes')]")
+    protected WebElement clickYesButton;
+
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='SelectedDoctor']")
     protected WebElement inputProviderName;
 
@@ -209,7 +218,7 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='ScriptInstructions'] ")
     protected WebElement drpdownInstructions;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Next')]/parent::button")
+    @FindBy(how = How.XPATH, using = "//button[contains(text(),'Next')]")
     protected WebElement btnNextRRP;
 
     @FindBy(how = How.XPATH, using = "//h6[contains(text(),'Total to pay: $')]")
@@ -271,7 +280,7 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "(//button[text()='Pay Now'])[1]")
     protected WebElement btnPayNow;
 
-    @FindBy(how = How.XPATH, using = "(//span[text()='Pay Now'])[2]")
+    @FindBy(how = How.XPATH, using = "(//button[text()='Pay Now'])[2]")
     protected WebElement btnMobilePayNow;
 
     @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Payment')]")
@@ -747,7 +756,7 @@ public class RepeatPrescription extends BasePage {
     public boolean selectHealthCentreLocation(String strLocation) {
         boolean blResult = false;
         try {
-//            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
 //                DesiredCapabilities capabilities = new DesiredCapabilities();
 //                capabilities.setCapability("autoGrantPermissions", "true");
 //                capabilities.setCapability("platformName", "Android");
@@ -781,8 +790,8 @@ public class RepeatPrescription extends BasePage {
 //                        break;
 //                    }
 //                }
-//
-//            }
+
+            }
             if (isElementDisplayed(VeriflyOutOfOfficePopup)){
                 jsClick(ClickOutOfOfficePopupOkButton);
             }
@@ -830,7 +839,7 @@ public class RepeatPrescription extends BasePage {
             if (verifyElement(VeriflyOutOfOfficePopup)){
                 click(ClickOutOfOfficePopupOkButton);
             }
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = true;
 
         } catch (Exception e) {
@@ -859,7 +868,7 @@ public class RepeatPrescription extends BasePage {
                 blResult=false;
             }
 
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 
         } catch (Exception e) {
             System.out.println("Doctor not selected in the Request Medication");
@@ -985,7 +994,7 @@ public class RepeatPrescription extends BasePage {
                     return blResult;
                 }
             }
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 
 
         } catch (Exception e) {
@@ -1055,7 +1064,7 @@ waitForElement(ReasonForNewScript);
             waitForElementClickable(chkTermsAndCondion);
             mouseClick(chkTermsAndCondion);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             System.out.println("Terms and Condition was selected in the Request Medication");
             blResult = true;
 
@@ -1090,7 +1099,7 @@ waitForElement(ReasonForNewScript);
                 blResult=true;
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 
         } catch (Exception e) {
             System.out.println("Terms and Condition is not selected in the Request Medication");
@@ -1105,14 +1114,58 @@ waitForElement(ReasonForNewScript);
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(btnPayAtHealthCentre);
-            waitForSeconds(4);
+            waitForSeconds(2);
             jsClick(btnPayAtHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             System.out.println(" Successfully Selected Pay at Health centre Button >>>");
-            waitForElementToAppear(driver, By.xpath(emlntSuccessPopUp1));
-            waitForElement(emlntSuccessPopUp);
-            blResult = verifyElement(emlntSuccessPopUp);
+           waitForSeconds(2);
+            String data = System.getenv(Constants.ENV_VARIABLE_ENVIRONMENT);
+            System.out.println("ENV Data :: "+data);
+            if (System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT, "").equalsIgnoreCase("PROD")) {
 
+                System.out.println("Enter PROD");
+            }
+
+            if (verifyElement(VerifyInformation)) {
+                waitForElement(VerifyInformation);
+                blResult = verifyElement(VerifyInformation);
+            }
+            if (!verifyElement(VerifyInformation)) {
+                waitForElementToAppear(driver, By.xpath(emlntSuccessPopUp1));
+                waitForElement(emlntSuccessPopUp);
+                blResult = verifyElement(emlntSuccessPopUp);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to Select Pay at Health centre Button >>>");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+
+
+    public boolean clickYesButton() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            if (verifyElement(VerifyInformation)) {
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(VerifyInformation);
+                verifyElement(VerifyInformation);
+
+                waitForElement(VerifyInformationText);
+                verifyElement(VerifyInformationText);
+
+                waitForElement(clickYesButton);
+                click(clickYesButton);
+                waitForElementToAppear(driver, By.xpath(emlntSuccessPopUp1));
+                waitForElement(emlntSuccessPopUp);
+                blResult = verifyElement(emlntSuccessPopUp);
+            }
+            else {
+                blResult=true;
+            }
         } catch (Exception e) {
             System.out.println("Failed to Select Pay at Health centre Button >>>");
             e.printStackTrace();
@@ -1152,10 +1205,32 @@ waitForElement(ReasonForNewScript);
             waitForSeconds(6);
             takeScreenshot(driver);
             System.out.println("Successfully clicked Pay now button >>>");
-            blResult = verifyElement(txtPayment);
+            blResult = verifyElement(VerifyInformation);
 
         } catch (Exception e) {
             System.out.println("Failed to clicked Pay now button >>>");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+    public boolean clickPayNowYesButton() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(VerifyInformation);
+            verifyElement(VerifyInformation);
+
+            waitForElement(VerifyInformationText);
+            verifyElement(VerifyInformationText);
+
+            waitForElement(clickYesButton);
+            click(clickYesButton);
+            waitForElementToAppear(driver, By.xpath(emlntSuccessPopUp1));
+            waitForElement(txtPayment);
+            blResult = verifyElement(txtPayment);
+        } catch (Exception e) {
+            System.out.println("Failed to Select Pay at Health centre Button >>>");
             e.printStackTrace();
 
         }
@@ -1171,7 +1246,7 @@ waitForElement(ReasonForNewScript);
             jsClick(btnMobilePayNow);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(6);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             System.out.println("Successfully clicked Pay now button >>>");
             blResult = verifyElement(txtPayment);
 
@@ -1280,7 +1355,7 @@ waitForElement(ReasonForNewScript);
             waitForElement(txtPrescriptionDate);
             String prescriptionDate = txtPrescriptionDate.getText();
             System.out.println("\nPrescriptionDate>>>" + prescriptionDate);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             if (currentDate.equalsIgnoreCase(prescriptionDate)) {
 
                 System.out.println("Xpath for DateAndHealthCenter Field >>>>> :: " + elmntHealthCenter.replace("<<REPLACEMENT>>", lstPrescriptionDetails.get(0)));
@@ -1327,7 +1402,7 @@ waitForElement(ReasonForNewScript);
             System.out.println("Contents of list >>>::" + lstPrescriptionDetails);
             List<String> strDetails = lstPrescriptionDetails.subList(2, 5);
             System.out.println("\nContent of strDetails :: >>> " + strDetails);
-//            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
 //                DesiredCapabilities capabilities = new DesiredCapabilities();
 //                capabilities.setCapability("autoGrantPermissions", "true");
 //                capabilities.setCapability("platformName", "Android");
@@ -1361,8 +1436,8 @@ waitForElement(ReasonForNewScript);
 //                        break;
 //                    }
 //                }
-//
-//            }
+
+            }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
                 waitForElement(txtMobileViewPreviousRequests);
                 click(txtMobileViewPreviousRequests);
@@ -1372,7 +1447,7 @@ waitForElement(ReasonForNewScript);
 //            waitForElement(txtViewPreviousRequests);
 //            verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
@@ -1443,7 +1518,7 @@ waitForElement(ReasonForNewScript);
 //            waitForElement(txtViewPreviousRequests);
 //            verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
@@ -1516,7 +1591,7 @@ waitForElement(ReasonForNewScript);
 //            waitForElement(txtViewPreviousRequests);
 //            verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
@@ -1586,7 +1661,7 @@ click(txtMobileViewPreviousRequests);
 //            waitForElement(txtViewPreviousRequests);
 //            verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
 //            formatter.setTimeZone(TimeZone.getTimeZone("GMT+12"));
@@ -1655,7 +1730,7 @@ click(txtMobileViewPreviousRequests);
 //            waitForElement(txtViewPreviousRequests);
 //            verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
 //            formatter.setTimeZone(TimeZone.getTimeZone("GMT+12"));
@@ -1717,7 +1792,7 @@ click(txtMobileViewPreviousRequests);
             waitForElement(txtViewPreviousRequests);
             verifyElement(txtViewPreviousRequests);
             waitForSeconds(2);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 //            Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
 //
 //            DateFormat formatter = new SimpleDateFormat("dd MMM yyyy");
@@ -2177,7 +2252,7 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
                 driver.switchTo().activeElement().sendKeys(strCVC);
                 waitForSeconds(2);
             }
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForSeconds(3);
             waitForElementClickable(btnSubmit);
             jsClick(btnSubmit);
@@ -2261,22 +2336,22 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
             }
 
 
-//            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
-//                waitForSeconds(2);
-//                waitForElement(txtAccount2Account);
-//                verifyElement(txtAccount2Account);
-//                jsScrollIntoView(btnNextA2A);
-//                waitForSeconds(5);
-////                WebElement selectRdoBtnBank = waitForElement(By.xpath(rdoBtnBank.replace("<<REPLACEMENT>>", strBank)));
-////                System.out.println("SelectRdoBtnBank Xpath >>>> " + rdoBtnBank.replace("<<REPLACEMENT>>", strBank));
-////                jsScrollIntoView(selectRdoBtnBank);
-////                waitForElementClickable(selectRdoBtnBank);
-////                jsClick(selectRdoBtnBank);
-////                Select A2ABanks  = new Select(driver.findElement(By.name("SelectBank")));
-////                A2ABanks.selectByVisibleText("ANZ");
-////                System.out.println("Successfully Select RdoBtnBank");
-////                waitForSeconds(4);
-////                jsScrollUp();
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
+                waitForSeconds(2);
+                waitForElement(txtAccount2Account);
+                verifyElement(txtAccount2Account);
+                jsScrollIntoView(btnNextA2A);
+                waitForSeconds(5);
+//                WebElement selectRdoBtnBank = waitForElement(By.xpath(rdoBtnBank.replace("<<REPLACEMENT>>", strBank)));
+//                System.out.println("SelectRdoBtnBank Xpath >>>> " + rdoBtnBank.replace("<<REPLACEMENT>>", strBank));
+//                jsScrollIntoView(selectRdoBtnBank);
+//                waitForElementClickable(selectRdoBtnBank);
+//                jsClick(selectRdoBtnBank);
+//                Select A2ABanks  = new Select(driver.findElement(By.name("SelectBank")));
+//                A2ABanks.selectByVisibleText("ANZ");
+//                System.out.println("Successfully Select RdoBtnBank");
+//                waitForSeconds(4);
+//                jsScrollUp();
 //                DesiredCapabilities capabilities = new DesiredCapabilities();
 //                capabilities.setCapability("autoGrantPermissions", "true");
 //                AppiumDriver appiumDriver = (AppiumDriver) driver;
@@ -2287,23 +2362,23 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
 //                        break;
 //                    }
 //                }
-//
-//                System.out.println("Success Switch Native App");
-//                swipeUp();
-//                waitForSeconds(3);
-//                swipeUp();
-//                waitForSeconds(3);
-//                swipeUp();
-//                waitForElement(txtAvailableBankDropDown);
-//                click(txtAvailableBankDropDown);
-//                waitForSeconds(2);
-//                waitForElement(txtAvailableBank);
-//                click(txtAvailableBank);
-//                System.out.println("Successfully Select RdoBtnBank");
-//                waitForSeconds(2);
-//                waitForElement(txtcheckbox);
-//                click(txtcheckbox);
-//
+
+                System.out.println("Success Switch Native App");
+                swipeUp();
+                waitForSeconds(3);
+                swipeUp();
+                waitForSeconds(3);
+                swipeUp();
+                waitForElement(txtAvailableBankDropDown);
+                click(txtAvailableBankDropDown);
+                waitForSeconds(2);
+                waitForElement(txtAvailableBank);
+                click(txtAvailableBank);
+                System.out.println("Successfully Select RdoBtnBank");
+                waitForSeconds(2);
+                waitForElement(txtcheckbox);
+                click(txtcheckbox);
+
 //                System.out.println("Success Select check box");
 //                Set<String> contextNames1 = appiumDriver.getContextHandles();
 //                for (String strContextName : contextNames1) {
@@ -2312,14 +2387,14 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
 //                        break;
 //                    }
 //                }
-//                System.out.println("Successfully Select chkBoxA2ATnC");
-//                waitForSeconds(3);
-//                jsScrollIntoView(btnNextA2A);
-//                waitForElementClickable(btnNextA2A);
-//                jsClick(btnNextA2A);
-//                System.out.printf("Successfully Select btnNextA2A");
-//                blResult = true;
-//            }
+                System.out.println("Successfully Select chkBoxA2ATnC");
+                waitForSeconds(3);
+                jsScrollIntoView(btnNextA2A);
+                waitForElementClickable(btnNextA2A);
+                jsClick(btnNextA2A);
+                System.out.printf("Successfully Select btnNextA2A");
+                blResult = true;
+            }
 
 
             blResult = true;
@@ -2367,7 +2442,7 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
             jsClick(selectAccountForpayment);
             waitForSeconds(3);
             waitForElementClickable(btnNextA2A);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             jsClick(btnNextA2A);
             System.out.println("Select Account For Payment was Successful >>>");
 
@@ -2389,7 +2464,7 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
             System.out.println("reference Details >>>>> " + referenceDetails);
             if (verifyElement(btnNextA2A)) {
 //                waitForElementClickable(btnNextA2A);
-                takeScreenshot(driver);
+//                takeScreenshot(driver);
                 jsClick(btnNextA2A);
             }
             waitForSeconds(8);
@@ -2419,7 +2494,7 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
 
             waitForElement(elmntOnlineCardSuccessPopUp);
             waitForSeconds(1);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntOnlineCardSuccessPopUp);
             System.out.println("Online Payment status was Successful >>>>>");
         } catch (Exception e) {
@@ -2438,13 +2513,13 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
             verifyElement(elmntPaymentSuccessForCard);
             waitForSeconds(2);
             waitForElementClickable(btnNextCrdCard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             jsScrollIntoView(btnNextCrdCard);
             waitAndClick(btnNextCrdCard);
             waitForSeconds(2);
             waitForElement(elmntOnlineCardSuccessPopUp);
             waitForSeconds(1);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             blResult = verifyElement(elmntOnlineCardSuccessPopUp);
             System.out.println("Online cards Payment status was Successful >>>>>");
         } catch (Exception e) {
@@ -2463,7 +2538,7 @@ jsScrollIntoView(drpDownSelectForPharmacyName);
 //            waitForElement(elmntOnlineCardSuccessPopUp);
 //            verifyElement(elmntOnlineCardSuccessPopUp);
 //            waitForSeconds(4);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
 
 //            WebElement card=driver.findElement(By.xpath(".//android.widget.Button[@text='Save']"));
 //            click(card);

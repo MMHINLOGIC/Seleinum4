@@ -18,6 +18,15 @@ public class DateUtil {
         return dateFormat.format(date);
     }
 
+    public static void main(String[] args) {
+            String currentDate = getCurrentDate("yyyy-MM-dd");
+            System.out.println(currentDate);
+            String TomorrowDate=getDate("TOMORROW","dd-MM-yyyy");
+            System.out.println(TomorrowDate);
+        String AfterThreedays=getDate("AFTER_THREE_DAYS","dd-MM-yyyy");
+        System.out.println(AfterThreedays);
+
+    }
     /**
      * @return
      */

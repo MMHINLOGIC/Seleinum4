@@ -1,0 +1,459 @@
+package Prod_Execution.pages;
+
+import cap.common.BasePage;
+import cap.helpers.Constants;
+import cap.utilities.TestDataUtil;
+import cap.utilities.WindowsProcessUtil;
+import org.openqa.selenium.*;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.support.FindAll;
+import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.How;
+import org.testng.Assert;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
+
+import static cap.utilities.DateUtil.getCurrentDate;
+import static cap.utilities.DateUtil.getDate;
+import static cap.utilities.SharedDriver.strExecutionNumber;
+
+
+public class ProdHomePage extends BasePage {
+
+    public ProdHomePage(WebDriver driver) {
+        super(driver);
+    }
+
+    static Process pb = null;
+
+    public static String strAppVersion;
+    public static String strBrowserName;
+    public static String strBrowserVersion;
+    public static String strSystemName;
+
+
+    protected String elmntFilterbyAllergiesDrop = new StringBuilder().append("//span[contains(text(),'")
+            .append("<<REPLACEMENT>>").append("')]").toString();
+
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Allergies'])[1]")
+    protected WebElement headerAllergies;
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Immunisations'])[1]")
+    protected WebElement headerImmunisatoin;
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Conditions'])[1]")
+    protected WebElement headerConditions;
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Lab Results '])[1]")
+    protected WebElement headerLabResults;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Export to PDF')]")
+    protected WebElement LabResultsExportToPDF;
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Clinician Notes'])[1]")
+    protected WebElement headerClinicanNotes;
+
+    @FindBy(how = How.XPATH, using = "(//h3[text()='Recalls'])[1]")
+    protected WebElement headerRecalls;
+
+
+    @FindBy(how = How.XPATH, using = "(//h5[text()='Summary'])[1]")
+    protected WebElement headerSummary;
+
+    protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
+
+    @FindBy(how = How.XPATH, using = "(//Span[contains(text(),'LOGIN')])[1]")
+    protected WebElement elmntLoginBtn;
+
+    @FindBy(how = How.XPATH, using = "//Span[contains(text(),'Provider Login')]")
+    protected WebElement elmntProviderLoginBtn;
+
+    @FindBy(how = How.XPATH, using = "//Span[contains(text(),'Patient Login')]")
+    protected WebElement elmntPatientLoginBtn;
+
+    @FindBy(how = How.XPATH, using = "(//Span[contains(text(),'LOGIN')])[2]")
+    protected WebElement elmntProviderLogin;
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]")
+    protected WebElement elmntLoginSuccessfulPopup;
+
+    @FindBy(how = How.XPATH, using = "//div[@class='appVersion']/small")
+    protected WebElement txtAppVersion;
+
+    @FindBy(how = How.XPATH, using = "(//*[contains(text(),'My Home page') or contains(text(),'Welcome') or contains(text(),'Start managing your health today')])[1]")
+    protected WebElement elmntVerifyHomePage;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Dashboard')]")
+    protected WebElement elmntDashboard;
+
+    @FindAll({
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome,')]//span[contains(text(),'Harry Harry!')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Peter')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Auto Autochrisc1')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Auto')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Chrisc4')]")
+
+    })
+    protected WebElement txtPatientWelcomePage;
+
+    @FindAll({
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome,')]//span[contains(text(),'Timprefer!')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Barry')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Gp2White')]")
+    })
+    protected WebElement txtProviderWelcome;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Client Sign Up')]")
+    protected WebElement elmntClientSignUp;
+
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Provider Sign Up')]")
+    protected WebElement elmntProviderSignUp;
+
+    @FindBy(how = How.XPATH, using = "//a[@href=\"https://beatingtheblues.co.nz\"]")
+    protected WebElement elmntBtBLogo;
+
+
+    @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Helping you get better and stay well')]")
+    protected WebElement elmntBtBHeaderContent;
+
+    @FindBy(how = How.XPATH, using = "//div[@class='bg-btb-strip-img']")
+    protected WebElement elmntBtBHomepageLogo;
+
+    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Login')]")
+    protected WebElement elmntMarketLogin;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Continue with Manage My Health')]")
+    protected WebElement elmntMarketContinuewithManageMyHealthText;
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Sign In')]")
+    protected WebElement elmntSignIn;
+
+
+    protected String elmntLoginSuccessful = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]";
+
+    protected String elmntDashboardPage = " //span[contains(text(),'Dashboard')]";
+
+    protected String elmntBTBDashboard = "//h3[contains(text(),'Helping you get better and stay well')]";
+
+    @FindBy(how = How.XPATH, using = "(//div[contains(text(),'Sign out')])[1]")
+    protected WebElement elmntLogOut;
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'successfully logged out of Manage My Health')]")
+    protected WebElement elmntLogout;
+
+    protected String elmntLogoutSuccess = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'successfully logged out of Manage My Health')]";
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Accept cookies')]")
+    protected WebElement elmntSeekMyHealthAcceptCookies;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'LOGIN')]")
+    protected WebElement elmntSeekMyHealthLogin;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Login to Manage My Health')]")
+    protected WebElement elmntLoginToManageMyHealthText;
+
+    @FindBy(how = How.XPATH, using = "(//img[@src=\"assets/images/MMH-logo.svg\"])[1]")
+    protected WebElement elmntSeekMyHealthLogo;
+
+
+
+
+    public boolean clickMyHealthRecordsOptionFromMenuAllergies(String strdata) {
+        boolean blResult = false;
+        try {
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+                WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyAllergiesDrop.replace("<<REPLACEMENT>>", strdata)));
+                jsClick(elmntEntriesFromHealthCentre);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(1);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                if (verifyElement(headerAllergies)) {
+                    System.out.println("Allergies");
+                    blResult = true;
+                } else if (verifyElement(headerImmunisatoin)) {
+                    System.out.println("Immunisatoin");
+                    blResult = true;
+
+                } else if (verifyElement(headerConditions)) {
+                    System.out.println("Conditions");
+                    blResult = true;
+
+                } else if (verifyElement(headerClinicanNotes)) {
+                    System.out.println("ClinicanNotes");
+                    blResult = true;
+
+                } else if (verifyElement(headerLabResults)) {
+                    System.out.println("Lab Results");
+                    blResult = true;
+                } else if (verifyElement(headerSummary)) {
+                    System.out.println("Summary");
+                    blResult = true;
+                } else if (verifyElement(headerRecalls)) {
+                    System.out.println("Recalls");
+                    blResult = true;
+                } else {
+                    blResult = false;
+                    System.out.println("No Pages Verified");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return blResult;
+
+    }
+
+
+    public void visitV1Url() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+
+        driver.manage().deleteAllCookies();
+        visit(TestDataUtil.getValue("&V1_PORTAL_URL&"));
+
+
+    }
+
+    public void visitBTBUrl() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+
+        driver.manage().deleteAllCookies();
+        visit(TestDataUtil.getValue("&BEATING_THE_BLUES_URL&"));
+
+
+    }
+
+
+    public boolean clickBetaLoginButton() {
+        boolean blResult = false;
+        try {
+            driver.manage().deleteAllCookies();
+            waitForElement(elmntLoginBtn);
+            verifyElement(elmntLoginBtn);
+            waitForElement(elmntPatientLoginBtn);
+            verifyElement(elmntPatientLoginBtn);
+            waitForElement(elmntProviderLoginBtn);
+            verifyElement(elmntProviderLoginBtn);
+            click(elmntProviderLoginBtn);
+            waitForElement(elmntProviderLogin);
+            driver.manage().deleteAllCookies();
+            blResult = verifyElement(elmntProviderLogin);
+
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean clickSignInButton() {
+        boolean isverified = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntProviderLogin);
+            click(elmntProviderLogin);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+            waitForElement(elmntLoginSuccessfulPopup);
+            isverified = verifyElement(elmntLoginSuccessfulPopup);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return isverified;
+    }
+
+    public boolean verifyHomePageOfMMHPortal() {
+        waitForSeconds(2);
+        if (verifyElement(txtAppVersion)) {
+            strAppVersion = txtAppVersion.getText();
+            System.out.println("TxtAPPVersion ::" + strAppVersion);
+
+
+            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+                writer.write("APP_VERSION=" + strAppVersion + "\n");
+                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
+        strBrowserName = cap.getBrowserName();
+        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
+        try {
+            strSystemName = InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException e) {
+            e.printStackTrace();
+        }
+        takeScreenshot(driver);
+        return verifyElement(elmntVerifyHomePage);
+    }
+
+    public boolean clickDashBoard() {
+        boolean isVerified = false;
+        waitForElementToAppear(driver, By.xpath(elmntDashboardPage));
+        jsScrollIntoView(elmntDashboard);
+        waitForElement(elmntDashboard);
+        jsClick(elmntDashboard);
+        if (isElementDisplayed(txtPatientWelcomePage)) {
+            System.out.println("Patient Welcome");
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntDashboard);
+            waitForElement(elmntDashboard);
+            jsClick(elmntDashboard);
+            takeScreenshot(driver);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            driver.navigate().refresh();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifyHomePage);
+            isVerified = verifyElement(elmntVerifyHomePage);
+        }
+        if (isElementDisplayed(txtProviderWelcome)) {
+            System.out.println("Provider Welcome");
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntDashboard);
+            waitForElement(elmntDashboard);
+            jsClick(elmntDashboard);
+            takeScreenshot(driver);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            driver.navigate().refresh();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifyHomePage);
+            isVerified = verifyElement(elmntVerifyHomePage);
+
+        }
+
+        return isVerified;
+    }
+
+
+    public boolean verifyBTBLoginPage() {
+        boolean blResult = false;
+        try {
+            driver.manage().deleteAllCookies();
+            waitForElement(elmntClientSignUp);
+            verifyElement(elmntClientSignUp);
+            waitForElement(elmntProviderSignUp);
+            verifyElement(elmntProviderSignUp);
+            waitForElement(elmntBtBLogo);
+            blResult = verifyElement(elmntBtBLogo);
+
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean VerifyBTBhomePage() {
+        boolean isVerified = false;
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElementToAppear(driver, By.xpath(elmntBTBDashboard));
+        waitForElement(elmntBtBHeaderContent);
+        verifyElement(elmntBtBHeaderContent);
+        System.out.println("Patient BTB Welcome");
+        waitForElement(elmntBtBHomepageLogo);
+        verifyElement(elmntBtBHomepageLogo);
+        jsScrollIntoView(elmntDashboard);
+        waitForElement(elmntDashboard);
+        jsClick(elmntDashboard);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElement(elmntVerifyHomePage);
+        isVerified = verifyElement(elmntVerifyHomePage);
+
+        return isVerified;
+    }
+
+    public void visitMarketUrl() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+
+        driver.manage().deleteAllCookies();
+        visit(TestDataUtil.getValue("&HEALTH_MARKET_URL&"));
+
+
+    }
+
+    public void visitSeekMyHealthUrl() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+
+        driver.manage().deleteAllCookies();
+        visit(TestDataUtil.getValue("&SEEK_MY_HEALTH_URL&"));
+
+
+    }
+
+
+    public boolean verifyMarketLoginPage() {
+        boolean blResult = false;
+        try {
+            driver.manage().deleteAllCookies();
+            waitForElement(elmntMarketLogin);
+            verifyElement(elmntMarketLogin);
+            waitForElement(elmntMarketContinuewithManageMyHealthText);
+            click(elmntMarketContinuewithManageMyHealthText);
+            waitForElement(elmntSignIn);
+            blResult = verifyElement(elmntSignIn);
+
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean doctorLogOut() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            waitForElement(elmntLogOut);
+            waitForElementClickable(elmntLogOut);
+            jsClick(elmntLogOut);
+            waitForSeconds(3);
+//          waitForElementToAppear(driver,By.xpath(elmntLogoutSuccess));
+//            waitForElement(elmntLogout);
+            blResult = true;
+            System.out.println("Doctor Log out Successfully");
+        } catch (Exception e) {
+            System.out.println("Doctor Failed to Log out");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifySeekMyHealthLoginPage() {
+        boolean blResult = false;
+        try {
+            driver.manage().deleteAllCookies();
+            waitForSeconds(3);
+            if (verifyElement(elmntSeekMyHealthAcceptCookies)){
+                waitForElement(elmntSeekMyHealthAcceptCookies);
+                click(elmntSeekMyHealthAcceptCookies);
+                waitForSeconds(3);
+            }
+            waitForElement(elmntSeekMyHealthLogin);
+            click(elmntSeekMyHealthLogin);
+            waitForElement(elmntLoginToManageMyHealthText);
+            blResult = verifyElement(elmntLoginToManageMyHealthText);
+            waitForElement(elmntSeekMyHealthLogo);
+            verifyElement(elmntSeekMyHealthLogo);
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+}
+
+
+
