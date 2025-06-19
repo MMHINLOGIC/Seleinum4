@@ -370,7 +370,7 @@ Feature: Appointment Setting
 
 #  New Test
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -382,7 +382,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING  @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING  @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: Prep- Canceling all the appointments
 
     Given As a user I am on HomePage
@@ -393,7 +393,7 @@ Feature: Appointment Setting
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -404,7 +404,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S2-Provider Enable Rule B verify Patient Book Phone Appointment based on Rule B (Default Location with Default Provider) & (Default Location with Any Provider)
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -421,7 +421,7 @@ Feature: Appointment Setting
       | Location   | Health_Centre                 | PRE_SCREENING_LOCATION | SET_MINIMUM_DATA               |
       | &LOCATION& | &PRE_SCREENING_HEALTH_CENTRE& | &PRE_SCREENING&        | &APPOINTMENT_SET_MINIMUM_DATA& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -435,7 +435,7 @@ Feature: Appointment Setting
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S2- verify Patient Booked (Payment) Phone Appointment based on Rule B (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -451,7 +451,7 @@ Feature: Appointment Setting
       | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &AUTO_PRA_LOC1_PHONE_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &AUTO_PRA_LOC1_PHONE_APPOINTMENT_SUMMARY& | &PATIENT_USER_LOGIN& | &PASSWORD& | Upcoming Appointments | &AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& | &PAYMENT_OPTION& | &DEFAULT_LOCATION_WITH_DEFAULT_PROVIDER_BOOK_PHONE_APPOINTMENT& | &APPOINTMENT_IS_FOR_DROPDOWN& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -462,7 +462,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S1-Provider Enable Rule A verify Patient Booked (Payment) Visit Appointment based on Rule A (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -480,7 +480,7 @@ Feature: Appointment Setting
       | &LOCATION& | &PRE_SCREENING_HEALTH_CENTRE& | &APPOINTMENT_SET_MINIMUM_DATA& | &PRE_SCREENING&        |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -492,7 +492,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S1- verify Patient Booked (Payment) Visit Appointment based on Rule A (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -508,7 +508,7 @@ Feature: Appointment Setting
       | &ANY_LOCATION_WITH_ANY_PROVIDER_BOOK_VISIT_APPOINTMENT& | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &AUTOMATION_PRACTICE1_LOC2_DOCTOR_NAMES& | &AUTO_PRA_LOC2_VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &AUTO_PRA_LOC2_VISIT_APPOINTMENT_SUMMARY& | &PATIENT_USER_LOGIN& | &PASSWORD& | Upcoming Appointments | &AUTO_PRA_LOC2_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& | &APPOINTMENT_IS_FOR_DROPDOWN& | &FRIENDS_AND_FAMILY_BOOK_VISIT_APPOINTMENT& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -519,7 +519,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S3-Provider Enable Rule C verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule C (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -532,7 +532,7 @@ Feature: Appointment Setting
       | Location   |
       | &LOCATION& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -545,7 +545,7 @@ Feature: Appointment Setting
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S3- verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule c (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -561,7 +561,7 @@ Feature: Appointment Setting
       | Automation_Practice_Loc1_Doctor_Name | Default_Location_with_Default_Provider_Video_Appointment_Details_Rule_c | Automation_Practice_Loc1_Doctor_Name | Appointment_Details      | Details_For_Appointment     | Future_Date   | Payment_Option   | Payment_Details | Card_Details_Verification  |
       | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &DEFAULT_LOCATION_WITH_DEFAULT_PROVIDER_BOOK_VIDEO_APPOINTMENT_RULE_C&  | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -572,7 +572,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template:S4-Provider Enable Rule D verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule D (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -585,7 +585,7 @@ Feature: Appointment Setting
       | Location   |
       | &LOCATION& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"

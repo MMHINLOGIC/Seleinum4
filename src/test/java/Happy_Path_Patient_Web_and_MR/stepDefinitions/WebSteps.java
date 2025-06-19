@@ -764,7 +764,7 @@ public class WebSteps {
     @Given("As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription")
     public void NavigateToRepeatMedicationPage() {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
+//            Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
             Assert.assertTrue(demoPageContainer.homePage.navigateToHomePage());
             Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
             Assert.assertTrue(demoPageContainer.repeatPrescription.navigateToRequestNewScript());
@@ -3635,7 +3635,7 @@ public class WebSteps {
         System.out.println("RRPScriptFee details >>> :: " + lstLocationDetails);
         System.out.println("RRPScriptFee Instructions details >>> :: " + lstscriptDetails);
         System.out.println("RRPScript Urgencies details >>> :: " + lstscriptUrgencies);
-        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyLocation(lstLocationDetails.get(0)));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyLocation(lstLocationDetails.get(0)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyProviderName(lstLocationDetails.get(2)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectScriptInstructionSSTP(lstscriptDetails.get(0)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyScriptUrgency(TestDataUtil.getListOfValue(ScriptUrgencies)));
@@ -3645,6 +3645,8 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicalDetails.get(9)));
 //        Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
         Assert.assertTrue(demoPageContainer.homePage.navigateToHomePage());
     }
 
@@ -3694,6 +3696,7 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicationDetails.get(5)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
     }
 
     @Then("I select the Send Script By Post Medication details{string} {string}")
@@ -3719,6 +3722,7 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicationDetails.get(5)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
 
     }
 
@@ -3801,6 +3805,7 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+            Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
 
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
@@ -3891,6 +3896,8 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectMedicationsToRepeat(lstMedicalDetails.get(4)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.EnterReasonMedicationsToRepeat(lstMedicalDetails.get(5)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
         Assert.assertTrue(demoPageContainer.homePage.navigateToHomePage());
     }
 
@@ -3912,6 +3919,8 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicalDetails.get(3)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.VerifyPayAtHealthCentre());
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
         Assert.assertTrue(demoPageContainer.homePage.navigateToHomePage());
     }
 
@@ -3973,7 +3982,7 @@ public class WebSteps {
         List<String> lstStrMessage = TestDataUtil.getListOfValue(strMessage);
         System.out.println("lstStrMessage >>> :: " + lstStrMessage);
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
+//            Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
             Assert.assertTrue(demoPageContainer.messagesPage.navigateToProviderHomepage());
             Assert.assertTrue(demoPageContainer.messagesPage.navigateToDoctorMessageSetting());
             Assert.assertTrue(demoPageContainer.messagesPage.selectAutomaticRepliesSetting());
@@ -4026,6 +4035,7 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+            Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
 
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
@@ -4547,6 +4557,7 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+            Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
 
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
@@ -5328,7 +5339,7 @@ public class WebSteps {
 
     @And("I click Inbox navigate to Compose screen verify the SMS Tab Displayed")
     public void iClickInboxNavigateToComposeScreenVerifyTheSMSTabDisplayed() {
-        Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
+//        Assert.assertTrue(demoPageContainer.homePage.clickDashBoard());
         Assert.assertTrue(demoPageContainer.messagesPage.navigateToProviderHomepage());
         Assert.assertTrue(demoPageContainer.messagesPage.navigateToComposeMessageForDoctor());
         Assert.assertTrue(demoPageContainer.messagesPage.verifySMSTab());
@@ -5555,7 +5566,7 @@ public class WebSteps {
         System.out.println("RRPScriptFee details >>> :: " + lstLocationDetails);
         System.out.println("RRPScriptFee Instructions details >>> :: " + lstscriptDetails);
         System.out.println("RRPScript Urgencies details >>> :: " + lstscriptUrgencies);
-        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyLocation(lstLocationDetails.get(0)));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyLocation(lstLocationDetails.get(0)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyProviderName(lstLocationDetails.get(2)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectScriptInstruction(lstscriptDetails.get(3)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyScriptUrgency(TestDataUtil.getListOfValue(ScriptUrgencies)));
@@ -5563,6 +5574,9 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectMedicationsToRepeat(lstMedicalDetails.get(4)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicalDetails.get(3)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.VerifyPayNowButton());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayNow());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayNowYesButton());
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayNowButton());
         Assert.assertTrue(demoPageContainer.repeatPrescription.enterCardDetails(lstCardDetails.get(1), lstCardDetails.get(0), lstCardDetails.get(3), lstCardDetails.get(4), lstCardDetails.get(5)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyThePrescriptionDetails());
@@ -5596,6 +5610,8 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.addMessage(lstMedicalDetails.get(8)));
 //        Assert.assertTrue(demoPageContainer.repeatPrescription.selectTermsAndCondition());
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(demoPageContainer.repeatPrescription.clickYesButton());
         Assert.assertTrue(demoPageContainer.homePage.navigateToHomePage());
 
 

@@ -395,6 +395,12 @@ public class MessagesPage extends BasePage {
             .append("')])[2]")
             .toString();
 
+    protected String receivedGroupMessageSubject = new StringBuilder()
+            .append("(//div[contains(text(),'")
+            .append("<<REPLACEMENT>>")
+            .append("')])[1]")
+            .toString();
+
     protected String receivedBodyMessage = new StringBuilder()
             .append("(//p[contains(text(),'")
             .append("<<REPLACEMENT>>")
@@ -1286,7 +1292,7 @@ public class MessagesPage extends BasePage {
 //            takeScreenshot(driver);
             waitForElementClickable(inboxSubject);
             jsClick(inboxSubject);
-            System.out.println("X Path-inboxMessageSubject >>> :: " + receivedMessageSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strSubjectMessage.concat(strExecutionID))));
+            System.out.println("X Path-inboxMessageSubject >>> :: " + receivedGroupMessageSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strSubjectMessage.concat(strExecutionID))));
             WebElement inboxReceivedSubject = waitForElement(By.xpath(receivedMessageSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strSubjectMessage.concat(strExecutionID)))));
             waitForElement(inboxReceivedSubject);
             System.out.println("X Path-inboxMessageSubject >>> :: " + receivedBodyMessage.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strBody.concat(strExecutionID))));
@@ -1651,7 +1657,7 @@ public class MessagesPage extends BasePage {
 //
 //            }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-                System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
+                System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
                 waitForSeconds(2);
                 waitForElement(chkboxOutOfOfficeReply);
                 jsClick(chkboxOutOfOfficeReply);
@@ -1771,7 +1777,7 @@ public class MessagesPage extends BasePage {
 //                blResult = true;
 //            }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-                System.out.println("strMessage >>> :: " + TestDataUtil.getValue(strMessage));
+                System.out.println("strMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
                 waitForSeconds(4);
                 waitForElement(chkboxAutomaticReply);
                 jsClick(chkboxAutomaticReply);
@@ -2160,9 +2166,9 @@ public class MessagesPage extends BasePage {
             waitForElement(txtAutomaticRepliesMessage);
             verifyElement(txtAutomaticRepliesMessage);
             String automaticRepliesMessageText = txtAutomaticRepliesMessage.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + automaticRepliesMessageText);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + automaticRepliesMessageText);
 //            takeScreenshot(driver);
-            if (automaticRepliesMessageText.concat(strExecutionID).equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
+            if (automaticRepliesMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
                 System.out.println("Verified Automatic Replies Message text Message successfully >>> ::");
                 blResult = true;
             }
@@ -4251,8 +4257,8 @@ public class MessagesPage extends BasePage {
 //            takeScreenshot(driver);
             waitForElementClickable(sentSubject);
             click(sentSubject);
-            System.out.println("X Path-inboxSubject >>> :: " + elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages));
-            WebElement sentSubject1 = waitForElement(By.xpath(elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages)));
+            System.out.println("X Path-inboxSubject >>> :: " + elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages.concat(strExecutionID)));
+            WebElement sentSubject1 = waitForElement(By.xpath(elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages.concat(strExecutionID))));
             waitForElement(sentSubject1);
 //            takeScreenshot(driver);
             blResult = verifyElement(sentSubject1);
@@ -4275,8 +4281,8 @@ public class MessagesPage extends BasePage {
 //            jsScrollIntoView(btnSaveandDraft);
             jsScrollDown();
             waitForSeconds(2);
-            WebElement bodyMessage = waitForElement(By.xpath(txtBodyMessage.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails))));
-            System.out.println("X-Path for txtBodyMessageForMobile >>> :: " + txtBodyMessage.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails)));
+            WebElement bodyMessage = waitForElement(By.xpath(txtBodyMessage.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails.concat(strExecutionID)))));
+            System.out.println("X-Path for txtBodyMessageForMobile >>> :: " + txtBodyMessage.replace("<<REPLACEMENT>>", TestDataUtil.getValue(lstDetails.concat(strExecutionID))));
 //            takeScreenshot(driver);
 //            jsScrollDown();
             jsScrollIntoView(bodyMessage);

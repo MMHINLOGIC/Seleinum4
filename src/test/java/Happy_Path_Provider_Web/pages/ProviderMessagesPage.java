@@ -11,6 +11,8 @@ import org.openqa.selenium.support.How;
 
 import java.util.List;
 
+import static cap.utilities.SharedDriver.strExecutionID;
+
 public class ProviderMessagesPage extends BasePage {
     public ProviderMessagesPage(WebDriver driver) {
         super(driver);
@@ -36,7 +38,7 @@ public class ProviderMessagesPage extends BasePage {
     protected WebElement drpDownOutOfOfficeSettings;
 
     protected String messageText = new StringBuilder()
-            .append("//body//p[contains(text(),'")
+            .append("//p[contains(text(),'")
             .append("<<REPLACEMENT>>")
             .append("')]")
             .toString();
@@ -383,7 +385,7 @@ public class ProviderMessagesPage extends BasePage {
             waitForSeconds(3);
             driver.switchTo().activeElement().clear();
             waitForSeconds(3);
-            driver.switchTo().activeElement().sendKeys(strMessage);
+            driver.switchTo().activeElement().sendKeys(strMessage.concat(strExecutionID));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -435,8 +437,8 @@ public class ProviderMessagesPage extends BasePage {
 //            waitForElement(txtSent);
 //            waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            System.out.println(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
-            WebElement Subject = waitForElement(By.xpath(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
+            System.out.println(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID))));
+            WebElement Subject = waitForElement(By.xpath(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
             waitForElement(Subject);
             blResult = verifyElement(Subject);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -522,17 +524,17 @@ public class ProviderMessagesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
+            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
             waitForElement(btnAttachFile);
 //            driver.switchTo().frame(frameCompose);
-            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
+            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
             jsScrollIntoView(txtSignature);
             waitForElement(txtSignature);
             verifyElement(txtSignature);
             String signature = txtSignature.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + signature);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + signature);
             takeScreenshot(driver);
-            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
+            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
                 System.out.println("Verified Signature text Message successfully >>> ::");
                 blResult = true;
             }
@@ -567,15 +569,15 @@ public class ProviderMessagesPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(chkboxOutOfOfficeReply);
             driver.switchTo().frame(frameOutOfOffice);
-            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
-            WebElement txtOutOfMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
+            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID))));
+            WebElement txtOutOfMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
             jsScrollIntoView(txtOutOfMessage);
             waitForElement(txtOutOfMessage);
             verifyElement(txtOutOfMessage);
             String outOfMessageText = txtOutOfMessage.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + outOfMessageText);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + outOfMessageText);
             takeScreenshot(driver);
-            if (outOfMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
+            if (outOfMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
                 System.out.println("Verified Out of Office text Message successfully >>> ::");
                 blResult = true;
             }
