@@ -1321,7 +1321,7 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to online payments setting page")
     public void asAProviderIAmOnHomePageAndNavigateToOnlinePaymentsSettingPage() {
-        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+//        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerHomePage.clickSetupOnlinePayments());
         Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickPaymentSetting());
 

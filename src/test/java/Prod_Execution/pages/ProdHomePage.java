@@ -153,6 +153,8 @@ public class ProdHomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Accept cookies')]")
     protected WebElement elmntSeekMyHealthAcceptCookies;
 
+    protected String elmnAcceptCookies = "//span[contains(text(),'Accept cookies')]";
+
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'LOGIN')]")
     protected WebElement elmntSeekMyHealthLogin;
 
@@ -296,7 +298,7 @@ public class ProdHomePage extends BasePage {
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-        takeScreenshot(driver);
+//        takeScreenshot(driver);
         return verifyElement(elmntVerifyHomePage);
     }
 
@@ -312,7 +314,7 @@ public class ProdHomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -325,7 +327,7 @@ public class ProdHomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-            takeScreenshot(driver);
+//            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -434,8 +436,9 @@ public class ProdHomePage extends BasePage {
     public boolean verifySeekMyHealthLoginPage() {
         boolean blResult = false;
         try {
-            driver.manage().deleteAllCookies();
+
             waitForSeconds(3);
+            waitForElementToAppear(driver,By.xpath(elmnAcceptCookies));
             if (verifyElement(elmntSeekMyHealthAcceptCookies)){
                 waitForElement(elmntSeekMyHealthAcceptCookies);
                 click(elmntSeekMyHealthAcceptCookies);
