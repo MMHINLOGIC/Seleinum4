@@ -2018,18 +2018,22 @@ public class MessagesPage extends BasePage {
     public boolean verifyEnteredSignatureMessage(String strMessage) {
         boolean blResult = false;
         try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(2);
-            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
+//            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
             waitForElement(btnAttachFile);
 //            driver.switchTo().frame(frameCompose);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
+            System.out.println("txtSignature ::"+txtSignature);
             jsScrollIntoView(txtSignature);
             waitForElement(txtSignature);
+            waitForSeconds(3);
             verifyElement(txtSignature);
             String signature = txtSignature.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + signature);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + signature);
 //            takeScreenshot(driver);
-            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
+            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
                 System.out.println("Verified Signature text Message successfully >>> ::");
                 blResult = true;
             }
