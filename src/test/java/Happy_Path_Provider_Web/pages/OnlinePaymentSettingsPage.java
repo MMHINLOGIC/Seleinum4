@@ -189,7 +189,7 @@ public class OnlinePaymentSettingsPage extends BasePage {
             waitForSeconds(3);
             jsClick(elmntEnableOnlinePaymentsForAppointments);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElement(elmntOnlinePaymentSettingHeader);
             blresult = verifyElement(elmntOnlinePaymentSettingHeader);
         } catch (Exception e) {
@@ -206,7 +206,7 @@ public class OnlinePaymentSettingsPage extends BasePage {
 //            jsScrollIntoView(elmntEnableNoOnlinePaymentsForAppointments);
             waitForElement(elmntEnableNoOnlinePaymentsForAppointments);
             jsClick(elmntEnableNoOnlinePaymentsForAppointments);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntOnlinePaymentSettingHeader);
@@ -501,7 +501,7 @@ public class OnlinePaymentSettingsPage extends BasePage {
             jsClick(elmtSecureMessaging);
             jsScrollIntoView(elmtRepeatScriptSettings);
             System.out.println("scrolled ");
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             if (!verifyElement(elmtRepeatScriptSettings)) {
                 click(elmtSecureMessaging);
             }

@@ -89,7 +89,6 @@ public class RecallSettingPage extends BasePage {
                 jsClick(elmtMMHLogo);
                 waitForSeconds(2);
                 driver.navigate().refresh();
-                waitForSeconds(2);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(txtProviderPortalWelcomePage);
                 blResult = verifyElement(txtProviderPortalWelcomePage);
@@ -116,11 +115,12 @@ public class RecallSettingPage extends BasePage {
     public boolean clickSecureMessaging() {
         boolean blResult = false;
         try {
+            waitForSeconds(3);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmtSecureMessaging);
       waitForElement(elmtSecureMessaging);
 //            waitForElementClickable(elmtSecureMessaging);
-            jsClick(elmtSecureMessaging);
+            click(elmtSecureMessaging);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmtRepeatScriptSettings);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

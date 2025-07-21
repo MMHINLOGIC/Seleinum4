@@ -497,7 +497,7 @@ public class RRPScriptFeeSettingsPage extends BasePage {
 
     public boolean EnterSendScriptByPostUrgentSamedayTextBox(String strConditionName) {
         SystolicMedicationName = strConditionName.concat(strExecutionID);
-        waitForSeconds(3);
+        waitForSeconds(2);
         waitForElementClickable(getElmntSendScriptbyPostUrgentSameday);
         enterValue(getElmntSendScriptbyPostUrgentSameday, SystolicMedicationName);
         waitForSeconds(3);
@@ -505,7 +505,7 @@ public class RRPScriptFeeSettingsPage extends BasePage {
     }
 
     public boolean clickSendScriptByPostFeeUrgentSameday(String strConditionName) {
-        SystolicMedicationName = strConditionName.concat(strExecutionID);
+//        SystolicMedicationName = strConditionName.concat(strExecutionID);
         waitForSeconds(2);
         waitForElementClickable(getElmntSendScriptbyPostUrgentSamedayFee);
         enterValue(getElmntSendScriptbyPostUrgentSamedayFee, strConditionName);

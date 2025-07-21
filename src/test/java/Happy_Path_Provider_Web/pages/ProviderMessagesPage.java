@@ -11,8 +11,6 @@ import org.openqa.selenium.support.How;
 
 import java.util.List;
 
-import static cap.utilities.SharedDriver.strExecutionID;
-
 public class ProviderMessagesPage extends BasePage {
     public ProviderMessagesPage(WebDriver driver) {
         super(driver);
@@ -115,9 +113,9 @@ public class ProviderMessagesPage extends BasePage {
             .toString();
 
     protected String InboxMessageSubject = new StringBuilder()
-            .append("//div[contains(text(),'")
+            .append("(//div[contains(text(),'")
             .append("<<REPLACEMENT>>")
-            .append("')]")
+            .append("')])[2]")
             .toString();
 
     @FindBy(how = How.XPATH, using = "//div[contains(text(),'Draft saved successfully')]")
@@ -139,12 +137,15 @@ public class ProviderMessagesPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//span[text()='COMPOSE MESSAGE']")
     protected WebElement elmntComposeDoctor;
+//
+//@FindAll({
+//        @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Settings')])[1]"),
+//        @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Settings')])[2]")
+//})
+//
+//    protected WebElement elmntDoctorMessageSetting;
 
-@FindAll({
-        @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Settings')])[1]"),
-        @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Settings')])[2]")
-})
-
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Settings')])[2]")
     protected WebElement elmntDoctorMessageSetting;
 
 
@@ -323,7 +324,7 @@ public class ProviderMessagesPage extends BasePage {
             System.out.println(elmntDoctorInboxSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
             WebElement Subject = waitForElement(By.xpath(elmntDoctorInboxSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
             waitForElement(Subject);
-            jsClick(Subject);
+            click(Subject);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult =true;
             System.out.println("Successfully verified sent Message");
@@ -385,7 +386,7 @@ public class ProviderMessagesPage extends BasePage {
             waitForSeconds(3);
             driver.switchTo().activeElement().clear();
             waitForSeconds(3);
-            driver.switchTo().activeElement().sendKeys(strMessage.concat(strExecutionID));
+            driver.switchTo().activeElement().sendKeys(strMessage);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -437,8 +438,8 @@ public class ProviderMessagesPage extends BasePage {
 //            waitForElement(txtSent);
 //            waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            System.out.println(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID))));
-            WebElement Subject = waitForElement(By.xpath(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
+            System.out.println(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
+            WebElement Subject = waitForElement(By.xpath(elmntDoctorSentSubject.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
             waitForElement(Subject);
             blResult = verifyElement(Subject);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -486,7 +487,8 @@ public class ProviderMessagesPage extends BasePage {
             jsClick(elmntInboxDoctor);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
          waitForElement(elmntDoctorMessageSetting);
-            waitForElementClickable(elmntDoctorMessageSetting);
+//            waitForElementClickable(elmntDoctorMessageSetting);
+
             jsClick(elmntDoctorMessageSetting);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForElement(txtDoctorMessageSetting);
@@ -524,17 +526,17 @@ public class ProviderMessagesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
+            System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage));
             waitForElement(btnAttachFile);
 //            driver.switchTo().frame(frameCompose);
-            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
+            WebElement txtSignature = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
             jsScrollIntoView(txtSignature);
             waitForElement(txtSignature);
             verifyElement(txtSignature);
             String signature = txtSignature.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + signature);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + signature);
             takeScreenshot(driver);
-            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
+            if (signature.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
                 System.out.println("Verified Signature text Message successfully >>> ::");
                 blResult = true;
             }
@@ -569,15 +571,15 @@ public class ProviderMessagesPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(chkboxOutOfOfficeReply);
             driver.switchTo().frame(frameOutOfOffice);
-            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID))));
-            WebElement txtOutOfMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage.concat(strExecutionID)))));
+            System.out.println("Xpath for Text Out Of Office >>>> :: " + messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage)));
+            WebElement txtOutOfMessage = waitForElement(By.xpath(messageText.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strMessage))));
             jsScrollIntoView(txtOutOfMessage);
             waitForElement(txtOutOfMessage);
             verifyElement(txtOutOfMessage);
             String outOfMessageText = txtOutOfMessage.getText();
-            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)) + "::" + outOfMessageText);
+            System.out.println("verify Entered Signature Message >>> :: " + TestDataUtil.getValue(strMessage) + "::" + outOfMessageText);
             takeScreenshot(driver);
-            if (outOfMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage.concat(strExecutionID)))) {
+            if (outOfMessageText.equalsIgnoreCase(TestDataUtil.getValue(strMessage))) {
                 System.out.println("Verified Out of Office text Message successfully >>> ::");
                 blResult = true;
             }

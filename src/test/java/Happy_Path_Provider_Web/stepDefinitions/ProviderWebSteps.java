@@ -119,6 +119,7 @@ public class ProviderWebSteps {
     }
 
 
+
     @Given("As a user I am on login Provider Portal Page")
     public void asAUserIAmOnLoginProviderPortalPage() {
         Assert.assertTrue(providerPageContainer.providerHomePage.launchProviderUrl());
@@ -150,6 +151,7 @@ public class ProviderWebSteps {
     }
 
 
+
     @Given("As a user Iam on Patient login page and I enter {string} and {string} for Patient")
     public void asAUserIamOnPatientLoginPageAndIEnterAndForPatient(String strUserName, String strPassword) {
 
@@ -174,7 +176,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(strHealthCentre)));
 //        Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectLocation(TestDataUtil.getValue(strLocation)));
-    }
+}
+
+
 
 
     @Given("As a user I navigate to Provider Page")
@@ -247,10 +251,10 @@ public class ProviderWebSteps {
     @Given("As a Provider I am on HomePage and navigate to Repeat Script Settings in {string}")
     public void AsAProviderIAmOnHomePageAndNavigateToRepeatScriptSettingsIn(String strName) {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            System.out.println("Entre");
-            Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
-            Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
-            Assert.assertTrue(providerPageContainer.providerHomePage.navigateToRepeatScriptSettings(strName));
+
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToRepeatScriptSettings(strName));
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
 
@@ -405,6 +409,7 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thSelectedServiceOption(lstDetails.get(13)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayOnlineButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
     }
@@ -430,6 +435,7 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thSSTPServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thSSTPSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thSSTPSelectedServiceOption(lstDetails.get(13)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreOrPayNowButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
     }
@@ -462,7 +468,7 @@ public class ProviderWebSteps {
 
     @When("I click Send Script by Post checkbox &Enter Service Option Name Fees and Description for all four service option")
     public void iClickSendScriptByPostCheckboxEnterServiceOptionNameFeesAndDescriptionForAllFourServiceOption(String strdata) {
-        List<String> strData = TestDataUtil.getListOfValue(strdata);
+        List<String>strData=TestDataUtil.getListOfValue(strdata);
 //        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickSendScriptbyPostCheckBox());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.EnterSendScriptByPostUrgentSamedayTextBox(strData.get(0)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickSendScriptByPostFeeUrgentSameday(strData.get(1)));
@@ -480,7 +486,7 @@ public class ProviderWebSteps {
 
     @When("I click Send Send Script to Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option")
     public void iClickSendSendScriptToPharmacyCheckboxEnterServiceOptionNameFeesAndDescriptionForAllFourServiceOption(String strdata) {
-        List<String> strData = TestDataUtil.getListOfValue(strdata);
+        List<String>strData=TestDataUtil.getListOfValue(strdata);
 //        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickSendScripttoPharmacyCheckBox());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.EnterSendScripttoPharmacyUrgentSamedayTextBox(strData.get(0)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickSendScriptToPharamacyFeeUrgentSameday(strData.get(1)));
@@ -498,8 +504,8 @@ public class ProviderWebSteps {
 
     @When("I click Deliver Meds by Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option")
     public void iClickDeliverMedsByPharmacyCheckboxEnterServiceOptionNameFeesAndDescriptionForAllFourServiceOption(String strdata) {
-        List<String> strData = TestDataUtil.getListOfValue(strdata);
-        System.out.println("strData ::" + strData);
+        List<String>strData=TestDataUtil.getListOfValue(strdata);
+        System.out.println("strData ::"+strData);
 //        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickDeliverMedsbyPharmacyCheckBox());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.EnterDeliverMedsByPharmacyUrgentSamedayTextBox(strData.get(0)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickDeliverMedsByPharamacyFeeUrgentSameday(strData.get(1)));
@@ -521,7 +527,7 @@ public class ProviderWebSteps {
 
     @When("I click Deliver via Zoom Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option")
     public void iClickDeliverViaZoomPharmacyCheckboxEnterServiceOptionNameFeesAndDescriptionForAllFourServiceOption(String strdata) {
-        List<String> strData = TestDataUtil.getListOfValue(strdata);
+        List<String>strData=TestDataUtil.getListOfValue(strdata);
 //        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickDeliverviaZoomPharmacyCheckBox());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.EnterDeliverViaZoomPharmacyUrgentSamedayTextBox(strData.get(0)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.EnterDeliverViaZoomPharamacyFeeUrgentSameday(strData.get(1)));
@@ -543,12 +549,12 @@ public class ProviderWebSteps {
 
     @And("I click Edit button to select {string} and {string}")
     public void iClickEditButtonToSelectAnd(String strHealthCentre, String strLocation) {
-        List<String> strtestdata = TestDataUtil.getListOfValue(strLocation);
+        List<String>strtestdata=TestDataUtil.getListOfValue(strLocation);
         Assert.assertTrue(providerPageContainer.preScreeningPage.clickPreScreeningEdit());
         Assert.assertTrue(providerPageContainer.preScreeningPage.clickHealthCentreDropDown());
         Assert.assertTrue(providerPageContainer.preScreeningPage.selectHealthCentre(strHealthCentre));
-        for (String strdata : strtestdata) {
-            System.out.println(">>>>>>>strdata" + strdata);
+        for (String strdata:strtestdata) {
+            System.out.println(">>>>>>>strdata"+strdata);
             Assert.assertTrue(providerPageContainer.preScreeningPage.deselectCovidPreScreeningPopup(TestDataUtil.getValue(strdata)));
         }
 
@@ -575,7 +581,6 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.providerHomePage.clickAppointmentMenu());
         Assert.assertTrue(providerPageContainer.providerHomePage.clickBookAppointment());
     }
-
     @And("I click Systems Menu and I navigating to Appointment Message page")
     public void iClickSystemsMenuAndINavigatingToAppointmentMessagePage() {
 
@@ -619,24 +624,25 @@ public class ProviderWebSteps {
 
     @And("I Enter the Location in search box and I verify the created Appointment {string}")
     public void iEnterTheLocationInSearchBoxAndIVerifyTheCreatedAppointment(String strLocation) {
-        List<String> data = TestDataUtil.getListOfValue(strLocation);
+        List<String>data=TestDataUtil.getListOfValue(strLocation);
         String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
-        if (strEnv.equalsIgnoreCase("UAT")) {
+        if (strEnv.equalsIgnoreCase("UAT")){
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.enterLocationInSearchBox(TestDataUtil.getValue(data.get(0))));
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.verifyHealthCenterLocation(TestDataUtil.getValue(data.get(1))));
         }
-        if (strEnv.equalsIgnoreCase("PROD")) {
+        if (strEnv.equalsIgnoreCase("PROD")){
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.enterLocationInSearchBox(TestDataUtil.getValue(data.get(0))));
         }
+
 
 
     }
 
     @When("I click the Book Now button {string}")
     public void iClickTheBookNowButton(String strLocation) {
-        List<String> data = TestDataUtil.getListOfValue(strLocation);
+        List<String>data=TestDataUtil.getListOfValue(strLocation);
         String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
-        if (strEnv.equalsIgnoreCase("UAT")) {
+        if (strEnv.equalsIgnoreCase("UAT")){
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.clickBookNow(data.get(1)));
         }
 
@@ -646,7 +652,7 @@ public class ProviderWebSteps {
     @Then("I should verify the Banner heading {string} and Banner Messages {string} are saved")
     public void iShouldVerifyTheBannerHeadingAndBannerMessagesAreSaved(String strBannerHeading, String strBannerMessage) {
         String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
-        if (strEnv.equalsIgnoreCase("UAT")) {
+        if (strEnv.equalsIgnoreCase("UAT")){
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.verifyBannerHeading(TestDataUtil.getValue(strBannerHeading)));
         }
 
@@ -666,7 +672,7 @@ public class ProviderWebSteps {
     @Then("I should verify the Banner heading {string} and Banner Messages {string} are not displayed")
     public void iShouldVerifyTheBannerHeadingAndBannerMessagesAreNotDisplayed(String strBannerHeading, String strBannerMessage) {
         String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
-        if (strEnv.equalsIgnoreCase("UAT")) {
+        if (strEnv.equalsIgnoreCase("UAT")){
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.verifyBannerHeadingIsNotDisplayed(TestDataUtil.getValue(strBannerHeading)));
             Assert.assertTrue(providerPageContainer.appointmentMessagePage.verifyBannerMessageIsNotDisplayed(TestDataUtil.getValue(strBannerMessage)));
         }
@@ -685,7 +691,7 @@ public class ProviderWebSteps {
 
     @And("As a user I am on Patient HomePage and I logout from the Patient login")
     public void asAUserIAmOnPatientHomePageAndILogoutFromThePatientLogin() {
-//        Assert.assertTrue(providerPageContainer.providerHomePage.switchToPatientTab());
+        Assert.assertTrue(providerPageContainer.providerHomePage.switchToPatientTab());
         Assert.assertTrue(providerPageContainer.providerHomePage.verifyPatientHomePage());
         Assert.assertTrue(providerPageContainer.appointmentMessagePage.clickSignOut());
         Assert.assertTrue(providerPageContainer.appointmentMessagePage.clickAllRadioButton());
@@ -876,7 +882,6 @@ public class ProviderWebSteps {
         providerPageContainer.providerMessagesPage.clickSendMessageAndNavigateToHomePage();
         providerPageContainer.providerMessagesPage.verifySentSuccessfully();
     }
-
     @And("I navigate to inbox items and create a reply message {string}")
     public void iNavigateToInboxItemsAndCreateAReplyMessage(String strMessageDetails) {
         List<String> lstMessageDetails = TestDataUtil.getListOfValue(strMessageDetails);
@@ -887,11 +892,10 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.providerMessagesPage.clickSendMessageButtonInboxMessages());
 
     }
-
     @And("I navigate to provider portal and verify the Reply message {string}")
     public void iNavigateToProviderPortalAndVerifyTheReplyMessage(String lstMessageDetails) {
         List<String> lstMessage = TestDataUtil.getListOfValue(lstMessageDetails);
-        System.out.println(">>>>>>>>>>>>>>>>>>>" + lstMessage);
+        System.out.println(">>>>>>>>>>>>>>>>>>>"+lstMessage);
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToInboxMessageForDoctor());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderInboxMessages(TestDataUtil.getValue(lstMessage.get(5))));
@@ -912,7 +916,6 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToDoctorMessageSetting());
     }
-
     @Then("I Should see the Provider Signature Based on {string} entered and signature must get auto populated in Compose mail")
     public void iShouldSeeTheProviderSignatureBasedOnEnteredAndSignatureMustGetAutoPopulatedInComposeMail(String strMessage) {
 //        Assert.assertTrue(providerPageContainer.homePage.clickDashBoard());
@@ -932,7 +935,6 @@ public class ProviderWebSteps {
             Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyEnteredProviderOutOfOfficeMessage(TestDataUtil.getValue(lstStrMessage.get(0))));
         }
     }
-
     @Given("As a Provider I am on HomePage and navigate to Appointment Setting page")
     public void asAProviderIAmOnHomePageAndNavigateToAppointmentSettingPage() {
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
@@ -964,7 +966,7 @@ public class ProviderWebSteps {
 
     @Then("I select {string} and {string} and verify the Covid Pre-Screening popup is Undisplayed")
     public void iSelectAndAndVerifyTheCovidPreScreeningPopupIsUndisplayed(String strHealthCentre, String strLocation) {
-        List<String> stsdta = TestDataUtil.getListOfValue(strLocation);
+        List<String>stsdta=TestDataUtil.getListOfValue(strLocation);
         Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(strHealthCentre)));
         Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
@@ -976,10 +978,10 @@ public class ProviderWebSteps {
 
     @And("I click Edit button to select {string} and {string} and Disable Appointment Pre-Screening Popup")
     public void iClickEditButtonToSelectAndAndDisableAppointmentPreScreeningPopup(String strHealthCentre, String strLocation) {
-        List<String> strtestdata = TestDataUtil.getListOfValue(strLocation);
+        List<String>strtestdata=TestDataUtil.getListOfValue(strLocation);
 
-        for (String strdata : strtestdata) {
-            System.out.println(">>>>>>>strdata" + strdata);
+        for (String strdata:strtestdata) {
+            System.out.println(">>>>>>>strdata"+strdata);
             Assert.assertTrue(providerPageContainer.preScreeningPage.deselectCovidPreScreeningPopup(TestDataUtil.getValue(strdata)));
         }
 
@@ -988,10 +990,10 @@ public class ProviderWebSteps {
 
     @And("I click Edit button to select {string} and {string} and Enable Appointment Pre-Screening Popup")
     public void iClickEditButtonToSelectAndAndEnableAppointmentPreScreeningPopup(String strHealthCentre, String strLocation) {
-        List<String> strtestdata = TestDataUtil.getListOfValue(strLocation);
-        System.out.println(">>>>>>>strtestdata :: " + strtestdata);
-        for (String strdata : strtestdata) {
-            System.out.println(">>>>>>>strdata" + strdata);
+        List<String>strtestdata=TestDataUtil.getListOfValue(strLocation);
+        System.out.println(">>>>>>>strtestdata :: "+strtestdata);
+        for (String strdata:strtestdata) {
+            System.out.println(">>>>>>>strdata"+strdata);
             Assert.assertTrue(providerPageContainer.preScreeningPage.selectCovidPreScreeningPopup(TestDataUtil.getValue(strdata)));
         }
 
@@ -1030,12 +1032,12 @@ public class ProviderWebSteps {
 
     @And("I enable RuleE Radio button and I click restrict providers checkbox{string} click save button then I see Saved Successfully message{string}")
     public void iEnableRuleERadioButtonAndIClickRestrictProvidersCheckboxClickSaveButtonThenISeeSavedSuccessfullyMessage(String LocationData, String strRestrictProviders) {
-        List<String> strRestrictProvidersdata = TestDataUtil.getListOfValue(strRestrictProviders);
+        List<String>strRestrictProvidersdata=TestDataUtil.getListOfValue(strRestrictProviders);
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickRuleEButton());
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
-        for (String strdata : strRestrictProvidersdata) {
-            System.out.println(">>>>>>>strdata" + strdata);
+        for (String strdata:strRestrictProvidersdata) {
+            System.out.println(">>>>>>>strdata"+strdata);
             Assert.assertTrue(providerPageContainer.appointmentSettingPage.selectRestrictProviderscheckbox(TestDataUtil.getValue(strdata)));
         }
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickAppointmentsettingsRuleESaveButton());
@@ -1068,17 +1070,18 @@ public class ProviderWebSteps {
     }
 
     @And("I enable RuleE Radio button and I check Non restrict providers checkbox{string}and click save button then I see Saved Successfully message{string}")
-    public void iEnableRuleERadioButtonAndICheckNonRestrictProvidersCheckboxAndClickSaveButtonThenISeeSavedSuccessfullyMessage(String LocationData, String strRestrictProviders) {
-        List<String> strRestrictProvidersdata = TestDataUtil.getListOfValue(strRestrictProviders);
+    public void iEnableRuleERadioButtonAndICheckNonRestrictProvidersCheckboxAndClickSaveButtonThenISeeSavedSuccessfullyMessage(String LocationData , String strRestrictProviders) {
+        List<String>strRestrictProvidersdata=TestDataUtil.getListOfValue(strRestrictProviders);
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickRuleEButton());
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
-        for (String strdata : strRestrictProvidersdata) {
-            System.out.println(">>>>>>>strdata" + strdata);
+        for (String strdata:strRestrictProvidersdata) {
+            System.out.println(">>>>>>>strdata"+strdata);
             Assert.assertTrue(providerPageContainer.appointmentSettingPage.selectRestrictProviderscheckbox(TestDataUtil.getValue(strdata)));
         }
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickAppointmentsettingsRuleESaveButton());
     }
+
 
 
     @And("I enable allow to book friends yes radio button{string} and click save button then I see Saved Successfully message")
@@ -1104,12 +1107,13 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickTurnOffOnlineAppointmentsCheckBoxchecked());
 
 
+
     }
 
 
     @And("I Log Out from Provider and Search for Health Centre Verify Online Appointment is not displayed for Easy booking{string}and{string}")
     public void iLogOutFromProviderAndSearchForHealthCentreVerifyOnlineAppointmentIsNotDisplayedForEasyBookingAnd(String LocationData, String ProviderLoginData) {
-        List<String> strdata = TestDataUtil.getListOfValue(ProviderLoginData);
+        List<String> strdata=TestDataUtil.getListOfValue(ProviderLoginData);
         Assert.assertTrue(providerPageContainer.providerHomePage.clickProviderLogoutButton());
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.EnterValueinSearchBoxVerifyAppointmentsSlotIsNotDisplayed(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.providerHomePage.clickMMHLogo());
@@ -1132,7 +1136,7 @@ public class ProviderWebSteps {
 
     @And("I Log Out from Provider and Search for Health Centre Verify Online Appointment Slot is displayed for Easy booking{string}and{string}")
     public void iLogOutFromProviderAndSearchForHealthCentreVerifyOnlineAppointmentSlotIsDisplayedForEasyBookingAnd(String LocationData, String ProviderLoginData) {
-        List<String> strdata = TestDataUtil.getListOfValue(ProviderLoginData);
+        List<String> strdata=TestDataUtil.getListOfValue(ProviderLoginData);
         Assert.assertTrue(providerPageContainer.providerHomePage.clickProviderLogoutButton());
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.EnterValueinSearchBoxVerifyAppointmentsSlotIsNotDisplayed(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.providerHomePage.clickMMHLogo());
@@ -1163,7 +1167,6 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickTurnOnOnlineAppointmentsCheckBoxchecked());
     }
-
     @Then("I Should see Turn On Appointments audit details displayed grid view {string}")
     public void iShouldSeeTurnOnAppointmentsAuditDetailsDisplayedGridView(String LocationData) {
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.verifyTurnOnAppointmentsAuditDetailsGridView(TestDataUtil.getValue(LocationData)));
@@ -1171,12 +1174,11 @@ public class ProviderWebSteps {
 
     @And("Click Block link under status column in Blocked Appointments Grid {string}")
     public void clickBlockLinkUnderStatusColumnInBlockedAppointmentsGrid(String BlockAppointmentData) {
-        List<String> data = TestDataUtil.getListOfValue(BlockAppointmentData);
+        List<String> data=TestDataUtil.getListOfValue(BlockAppointmentData);
         Assert.assertTrue(providerPageContainer.appointmentsPage.clickBlockAppointmentsForProvider());
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(data.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.VerifyBlockAppointmentTableData(TestDataUtil.getListOfValue(BlockAppointmentData)));
     }
-
     @Given("As a Provider I am on HomePage and navigate to Phone Appointment Setting page")
     public void asAProviderIAmOnHomePageAndNavigateToPhoneAppointmentSettingPage() {
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.navigateToProviderHomepage());
@@ -1192,7 +1194,6 @@ public class ProviderWebSteps {
 //        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03LocationRule1RadioButton());
 //        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03Location2Rule1RadioButton());
     }
-
     @And("I click edit button select the Phone Appointment Rule BLANK{string}")
     public void iClickEditButtonSelectThePhoneAppointmentRuleBLANK(String HealthcentreData) {
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickPhoneAppointmentSettingHealthCenter(TestDataUtil.getListOfValue(HealthcentreData)));
@@ -1201,41 +1202,36 @@ public class ProviderWebSteps {
 //        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03LocationRule2RadioButton());
 //        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03Location2Rule2RadioButton());
     }
-
     @When("I select the phone call initiated by Practice radio button and click the save button {string}")
     public void iSelectThePhoneCallInitiatedByPracticeRadioButtonAndClickTheSaveButton(String strdata) {
-        List<String> InstructionstoPatientData = TestDataUtil.getListOfValue(strdata);
+        List<String>InstructionstoPatientData=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickAutomationLocation1PraticeRadioButton());
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickAutomationLocation2PraticeRadioButton());
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.EnterAutomationLoc1textbox(TestDataUtil.getValue(InstructionstoPatientData.get(1))));
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.EnterVM03Location2textbox(TestDataUtil.getValue(InstructionstoPatientData.get(2))));
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickSaveButton());
     }
-
     @When("I select the phone call initiated by Patient radio button and click the save button {string}")
     public void iSelectThePhoneCallInitiatedByPatientRadioButtonAndClickTheSaveButton(String strdata) {
-        List<String> InstructionstoPatientData = TestDataUtil.getListOfValue(strdata);
+        List<String>InstructionstoPatientData=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03LocationPatientRadioButton());
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickVM03Location2PatientRadioButton());
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.EnterAutomationLoc1textbox(TestDataUtil.getValue(InstructionstoPatientData.get(1))));
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.EnterVM03Location2textbox(TestDataUtil.getValue(InstructionstoPatientData.get(2))));
         Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickSaveButton());
     }
-
     @Given("As a Provider I am on HomePage and navigate to Recall Setting page")
     public void asAProviderIAmOnHomePageAndNavigateToRecallSettingPage() {
         Assert.assertTrue(providerPageContainer.recallSettingPage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.recallSettingPage.clickSecureMessaging());
         Assert.assertTrue(providerPageContainer.recallSettingPage.clickRecallSetting());
     }
-
     @And("I click edit button select the Recall Setting Health centre {string}")
     public void iClickEditButtonSelectTheRecallSettingHealthCentre(String LocationData) {
         Assert.assertTrue(providerPageContainer.recallSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.recallSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue(providerPageContainer.recallSettingPage.clickRecallRemindersYesRadioButton());
     }
-
     @When("I enter the number of days recall reminder text box and click save button {string}")
     public void iEnterTheNumberOfDaysRecallReminderTextBoxAndClickSaveButton(String LocationData) {
         Assert.assertTrue(providerPageContainer.recallSettingPage.EnterRecallReminderValue(LocationData));
@@ -1261,8 +1257,8 @@ public class ProviderWebSteps {
 
     @Then("I should see View Appointments details in My appointments grid based on the search {string}")
     public void iShouldSeeViewAppointmentsDetailsInMyAppointmentsGridBasedOnTheSearch(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(stsdata.get(1))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectMyAppointmentsFutureDateOnCalender(TestDataUtil.getValue(stsdata.get(8))));
@@ -1273,12 +1269,13 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.appointmentsPage.VerifyMyAppointmentTableData(TestDataUtil.getListOfValue(strHealthCentre)));
 
 
+
     }
 
     @Then("I should see View Appointments details in My appointments grid based on the select provider name {string}")
     public void iShouldSeeViewAppointmentsDetailsInMyAppointmentsGridBasedOnTheSelectProviderName(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(stsdata.get(1))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectMyAppointmentsFutureDateOnCalender(TestDataUtil.getValue(stsdata.get(8))));
@@ -1292,8 +1289,8 @@ public class ProviderWebSteps {
 
     @Then("I should see View Appointments details in My appointments grid based on the search and Enter Patient Name {string}")
     public void iShouldSeeViewAppointmentsDetailsInMyAppointmentsGridBasedOnTheSearchAndEnterPatientName(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectMyAppointmentsFutureDateOnCalender(TestDataUtil.getValue(stsdata.get(8))));
@@ -1306,8 +1303,8 @@ public class ProviderWebSteps {
 
     @Then("I should see View Appointments details in My appointments grid based on the View clear search {string}")
     public void iShouldSeeViewAppointmentsDetailsInMyAppointmentsGridBasedOnTheViewClearSearch(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectMyAppointmentsFutureDateOnCalender(TestDataUtil.getValue(stsdata.get(8))));
@@ -1321,7 +1318,7 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to online payments setting page")
     public void asAProviderIAmOnHomePageAndNavigateToOnlinePaymentsSettingPage() {
-//        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerHomePage.clickSetupOnlinePayments());
         Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickPaymentSetting());
 
@@ -1408,8 +1405,8 @@ public class ProviderWebSteps {
 
     @Then("I should see Video consultations details in My appointments grid based on the select provider name {string}")
     public void iShouldSeeVideoConsultationsDetailsInMyAppointmentsGridBasedOnTheSelectProviderName(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectProviderName(TestDataUtil.getValue(stsdata.get(5))));
 //        Assert.assertTrue(providerPageContainer.appointmentsPage.selectVideoAppointmentsFutureDateOnCalender(TestDataUtil.getValue(stsdata.get(9))));
@@ -1431,8 +1428,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services all details {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesAllDetails(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1452,8 +1449,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services Staff radio button {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesStaffRadioButton(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1473,7 +1470,7 @@ public class ProviderWebSteps {
     @And("I navigate to provider portal and verify the Patient message {string}")
     public void iNavigateToProviderPortalAndVerifyThePatientMessage(String lstMessageDetails) {
         List<String> lstMessage = TestDataUtil.getListOfValue(lstMessageDetails);
-        System.out.println(">>>>>>>>>>>>>>>>>>>" + lstMessage);
+        System.out.println(">>>>>>>>>>>>>>>>>>>"+lstMessage);
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToInboxMessageForDoctor());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProvidersetupServiceInboxMessages(TestDataUtil.getValue(lstMessage.get(0))));
@@ -1482,8 +1479,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services Non Clinical {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesNonClinical(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1504,8 +1501,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services Patient radio button {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesPatientRadioButton(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1524,8 +1521,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services Non Clinical to Patient Staff {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesNonClinicalToPatientStaff(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1545,18 +1542,18 @@ public class ProviderWebSteps {
 
     @And("As a user I am on Doctor portal homepage and Navigate to Provider inbox {string}")
     public void asAUserIAmOnDoctorPortalHomepageAndNavigateToProviderInbox(String strHealthCentre) {
-        List<String> lstMessageDetails = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + lstMessageDetails);
+        List<String>lstMessageDetails=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+lstMessageDetails);
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToInboxMessageForDoctor());
-        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyInboxMessages(TestDataUtil.getValue(lstMessageDetails.get(5))));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyInboxMessages(TestDataUtil.getValue(lstMessageDetails.get(0))));
 
     }
 
     @And("I click the Add new Button then select the setup services Do Not Allow to patient to Reply  {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesDoNotAllowToPatientToReply(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1576,8 +1573,8 @@ public class ProviderWebSteps {
 
     @And("I click the Add new Button then select the setup services Restrict to patient default location {string}")
     public void iClickTheAddNewButtonThenSelectTheSetupServicesRestrictToPatientDefaultLocation(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.setupServicesPage.AddNewServices());
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectHealthCentre(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.setupServicesPage.SelectServiceCategory(TestDataUtil.getValue(stsdata.get(1))));
@@ -1613,7 +1610,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First Appointment Remainder checkbox and hours {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAppointmentRemainderCheckboxAndHours(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1632,7 +1629,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First Appointment Remainder checkbox and Days {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAppointmentRemainderCheckboxAndDays(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1645,7 +1642,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First and Second Appointment Remainder checkbox and hours {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAndSecondAppointmentRemainderCheckboxAndHours(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1661,7 +1658,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First and Second Appointment Remainder checkbox and Days {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAndSecondAppointmentRemainderCheckboxAndDays(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1678,7 +1675,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First Appointment Remainder Enable Skip weekends {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAppointmentRemainderEnableSkipWeekends(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1692,7 +1689,7 @@ public class ProviderWebSteps {
 
     @And("I click on the edit button then i Enable First Appointment Remainder Disable Skip weekends {string}")
     public void iClickOnTheEditButtonThenIEnableFirstAppointmentRemainderDisableSkipWeekends(String AppointmentReminderData) {
-        List<String> strData = TestDataUtil.getListOfValue(AppointmentReminderData);
+        List<String> strData= TestDataUtil.getListOfValue(AppointmentReminderData);
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.clickHealthCenterLocation(strData.get(0)));
 //        Assert.assertTrue(providerPageContainer.appointmentReminderSettingPage.verifyFirstAppointmentReminderCheckBoxEnabled());
@@ -1706,7 +1703,7 @@ public class ProviderWebSteps {
 
     @And("I select Minimum notice for Cancellation and I click save button then I see Saved Successfully message{string}")
     public void iSelectMinimumNoticeForCancellationAndIClickSaveButtonThenISeeSavedSuccessfullyMessage(String strdata) {
-        Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickMinimumNoticeForCancellation(TestDataUtil.getValue(strdata)));
+       Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickMinimumNoticeForCancellation(TestDataUtil.getValue(strdata)));
 
     }
 
@@ -1746,7 +1743,6 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue((providerPageContainer.videoConsultationsSettingPage.EnablefacetofaceappointmentVideoConsultationYesButton()));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultationSaveButton());
-        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
 
     }
 
@@ -1759,7 +1755,7 @@ public class ProviderWebSteps {
 
     @When("I click Edit button to select OnDemand Video Consultations by clicking Yes button {string}")
     public void iClickEditButtonToSelectOnDemandVideoConsultationsByClickingYesButton(String strdata) {
-        List<String> data = TestDataUtil.getListOfValue(strdata);
+        List<String> data=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(data.get(0)));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickServiceCategory(data.get(1)));
@@ -1775,7 +1771,7 @@ public class ProviderWebSteps {
 
     @When("I click Edit button to select OnDemand Video Consultations by clicking No button {string}")
     public void iClickEditButtonToSelectOnDemandVideoConsultationsByClickingNoButton(String strdata) {
-        List<String> data = TestDataUtil.getListOfValue(strdata);
+        List<String> data=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(data.get(0)));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickServiceCategory(data.get(1)));
@@ -1790,7 +1786,7 @@ public class ProviderWebSteps {
 
     @When("I click Edit button to select SMS Video Invite Settings by clicking Yes button {string}")
     public void iClickEditButtonToSelectSMSVideoInviteSettingsByClickingYesButton(String strdata) {
-        List<String> data = TestDataUtil.getListOfValue(strdata);
+        List<String> data=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(data.get(0)));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickSMSVideoInviteYesButton());
@@ -1799,7 +1795,7 @@ public class ProviderWebSteps {
 
     @When("I click Edit button to select SMS Video Invite Settings by clicking No button {string}")
     public void iClickEditButtonToSelectSMSVideoInviteSettingsByClickingNoButton(String strdata) {
-        List<String> data = TestDataUtil.getListOfValue(strdata);
+        List<String> data=TestDataUtil.getListOfValue(strdata);
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(data.get(0)));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickSMSVideoInviteNoButton());
@@ -1835,12 +1831,12 @@ public class ProviderWebSteps {
     }
 
 
+
     @And("I enable face to face appointment on a Video Consultation slot by clicking No button and I click save button then I see Saved Successfully message{string}")
     public void iEnableFaceToFaceAppointmentOnAVideoConsultationSlotByClickingNoButtonAndIClickSaveButtonThenISeeSavedSuccessfullyMessage(String LocationData) {
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         Assert.assertTrue((providerPageContainer.videoConsultationsSettingPage.DisablefacetofaceappointmentVideoConsultationNoButton()));
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultationSaveButton());
-        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
     }
 
     @And("I enable allow to Reason For Appointment is Mandatory yes radio button{string} and click save button then I see Saved Successfully message")
@@ -1850,7 +1846,6 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
 
     }
-
     @Given("As a Provider I am on HomePage and navigate to Alternative Provider page")
     public void asAProviderIAmOnHomePageAndNavigateToAlternativeProviderPage() {
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
@@ -1978,7 +1973,7 @@ public class ProviderWebSteps {
 
     @Then("I select {string} and {string} and verify the Covid Pre-Screening popup is displayed")
     public void iSelectAndAndVerifyTheCovidPreScreeningPopupIsDisplayed(String strHealthCentre, String strLocation) {
-        List<String> stsdta = TestDataUtil.getListOfValue(strLocation);
+        List<String>stsdta=TestDataUtil.getListOfValue(strLocation);
         Assert.assertTrue(providerPageContainer.appointmentsPage.verifyCovidPreScreeningQuestionnaire(stsdta.get(1)));
         Assert.assertTrue(providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(strHealthCentre)));
         Assert.assertTrue(providerPageContainer.appointmentsPage.verifyCovidPreScreeningQuestionnaire(stsdta.get(1)));
@@ -1997,8 +1992,8 @@ public class ProviderWebSteps {
 
     @Then("I should see doctor details in Manage Providers grid based on the select provider name {string}")
     public void iShouldSeeDoctorDetailsInManageProvidersGridBasedOnTheSelectProviderName(String strHealthCentre) {
-        List<String> stsdata = TestDataUtil.getListOfValue(strHealthCentre);
-        System.out.println(">>>>>>>>>>>>stsdata" + stsdata);
+        List<String>stsdata=TestDataUtil.getListOfValue(strHealthCentre);
+        System.out.println(">>>>>>>>>>>>stsdata"+stsdata);
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(stsdata.get(0))));
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(stsdata.get(1))));
         Assert.assertTrue(providerPageContainer.manageProviderspage.selectSearchTextBox(TestDataUtil.getValue(stsdata.get(2))));
@@ -2058,11 +2053,38 @@ public class ProviderWebSteps {
 
     }
 
-
     @Given("As a Provider I am on HomePage navigate to Video Consultations Setting page")
     public void asAProviderIAmOnHomePageNavigateToVideoConsultationsSettingPage() {
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
         Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultatonsSettingPage());
+    }
+
+    @And("I click the edit button and changing the Patient Under Fourteen Years as per Patient to Collect Script requirements{string}")
+    public void iClickTheEditButtonAndChangingThePatientUnderFourteenYearsAsPerPatientToCollectScriptRequirements(String strDetail) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strDetail);
+        System.out.println("RRPScriptSetting details >>> :: " + lstDetails);
+//        providerPageContainer.providerHomePage.clickEditButton();
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectHealthCentreLocation(lstDetails.get(0)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectunder14FirstSelectedServiceOption(lstDetails.get(2)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeUnder14ForFirstSelectedServiceOption(lstDetails.get(3)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14DescForFirstSelectedServiceOption(lstDetails.get(4)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14SecondSelectedServiceOption(lstDetails.get(5)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14FeeForSecondSelectedServiceOption(lstDetails.get(6)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14DescForSecondSelectedServiceOption(lstDetails.get(7)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14ThirdSelectedServiceOption(lstDetails.get(8)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14FeeForThirdSelectedServiceOption(lstDetails.get(9)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForThirdSelectedServiceOption(lstDetails.get(10)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreButton());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+
     }
 }

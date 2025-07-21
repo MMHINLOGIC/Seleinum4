@@ -9,6 +9,8 @@ import org.openqa.selenium.support.FindAll;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -19,15 +21,14 @@ public class ProviderHomePage extends BasePage {
     public static String strBrowserName;
     public static String strBrowserVersion;
     public static String strSystemName;
-
     public ProviderHomePage(WebDriver driver) {
         super(driver);
     }
 
-    @FindBy(how = How.XPATH, using = "(//span[text()='Sign in'])[1]")
+    @FindBy (how = How.XPATH, using = "(//span[text()='Sign in'])[1]")
     protected WebElement elmntloginbtn;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Save')] ")
+    @FindBy (how = How.XPATH, using = "//span[contains(text(),'Save')] ")
     protected WebElement elmntSavebtn;
 
     public String elmntModule = new StringBuilder()
@@ -39,6 +40,7 @@ public class ProviderHomePage extends BasePage {
             .append("//span[contains(text(),'")
             .append("<<NAME>>")
             .append("')]").toString();
+
 
 
     public String MobilelmntModule = new StringBuilder()
@@ -154,9 +156,10 @@ public class ProviderHomePage extends BasePage {
     protected WebElement txtAppVersion;
 
 
+
     @FindAll({
             @FindBy(how = How.XPATH, using = "//input[@type='email']"),
-            @FindBy(how = How.XPATH, using = "//input[@id='UserName']")
+            @FindBy (how = How.XPATH, using = "//input[@id='UserName']")
     })
     protected WebElement elmntUserName;
 
@@ -173,19 +176,20 @@ public class ProviderHomePage extends BasePage {
     protected WebElement elmntLoginBtn;
 
 
-    @FindBy(how = How.XPATH, using = "//span[text()='Tim!']")
+
+    @FindBy (how = How.XPATH, using = "//span[text()='Tim!']")
     protected WebElement elmntTim;
 
-    @FindBy(how = How.XPATH, using = "//span[text()='Systems Menu']")
+    @FindBy (how = How.XPATH, using = "//span[text()='Systems Menu']")
     protected WebElement elmntSystemMenu;
 
-    @FindBy(how = How.XPATH, using = "//span[text()='Appointment Settings']")
+    @FindBy (how = How.XPATH, using = "//span[text()='Appointment Settings']")
     protected WebElement elmntAppointmentSettings;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='Appointment Message']")
+    @FindBy (how = How.XPATH, using = "//div[text()='Appointment Message']")
     protected WebElement elmntAppointmentMessage;
 
-    @FindBy(how = How.XPATH, using = "//span[text()='Appointments']")
+    @FindBy (how = How.XPATH, using = "//span[text()='Appointments']")
     protected WebElement elmntAppointments;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Appointment Settings')]")
@@ -203,20 +207,22 @@ public class ProviderHomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[text()='Appointment Settings']")
     protected WebElement elmntAppointmentSetting;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Appointment Message')]")
+    @FindBy (how = How.XPATH, using = "//span[contains(text(),'Appointment Message')]")
     protected WebElement elmntAppoitmentMssgHeading;
 
-    @FindBy(how = How.XPATH, using = "//*[contains(text(),'Home')and contains(text(),'My Home page') or contains(text(),'Start managing your health today')]")
+    @FindBy (how = How.XPATH, using = "//*[contains(text(),'Home')and contains(text(),'My Home page') or contains(text(),'Start managing your health today')]")
     protected WebElement verifyPatientHomePage;
 
-    @FindBy(how = How.XPATH, using = "//span[text()='Appointments']")
+    @FindBy (how = How.XPATH, using = "//span[text()='Appointments']")
     protected WebElement elmntAppointment;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]")
+    @FindBy (how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]")
     protected WebElement elmntBookAppointment;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]/i")
+    @FindBy (how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]/i")
     protected WebElement elmntPatientBookAppointment;
+
+
 
 
     public boolean navigateToRepeatScriptFeeMessageSettings(String strName) {
@@ -225,14 +231,14 @@ public class ProviderHomePage extends BasePage {
             jsScrollIntoView(elmtRepeatScriptSettings);
             waitForElement(elmtRepeatScriptSettings);
             jsClick(elmtRepeatScriptSettings);
-            WebElement element = driver.findElement(By.xpath(elmntModule.replace("<<NAME>>", strName)));
-            System.out.println("element ::" + element);
+            WebElement element = driver.findElement(By.xpath(elmntModule.replace("<<NAME>>",strName)));
+            System.out.println("element ::"+element);
             jsScrollIntoView(element);
             waitForElement(element);
             jsClick(element);
             waitForElement(txtRRPScriptInstructionsSettingsheader);
-//            takeScreenshot(driver);
-            blResult = verifyElement(txtRRPScriptInstructionsSettingsheader);
+            takeScreenshot(driver);
+            blResult =verifyElement(txtRRPScriptInstructionsSettingsheader);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -266,7 +272,6 @@ public class ProviderHomePage extends BasePage {
         }
 
     }
-
     public void Providervisit() {
         int WindowsCount = driver.getWindowHandles().size();
         System.out.println("===============>WindowsCount::" + WindowsCount);
@@ -276,7 +281,6 @@ public class ProviderHomePage extends BasePage {
         }
 
     }
-
     public boolean clickproviderLoginButton() {
         boolean blResult = false;
         try {
@@ -306,12 +310,21 @@ public class ProviderHomePage extends BasePage {
     }
 
     public boolean verifyHomePageOfMMHPortal() {
-        waitForSeconds(5);
-        waitForElement(elmntVerifyHomePage);
+        waitForSeconds(2);
         if (verifyElement(txtAppVersion)) {
             strAppVersion = txtAppVersion.getText();
-            System.out.printf("TxtAPPVersion" + strAppVersion);
+            System.out.println("TxtAPPVersion ::" + strAppVersion);
+
+
+            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+                writer.write("APP_VERSION=" + strAppVersion + "\n");
+                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
+
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
         strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
@@ -325,6 +338,7 @@ public class ProviderHomePage extends BasePage {
     }
 
 
+
     public boolean navigateToMobileRepeatScriptFeeMessageSettings(String strName) {
         boolean blResult = false;
         try {
@@ -333,8 +347,8 @@ public class ProviderHomePage extends BasePage {
             waitForElement(elmtRepeatScriptSettings);
             jsClick(elmtRepeatScriptSettings);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement element = driver.findElement(By.xpath(MobilelmntModule.replace("<<NAME>>", strName)));
-            System.out.println(">>>>>>>>>element" + element);
+            WebElement element = driver.findElement(By.xpath(MobilelmntModule.replace("<<NAME>>",strName)));
+            System.out.println(">>>>>>>>>element"+element);
             jsScrollIntoView(element);
             waitForElement(element);
 //            waitForElementClickable(element);
@@ -343,8 +357,8 @@ public class ProviderHomePage extends BasePage {
 //waitForElement(txtRRPScriptInstructionsSettingsheader);
 //           click(txtRRPScriptInstructionsSettingsheader);
             waitForElement(txtRRPScriptInstructionsSettings);
-//            takeScreenshot(driver);
-            blResult = verifyElement(txtRRPScriptInstructionsSettings);
+            takeScreenshot(driver);
+            blResult =verifyElement(txtRRPScriptInstructionsSettings);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -404,7 +418,7 @@ public class ProviderHomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmtMobileMenu);
             jsClick(elmtMobileMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmtSystemsMenu);
             waitForSeconds(2);
             waitForElementClickable(elmtSystemsMenu);
@@ -413,7 +427,7 @@ public class ProviderHomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmtRepeatScriptSettings);
             System.out.println("scrolled ");
-            if (!verifyElement(elmtRepeatScriptSettings)) {
+            if (!verifyElement(elmtRepeatScriptSettings)){
                 click(elmntSystemMenu);
             }
             jsScrollIntoView(elmtRepeatScriptSettings);
@@ -455,14 +469,13 @@ public class ProviderHomePage extends BasePage {
             click(elmtRepeatScriptSettings);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement element = driver.findElement(By.xpath(MobilelmntModule.replace("<<NAME>>", strName)));
-            System.out.printf(">>>>>element" + element);
+            System.out.printf(">>>>>element"+element);
             jsScrollIntoView(element);
             waitForElement(element);
             jsClick(element);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtRepeatScriptSettings);
-//            takeScreenshot(driver);
-
+            takeScreenshot(driver);
             blResult = verifyElement(txtRepeatScriptSettings);
         } catch (Exception e) {
             e.printStackTrace();
@@ -493,7 +506,7 @@ public class ProviderHomePage extends BasePage {
             click(ProviderManageMyHealthLogo);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(ProviderManageMyHealthLogo);
-            blResult = verifyElement(ProviderManageMyHealthLogo);
+            blResult =verifyElement(ProviderManageMyHealthLogo);
 
         } catch (Exception e) {
             System.out.println("Failed to click Provider ManageMyHealth Logo >>> :: ");
@@ -502,33 +515,31 @@ public class ProviderHomePage extends BasePage {
         return blResult;
     }
 
-    public boolean navigateToProviderHomepage() {
+    public boolean  navigateToProviderHomepage() {
         boolean blResult = false;
-        try {
-            jsScrollIntoView(elmntDashboard);
-            waitForElement(elmntDashboard);
-            click(elmntDashboard);
-            if (verifyElement(txtProviderPortalWelcomePage)) {
-                verifyElement(txtProviderPortalWelcomePage);
+        try{
+
+        if (verifyElement(txtProviderPortalWelcomePage)) {
+            verifyElement(txtProviderPortalWelcomePage);
+            waitForElement(elmtMMHLogo);
+            waitForElementClickable(elmtMMHLogo);
+            jsClick(elmtMMHLogo);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(txtProviderPortalWelcomePage);
+        }
+            if (!verifyElement(txtProviderPortalWelcomePage)){
+                focusWindow(1);
+//                if (verifyElement(elmntLogoutPopup)){
+//                    click(elmntLogoutPopupButton);
+//                }
+                System.out.println("Successfully switch to doctor portal");
                 waitForElement(elmtMMHLogo);
                 waitForElementClickable(elmtMMHLogo);
                 jsClick(elmtMMHLogo);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                blResult = verifyElement(txtProviderPortalWelcomePage);
+              waitForElement(txtProviderPortalWelcomePage);
+                blResult=verifyElement(txtProviderPortalWelcomePage);
             }
-//            if (!verifyElement(txtProviderPortalWelcomePage)){
-//                focusWindow(1);
-////                if (verifyElement(elmntLogoutPopup)){
-////                    click(elmntLogoutPopupButton);
-////                }
-//                System.out.println("Successfully switch to doctor portal");
-//                waitForElement(elmtMMHLogo);
-//                waitForElementClickable(elmtMMHLogo);
-//                jsClick(elmtMMHLogo);
-//                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//              waitForElement(txtProviderPortalWelcomePage);
-//                blResult=verifyElement(txtProviderPortalWelcomePage);
-//            }
         } catch (Exception e) {
             System.out.println("Cannot Successfully switch to doctor portal");
             e.printStackTrace();
@@ -540,62 +551,63 @@ public class ProviderHomePage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            int WindowsCount = driver.getWindowHandles().size();
-            System.out.println(">>>>>>>>>WindowsCount : :" + WindowsCount);
-//                if (WindowsCount == 2) {
-//                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//                    focusWindow(2);
-//                    if (verifyElement(txtProviderPortalWelcomePage)) {
-////                        waitForElement(elmntDashboard);
-////                        click(elmntDashboard);
-//                        driver.manage().deleteAllCookies();
-//                        System.out.println("user here in patient portal homepage");
-//                    } else {
-//
-////                        System.out.println("Else Part ::::::Window Count 2");
-//                        driver.manage().deleteAllCookies();
-//                        visit(TestDataUtil.getValue("&URL&"));
-//
-//                    }
-//
-//                }
-            if (WindowsCount == 1) {
-//                    ((JavascriptExecutor) driver).executeScript("window.open()");
-//                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
-//                    driver.switchTo().window(tabs.get(1));
-                visit(TestDataUtil.getValue("&URL&"));
-                waitForSeconds(4);
-                int WindowsCounts = driver.getWindowHandles().size();
-                System.out.println("===============>WindowsCount::" + WindowsCounts);
-                if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+                int WindowsCount = driver.getWindowHandles().size();
+                System.out.println(">>>>>>>>>WindowsCount : :" + WindowsCount);
+                if (WindowsCount == 2) {
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    focusWindow(2);
                     if (verifyElement(txtProviderPortalWelcomePage)) {
-                        waitForElement(elmntLogOut);
-                        jsClick(elmntLogOut);
-                        waitForSeconds(2);
+//                        waitForElement(elmntDashboard);
+//                        click(elmntDashboard);
+                        driver.manage().deleteAllCookies();
+                        System.out.println("user here in patient portal homepage");
+                    } else {
+
+//                        System.out.println("Else Part ::::::Window Count 2");
+                        driver.manage().deleteAllCookies();
                         visit(TestDataUtil.getValue("&URL&"));
+
                     }
 
                 }
-                if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
-                    if (verifyElement(txtProviderPortalWelcomePage)) {
-                        waitForElementClickable(elmntMobileLogOut);
-                        jsClick(elmntMobileLogOut);
-                        waitForSeconds(2);
-                        visit(TestDataUtil.getValue("&URL&"));
+                if (WindowsCount == 1) {
+                    ((JavascriptExecutor) driver).executeScript("window.open()");
+                    ArrayList<String> tabs = new ArrayList<String>(driver.getWindowHandles());
+                    driver.switchTo().window(tabs.get(1));
+                    visit(TestDataUtil.getValue("&URL&"));
+                    waitForSeconds(4);
+                    int WindowsCounts = driver.getWindowHandles().size();
+                    System.out.println("===============>WindowsCount::" + WindowsCounts);
+                    if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+                        if (verifyElement(txtProviderPortalWelcomePage)) {
+                            waitForElement(elmntLogOut);
+                            jsClick(elmntLogOut);
+                            waitForSeconds(2);
+                            visit(TestDataUtil.getValue("&URL&"));
+                        }
+
+                    }
+                    if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
+                        if (verifyElement(txtProviderPortalWelcomePage)) {
+                            waitForElementClickable(elmntMobileLogOut);
+                            jsClick(elmntMobileLogOut);
+                            waitForSeconds(2);
+                            visit(TestDataUtil.getValue("&URL&"));
+                        }
+
+                    }
+                    if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
+                        if (verifyElement(txtProviderPortalWelcomePage)) {
+                            waitForElementClickable(elmntMobileLogOut);
+                            jsClick(elmntMobileLogOut);
+                            waitForSeconds(2);
+                            visit(TestDataUtil.getValue("&URL&"));
+                        }
                     }
 
-                }
-                if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
-                    if (verifyElement(txtProviderPortalWelcomePage)) {
-                        waitForElementClickable(elmntMobileLogOut);
-                        jsClick(elmntMobileLogOut);
-                        waitForSeconds(2);
-                        visit(TestDataUtil.getValue("&URL&"));
-                    }
+
                 }
 
-
-            }
 
 
             blresult = true;
@@ -607,31 +619,30 @@ public class ProviderHomePage extends BasePage {
 
     public boolean clickLogin() {
         boolean blresult = false;
-        try {
+        try{
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             if (verifyElement(elmntloginbtn)) {
-                waitForElement(elmntloginbtn);
+            waitForElement(elmntloginbtn);
                 jsClick(elmntloginbtn);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 refreshPage();
                 blresult = true;
             }
-            if (!verifyElement(elmntloginbtn)) {
+            if (!verifyElement(elmntloginbtn)){
                 System.out.println("user here in home page");
                 blresult = true;
 
             }
-        } catch (Exception e) {
+        }catch (Exception e){
             System.out.println("user here in Patient Home Page");
             blresult = true;
 
         }
         return blresult;
     }
-
     public boolean clickSaveButton() {
         boolean blresult = false;
-        try {
+        try{
 
             jsScrollIntoView(elmntSavebtn);
             waitForElement(elmntSavebtn);
@@ -639,12 +650,19 @@ public class ProviderHomePage extends BasePage {
             click(elmntSavebtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
-        } catch (Exception e) {
+        }catch (Exception e){
             System.out.println("save Button is Not Clicked");
             e.printStackTrace();
         }
         return blresult;
     }
+
+
+
+
+
+
+
 
 
     public boolean launchProviderUrl() {
@@ -682,39 +700,40 @@ public class ProviderHomePage extends BasePage {
         return blResult;
     }
 
-    public boolean MMHLogin(String strUserName, String strPassword) {
+    public boolean MMHLogin(String strUserName,String strPassword){
         boolean blresult = false;
-        try {
+        try{
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
             waitForElementClickable(elmntUserName);
-            enterValue(elmntUserName, strUserName);
+            enterValue(elmntUserName,strUserName);
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
-            enterValue(elmntPassword, strPassword);
+            enterValue(elmntPassword,strPassword);
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
             waitForElementClickable(elmntLoginBtn);
             click(elmntLoginBtn);
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
             blresult = true;
 
-        } catch (Exception e) {
+        }catch (Exception e){
             e.printStackTrace();
         }
         return blresult;
     }
 
 
-    public boolean verifyProviderHomePage() {
+    public boolean verifyProviderHomePage(){
         boolean blresult = false;
-        try {
+        try{
             refreshPage();
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
             waitForElement(elmntTim);
             blresult = verifyElement(elmntTim);
-        } catch (Exception e) {
+        }catch (Exception e){
             e.printStackTrace();
         }
         return blresult;
     }
+
 
 
 //    public boolean clickAppointmentMessage(){
@@ -737,14 +756,14 @@ public class ProviderHomePage extends BasePage {
 //    }
 
 
-    public boolean verifyPatientHomePage() {
+    public boolean verifyPatientHomePage(){
         boolean blresult = false;
-        try {
+        try{
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(verifyPatientHomePage);
             blresult = verifyElement(verifyPatientHomePage);
-//            takeScreenshot(driver);
-        } catch (Exception e) {
+            takeScreenshot(driver);
+        }catch (Exception e){
             System.out.println("Failed to Verify Patient HomePage >>> :: ");
             e.printStackTrace();
         }
@@ -752,24 +771,24 @@ public class ProviderHomePage extends BasePage {
     }
 
 
-    public boolean clickAppointmentMenu() {
+    public boolean clickAppointmentMenu(){
         boolean blresult = false;
-        try {
+        try{
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntAppointment);
             jsClick(elmntAppointment);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
-        } catch (Exception e) {
+        }catch (Exception e){
             System.out.println("Failed to Click Appointment Menu >>> :: ");
             e.printStackTrace();
         }
         return blresult;
     }
 
-    public boolean clickPatientBookAppointment() {
+    public boolean clickPatientBookAppointment(){
         boolean blresult = false;
-        try {
+        try{
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntAppointment);
             jsClick(elmntAppointment);
@@ -778,7 +797,7 @@ public class ProviderHomePage extends BasePage {
             jsClick(elmntPatientBookAppointment);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
-        } catch (Exception e) {
+        }catch (Exception e){
             System.out.println("Failed to Click Patient Book Appointment >>> :: ");
             e.printStackTrace();
         }
@@ -786,14 +805,14 @@ public class ProviderHomePage extends BasePage {
     }
 
 
-    public boolean clickBookAppointment() {
+    public boolean clickBookAppointment(){
         boolean blresult = false;
-        try {
-            if (verifyElement(elmntBookAppointment)) {
+        try{
+            if(verifyElement(elmntBookAppointment)){
                 waitForElementClickable(elmntBookAppointment);
                 jsClick(elmntBookAppointment);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            } else {
+            }else {
                 waitForElementClickable(elmntAppointment);
                 click(elmntAppointment);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -803,7 +822,7 @@ public class ProviderHomePage extends BasePage {
             }
 
             blresult = true;
-        } catch (Exception e) {
+        }catch (Exception e){
             System.out.println("Failed to Click Book Appointment >>> :: ");
             e.printStackTrace();
         }
@@ -821,13 +840,13 @@ public class ProviderHomePage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(txtProviderPortalWelcomePage);
                 blResult = verifyElement(txtProviderPortalWelcomePage);
-            } else {
+            }else {
                 jsScrollIntoView(elmntDashboard);
                 waitForElementClickable(elmntDashboard);
                 jsClick(elmntDashboard);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 refreshPage();
-                blResult = verifyElement(txtProviderPortalWelcomePage);
+                blResult =verifyElement(txtProviderPortalWelcomePage);
             }
 
         } catch (Exception e) {
@@ -852,17 +871,16 @@ public class ProviderHomePage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(txtHarryHarryWelcome);
                 blResult = verifyElement(txtHarryHarryWelcome);
+            }else {
+                focusWindow(2);
+                jsScrollIntoView(elmntDashboard);
+                waitForElementClickable(elmntDashboard);
+                jsClick(elmntDashboard);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                refreshPage();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult =verifyElement(txtHarryHarryWelcome);
             }
-//            }else {
-//                focusWindow(2);
-//                jsScrollIntoView(elmntDashboard);
-//                waitForElementClickable(elmntDashboard);
-//                jsClick(elmntDashboard);
-//                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//                refreshPage();
-//                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//                blResult =verifyElement(txtHarryHarryWelcome);
-//            }
 
         } catch (Exception e) {
             System.out.println("User not Navigated to Patient Portal");
@@ -891,7 +909,7 @@ public class ProviderHomePage extends BasePage {
     public boolean clickMMHLogo() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElement(elmntMMHLogo);
             click(elmntMMHLogo);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -905,12 +923,12 @@ public class ProviderHomePage extends BasePage {
     public boolean clickSecureMessaging() {
         boolean blResult = false;
         try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForSeconds(3);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmtSecureMessaging);
             waitForSeconds(2);
             waitForElementClickable(elmtSecureMessaging);
@@ -919,7 +937,7 @@ public class ProviderHomePage extends BasePage {
             jsScrollIntoView(elmtRepeatScriptSettings);
             System.out.println("scrolled ");
 //            takeScreenshot(driver);
-            if (!verifyElement(elmtRepeatScriptSettings)) {
+            if (!verifyElement(elmtRepeatScriptSettings)){
                 click(elmtSecureMessaging);
             }
             jsScrollIntoView(elmtRepeatScriptSettings);
@@ -930,28 +948,26 @@ public class ProviderHomePage extends BasePage {
         }
         return blResult;
     }
-
     public boolean navigateToSecureMessages(String strName) {
         boolean blResult = false;
         try {
-            WebElement element = driver.findElement(By.xpath(elmntSecureMessages.replace("<<NAME>>", strName)));
+            WebElement element = driver.findElement(By.xpath(elmntSecureMessages.replace("<<NAME>>",strName)));
             jsScrollIntoView(element);
             waitForElement(element);
             click(element);
             waitForElement(txtSetupServicesheader);
-//            takeScreenshot(driver);
-            blResult = verifyElement(txtSetupServicesheader);
+            takeScreenshot(driver);
+            blResult =verifyElement(txtSetupServicesheader);
 
         } catch (Exception e) {
             e.printStackTrace();
         }
         return blResult;
     }
-
     public boolean clickSetupOnlinePayments() {
         boolean blResult = false;
         try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmtSetupOnlinePayments);
             waitForSeconds(2);
             waitForElementClickable(elmtSetupOnlinePayments);
@@ -959,8 +975,8 @@ public class ProviderHomePage extends BasePage {
             jsClick(elmtSetupOnlinePayments);
             jsScrollIntoView(elmtSMSCreditFacility);
             System.out.println("scrolled ");
-//            takeScreenshot(driver);
-            if (!verifyElement(elmtSMSCreditFacility)) {
+            takeScreenshot(driver);
+            if (!verifyElement(elmtSMSCreditFacility)){
                 click(elmtSetupOnlinePayments);
             }
             jsScrollIntoView(elmtSMSCreditFacility);
@@ -978,18 +994,18 @@ public class ProviderHomePage extends BasePage {
             jsScrollIntoView(elmntAppointments);
             waitForElement(elmntAppointments);
             click(elmntAppointments);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmntAppointmentSetting);
             waitForElement(elmntAppointmentSetting);
             jsClick(elmntAppointmentSetting);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentSettingHeader);
             verifyElement(elmntAppointmentSettingHeader);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmntAppointmentSettingEditButton);
             waitForElementClickable(elmntAppointmentSettingEditButton);
             jsClick(elmntAppointmentSettingEditButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             System.out.println("Successfully see the Appointment Setting");
             blresult = verifyElement(txtAppointmentSettingHeader);
         } catch (Exception e) {
@@ -1005,18 +1021,18 @@ public class ProviderHomePage extends BasePage {
             jsScrollIntoView(elmntAppointments);
             waitForElement(elmntAppointments);
             click(elmntAppointments);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmntAppoitmentMssgHeading);
             waitForElement(elmntAppoitmentMssgHeading);
             jsClick(elmntAppoitmentMssgHeading);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentMessageHeader);
             verifyElement(elmntAppointmentMessageHeader);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             jsScrollIntoView(elmntAppointmentSettingEditButton);
             waitForElementClickable(elmntAppointmentSettingEditButton);
             jsClick(elmntAppointmentSettingEditButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver,By.xpath(elmntSpinner));
             System.out.println("Successfully see the Appointment Setting");
             blresult = verifyElement(elmntAppointmentMessageHeader);
         } catch (Exception e) {

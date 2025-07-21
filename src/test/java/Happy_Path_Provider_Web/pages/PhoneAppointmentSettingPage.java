@@ -219,7 +219,7 @@ public class PhoneAppointmentSettingPage extends BasePage {
             jsClick(elmtSetupModules);
             jsScrollIntoView(elmtRepeatScriptSettings);
             System.out.println("scrolled ");
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             if (!verifyElement(elmtRepeatScriptSettings)){
                 click(elmtSetupModules);
             }
