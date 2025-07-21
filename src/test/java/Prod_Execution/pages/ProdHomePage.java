@@ -238,6 +238,9 @@ public class ProdHomePage extends BasePage {
     public boolean clickBetaLoginButton() {
         boolean blResult = false;
         try {
+
+            String V1URL=driver.getCurrentUrl();
+            System.out.println("V1URL :: "+V1URL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntLoginBtn);
             verifyElement(elmntLoginBtn);
@@ -343,6 +346,9 @@ public class ProdHomePage extends BasePage {
     public boolean verifyBTBLoginPage() {
         boolean blResult = false;
         try {
+
+            String BTBURL=driver.getCurrentUrl();
+            System.out.println("BTBURL :: "+BTBURL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntClientSignUp);
             verifyElement(elmntClientSignUp);
@@ -400,6 +406,8 @@ public class ProdHomePage extends BasePage {
     public boolean verifyMarketLoginPage() {
         boolean blResult = false;
         try {
+            String MarketURL=driver.getCurrentUrl();
+            System.out.println("MarketURL :: "+MarketURL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntMarketLogin);
             verifyElement(elmntMarketLogin);
@@ -436,7 +444,8 @@ public class ProdHomePage extends BasePage {
     public boolean verifySeekMyHealthLoginPage() {
         boolean blResult = false;
         try {
-
+            String SeekMyHealth=driver.getCurrentUrl();
+            System.out.println("SeekMyHealth :: "+SeekMyHealth);
             waitForSeconds(3);
             waitForElementToAppear(driver,By.xpath(elmnAcceptCookies));
             if (verifyElement(elmntSeekMyHealthAcceptCookies)){

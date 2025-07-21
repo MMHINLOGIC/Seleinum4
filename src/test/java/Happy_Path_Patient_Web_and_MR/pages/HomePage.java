@@ -1402,7 +1402,8 @@ public class HomePage extends BasePage {
 //                    }
 
 //                }
-
+            String v2URL=driver.getCurrentUrl();
+            System.out.println("v2URL :: "+v2URL);
                 driver.manage().deleteAllCookies();
                 waitForSeconds(2);
                 waitForElement(elmntLoginBtn);
