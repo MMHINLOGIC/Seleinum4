@@ -547,11 +547,14 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//label[contains(text(),'Enable Out Of Office Reply')]")
     protected WebElement chkboxOutOfOfficeReply;
 
+    @FindBy(how = How.XPATH, using = "(//input[@placeholder='undefined'])[1]")
+    protected WebElement verifyOutOfOfficDate;
+
     @FindBy(how = How.XPATH, using = "//label[contains(text(),'Enable Auto reply')]")
     protected WebElement chkboxAutomaticReply;
 
-    @FindBy(how = How.XPATH, using = "(//mat-panel-title[contains(text(),' Automatic replies')]//following::span)[1]")
-    protected WebElement getClickAutomaticReplyoption;
+    @FindBy(how = How.XPATH, using = "//kendo-editor[@formcontrolname='automaticReplyText']")
+    protected WebElement verifyAutomaticReplyTextbox;
 
 
     @FindBy(how = How.XPATH, using = "(//mat-panel-title[contains(text(),'Automatic replies')]//following::span)[1]")
@@ -1558,8 +1561,14 @@ public class MessagesPage extends BasePage {
 //            } else {
 
 //            }
+            if (verifyElement(verifyAutomaticReplyTextbox)){
+                System.out.println("Automatic reply checkbox was selected >>> ::");
+            }else {
+                waitForElement(chkboxAutomaticReply);
+                jsClick(chkboxAutomaticReply);
+            }
 
-            System.out.println("Automatic reply checkbox was selected >>> ::");
+
             blResult = verifyElement(chkboxAutomaticReply);
 
         } catch (Exception e) {
@@ -1573,8 +1582,7 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(2);
-//            waitForElement(chkboxOutOfOfficeReply);
-//            jsClick(chkboxOutOfOfficeReply);
+
             String strOutOfOfficeReply = chkboxOutOfOfficeReply.getAttribute("aria-checked");
 //            System.out.println("chkbox our of office Reply Attribute >>> :: " + strOutOfOfficeReply);
 //            if (strOutOfOfficeReply.equalsIgnoreCase("False")) {
@@ -1583,7 +1591,13 @@ public class MessagesPage extends BasePage {
 //            } else {
 //                blResult = true;
 //            }
-            System.out.println("Out of Office checkbox was selected >>> ::");
+            if (verifyElement(verifyOutOfOfficDate)){
+                System.out.println("Out of Office checkbox was selected >>> ::");
+            }else {
+                            waitForElement(chkboxOutOfOfficeReply);
+            jsClick(chkboxOutOfOfficeReply);
+            }
+
 
         } catch (Exception e) {
             System.out.println("Out of Office checkbox was not selected >>> ::");
@@ -1659,8 +1673,8 @@ public class MessagesPage extends BasePage {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
                 waitForSeconds(2);
-                waitForElement(chkboxOutOfOfficeReply);
-                jsClick(chkboxOutOfOfficeReply);
+//                waitForElement(chkboxOutOfOfficeReply);
+//                jsClick(chkboxOutOfOfficeReply);
                 waitForSeconds(3);
                 waitForElement(frameOutOfOffice);
                 driver.switchTo().frame(frameOutOfOffice);
@@ -1779,8 +1793,7 @@ public class MessagesPage extends BasePage {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 System.out.println("strMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
                 waitForSeconds(4);
-                waitForElement(chkboxAutomaticReply);
-                jsClick(chkboxAutomaticReply);
+
                 waitForSeconds(3);
                 waitForElement(frameAutomaticReplies);
                 driver.switchTo().frame(frameAutomaticReplies);
