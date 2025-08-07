@@ -4,6 +4,8 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.TimeZone;
 
 
 public class DateUtil {
@@ -151,5 +153,15 @@ public class DateUtil {
         String strDate = formatter.format(date);
         System.out.println("DateUtil. strDate: " + strDate);
         return strDate;
+    }
+
+    public static String getCurrentDateByTimeZone(String strDateFormat, String strTimeZone) {
+
+        Calendar calendar = new GregorianCalendar(TimeZone.getTimeZone("GMT"));
+        DateFormat formatter = new SimpleDateFormat(strDateFormat);
+        formatter.setTimeZone(TimeZone.getTimeZone(strTimeZone));
+        String currentDate = formatter.format(calendar.getTime());
+        System.out.println("currentDate >>> :: " + currentDate);
+        return currentDate;
     }
 }

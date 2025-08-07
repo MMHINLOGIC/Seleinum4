@@ -1207,7 +1207,7 @@ public class RepeatPrescription extends BasePage {
             waitForElement(VerifyInformation);
             verifyElement(VerifyInformation);
 
-            waitForElement(VerifyInformationText);
+//            waitForElement(VerifyInformationText);
             verifyElement(VerifyInformationText);
 
             waitForElement(clickYesButton);
