@@ -165,6 +165,26 @@ public class ProdHomePage extends BasePage {
     protected WebElement elmntSeekMyHealthLogo;
 
 
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Help & Support')]")
+    protected WebElement elmntHelpandSupport;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Help & Support')]")
+    protected WebElement elmntHelpandSupportHeader;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Help with Manage My Health')]")
+    protected WebElement elmntHelpwithManageMyHealth;
+
+    @FindBy(how = How.XPATH, using = "//span[text()='Manage My Health Virtual Assistant ']")
+    protected WebElement elmntManageMyHealthVirtualAssistantHeader;
+
+    @FindBy(how = How.XPATH, using = "//div[text()='Assistant:']")
+    protected WebElement elmntAssistant;
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Hello Peter!')]")
+    protected WebElement elmntHelloPeter;
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Welcome to the Patient Support Assistant.')]")
+    protected WebElement elmntWelcometothePatientSupportAssistant;
 
 
     public boolean clickMyHealthRecordsOptionFromMenuAllergies(String strdata) {
@@ -239,8 +259,8 @@ public class ProdHomePage extends BasePage {
         boolean blResult = false;
         try {
 
-            String V1URL=driver.getCurrentUrl();
-            System.out.println("V1URL :: "+V1URL);
+            String V1URL = driver.getCurrentUrl();
+            System.out.println("V1URL :: " + V1URL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntLoginBtn);
             verifyElement(elmntLoginBtn);
@@ -347,8 +367,8 @@ public class ProdHomePage extends BasePage {
         boolean blResult = false;
         try {
 
-            String BTBURL=driver.getCurrentUrl();
-            System.out.println("BTBURL :: "+BTBURL);
+            String BTBURL = driver.getCurrentUrl();
+            System.out.println("BTBURL :: " + BTBURL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntClientSignUp);
             verifyElement(elmntClientSignUp);
@@ -406,8 +426,8 @@ public class ProdHomePage extends BasePage {
     public boolean verifyMarketLoginPage() {
         boolean blResult = false;
         try {
-            String MarketURL=driver.getCurrentUrl();
-            System.out.println("MarketURL :: "+MarketURL);
+            String MarketURL = driver.getCurrentUrl();
+            System.out.println("MarketURL :: " + MarketURL);
             driver.manage().deleteAllCookies();
             waitForElement(elmntMarketLogin);
             verifyElement(elmntMarketLogin);
@@ -444,11 +464,11 @@ public class ProdHomePage extends BasePage {
     public boolean verifySeekMyHealthLoginPage() {
         boolean blResult = false;
         try {
-            String SeekMyHealth=driver.getCurrentUrl();
-            System.out.println("SeekMyHealth :: "+SeekMyHealth);
+            String SeekMyHealth = driver.getCurrentUrl();
+            System.out.println("SeekMyHealth :: " + SeekMyHealth);
             waitForSeconds(3);
-            waitForElementToAppear(driver,By.xpath(elmnAcceptCookies));
-            if (verifyElement(elmntSeekMyHealthAcceptCookies)){
+            waitForElementToAppear(driver, By.xpath(elmnAcceptCookies));
+            if (verifyElement(elmntSeekMyHealthAcceptCookies)) {
                 waitForElement(elmntSeekMyHealthAcceptCookies);
                 click(elmntSeekMyHealthAcceptCookies);
                 waitForSeconds(3);
@@ -465,7 +485,66 @@ public class ProdHomePage extends BasePage {
 
     }
 
+    public boolean clickHelpandSupport() {
+        boolean blResult = false;
+        try {
+            jsScrollIntoView(elmntHelpandSupport);
+            waitForElement(elmntHelpandSupport);
+            jsClick(elmntHelpandSupport);
+            waitForSeconds(2);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String expectedUrl = "https://app.managemyhealth.co.nz/pages/support-and-help-centre";
+            String actualUrl = driver.getCurrentUrl();
+            System.out.println("Help&Support Url ::"+actualUrl);
+            Assert.assertEquals(actualUrl, expectedUrl, "URL is not matching!");
+            waitForElement(elmntHelpandSupportHeader);
+            blResult = verifyElement(elmntHelpandSupportHeader);
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean clickHelpwithManageMyHealth() {
+        boolean blResult = false;
+        try {
+            jsScrollIntoView(elmntHelpwithManageMyHealth);
+            waitForElement(elmntHelpwithManageMyHealth);
+            jsClick(elmntHelpwithManageMyHealth);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            String expectedUrl = "https://app.managemyhealth.co.nz/pages/support-and-help-centre";
+            String actualUrl = driver.getCurrentUrl();
+            Assert.assertEquals(actualUrl, expectedUrl, "URL is not matching!");
+            waitForElement(elmntManageMyHealthVirtualAssistantHeader);
+            blResult = verifyElement(elmntManageMyHealthVirtualAssistantHeader);
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean verifychatbot() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(3);
+            waitForElement(elmntAssistant);
+            verifyElement(elmntAssistant);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntHelloPeter);
+            verifyElement(elmntHelloPeter);
+            waitForElement(elmntWelcometothePatientSupportAssistant);
+            blResult = verifyElement(elmntManageMyHealthVirtualAssistantHeader);
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
 }
+
+
 
 
 

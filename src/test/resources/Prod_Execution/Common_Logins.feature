@@ -50,3 +50,24 @@ Feature: Common Logins
   Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
 
     Given As a user I am on MMH Seek My Health login Page
+
+
+
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins1
+  Scenario Template: User Successfully logs in to the MMH Portal.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   | ui         |
+      | &EMAIL&       | &PASSWORD& | &UI_EMAIL& |
+
+
+  @WEB @Mobile @APPOINTMENTS @Jenkins1
+  Scenario: User Successfully Navigate to Help & Support Page and Verify the Chat Bot Actions
+
+    Given As a user I am on HomePage
+    And I Navigate to Help and Support Module Page
