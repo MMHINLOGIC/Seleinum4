@@ -123,14 +123,6 @@ public class ProdWebSteps {
     }
 
 
-    @And("I Navigate to Help and Support Module Page")
-    public void iNavigateToHelpAndSupportModulePage() {
-        prodDemoPageContainer.prodhomePage.clickHelpandSupport();
-        prodDemoPageContainer.prodhomePage.clickHelpwithManageMyHealth();
-        prodDemoPageContainer.prodhomePage.verifychatbot();
-
-
-    }
 }
 
 
