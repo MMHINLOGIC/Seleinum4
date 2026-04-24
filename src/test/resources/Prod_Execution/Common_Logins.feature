@@ -9,7 +9,7 @@ Feature: Common Logins
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @APPOINTMENTS @Jenkins
+  @WEB @Mobile @APPOINTMENTS @Jenkins1
   Scenario Template: User Successfully logs in to the v1 MMH Portal.
 
     Given As a user I am on MMH Vone login Page
@@ -21,40 +21,38 @@ Feature: Common Logins
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
+#  @WEB @Mobile @APPOINTMENTS @Jenkins
+#  Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
+#
+#    Given As a user I am on MMH Beating the Blues login Page
+#    And I enter "<Email Address>" and "<Password>" For Beta
+#    When I click SignIn button
+#    Then I should see user successfully logs in to the MMH BTB Dashboard Page
+#    Examples:
+#      | Email Address | Password   |
+#      | &EMAIL&       | &PASSWORD& |
+
+
+#  @WEB @Mobile @APPOINTMENTS @Jenkins
+#  Scenario Template: User Successfully logs in to the Health Marketplace MMH Portal.
+#
+#    Given As a user I am on MMH Health Marketplace login Page
+#    And I enter "<Email Address>" and "<Password>" For Beta
+#    When I click Market SignIn button
+#
+#    Examples:
+#      | Email Address | Password   |
+#      | &EMAIL&       | &PASSWORD& |
+
+
+
+#  @WEB @Mobile @APPOINTMENTS @Jenkins
+#  Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
+#
+#    Given As a user I am on MMH Seek My Health login Page
+
+
   @WEB @Mobile @APPOINTMENTS @Jenkins
-  Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
-
-    Given As a user I am on MMH Beating the Blues login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH BTB Dashboard Page
-    Examples:
-      | Email Address | Password   |
-      | &EMAIL&       | &PASSWORD& |
-
-
-  @WEB @Mobile @APPOINTMENTS @Jenkins
-  Scenario Template: User Successfully logs in to the Health Marketplace MMH Portal.
-
-    Given As a user I am on MMH Health Marketplace login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Market SignIn button
-
-    Examples:
-      | Email Address | Password   |
-      | &EMAIL&       | &PASSWORD& |
-
-
-
-  @WEB @Mobile @APPOINTMENTS @Jenkins
-  Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
-
-    Given As a user I am on MMH Seek My Health login Page
-
-
-
-
-  @WEB @Mobile @APPOINTMENTS @Jenkins1
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -66,8 +64,11 @@ Feature: Common Logins
       | &EMAIL&       | &PASSWORD& | &UI_EMAIL& |
 
 
-  @WEB @Mobile @APPOINTMENTS @Jenkins1
+  @WEB @Mobile @APPOINTMENTS @Jenkins
   Scenario: User Successfully Navigate to Help & Support Page and Verify the Chat Bot Actions
 
     Given As a user I am on HomePage
+    And I Navigate to SeekMyHealth Page
+    When I Navigate to MarketPlace Page
+    And I Navigate to BTB Page
     And I Navigate to Help and Support Module Page

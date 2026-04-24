@@ -9,9 +9,9 @@ import org.testng.annotations.BeforeClass;
 
 import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
 
-@CucumberOptions(features = {"src/test/resources/features/Happy_Path_Provider_Web"},
+@CucumberOptions(features = {"src/test/resources/Happy_Path_Provider_Web"},
         monochrome = true,
-        tags = "@Jenkins",
+        tags = "@PROVIDER_RRPS",
         glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
@@ -22,15 +22,15 @@ import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
         })
 
 public class ProviderMobileWebCukes extends AbstractTestNGCucumberTests {
-    @BeforeClass
-    public void Rerun(){
-        System.setProperty("app", "Happy_Path_Provider_Web");
-        System.setProperty("execution_type","mobileview");
-        System.setProperty("runner","ProviderMobileWebCukes");
-        System.setProperty("browser_name","chrome");
-        System.setProperty("env","QA");
+//    @BeforeClass
+//    public void Rerun(){
+//        System.setProperty("app", "Happy_Path_Provider_Web");
+//        System.setProperty("execution_type","mobileview");
+//        System.setProperty("runner","ProviderMobileWebCukes");
+//        System.setProperty("browser_name","chrome");
+//        System.setProperty("env","QA");
 
-    }
+
     @AfterClass
     public void teardown() {
         ExtentService.getInstance().setSystemInfo("Application Name", "V2 Feature Development");

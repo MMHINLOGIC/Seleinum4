@@ -1151,8 +1151,9 @@ public class MessagesPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
             waitForElementClickable(elmntMessages);
-            click(elmntMessages);
+            jsClick(elmntMessages);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
             waitForElementClickable(elmntComposePatient);
@@ -1167,7 +1168,7 @@ public class MessagesPage extends BasePage {
             waitForElement(txtComposeMail);
             waitForElementToAppear(driver, By.xpath(elmntSendMessages));
             driver.navigate().refresh();
-            waitForSeconds(3);
+            waitForSeconds(5);
             waitForElement(btnSendMessage);
             blResult = verifyElement(btnSendMessage);
 
@@ -3007,15 +3008,13 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             System.out.println("Member " + strFamilyMember);
-
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(btnHealthCentre);
             jsClick(btnHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntHealthCentre.replace("<<REPLACEMENT>>", strFamilyMember)));
-
             waitForSeconds(1);
             waitForElementClickable(elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);

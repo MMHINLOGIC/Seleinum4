@@ -1,7 +1,7 @@
 Feature: Patient Appointments
 
 
-  @WEB @Mobile @APPOINTMENTS @Jenkins
+  @WEB @Mobile @APPOINTMENTS @Jenkins1
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page

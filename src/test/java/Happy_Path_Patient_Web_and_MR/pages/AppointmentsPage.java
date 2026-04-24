@@ -1051,7 +1051,7 @@ public class AppointmentsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(5);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementToAppear(driver, By.xpath(elmntAppointmentPreScreening1));
             if (isElementDisplayed(elmntAppointmentPreScreening)) {
                 System.out.println("Covid Prescreening popup is displayed");
@@ -1750,7 +1750,7 @@ public class AppointmentsPage extends BasePage {
                 if (verifyElement(btnConfirmDesktop)) {
                     jsScrollIntoView(btnConfirmDesktop);
 //                    waitForElement(btnConfirmDesktop);
-                    click(btnConfirmDesktop);
+                    jsClick(btnConfirmDesktop);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                     waitForSeconds(5);
                     blResult = true;
@@ -3994,6 +3994,7 @@ public class AppointmentsPage extends BasePage {
                             jsScrollIntoView(cancelButton);
                             waitForElement(cancelButton);
                             jsClick(cancelButton);
+                            waitForSeconds(5);
                             System.out.println("Button No" + i);
                             waitForElement(txtReasonForCancelAppointment);
                             verifyElement(txtReasonForCancelAppointment);

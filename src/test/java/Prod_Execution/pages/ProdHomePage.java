@@ -17,6 +17,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static cap.utilities.DateUtil.getCurrentDate;
 import static cap.utilities.DateUtil.getDate;
@@ -79,6 +80,15 @@ public class ProdHomePage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "(//Span[contains(text(),'LOGIN')])[2]")
     protected WebElement elmntProviderLogin;
+
+    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'We have sent a security code to your registered email address')]")
+    protected WebElement elmntProviderLoginOTPPage;
+
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Enter verification code']")
+    protected WebElement elmntProviderEnterOTP;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Continue')]")
+    protected WebElement elmntProviderOTPContinueButton;
 
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]")
     protected WebElement elmntLoginSuccessfulPopup;
@@ -186,6 +196,27 @@ public class ProdHomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'Welcome to the Patient Support Assistant.')]")
     protected WebElement elmntWelcometothePatientSupportAssistant;
 
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Seek My Health')])[1]")
+    protected WebElement clickSeekMyHealth;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'SIGN OUT')]")
+    protected WebElement clickSignOut;
+
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Health Marketplace')]")
+    protected WebElement clickHealthMarketPlace;
+
+
+    @FindBy(how = How.XPATH, using = "//button[contains(@aria-controls,'SubscriptionModal-sections')]")
+    protected WebElement clickHealthMarketPlaceAddCloseIcon;
+
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Beating the Blues')]")
+    protected WebElement elmntBeatingtheBlues;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Home')]")
+    protected WebElement elmntHome;
+
 
     public boolean clickMyHealthRecordsOptionFromMenuAllergies(String strdata) {
         boolean blResult = false;
@@ -266,9 +297,10 @@ public class ProdHomePage extends BasePage {
             verifyElement(elmntLoginBtn);
             waitForElement(elmntPatientLoginBtn);
             verifyElement(elmntPatientLoginBtn);
+            waitForSeconds(2);
             waitForElement(elmntProviderLoginBtn);
             verifyElement(elmntProviderLoginBtn);
-            click(elmntProviderLoginBtn);
+            jsClick(elmntProviderLoginBtn);
             waitForElement(elmntProviderLogin);
             driver.manage().deleteAllCookies();
             blResult = verifyElement(elmntProviderLogin);
@@ -285,7 +317,17 @@ public class ProdHomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntProviderLogin);
             click(elmntProviderLogin);
+            waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+//            if (verifyElement(elmntProviderLoginOTPPage)) {
+            verifyElement(elmntProviderLoginOTPPage);
+                System.out.println("OTP Page Reached");
+                waitForElement(elmntProviderEnterOTP);
+                click(elmntProviderEnterOTP);
+                enterValue(elmntProviderEnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+                waitForElement(elmntProviderOTPContinueButton);
+                jsClick(elmntProviderOTPContinueButton);
+//            }
             waitForSeconds(3);
             waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
             waitForElement(elmntLoginSuccessfulPopup);
@@ -402,6 +444,25 @@ public class ProdHomePage extends BasePage {
         return isVerified;
     }
 
+    public boolean ClickBeatingtheBlues() {
+        boolean isVerified = false;
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElementToAppear(driver, By.xpath(elmntBTBDashboard));
+        waitForElement(elmntBtBHeaderContent);
+        verifyElement(elmntBtBHeaderContent);
+        System.out.println("Patient BTB Welcome");
+        waitForElement(elmntBtBHomepageLogo);
+        verifyElement(elmntBtBHomepageLogo);
+        jsScrollIntoView(elmntDashboard);
+        waitForElement(elmntDashboard);
+        jsClick(elmntDashboard);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElement(elmntVerifyHomePage);
+        isVerified = verifyElement(elmntVerifyHomePage);
+
+        return isVerified;
+    }
+
     public void visitMarketUrl() {
         int WindowsCount = driver.getWindowHandles().size();
         System.out.println("===============>WindowsCount::" + WindowsCount);
@@ -474,11 +535,12 @@ public class ProdHomePage extends BasePage {
                 waitForSeconds(3);
             }
             waitForElement(elmntSeekMyHealthLogin);
-            click(elmntSeekMyHealthLogin);
+            jsClick(elmntSeekMyHealthLogin);
             waitForElement(elmntLoginToManageMyHealthText);
             blResult = verifyElement(elmntLoginToManageMyHealthText);
             waitForElement(elmntSeekMyHealthLogo);
             verifyElement(elmntSeekMyHealthLogo);
+            closeWindow(2);
         } catch (Exception e) {
         }
         return blResult;
@@ -495,7 +557,7 @@ public class ProdHomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             String expectedUrl = "https://app.managemyhealth.co.nz/pages/support-and-help-centre";
             String actualUrl = driver.getCurrentUrl();
-            System.out.println("Help&Support Url ::"+actualUrl);
+            System.out.println("Help&Support Url ::" + actualUrl);
             Assert.assertEquals(actualUrl, expectedUrl, "URL is not matching!");
             waitForElement(elmntHelpandSupportHeader);
             blResult = verifyElement(elmntHelpandSupportHeader);
@@ -537,6 +599,121 @@ public class ProdHomePage extends BasePage {
             verifyElement(elmntHelloPeter);
             waitForElement(elmntWelcometothePatientSupportAssistant);
             blResult = verifyElement(elmntManageMyHealthVirtualAssistantHeader);
+            waitForElement(elmntDashboard);
+            click(elmntDashboard);
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean ClickSeekMyHealth() {
+        boolean blResult = false;
+        try {
+            waitForElement(elmntVerifyHomePage);
+            verifyElement(elmntVerifyHomePage);
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(clickSeekMyHealth);
+            jsClick(clickSeekMyHealth);
+            focusWindow(2);
+            waitForSeconds(3);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String SeekMyHealth = driver.getCurrentUrl();
+            System.out.println("SeekMyHealth :: " + SeekMyHealth);
+            String expectedUrl = "https://seekmyhealth.co.nz/";
+            Assert.assertEquals(SeekMyHealth, expectedUrl, "URL is not matching!");
+            if (verifyElement(elmntSeekMyHealthAcceptCookies)) {
+                waitForElement(elmntSeekMyHealthAcceptCookies);
+                click(elmntSeekMyHealthAcceptCookies);
+                waitForSeconds(3);
+            }
+//            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+//            if (verifyElement(clickSignOut)) {
+            waitForElement(clickSignOut);
+            blResult = verifyElement(clickSignOut);
+            jsClick(clickSignOut);
+//            }else {
+//                blResult=true;
+//            }
+
+
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean ClickMarketPlace() {
+        boolean blResult = false;
+        try {
+            focusWindow(1);
+            waitForSeconds(3);
+            waitForElement(elmntDashboard);
+            click(elmntDashboard);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifyHomePage);
+            blResult = verifyElement(elmntVerifyHomePage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (verifyElement(clickHealthMarketPlace)) {
+                waitForElement(clickHealthMarketPlace);
+                blResult = verifyElement(clickHealthMarketPlace);
+                mouseClick(clickHealthMarketPlace);
+                waitForSeconds(3);
+                Set<String> windowhandles = driver.getWindowHandles();
+                int windowcount = windowhandles.size();
+                System.out.println("Total number of windows opened :" + windowcount);
+                focusWindow(2);
+                waitForSeconds(3);
+//            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                String MarketPlace = driver.getCurrentUrl();
+                System.out.println("MarketPlace :: " + MarketPlace);
+                String expectedUrl = "https://healthmarketplace.co.nz/";
+                Assert.assertEquals(MarketPlace, expectedUrl, "URL is not matching!");
+                System.out.println("MarketPlace Add Displayed :: ");
+                waitForSeconds(5);
+                waitForElement(clickHealthMarketPlaceAddCloseIcon);
+                mouseClick(clickHealthMarketPlaceAddCloseIcon);
+                closeWindow(2);
+                focusWindow(1);
+                waitForElement(clickHealthMarketPlace);
+                blResult = verifyElement(clickHealthMarketPlace);
+            } else {
+                System.out.println("MarketPlace Icon Disabled");
+                blResult = true;
+            }
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean ClickBeatingtheBluesPlace() {
+        boolean blResult = false;
+        try {
+
+            waitForSeconds(3);
+            waitForElement(elmntDashboard);
+            click(elmntDashboard);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifyHomePage);
+            blResult = verifyElement(elmntVerifyHomePage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntBeatingtheBlues);
+            jsClick(elmntBeatingtheBlues);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntHome);
+            jsClick(elmntHome);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String BTB = driver.getCurrentUrl();
+            System.out.println("BTB :: " + BTB);
+            String expectedUrl = "https://app.managemyhealth.co.nz/beating-the-blues/patient-home";
+            Assert.assertEquals(BTB, expectedUrl, "URL is not matching!");
+
         } catch (Exception e) {
         }
         return blResult;

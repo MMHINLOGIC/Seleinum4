@@ -419,12 +419,38 @@ public class HomePage extends BasePage {
 
     protected String elmntLoginSuccessful = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]";
 
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]")
+    protected WebElement VerifyLoginSuccessful;
+
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Two-step verification')]")
+    protected WebElement OTPPage;
+
+
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Enter verification code']")
+    protected WebElement EnterOTP;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
+    protected WebElement ClickVerifyandContinue;
+
+
     public void clickSignInButton() {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
             jsClick(SignInBtn);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (verifyElement(OTPPage)) {
+                waitForElement(EnterOTP);
+                enterValue(EnterOTP, TestDataUtil.getValue("&OTP&"));
+                waitForSeconds(2);
+                waitForElement(ClickVerifyandContinue);
+                mouseClick(ClickVerifyandContinue);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+                verifyElement(VerifyLoginSuccessful);
+            }
         } else if (!verifyElement(SignInBtn)) {
             System.out.println("user already in the home page");
         }
@@ -1402,14 +1428,14 @@ public class HomePage extends BasePage {
 //                    }
 
 //                }
-            String v2URL=driver.getCurrentUrl();
-            System.out.println("v2URL :: "+v2URL);
-                driver.manage().deleteAllCookies();
-                waitForSeconds(2);
-                waitForElement(elmntLoginBtn);
-                click(elmntLoginBtn);
-                driver.manage().deleteAllCookies();
-                blResult = true;
+            String v2URL = driver.getCurrentUrl();
+            System.out.println("v2URL :: " + v2URL);
+            driver.manage().deleteAllCookies();
+            waitForSeconds(2);
+            waitForElement(elmntLoginBtn);
+            click(elmntLoginBtn);
+            driver.manage().deleteAllCookies();
+            blResult = true;
 
 //            if (WindowsCount == 2) {
 //                focusWindow(1);
@@ -1560,7 +1586,6 @@ public class HomePage extends BasePage {
             System.out.println("TxtAPPVersion ::" + strAppVersion);
 
 
-
             try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
                 writer.write("APP_VERSION=" + strAppVersion + "\n");
                 System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
@@ -1588,9 +1613,15 @@ public class HomePage extends BasePage {
             e.printStackTrace();
         }
 //        takeScreenshot(driver);
-        waitForElement(elmntVerifyHomePage);
+//        driver.navigate().refresh();
+        waitForSeconds(3);
+//        waitForElement(elmntVerifyHomePage);
+        waitForElement(elmntDashboard);
+        jsClick(elmntDashboard);
+        waitForSeconds(3);
         return verifyElement(elmntVerifyHomePage);
     }
+
     public boolean clickPatientDashBoard() {
         boolean isVerified = false;
         jsScrollIntoView(elmntDashboard);
@@ -1855,6 +1886,7 @@ public class HomePage extends BasePage {
     public boolean clickAppointmentsExpandIcon() {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForElement(elmntDashboard);
+        verifyElement(elmntDashboard);
         waitForElement(btnAppointmentExpand);
         jsClick(btnAppointmentExpand);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2200,7 +2232,7 @@ public class HomePage extends BasePage {
                 jsClick(SignInBtn);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
-//                waitForElement(elmntLoginSuccessfulPopup);
+
                 isverified = true;
             }
 

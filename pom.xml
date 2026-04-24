@@ -27,7 +27,6 @@
         <extentreports-version>1.7.0</extentreports-version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-
     </properties>
 
     <build>
@@ -56,6 +55,7 @@
                         <config>${config}</config>
                         <browser>${browser_name}</browser>
                     </systemPropertyVariables>
+                    <argLine>-Xms512m -Xmx2048m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+TieredCompilation -XX:+AlwaysPreTouch</argLine>
                 </configuration>
             </plugin>
         </plugins>

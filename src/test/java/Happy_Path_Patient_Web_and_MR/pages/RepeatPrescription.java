@@ -38,6 +38,10 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Repeat Prescriptions')]")
     protected WebElement elmntRepeatPrescriptions;
 
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Request New Script')])[1]")
+    protected WebElement elmntRequestNewScriptmenu;
+
+
     @FindBy(how = How.XPATH, using = "//mat-progress-spinner[@mode='indeterminate']")
     protected WebElement elmntLoadingSpinner;
 
@@ -611,13 +615,21 @@ public class RepeatPrescription extends BasePage {
                 waitForElementClickable(elmntRepeatPrescriptions);
                 jsClick(elmntRepeatPrescriptions);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
+                if(verifyElement(elmntRequestNewScriptmenu)) {
+                    waitForElement(elmntRequestNewScriptmenu);
+                    click(elmntRequestNewScriptmenu);
+                }else{
+                    System.out.println("ALEX CODE");
+                }
 //            waitForSeconds(3);
                 waitForElementClickable(elmntRequestNewScript);
                 jsClick(elmntRequestNewScript);
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
                 waitForElement(txtRequestNewScript);
                 blResult = verifyElement(txtRequestNewScript);
-//            waitForSeconds(2);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 System.out.println("Navigated To Request Medication >>>>");
             }
@@ -795,6 +807,7 @@ public class RepeatPrescription extends BasePage {
                 jsClick(ClickOutOfOfficePopupOkButton);
             }
 //            refreshPage();
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 //            waitForSeconds(10);
             waitForElementClickable(drpdownLocation);

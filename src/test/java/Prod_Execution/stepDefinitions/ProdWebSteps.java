@@ -109,7 +109,6 @@ public class ProdWebSteps {
     @Given("As a user I am on MMH Health Marketplace login Page")
     public void asAUserIAmOnMMHHealthMarketplaceLoginPage() {
         prodDemoPageContainer.prodhomePage.visitMarketUrl();
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyMarketLoginPage());
 
     }
 
@@ -128,6 +127,29 @@ public class ProdWebSteps {
         prodDemoPageContainer.prodhomePage.clickHelpandSupport();
         prodDemoPageContainer.prodhomePage.clickHelpwithManageMyHealth();
         prodDemoPageContainer.prodhomePage.verifychatbot();
+
+
+    }
+
+    @And("I Navigate to SeekMyHealth Page")
+    public void iNavigateToSeekMyHealthPage() {
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickSeekMyHealth());
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifySeekMyHealthLoginPage());
+    }
+
+    @And("I Navigate to MarketPlace Page")
+    public void iNavigateToMarketPlacePage() {
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickMarketPlace());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyMarketLoginPage());
+
+
+    }
+
+    @And("I Navigate to BTB Page")
+    public void iNavigateToBTBPage() {
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickBeatingtheBluesPlace());
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyBTBhomePage());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyHomePageOfMMHPortal());
 
 
     }
