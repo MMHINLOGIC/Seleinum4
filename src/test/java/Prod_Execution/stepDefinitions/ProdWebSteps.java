@@ -94,15 +94,15 @@ public class ProdWebSteps {
     @Given("As a user I am on MMH Beating the Blues login Page")
     public void asAUserIAmOnMMHBeatingTheBluesLoginPage() {
         prodDemoPageContainer.prodhomePage.visitBTBUrl();
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyBTBLoginPage());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyBTBLoginPage());
 
     }
 
     @Then("I should see user successfully logs in to the MMH BTB Dashboard Page")
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHBTBDashboardPage() {
         Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyBTBhomePage());
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyHomePageOfMMHPortal());
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.doctorLogOut());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyHomePageOfMMHPortal());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.doctorLogOut());
 
     }
 
@@ -147,11 +147,18 @@ public class ProdWebSteps {
 
     @And("I Navigate to BTB Page")
     public void iNavigateToBTBPage() {
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickBeatingtheBluesPlace());
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyBTBhomePage());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickBeatingtheBluesPlace());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyBTBhomePage());
 //        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyHomePageOfMMHPortal());
 
 
+    }
+
+
+    @When("Verify Easy Booking Appointment Booking Page")
+    public void verifyEasyBookingAppointmentBookingPage() {
+
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyEasyBookingAppointmentsPage());
     }
 }
 

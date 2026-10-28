@@ -2,8 +2,14 @@ package Happy_Path_Patient_Web_and_MR.pages;
 
 import cap.common.BasePage;
 import cap.helpers.Constants;
+import cap.utilities.ApiTesting;
+import cap.utilities.ExcelUtils;
 import cap.utilities.TestDataUtil;
 import cap.utilities.WindowsProcessUtil;
+import com.aventstack.extentreports.ExtentReports;
+import com.aventstack.extentreports.ExtentTest;
+import com.aventstack.extentreports.reporter.ExtentSparkReporter;
+import io.restassured.response.Response;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.FindAll;
@@ -17,9 +23,12 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import static cap.utilities.ApiTesting.*;
 import static cap.utilities.DateUtil.getCurrentDate;
 import static cap.utilities.DateUtil.getDate;
+import static cap.utilities.ExcelUtils.writeResponseToExcel;
 import static cap.utilities.SharedDriver.strExecutionNumber;
 
 
@@ -423,7 +432,7 @@ public class HomePage extends BasePage {
     protected WebElement VerifyLoginSuccessful;
 
 
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Two-step verification')]")
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Two-Step Verification')]")
     protected WebElement OTPPage;
 
 
@@ -433,6 +442,13 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
     protected WebElement ClickVerifyandContinue;
 
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Trust This Device?')]")
+    protected WebElement VerifyTrustDevice;
+
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'ASK FOR A CODE EVERY TIME')]//preceding::button)[6]")
+    protected WebElement ClickAskForaCodeEveryTime;
+
+//    (//span[contains(text(),'ASK FOR A CODE EVERY TIME')]//preceding::button)[4]
 
     public void clickSignInButton() {
         waitForSeconds(3);
@@ -447,6 +463,13 @@ public class HomePage extends BasePage {
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
+                if (verifyElement(VerifyTrustDevice)) {
+                    waitForElement(VerifyTrustDevice);
+                    waitForSeconds(4);
+                    jsClick(ClickAskForaCodeEveryTime);
+                }
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
@@ -1103,18 +1126,6 @@ public class HomePage extends BasePage {
     public void visit() {
         int WindowsCount = driver.getWindowHandles().size();
         System.out.println("===============>WindowsCount::" + WindowsCount);
-//        if (WindowsCount == 2) {
-//            focusWindow(1);
-//            if (verifyElement(txtPatientWelcomePage)) {
-//                driver.manage().deleteAllCookies();
-//                System.out.println("User here in Provider home page");
-//            } else {
-////                System.out.println("Else Part ::::::Window Count 2");
-//                driver.manage().deleteAllCookies();
-//                visit(TestDataUtil.getValue("&URL&"));
-//
-//            }
-//        }
         if (WindowsCount == 1) {
             waitForSeconds(5);
             focusWindow(1);
@@ -1133,6 +1144,19 @@ public class HomePage extends BasePage {
             }
 
         }
+    }
+
+    public void EasyBookingVisit() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+        if (WindowsCount == 1) {
+            focusWindow(1);
+            driver.manage().deleteAllCookies();
+            visit(TestDataUtil.getValue("&EASY_BOOKING_URL&"));
+            System.out.println("User here in Easy Booking home page");
+
+        }
+
     }
 
     public void enterPasswordForBeta(String strPassword) {
@@ -1172,10 +1196,10 @@ public class HomePage extends BasePage {
 
     public void enterEmailForBeta(String strEmail) {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForSeconds(3);
+        waitForSeconds(5);
         System.out.println(">>>  Email :: " + TestDataUtil.getValue(strEmail));
         if (verifyElement(txtBoxEmail)) {
-            waitForSeconds(3);
+            waitForSeconds(5);
             waitForElementClickable(txtBoxEmail);
             enterValue(txtBoxEmail, strEmail);
         }
@@ -1431,9 +1455,10 @@ public class HomePage extends BasePage {
             String v2URL = driver.getCurrentUrl();
             System.out.println("v2URL :: " + v2URL);
             driver.manage().deleteAllCookies();
-            waitForSeconds(2);
+            waitForSeconds(5);
             waitForElement(elmntLoginBtn);
             click(elmntLoginBtn);
+            waitForSeconds(5);
             driver.manage().deleteAllCookies();
             blResult = true;
 
@@ -1622,6 +1647,155 @@ public class HomePage extends BasePage {
         return verifyElement(elmntVerifyHomePage);
     }
 
+    public void APITestdata() {
+        // Excel path and sheet/testcase info
+        String file = "config/testdata/userdata.xlsx";
+        String sheet = "Happy_Path_Patient_Web_and_MR";
+        int rowNum = 1;
+
+        // Read Excel data
+        Map<String, String> data = ExcelUtils.getRowData(file, sheet, rowNum);
+
+        // Clean keys: "Password\n" can cause issues due to newline
+        String email = data.get("Email");
+        String password = data.get("Password").trim(); // Remove hidden newline
+
+         //Report Genrate
+        ExtentReports apiExtent = new ExtentReports();
+        ExtentSparkReporter spark = new ExtentSparkReporter("reports/Extent-Report/APIReport.html");
+        apiExtent.attachReporter(spark);
+
+
+        // Log API result to Extent
+        ExtentTest test = apiExtent.createTest("SignIn Page");
+
+        // ====================== SIGN IN API =========================================================================================
+        ExtentTest signInNode = test.createNode("Sign In");
+
+        // Construct JSON payload (you can also use a JSON library like Jackson/Gson)
+        String json = "{ \"Email\": \"" + email + "\", \"Password\": \"" + password + "\" }";
+
+        // Send POST request
+        Response SignInresponse = SignIn(json);
+
+        // Optional: Print or assert response
+        System.out.println("Response Code: " + SignInresponse.getStatusCode());
+        System.out.println("Response Body: " + SignInresponse.getBody().asString());
+
+        int statusCode = SignInresponse.getStatusCode();
+        String responseBody = SignInresponse.getBody().asPrettyString();
+
+
+        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 1, 3, String.valueOf(statusCode));
+        String result = (statusCode == 200) ? "PASS" : "FAIL";
+        writeResponseToExcel(file, sheet, 1, 4, result); // Write result in 5th column
+
+        if (statusCode == 200) {
+            signInNode.pass("✅ API Call Success - Status Code: " + statusCode);
+        } else {
+            signInNode.fail("❌ API Call Failed - Status Code: " + statusCode);
+        }
+
+        signInNode.info("📤 Request Body: " + json);
+
+        signInNode.info("Sign-in API Response:\n" + responseBody);
+
+        // Console log (optional)
+        System.out.println("Response Code: " + statusCode);
+        System.out.println("Response Body: " + responseBody);
+
+//
+//        // ====================== Verification Code Api =========================================================================================
+//
+//        ExtentTest Verificationcode = test.createNode("Verification Code");
+//
+//        Response VerificationCodeResponse = VerificationCode(json);
+//
+//        // Optional: Print or assert response
+//        System.out.println("Response Code: " + VerificationCodeResponse.getStatusCode());
+//        System.out.println("Response Body: " + VerificationCodeResponse.getBody().asString());
+//
+//        int statusCode1 = SignInresponse.getStatusCode();
+//        String responseBody1 = SignInresponse.getBody().asPrettyString();
+//
+//
+//        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 2, 3, String.valueOf(statusCode));
+//        String result1 = (statusCode1 == 200) ? "PASS" : "FAIL";
+//        writeResponseToExcel(file, sheet, 2, 4, result1); // Write result in 5th column
+//
+//        if (statusCode1 == 200) {
+//            Verificationcode.pass("✅ API Call Success - Status Code: " + statusCode1);
+//        } else {
+//            Verificationcode.fail("❌ API Call Failed - Status Code: " + statusCode1);
+//        }
+//
+//        Verificationcode.info("📤 Request Body: " + json);
+//
+//        Verificationcode.info("Sign-in API Response:\n" + responseBody1);
+//
+//        // Console log (optional)
+//        System.out.println("Response Code: " + statusCode1);
+//        System.out.println("Response Body: " + responseBody1);
+//
+//
+////        ===============================================================================================================================================
+//
+//        String token = ApiTesting.getBearerToken(json);
+//        Response dashboardResponse = ApiTesting.getPatientDashboardServices(token);
+//
+//        int statusCode2 = dashboardResponse.getStatusCode();
+//        String responseBody2 = dashboardResponse.getBody().asPrettyString();
+//
+//        // Optional: Print or assert response
+//        System.out.println("Response Code: " + dashboardResponse.getStatusCode());
+//        System.out.println("Response Body: " + dashboardResponse.getBody().asString());
+//
+//
+//        // Console log (optional)
+//        System.out.println("Response Code: " + statusCode2);
+//        System.out.println("Response Body: " + responseBody2);
+
+//        // ====================== APPOINTMENT API ==========================
+//        ExtentTest appointmentNode = test.createNode("Appointment");
+//
+//        // First, login and get token
+//        Response loginResponse = postRequest("{ \"username\": \"vm07adampat1@mmh-demo.com\", \"password\": \"Manage@123\" }");
+//        String token = loginResponse.jsonPath().getString("access_token");
+//
+//// Then, call GET with token
+//        Response dashboardResponse = getPatientDashboardServices(token);
+//        System.out.println("Status Code: " + dashboardResponse.getStatusCode());
+//        System.out.println("Response Body: " + dashboardResponse.getBody().asString());
+//
+//
+//        int statusCode1 = dashboardResponse.getStatusCode();
+//        String responseBody1 = dashboardResponse.getBody().asPrettyString();
+
+//        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 1, 3, String.valueOf(statusCode));
+//        String result = (statusCode == 200) ? "PASS" : "FAIL";
+//        writeResponseToExcel(file, sheet, 1, 4, result); // Write result in 5th column
+
+//        if (statusCode1 == 200) {
+//            appointmentNode.pass("✅ API Call Success - Status Code: " + statusCode1);
+//        } else {
+//            appointmentNode.fail("❌ API Call Failed - Status Code: " + statusCode1);
+//        }
+//
+//        appointmentNode.info("📤 Request Body: " + json);
+////        test.info("📥 Response Body: " + responseBody1);
+//
+//        test.info("Appointment API Response:\n" + responseBody1);
+//
+//        // Console log (optional)
+//        System.out.println("Response Code: " + statusCode1);
+//        System.out.println("Response Body: " + responseBody1);
+
+//        // Flush report
+        apiExtent.flush();
+
+
+    }
+
     public boolean clickPatientDashBoard() {
         boolean isVerified = false;
         jsScrollIntoView(elmntDashboard);
@@ -1720,18 +1894,20 @@ public class HomePage extends BasePage {
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForSeconds(3);
+                waitForSeconds(5);
                 jsScrollIntoView(elmntDashboard);
                 waitForElement(elmntDashboard);
                 verifyElement(elmntDashboard);
                 waitForSeconds(3);
                 waitForElement(elmntDashboard);
                 jsClick(elmntDashboard);
+                waitForSeconds(5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 if (verifyElement(txtWelcome)) {
                     verifyElement(elmntDashboard);
                     waitForElementClickable(elmntDashboard);
                     jsClick(elmntDashboard);
+                    waitForSeconds(5);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                     refreshPage();
                     waitForElement(txtWelcome);

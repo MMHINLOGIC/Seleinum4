@@ -43,6 +43,7 @@ public class WebSteps {
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHPortal() {
 //        Assert.assertTrue(demoPageContainer.homePage.veriflyTeamscondition());
         demoPageContainer.homePage.verifyHomePageOfMMHPortal();
+//        demoPageContainer.homePage.APITestdata();
     }
 
     @When("I click login button")
@@ -2382,7 +2383,7 @@ public class WebSteps {
     @When("I click Export Health Summary")
     public void iClickExportHealthSummary() {
         demoPageContainer.myHealthRecordsPage.clickExportButton();
-        demoPageContainer.myHealthRecordsPage.DeleteFile();
+//        demoPageContainer.myHealthRecordsPage.DeleteFile();
 
     }
 
@@ -5628,6 +5629,12 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.appointmentsPage.selectLocation(TestDataUtil.getValue(strHealthcentre)));
         Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
 
+    }
+
+
+    @Given("As a user I am on MMH Easy login Page")
+    public void asAUserIAmOnMMHEasyLoginPage() {
+        demoPageContainer.homePage.EasyBookingVisit();
     }
 
 

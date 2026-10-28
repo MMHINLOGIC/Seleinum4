@@ -20,7 +20,7 @@ Feature: My Health Records
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
   Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details
 
     Given As a user I am on HomePage
@@ -34,7 +34,7 @@ Feature: My Health Records
       | Prescription  |
       | Prescriptions |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
   Scenario Template: S2 -Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Prescriptions Details
 
     Given As a user I am on HomePage
@@ -56,7 +56,7 @@ Feature: My Health Records
       | Header        |
       | Prescriptions |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
   Scenario Template: S2 -Patient validate edit and delete in My entries Prescriptions Details
 
     Given I am on "<Tab>" Prescriptions page

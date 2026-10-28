@@ -21,6 +21,11 @@ public class SharedDriver {
         return driver;
     }
 
+    public static WebDriver getuserdata() {
+        return driver;
+    }
+
+
     public static WebDriver getWindowDriver() {
         return windowsDriver;
     }

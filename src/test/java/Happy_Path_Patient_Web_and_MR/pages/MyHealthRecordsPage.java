@@ -11,6 +11,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.DesiredCapabilities;
+import org.openqa.selenium.support.FindAll;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
 
@@ -34,8 +35,14 @@ public class MyHealthRecordsPage extends BasePage {
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
-    @FindBy(how = How.XPATH, using = "(//a[@class='menu-header ng-star-inserted']/following::span[contains(text(),'My Health Records')]//following::mat-icon)[1]")
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'My Health Records')]//following::mat-icon)[1]")
     protected WebElement btnMyHealthRecordsExpand;
+
+//    @FindAll({
+//            @FindBy(how = How.XPATH, using = "(//a[@class='menu-header ng-star-inserted']/following::span[contains(text(),'My Health Records')])[1]"), //Desktop View
+//            @FindBy(how = How.XPATH, using = "(//a[@class='menu-header ng-star-inserted']/following::span[contains(text(),'Health Records')]//following::mat-icon)[1]"),
+//    })
+//    protected WebElement btnMyHealthRecordsExpand;
 
     @FindBy(how = How.XPATH, using = "//mat-icon[text()='menu']")
     protected WebElement btnMobileMenu;
@@ -820,7 +827,8 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenu(String Strdata) {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElementClickable(btnMyHealthRecordsExpand);
+            waitForSeconds(5);
+//            waitForElement(btnMyHealthRecordsExpand);
             jsClick(btnMyHealthRecordsExpand);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

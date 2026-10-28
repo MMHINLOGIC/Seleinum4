@@ -21,12 +21,15 @@ public class ProdDemoPageContainer {
 
     public ProdHomePage prodhomePage;
 
+    public WebDriver Api;
+
 
 
     public ProdDemoPageContainer() {
 
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             driver = SharedDriver.getDriver();
+            Api = SharedDriver.getuserdata();
             initPages();
         }
 

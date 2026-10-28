@@ -130,7 +130,7 @@ public class ProdHomePage extends BasePage {
     protected WebElement elmntBtBLogo;
 
 
-    @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Helping you get better and stay well')]")
+    @FindBy(how = How.XPATH, using = "//h1")
     protected WebElement elmntBtBHeaderContent;
 
     @FindBy(how = How.XPATH, using = "//div[@class='bg-btb-strip-img']")
@@ -150,7 +150,11 @@ public class ProdHomePage extends BasePage {
 
     protected String elmntDashboardPage = " //span[contains(text(),'Dashboard')]";
 
-    protected String elmntBTBDashboard = "//h3[contains(text(),'Helping you get better and stay well')]";
+//    protected String elmntBTBDashboard = "//h3[contains(text(),'Helping you get better and stay well')]";
+
+    protected String elmntBTBDashboard = "//h4[text()='Beating the Blues is currently unavailable.']";
+
+
 
     @FindBy(how = How.XPATH, using = "(//div[contains(text(),'Sign out')])[1]")
     protected WebElement elmntLogOut;
@@ -216,6 +220,17 @@ public class ProdHomePage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Home')]")
     protected WebElement elmntHome;
+
+    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Book New Appointment')]")
+    protected WebElement VerifyBookNewAppointmentPage;
+
+    @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Health Centre Details')]")
+    protected WebElement VerifyHealthCentreDetails;
+
+    @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Alex Prod Loc1')]")
+    protected WebElement VerifyAlexProdLoc1;
+
+
 
 
     public boolean clickMyHealthRecordsOptionFromMenuAllergies(String strdata) {
@@ -319,15 +334,17 @@ public class ProdHomePage extends BasePage {
             click(elmntProviderLogin);
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            if (verifyElement(elmntProviderLoginOTPPage)) {
+            if (verifyElement(elmntProviderLoginOTPPage)) {
             verifyElement(elmntProviderLoginOTPPage);
                 System.out.println("OTP Page Reached");
                 waitForElement(elmntProviderEnterOTP);
                 click(elmntProviderEnterOTP);
                 enterValue(elmntProviderEnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(elmntProviderOTPContinueButton);
                 jsClick(elmntProviderOTPContinueButton);
-//            }
+            }
             waitForSeconds(3);
             waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
             waitForElement(elmntLoginSuccessfulPopup);
@@ -429,17 +446,16 @@ public class ProdHomePage extends BasePage {
         boolean isVerified = false;
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForElementToAppear(driver, By.xpath(elmntBTBDashboard));
-        waitForElement(elmntBtBHeaderContent);
+        takeScreenshot(driver);
+        waitForSeconds(5);
         verifyElement(elmntBtBHeaderContent);
-        System.out.println("Patient BTB Welcome");
-        waitForElement(elmntBtBHomepageLogo);
-        verifyElement(elmntBtBHomepageLogo);
-        jsScrollIntoView(elmntDashboard);
-        waitForElement(elmntDashboard);
-        jsClick(elmntDashboard);
-        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForElement(elmntVerifyHomePage);
-        isVerified = verifyElement(elmntVerifyHomePage);
+        String Heading=elmntBtBHeaderContent.getText();
+        String Heading1="We're taking a break";
+        if (Heading.contains(Heading1)){
+           System.out.println("BTB Page Verified");
+        }
+
+        isVerified = verifyElement(elmntBtBHeaderContent);
 
         return isVerified;
     }
@@ -550,10 +566,12 @@ public class ProdHomePage extends BasePage {
     public boolean clickHelpandSupport() {
         boolean blResult = false;
         try {
+            waitForSeconds(5);
             jsScrollIntoView(elmntHelpandSupport);
             waitForElement(elmntHelpandSupport);
             jsClick(elmntHelpandSupport);
-            waitForSeconds(2);
+            waitForSeconds(8);
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             String expectedUrl = "https://app.managemyhealth.co.nz/pages/support-and-help-centre";
             String actualUrl = driver.getCurrentUrl();
@@ -713,6 +731,39 @@ public class ProdHomePage extends BasePage {
             System.out.println("BTB :: " + BTB);
             String expectedUrl = "https://app.managemyhealth.co.nz/beating-the-blues/patient-home";
             Assert.assertEquals(BTB, expectedUrl, "URL is not matching!");
+
+        } catch (Exception e) {
+        }
+        return blResult;
+
+    }
+
+    public boolean VerifyEasyBookingAppointmentsPage() {
+        boolean blResult = false;
+        try {
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElement(VerifyBookNewAppointmentPage);
+            verifyElement(VerifyBookNewAppointmentPage);
+
+            waitForSeconds(3);
+            waitForElement(VerifyHealthCentreDetails);
+            verifyElement(VerifyHealthCentreDetails);
+
+            waitForSeconds(3);
+            waitForElement(VerifyAlexProdLoc1);
+            verifyElement(VerifyAlexProdLoc1);
+
+            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String EasyBookingURL = driver.getCurrentUrl();
+            System.out.println("EasyBookingURL :: " + EasyBookingURL);
+            String expectedUrl = "https://app.managemyhealth.co.nz/eb/apla/v3";
+            Assert.assertEquals(EasyBookingURL, expectedUrl, "URL is not matching!");
+
+            takeScreenshot(driver);
+            blResult=verifyElement(VerifyAlexProdLoc1);
 
         } catch (Exception e) {
         }

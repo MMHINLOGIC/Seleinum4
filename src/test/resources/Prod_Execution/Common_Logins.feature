@@ -17,20 +17,20 @@ Feature: Common Logins
     When I click Login button
     Then I should see user successfully logs in to the MMH Provider Portal Dashboard Page
     Examples:
-      | Email Address      | Password   |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+      | Email Address      | Password          |
+      | &EMAIL FOR DOCTOR& | &DOCTOR PASSWORD& |
 
 
-#  @WEB @Mobile @APPOINTMENTS @Jenkins
-#  Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
-#
-#    Given As a user I am on MMH Beating the Blues login Page
+  @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
+
+    Given As a user I am on MMH Beating the Blues login Page
 #    And I enter "<Email Address>" and "<Password>" For Beta
 #    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH BTB Dashboard Page
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL&       | &PASSWORD& |
+    Then I should see user successfully logs in to the MMH BTB Dashboard Page
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&       | &PASSWORD& |
 
 
 #  @WEB @Mobile @APPOINTMENTS @Jenkins
@@ -50,6 +50,15 @@ Feature: Common Logins
 #  Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
 #
 #    Given As a user I am on MMH Seek My Health login Page
+
+
+    @WEB @Mobile @APPOINTMENTS @Jenkins
+  Scenario: User Successfully logs in to the EasyBooking MMH Portal.
+
+    Given As a user I am on MMH Easy login Page
+      When Verify Easy Booking Appointment Booking Page
+
+
 
 
   @WEB @Mobile @APPOINTMENTS @Jenkins

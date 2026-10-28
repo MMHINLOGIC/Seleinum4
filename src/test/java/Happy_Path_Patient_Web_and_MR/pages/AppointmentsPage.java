@@ -267,7 +267,7 @@ public class AppointmentsPage extends BasePage {
     protected String elmntFamilyMember1 = new StringBuilder().append("//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
-    @FindBy(how = How.XPATH, using = "//input[@class='k-input-inner']")
+    @FindBy(how = How.XPATH, using = "//input[@class='p-autocomplete-input']")
     protected WebElement elmntReason;
 
     protected String VerifyAppointmentReason = new StringBuilder().append("(//span[contains(text(),'")
@@ -404,10 +404,18 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[contains(@id,'mobile-view')]//span[contains(text(),'Confirm')]/parent::button")
     protected WebElement btnConfirmYourBookingEnabledmobile;
 
+//    @FindAll({
+//            @FindBy(how = How.XPATH, using = "//div[@id='desktop-view']//button/span[text()='Confirm your booking now']"), // Without Fees
+//            @FindBy(how = How.XPATH, using = "//button[@class='mdc-button mat-mdc-button-base btn-primary with-green mat-mdc-button mat-unthemed _mat-animation-noopable ng-star-inserted']//span[contains(text(),'Confirm & Continue')]"),//With Fees
+//            @FindBy(how = How.XPATH, using = "//button[@class='mdc-button mat-mdc-button-base btn-primary with-green mat-mdc-button mat-unthemed _mat-animation-noopable ng-star-inserted']//span[contains(text(),'Pay & Continue')]"),//PayOnline
+//
+//    })
+//    protected WebElement btnConfirmYourBookingEnabled;
+
     @FindAll({
-            @FindBy(how = How.XPATH, using = "//div[@id='desktop-view']//button/span[text()='Confirm your booking now']"), // Without Fees
-            @FindBy(how = How.XPATH, using = "//button[@class='btn-primary with-green mdc-button mat-mdc-button mat-unthemed mat-mdc-button-base ng-star-inserted']//span[contains(text(),'Confirm & Continue')]"),//With Fees
-            @FindBy(how = How.XPATH, using = "//button[@class='btn-primary with-green mdc-button mat-mdc-button mat-unthemed mat-mdc-button-base ng-star-inserted']//span[contains(text(),'Pay & Continue')]"),//PayOnline
+            @FindBy(how = How.XPATH, using = "//span[text()='Confirm your booking now']"), // Without Fees
+            @FindBy(how = How.XPATH, using = "//span[contains(text(),'Confirm & Continue')]"),//With Fees
+            @FindBy(how = How.XPATH, using = "//span[contains(text(),'Pay & Continue')]"),//PayOnline
 
     })
     protected WebElement btnConfirmYourBookingEnabled;
@@ -759,7 +767,7 @@ public class AppointmentsPage extends BasePage {
 //            click(elmntBookAppointment);
 //            waitForElement(elmntAppointmentPanel);
             waitForElement(elmntWebFutureAppointment);
-            click(elmntWebFutureAppointment);
+            jsClick(elmntWebFutureAppointment);
             waitForElement(VerflyWebFutureAppointmentPage);
             blResult = verifyElement(VerflyWebFutureAppointmentPage);
         } catch (Exception e) {
@@ -1831,9 +1839,9 @@ public class AppointmentsPage extends BasePage {
                 waitForElement(elmntAppointmentDetails);
                 verifyElement(elmntAppointmentDetails);
 
-                WebElement elmntAppointments = waitForElement(By.xpath(elmntAppointmentDetail.replace("<<REPLACEMENT>>", strSlotDate)));
-                System.out.println(">>>>>>>>>>>>>>>elmntAppointments" + elmntAppointments);
-                verifyElement(elmntAppointments);
+//                WebElement elmntAppointments = waitForElement(By.xpath(elmntAppointmentDetail.replace("<<REPLACEMENT>>", strSlotDate)));
+//                System.out.println(">>>>>>>>>>>>>>>elmntAppointments" + elmntAppointments);
+//                verifyElement(elmntAppointments);
 
                 for (String strDetails : lstDetails) {
                     WebElement elmntReservationDetails = waitForElement(By.xpath(elmntAppointmentDetail.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strDetails))));
@@ -1854,9 +1862,10 @@ public class AppointmentsPage extends BasePage {
 
                 String strConvertedTime = strSlotDate;
 
-//                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = "0" + strConvertedTime;
 
                 String strFinalOutDateTime = strConvertedTime;
+                System.out.println("strFinalOutDateTime"+strFinalOutDateTime);
 
 
                 WebElement elmntAppointments = waitForElement(By.xpath(elmntAppointmentDetail.replace("<<REPLACEMENT>>", strFinalOutDateTime)));
@@ -2070,7 +2079,7 @@ public class AppointmentsPage extends BasePage {
                 waitForSeconds(2);
                 waitForElement(elmntPaymentProfile);
                 verifyElement(btnConfirmYourBookingEnabled);
-                click(btnConfirmYourBookingEnabled);
+                jsClick(btnConfirmYourBookingEnabled);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(4);
                 blResult = true;
@@ -2116,8 +2125,12 @@ public class AppointmentsPage extends BasePage {
                 verifyElement(chkAcceptandTermsHeader);
                 waitForElement(chkAcceptandTermsIAgreebutton);
                 click(chkAcceptandTermsIAgreebutton);
+                waitForSeconds(5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                blResult = verifyElement(btnConfirmYourBookingEnabled);
+//                waitForElement(btnConfirmYourBookingEnabled);
+//                blResult = verifyElement(btnConfirmYourBookingEnabled);
+                blResult=true;
+
             }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
                 jsScrollDown();

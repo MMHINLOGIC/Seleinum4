@@ -1146,7 +1146,7 @@ public class RepeatPrescription extends BasePage {
     public boolean clickYesButton() {
         boolean blResult = false;
         try {
-            waitForSeconds(2);
+            waitForSeconds(5);
             if (verifyElement(VerifyInformation)) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(VerifyInformation);
