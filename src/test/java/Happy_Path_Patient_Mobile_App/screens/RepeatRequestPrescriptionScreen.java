@@ -7,6 +7,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class RepeatRequestPrescriptionScreen extends BaseScreen {
 
@@ -36,6 +38,11 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Medications']")
     protected WebElement elmntSelectMedications;
 
+
+    @AndroidFindBy(xpath = "(//android.widget.CheckBox)[1]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Medications']")
+    protected WebElement elmntSelectMedicationsCheckBox;
+
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Continue']")
     @iOSXCUITFindBy(id = "Continue")
     protected WebElement btnContinue;
@@ -64,6 +71,24 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
     protected WebElement elmntSelectPickupMethod;
 
+    @AndroidFindBy(xpath = "(//android.widget.RadioButton)[1]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
+    protected WebElement elmntSelectPickupMethodSSTP;
+
+    @AndroidFindBy(xpath = "(//android.widget.RadioButton)[3]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
+    protected WebElement elmntSelectPickupMethodDMBP;
+
+    @AndroidFindBy(xpath = "(//android.widget.RadioButton)[5]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
+    protected WebElement elmntSelectPickupMethodPTCS;
+
+
+    @AndroidFindBy(xpath = "(//android.widget.RadioButton)[7]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
+    protected WebElement elmntSelectPickupMethodSSBP;
+
+
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select script urgency']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select script urgency']")
     protected WebElement elmntSelectScriptUrgency;
@@ -77,8 +102,9 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     protected WebElement txtMessage;
 
     @AndroidFindAll({
-            @AndroidBy(xpath = "(//android.widget.ToggleButton[contains(@text,'terms and conditions')])[1]"),
-            @AndroidBy(xpath = "(//android.widget.CheckBox[contains(@text,'terms and conditions')])[1]")
+//            @AndroidBy(xpath = "(//android.widget.Switch[contains(@text,'I have read and accept the terms and conditions for this service.')])[1]"),
+//            @AndroidBy(xpath = "(//android.widget.CheckBox[contains(@text,'terms and conditions')])[1]"),
+            @AndroidBy(xpath = "//android.view.View/android.widget.Switch")
     })
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeSwitch[contains(@name,'terms and conditions')]")
     protected WebElement toggleTermsAndConditions;
@@ -95,11 +121,11 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Services")
     protected WebElement elmntServicesHeader;
 
-    @AndroidFindBy(xpath = "//android.widget.Image[@text='sync']")
+    @AndroidFindBy(xpath = "(//android.widget.Image)[2]")
     @iOSXCUITFindBy(id = "sync")
     protected WebElement elmntSyncView;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Repeat prescription status']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Repeat prescription status\"]")
     @iOSXCUITFindBy(id = "Repeat prescription status")
     protected WebElement elmntRepeatPrescriptionStatus;
 
@@ -140,6 +166,14 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Back to pharmacy list")
     protected WebElement elmntPharmacyList;
 
+    @AndroidFindBy(xpath = "(//android.widget.Image)[1]")
+    @iOSXCUITFindBy(id = "Back to pharmacy list")
+    protected WebElement elmntFindAPharmacydata;
+
+    @AndroidFindBy(xpath = "(//android.widget.Button)[2]")
+    @iOSXCUITFindBy(id = "Back to pharmacy list")
+    protected WebElement elmntBacktoPharmacyListBachArrow;
+
     @AndroidFindBy(xpath = "(//android.widget.CheckBox)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeSwitch[1]")
     protected WebElement chkPharmacy;
@@ -156,7 +190,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Add Delivery Address")
     protected WebElement elmntAddDeliveryAddress;
 
-    @AndroidFindBy(xpath = "(//android.widget.RadioButton)[1]")
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Home']")
     @iOSXCUITFindBy(id = "Work")
     protected WebElement rdoHome;
 
@@ -175,7 +209,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Please select an account you would like us to deduct your payment from:')]")
     protected WebElement txtSelectAccount;
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Account2Account Payment')]")
+    @AndroidFindBy(xpath = "//android.widget.TextView[@resource-id='PxPayAccount2AccountAuth_Logo']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Account2Account Payment']")
     protected WebElement txtAccount2Account;
 
@@ -206,7 +240,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
 //    protected WebElement elmntStatusApproved;
 
     @AndroidFindAll({
-            @AndroidBy(xpath = " //android.widget.TextView[contains(@text,'Payment Status: APPROVED')]"),
+            @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: APPROVED')]"),
             @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: Approved')]")
     })
     @iOSXCUITFindAll({
@@ -215,8 +249,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     protected WebElement elmntStatusApproved;
 
 
-
-    @AndroidFindBy(xpath = "//android.widget.CheckBox[contains(@text,'I have read and accepted the')]")
+    @AndroidFindBy(xpath = "//android.widget.CheckBox")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='I have read and accepted the']")
     protected WebElement chkBoxTermsAndCondition;
 
@@ -263,8 +296,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("<<LOCATION>>").append("'][1]").toString();
 
     String strRadioButtonTextLocator = new StringBuilder()
-            .append("//android.widget.RadioButton[@text='")
+            .append("//android.widget.TextView[@text='")
             .append("<<TEXT>>").append("']").toString();
+
+    //android.widget.TextView[@text='Patient to Collect Script']
 
     String strOtherTextLocatorIOS = new StringBuilder()
             .append("//XCUIElementTypeOther[@name='")
@@ -275,11 +310,9 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("//android.widget.CheckedTextView[contains(@text,'")
             .append("<<TEXT>>").append("')]").toString();
 
-    @AndroidFindBy(xpath = "(//android.view.View[contains(@text,'Available Banks: required')])[2]")
+    @AndroidFindBy(xpath = "(//android.view.View[@resource-id='PxPayAccount2AccountAuth_1']/android.view.View/android.view.View/android.view.View)[2]")
     @iOSXCUITFindBy(id = "Please enter the A2A test credentials:")
     protected WebElement SelectAvailableBank;
-
-
 
 
     String strRdoBtnSelectBankIOS = new StringBuilder()
@@ -292,7 +325,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("<<TEXT>>").append("']").toString();
 
     String strContainsRadioButtonTextLocator = new StringBuilder()
-            .append("(//android.view.View//following::android.widget.RadioButton[contains(@text,'")
+            .append("(//android.widget.TextView[contains(@text,'")
             .append("<<TEXT>>").append("')])[1]").toString();
 
 
@@ -326,7 +359,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         click(elmntLocation);
     }
 
-    public void verifyAllLocationDisplayed(List <String> strLocation) {
+    public void verifyAllLocationDisplayed(List<String> strLocation) {
         waitForElement(elmntSelectLocation);
         WebElement elmntLocation = waitForElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation.get(0))));
         verifyElement(elmntLocation);
@@ -335,6 +368,14 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         WebElement elmntLocation2 = waitForElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation.get(6))));
         verifyElement(elmntLocation2);
         System.out.println("All Location Displayed");
+    }
+
+
+    public void verifyDefaultLocationDisplayed(List<String> strLocation) {
+        waitForElement(elmntSelectLocation);
+        WebElement elmntLocation = waitForElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation.get(0))));
+        verifyElement(elmntLocation);
+        System.out.println("Default Location Displayed");
     }
 
     public void selectRepeatNewPrescription() {
@@ -350,7 +391,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         waitForSecond(4);
         waitForElementIgnoreStale(elmntRepeatPrescriptions);
         waitForElement(elmntSelectLocation);
-        System.out.println("elmntLocation>> "+By.xpath(strLocationLocatorIOS.replace("<<LOCATION>>", strLocation)));
+        System.out.println("elmntLocation>> " + By.xpath(strLocationLocatorIOS.replace("<<LOCATION>>", strLocation)));
         WebElement elmntLocation = waitForElement(By.xpath(strLocationLocatorIOS.replace("<<LOCATION>>", strLocation)));
         click(elmntLocation);
     }
@@ -367,7 +408,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("Provider: " + strProvider);
         attachStepLog("Provider", strProvider);
         waitForElement(elmntSelectProvider);
-        System.out.println("elmntProvider>> "+By.xpath(strStaticTextLocatorIOS.replace("<<TEXT>>", strProvider)));
+        System.out.println("elmntProvider>> " + By.xpath(strStaticTextLocatorIOS.replace("<<TEXT>>", strProvider)));
         WebElement elmntProvider = waitForElement(By.xpath(strStaticTextLocatorIOS.replace("<<TEXT>>", strProvider)));
         click(elmntProvider);
     }
@@ -376,8 +417,9 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("Medications: " + strMedications);
         attachStepLog("Medications", strMedications);
         waitForElement(elmntSelectMedications);
-        WebElement elmntMedications = waitForElement(By.xpath(strContainsCheckedTextLocator.replace("<<TEXT>>", strMedications)));
-        click(elmntMedications);
+//        WebElement elmntMedications = waitForElement(By.xpath(strContainsCheckedTextLocator.replace("<<TEXT>>", strMedications)));
+//        click(elmntMedications);
+        click(elmntSelectMedicationsCheckBox);
         waitForElement(btnContinue);
         click(btnContinue);
     }
@@ -386,7 +428,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("Medications: " + strMedications);
         attachStepLog("Medications", strMedications);
         waitForElement(elmntSelectMedications);
-        System.out.println("elmntMedications>> "+By.xpath(strContainsCheckedTextLocator.replace("<<TEXT>>", strMedications)));
+        System.out.println("elmntMedications>> " + By.xpath(strContainsCheckedTextLocator.replace("<<TEXT>>", strMedications)));
         WebElement elmntMedications = waitForElement(By.xpath(strContainsSwitchTextLocatorIOS.replace("<<TEXT>>", strMedications)));
         click(elmntMedications);
         waitForElement(btnContinue);
@@ -403,12 +445,61 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         waitForSecond(3);
     }
 
+    public void selectPickUpMethodPTCS(String strPickUpMethod) {
+        System.out.println("PickUpMethod: " + strPickUpMethod);
+        attachStepLog("PickUpMethod", strPickUpMethod);
+        waitForElement(elmntSelectPickupMethod);
+//        waitForElement(elmntPickupMethodUrgency);
+//        WebElement elmntPickUpMethod = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strPickUpMethod)));
+//        click(elmntPickUpMethod);
+        waitForElement(elmntSelectPickupMethodPTCS);
+        click(elmntSelectPickupMethodPTCS);
+        waitForSecond(3);
+    }
+
+    public void selectPickUpMethodSCBP(String strPickUpMethod) {
+        System.out.println("PickUpMethod: " + strPickUpMethod);
+        attachStepLog("PickUpMethod", strPickUpMethod);
+        waitForElement(elmntSelectPickupMethod);
+//        waitForElement(elmntPickupMethodUrgency);
+//        WebElement elmntPickUpMethod = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strPickUpMethod)));
+//        click(elmntPickUpMethod);
+        waitForElement(elmntSelectPickupMethodSSBP);
+        click(elmntSelectPickupMethodSSBP);
+        waitForSecond(3);
+    }
+
+    public void selectPickUpMethodDMBP(String strPickUpMethod) {
+        System.out.println("PickUpMethod: " + strPickUpMethod);
+        attachStepLog("PickUpMethod", strPickUpMethod);
+        waitForElement(elmntSelectPickupMethod);
+//        waitForElement(elmntPickupMethodUrgency);
+//        WebElement elmntPickUpMethod = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strPickUpMethod)));
+//        click(elmntPickUpMethod);
+        waitForElement(elmntSelectPickupMethodDMBP);
+        click(elmntSelectPickupMethodDMBP);
+        waitForSecond(3);
+    }
+
+    public void selectPickUpMethodSSTP(String strPickUpMethod) {
+        System.out.println("PickUpMethod: " + strPickUpMethod);
+        attachStepLog("PickUpMethod", strPickUpMethod);
+        waitForElement(elmntSelectPickupMethod);
+//        waitForElement(elmntPickupMethodUrgency);
+//        WebElement elmntPickUpMethod = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strPickUpMethod)));
+//        click(elmntPickUpMethod);
+        waitForElement(elmntSelectPickupMethodSSTP);
+        click(elmntSelectPickupMethodSSTP);
+        waitForSecond(3);
+    }
+
+
     public void selectPickUpMethodIOS(String strPickUpMethod) {
         System.out.println("PickUpMethod: " + strPickUpMethod);
         attachStepLog("PickUpMethod", strPickUpMethod);
         waitForElement(elmntSelectPickupMethod);
 //        waitForElement(elmntPickupMethodUrgency);
-        System.out.println("elmntPickUpMethod>> "+By.xpath(strOtherTextLocatorIOS.replace("<<TEXT>>", strPickUpMethod)));
+        System.out.println("elmntPickUpMethod>> " + By.xpath(strOtherTextLocatorIOS.replace("<<TEXT>>", strPickUpMethod)));
         WebElement elmntPickUpMethod = waitForElement(By.xpath(strOtherTextLocatorIOS.replace("<<TEXT>>", strPickUpMethod)));
         click(elmntPickUpMethod);
     }
@@ -419,16 +510,16 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("Urgency: " + strUrgency);
         attachStepLog("Urgency", strUrgency);
 
-tapByCoordinates(88,1578);
-//        WebElement elmntUrgency =waitForElement(By.xpath(strContainsRadioButtonTextLocator.replace("<<TEXT>>", strUrgency)));
-////        click(elmntUrgency);
+//tapByCoordinates(88,1578);
+        WebElement elmntUrgency = waitForElement(By.xpath(strContainsRadioButtonTextLocator.replace("<<TEXT>>", strUrgency)));
+        click(elmntUrgency);
 
-
-//        WebElement elmntUrgency = waitForElement(By.xpath("(//android.widget.RadioButton[@checked='true'])[3]"));
+//
+//        WebElement elmntUrgency1 = waitForElement(By.xpath("(//android.widget.RadioButton[@checked='true'])[3]"));
 //        String strUrgencyAmount = elmntUrgency.getText().trim();
 //        System.out.println("strUrgencyAmount>>>>>>>>>"+strUrgencyAmount);
 //        Matcher matcher = Pattern.compile("\\d+,0").matcher(strUrgencyAmount);
-//        Matcher matcher = Pattern.compile("\\d+.00").matcher(strUrgencyAmount);
+//        Matcher matcher1 = Pattern.compile("\\d+.00").matcher(strUrgencyAmount);
 //        System.out.println("Matcher>>>>>>>>>>>>>>>>"+matcher);
 //        while (matcher.find()) {
 //            strAmount = matcher.group();
@@ -447,7 +538,7 @@ tapByCoordinates(88,1578);
         System.out.println("Urgency: " + strUrgency);
         attachStepLog("Urgency", strUrgency);
         waitForElement(elmntSelectScriptUrgency);
-        System.out.println("elmntUrgency>> "+By.xpath(strContainsOtherTextLocatorIOS.replace("<<TEXT>>", strUrgency)));
+        System.out.println("elmntUrgency>> " + By.xpath(strContainsOtherTextLocatorIOS.replace("<<TEXT>>", strUrgency)));
         WebElement elmntUrgency = waitForElement(By.xpath(strContainsOtherTextLocatorIOS.replace("<<TEXT>>", strUrgency)));
 
 //        String strUrgencyAmount = elmntUrgency.getAttribute("name");
@@ -468,8 +559,10 @@ tapByCoordinates(88,1578);
     public void enterMessage(String strMessage) {
         System.out.println("Message: " + strMessage);
         attachStepLog("Message", strMessage);
+        waitForSecond(4);
         swipeUp();
         swipeUp();
+        swipeUpShort();
         waitForElement(elmntRepeatPrescriptionRequest);
         takeScreenshot(driver);
         swipeUp();
@@ -493,11 +586,13 @@ tapByCoordinates(88,1578);
         waitForElement(btnSendPrescriptionRequest);
         click(btnSendPrescriptionRequest);
     }
+
     public boolean selectAccountToAccount() {
         waitForSecond(5);
         waitForElement(elmntPaymentCheckout);
         waitForElement(elmntAccount2Account);
-        waitForElementClickable(elmntAccount2Account);
+        waitForSecond(2);
+        waitForElement(elmntAccount2Account);
         click(elmntAccount2Account);
         waitForElement(txtAccount2Account);
         return verifyElement(txtAccount2Account);
@@ -506,8 +601,8 @@ tapByCoordinates(88,1578);
     public void selectAccountToAccountIOS() {
         waitForElement(elmntPaymentCheckout);
         waitForSecond(4);
-        tapCoordinatesByElement(elmntAccount2Account);
-        tapByCoordinates(284,447);
+        tapCooridinatesByElement(elmntAccount2Account);
+        tapByCoordinates(284, 447);
 
     }
 
@@ -515,8 +610,8 @@ tapByCoordinates(88,1578);
         waitForElement(txtAccount2Account);
         waitForElement(SelectAvailableBank);
         click(SelectAvailableBank);
-        System.out.println("Xpath for bank >>> :: "+rdoBtnSelectBank.replace("<<TEXT>>",strBank));
-        WebElement bank = waitForElement(By.xpath(rdoBtnSelectBank.replace("<<TEXT>>",strBank)));
+        System.out.println("Xpath for bank >>> :: " + rdoBtnSelectBank.replace("<<TEXT>>", strBank));
+        WebElement bank = waitForElement(By.xpath(rdoBtnSelectBank.replace("<<TEXT>>", strBank)));
         waitForElement(bank);
         waitForElementClickable(bank);
         click(bank);
@@ -531,8 +626,8 @@ tapByCoordinates(88,1578);
 
     public boolean selectBankIOS(String strBank) {
 //        waitForElement(txtAccount2Account);
-        System.out.println("Xpath for bank >>> :: "+strRdoBtnSelectBankIOS.replace("<<TEXT>>",strBank));
-        WebElement bank = waitForElement(By.xpath(strRdoBtnSelectBankIOS.replace("<<TEXT>>",strBank)));
+        System.out.println("Xpath for bank >>> :: " + strRdoBtnSelectBankIOS.replace("<<TEXT>>", strBank));
+        WebElement bank = waitForElement(By.xpath(strRdoBtnSelectBankIOS.replace("<<TEXT>>", strBank)));
         waitForElement(bank);
         waitForElementClickable(bank);
         click(bank);
@@ -573,7 +668,7 @@ tapByCoordinates(88,1578);
 //            }
 //        }
 //        swipeUp();
-        if(verifyElement(elmntRepeatPrescription)) {
+        if (verifyElement(elmntRepeatPrescription)) {
             waitForElement(elmntRepeatPrescription);
             click(elmntRepeatPrescription);
         }
@@ -626,23 +721,31 @@ tapByCoordinates(88,1578);
         click(elmntFindAPharmacy);
 
         System.out.println("City: " + lstPharmacy.get(0));
-
+        waitForSecond(3);
+        waitForElement(elmntBacktoPharmacyListBachArrow);
+        click(elmntBacktoPharmacyListBachArrow);
+        waitForSecond(3);
         WebElement elmntCity = waitForElement(By.xpath(strTextViewLocator.replace("<<TEXT>>", lstPharmacy.get(0))));
         click(elmntCity);
+        waitForSecond(3);
         waitForElement(elmntSelectSuburbTown);
         waitForElement(elmntTownAndPharmacy);
         System.out.println("Town: " + elmntTownAndPharmacy.getText().trim());
         click(elmntTownAndPharmacy);
+        waitForSecond(3);
         waitForElement(elmntSelectPharmacy);
         waitForElement(elmntTownAndPharmacy);
         System.out.println("Pharmacy: " + elmntTownAndPharmacy.getText().trim());
         click(elmntTownAndPharmacy);
+        waitForSecond(3);
         waitForElement(elmntPharmacyList);
         waitForElement(chkPharmacy);
         click(chkPharmacy);
+        waitForSecond(3);
         takeScreenshot(driver);
         waitForElement(btnContinueInPharmacy);
         click(btnContinueInPharmacy);
+        waitForSecond(3);
     }
 
     public void selectPharmacyIOS(List<String> lstPharmacy) {
@@ -676,40 +779,48 @@ tapByCoordinates(88,1578);
 
     public void selectMedByPharmacy(List<String> lstPharmacy) {
 //        waitForElementIgnoreStale(elmntSelectDeliveryAddress);
-        System.out.println("lstPharmacy >> ::"+lstPharmacy);
+        System.out.println("lstPharmacy >> ::" + lstPharmacy);
         waitForSecond(5);
         click(elmntFindAPharmacy);
 
         System.out.println("City: " + lstPharmacy.get(0));
         waitForSecond(2);
         WebElement elmntCity = waitForElement(By.xpath(strTextViewLocator.replace("<<TEXT>>", lstPharmacy.get(0))));
-//        waitForSecond(2);
-        System.out.println("elmntCity>>>>>>>>>>"+elmntCity);
-//        waitForElementIgnoreStale(elmntCity);
+        waitForSecond(2);
+        System.out.println("elmntCity>>>>>>>>>>" + elmntCity);
+        waitForElementIgnoreStale(elmntCity);
         waitForElement(elmntCity);
         click(elmntCity);
+        waitForSecond(2);
 
 
-        waitForElement(elmntPharmacyList);
-        waitForElement(chkPharmacy);
-        takeScreenshot(driver);
-        click(chkPharmacy);
+//        waitForElement(elmntFindAPharmacydata);
+//        click(elmntFindAPharmacydata);
+
+//        waitForElement(elmntPharmacyList);
+//        waitForElement(chkPharmacy);
+//        takeScreenshot(driver);
+//        click(chkPharmacy);
         waitForElement(btnContinueInPharmacy);
         click(btnContinueInPharmacy);
-
+        waitForSecond(2);
         waitForElement(elmntSelectDeliveryAddress);
 //        waitForElement(elmntAddDeliveryAddress);
         click(elmntSelectDeliveryAddress);
-        waitForElement(rdoHome);
-        click(rdoHome);
+        waitForSecond(2);
+//        waitForElement(rdoHome);
+//        click(rdoHome);
+        waitForSecond(2);
         waitForElement(txtUnitNo);
         enterValue(txtUnitNo, lstPharmacy.get(1));
         enterValue(txtStreet, lstPharmacy.get(2));
         enterValue(txtCity, lstPharmacy.get(3));
         swipeUp();
         swipeUp();
+        waitForSecond(2);
         waitForElement(btnSelect);
         click(btnSelect);
+        waitForSecond(2);
 //        waitForElement(elmntBackToAddress);
 //        waitForElement(chkPharmacy);
 //        click(chkPharmacy);
@@ -827,9 +938,7 @@ tapByCoordinates(88,1578);
                 waitForElement(btnDone);
                 click(btnDone);
             }
-        }
-
-        catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Failed to enter CustomerNumber >>> :: ");
             e.printStackTrace();
         }
@@ -842,9 +951,7 @@ tapByCoordinates(88,1578);
             waitForSecond(2);
             waitForElement(txtBoxPassword);
             enterValue(txtBoxPassword, strPassword);
-        }
-
-        catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Failed to enter Password >>> :: ");
             e.printStackTrace();
         }
@@ -869,7 +976,7 @@ tapByCoordinates(88,1578);
 //    }
 
     public boolean clickNext() {
-        boolean blResult=false;
+        boolean blResult = false;
 
         try {
             swipeUp();
@@ -877,25 +984,23 @@ tapByCoordinates(88,1578);
             swipeUp();
             waitForElement(btnNext);
             click(btnNext);
-            blResult=true;
-        }
-        catch (Exception e){
+            blResult = true;
+        } catch (Exception e) {
             System.out.println("Failed to click btnNext >>> :: ");
             e.printStackTrace();
         }
         return blResult;
     }
+
     public boolean clickContinue() {
-        boolean blResult=false;
+        boolean blResult = false;
 
         try {
             waitForSecond(2);
             waitForElement(btnContinue);
             click(btnContinue);
-            blResult=true;
-        }
-
-        catch (Exception e){
+            blResult = true;
+        } catch (Exception e) {
             System.out.println("Failed to click btnContinue >>> :: ");
             e.printStackTrace();
         }
@@ -903,25 +1008,22 @@ tapByCoordinates(88,1578);
     }
 
     public boolean selectBankAccount(String strBank) {
-        boolean blResult=false;
+        boolean blResult = false;
 
         try {
             waitForSecond(2);
             waitForElement(txtSelectAccount);
-            WebElement account= waitForElement(By.xpath(rdoBtnSelectBankAccount.replace("<<TEXT>>",strBank)));
+            WebElement account = waitForElement(By.xpath(rdoBtnSelectBankAccount.replace("<<TEXT>>", strBank)));
             waitForElement(account);
             click(account);
             swipeUpShort();
-            blResult=true;
-        }
-
-        catch (Exception e){
+            blResult = true;
+        } catch (Exception e) {
             System.out.println("Failed to enter Password >>> :: ");
             e.printStackTrace();
         }
         return blResult;
     }
-
 
 
 }

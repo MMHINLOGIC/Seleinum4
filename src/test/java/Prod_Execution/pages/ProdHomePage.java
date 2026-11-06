@@ -356,12 +356,32 @@ public class ProdHomePage extends BasePage {
         return isverified;
     }
 
+    public boolean clickV1SignInButton() {
+        boolean isverified = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntProviderLogin);
+            click(elmntProviderLogin);
+            waitForSeconds(5);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+            waitForElement(elmntLoginSuccessfulPopup);
+            isverified = verifyElement(elmntLoginSuccessfulPopup);
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return isverified;
+    }
+
     public boolean verifyHomePageOfMMHPortal() {
         waitForSeconds(2);
         if (verifyElement(txtAppVersion)) {
             strAppVersion = txtAppVersion.getText();
             System.out.println("TxtAPPVersion ::" + strAppVersion);
-
 
             try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
                 writer.write("APP_VERSION=" + strAppVersion + "\n");

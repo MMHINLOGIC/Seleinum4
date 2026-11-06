@@ -67,6 +67,7 @@ public class BasePage {
         System.out.println("=======================>URL:" + URL);
         driver.get(URL);
         System.out.println("=======================>Launched URL");
+        driver.manage().deleteAllCookies();
     }
     /**When an element on the page is not clickable, Selenium waits for it to be clickable, and it takes a long time to load all elements.In this method, declare the elements Xpath and Secs..   */
 //    protected WebElement waitForElementClickable(By by, int secs) {

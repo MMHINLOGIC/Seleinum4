@@ -1,6 +1,6 @@
 Feature: Repeat_Request_Prescription_Scenarios
 
-  @MOBILE @RELAUNCH @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @RELAUNCH @Mobile_RRP1 @HAPPY_PATH_MOBILE
   Scenario Outline: Pre-Req - User login with valid credential and verifies MMH Home screen
 
     Given I am on MMH Login screen

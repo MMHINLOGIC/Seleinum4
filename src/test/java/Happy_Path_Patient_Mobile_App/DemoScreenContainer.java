@@ -92,14 +92,14 @@ public class DemoScreenContainer extends SharedDriver {
         System.out.println("\n Scenario outline: " + scenario.getName());
         System.out.println("\n Scenario Status: " + scenario.getStatus());
 
-        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-
-            if (scenario.getSourceTagNames().contains("@RELAUNCH")) {
-                homeScreen.appRelaunch();
-            } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
-                loginScreen.reLaunchAppIOS();
-            }
-        }
+//        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
+//
+//            if (scenario.getSourceTagNames().contains("@RELAUNCH")) {
+//                homeScreen.appRelaunch();
+//            } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
+//                loginScreen.reLaunchAppIOS();
+//            }
+//        }
         if (scenario.isFailed()) {
             System.out.println("Scenario Failed");
             if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {

@@ -16,7 +16,7 @@ public class HealthRecordsScreen extends BaseScreen {
         super(driver);
     }
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Health Records']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Health Records\"]")
     @iOSXCUITFindBy(id = "Health Records")
     protected WebElement elmntHealthRecords;
 
@@ -46,8 +46,9 @@ public class HealthRecordsScreen extends BaseScreen {
             .append("<<TEXT>>").append("']").toString();
 
     String strButtonTextLocator = new StringBuilder()
-            .append("//android.widget.Button[contains(@text,'")
+            .append("//android.widget.Button[contains(@content-desc,'")
             .append("<<TEXT>>").append("')]").toString();
+
 
     String strButtonTextLocatorIOS = new StringBuilder()
             .append("//XCUIElementTypeButton[@name='")
@@ -75,13 +76,14 @@ public class HealthRecordsScreen extends BaseScreen {
 
     public void tapHealthRecordOption(String strHealthRecordOption) {
 //        waitForElements(lstHealthRecordNo);
-        waitForSecond(2);
+        waitForSecond(4);
         waitForElement(elmntHealthRecords);
         waitForElementIgnoreStale(elmntHealthRecords);
         WebElement elmntHealthRecords = waitForElement(By.xpath(strContainsTextViewLocator.replace("<<TEXT>>", strHealthRecordOption)));
-        waitForElementClickable(elmntHealthRecords);
+        waitForElement(elmntHealthRecords);
         System.out.println(">>>>>>>>>>>>>>>>>>>>>elmntHealthRecords"+elmntHealthRecords);
         click(elmntHealthRecords);
+        waitForSecond(3);
     }
 
     public boolean verifyRecords(String strHealthRecordOption, List<String> lstRecords) {
@@ -184,9 +186,9 @@ public class HealthRecordsScreen extends BaseScreen {
     public boolean verifyRecordDetailsIOS(List<String> lstRecordDetails) {
         boolean blResult = false;
         waitForSecond(3);
-//        swipeUpShort();
+        swipeUpShort();
 //        waitForSecond(1);
-//        swipeUpShort();
+        swipeUpShort();
         for (String strRecordDetail : lstRecordDetails) {
             waitForSecond(3);
             WebElement elmntDetail = waitForElement(By.xpath(strContainsStaticTextLocatorIOS.replace("<<TEXT>>", strRecordDetail)));

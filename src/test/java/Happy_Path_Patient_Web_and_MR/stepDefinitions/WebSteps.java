@@ -48,7 +48,7 @@ public class WebSteps {
 
     @When("I click login button")
     public void iClickLoginButton() {
-        demoPageContainer.homePage.clickSignInButton();
+        demoPageContainer.homePage.clickProviderSignInButton();
     }
 
 
@@ -2383,7 +2383,7 @@ public class WebSteps {
     @When("I click Export Health Summary")
     public void iClickExportHealthSummary() {
         demoPageContainer.myHealthRecordsPage.clickExportButton();
-//        demoPageContainer.myHealthRecordsPage.DeleteFile();
+        demoPageContainer.myHealthRecordsPage.DeleteFile();
 
     }
 
@@ -3145,7 +3145,7 @@ public class WebSteps {
     public void IEnterTheComposeGroupMessage(String listCreateData) {
         List<String> list = TestDataUtil.getListOfValue(listCreateData);
         System.out.println(list);
-        demoPageContainer.messagesPage.selectFrom(list.get(0));
+//        demoPageContainer.messagesPage.selectFrom(list.get(0));
         demoPageContainer.messagesPage.selectProvider(list.get(1));
         demoPageContainer.messagesPage.selectGenderPreference(list.get(2));
         demoPageContainer.messagesPage.selecGroupTo(list.get(3));

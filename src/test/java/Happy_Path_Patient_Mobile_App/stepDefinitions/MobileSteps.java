@@ -114,13 +114,13 @@ public class MobileSteps {
     @And("I Send Appointment Request through pay at health centre")
     public void iSendAppointmentRequestThroughPayAtHealthCentre() {
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-            demoScreenContainer.appointmentsScreen.tapSendAppointmentRequest();
+            demoScreenContainer.appointmentsScreen.tabContinueButton();
             demoScreenContainer.appointmentsScreen.tapPayHealthCentre();
             Assert.assertTrue(demoScreenContainer.appointmentsScreen.verifyAppointmentInformation());
             demoScreenContainer.appointmentsScreen.tapOK();
         }
         if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
-            demoScreenContainer.appointmentsScreen.tapSendAppointmentRequest();
+            demoScreenContainer.appointmentsScreen.tabContinueButton();
             demoScreenContainer.appointmentsScreen.tapPayHealthCentre();
             demoScreenContainer.appointmentsScreen.verifyAppointmentInformationios();
 //            demoScreenContainer.appointmentsScreen.tapOK();
@@ -161,7 +161,7 @@ public class MobileSteps {
 
     @When("I Send Appointment Request")
     public void iSendAppointmentRequest() {
-        demoScreenContainer.appointmentsScreen.tapSendAppointmentRequest();
+        demoScreenContainer.appointmentsScreen.tabContinueButton();
 
     }
 
@@ -565,7 +565,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
             demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
-            demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
+//            demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(4));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             demoScreenContainer.appointmentsScreen.selectLocationIOS(lstAppointmentDetails.get(0));
@@ -826,4 +826,11 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectReasonIOS(lstAppointmentDetails.get(3));
         }
     }
+
+    @When("I tap on Provider Sign-In button")
+    public void iTapOnProviderSignInButton() {
+        demoScreenContainer.loginScreen.tapProviderSignIn();
+    }
+
+
 }

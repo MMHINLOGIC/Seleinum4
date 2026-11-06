@@ -187,6 +187,11 @@ public class MyHealthRecordsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//i[@class='icon-cent-file-export-files']/following::span[text()='Export to PDF']")
     protected WebElement elmntExport;
 
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'File downloaded successfully')]")
+    protected WebElement VerifyHealthRecordSummaryPDFDownload;
+
+    //p[contains(text(),'File downloaded successfully')]
+
 
     @FindBy(how = How.XPATH, using = "//img[@class='profile-pic img-fluid']")
     protected WebElement elmntProfile;
@@ -1307,9 +1312,13 @@ public class MyHealthRecordsPage extends BasePage {
     }
 
     public void clickExportButton() {
+        waitForSeconds(3);
         waitForElement(elmntExport);
-        click(elmntExport);
+        jsClick(elmntExport);
 //        driver.navigate().back();
+        waitForElement(VerifyHealthRecordSummaryPDFDownload);
+        verifyElement(VerifyHealthRecordSummaryPDFDownload);
+        waitForSeconds(3);
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
             waitForSeconds(5);
             swipeRight();

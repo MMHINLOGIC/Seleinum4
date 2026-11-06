@@ -18,18 +18,18 @@ public class HomeScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Confirm!']")
     protected WebElement confirmPopUp;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']")
+    @AndroidFindBy(xpath = "(//android.widget.Button)[2]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"log out outline\"]")
     protected WebElement iconLogout;
 
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name=\"Are you sure you want to logout?\"]")
     protected WebElement elmntLogoutPopup;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='notifications']")
+    @AndroidFindBy(xpath = "(//android.widget.Button)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='notifications']")
     protected WebElement iconNotification;
 
-    @AndroidFindBy(xpath = "//android.view.View[@text='home Home']")
+    @AndroidFindBy(xpath = "//android.view.View[@text='Home']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement iconHome;
 
@@ -41,7 +41,7 @@ public class HomeScreen extends BaseScreen {
 
     By byconfirmPopUp = By.xpath("//android.widget.TextView[@text='Confirm!']");
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='YES']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='Yes']")
     @iOSXCUITFindBy(id = "Yes")
     protected WebElement btnYes;
 
@@ -74,7 +74,7 @@ public class HomeScreen extends BaseScreen {
     public boolean gotoAndVerifyMMHHomeScreen() {
         waitForSecond(1);
         int i = 1;
-        while (!(verifyElementWithoutWait(iconHome) && i <= 10)) {
+        while (!(verifyElement(iconHome) && i <= 10000)) {
             navigateToBack();
 //            waitForElement(NavigateToBack);
 //            click(NavigateToBack);

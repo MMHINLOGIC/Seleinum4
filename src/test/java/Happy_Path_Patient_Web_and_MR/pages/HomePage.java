@@ -443,6 +443,12 @@ public class HomePage extends BasePage {
     protected WebElement ClickVerifyandContinue;
 
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Trust This Device?')]")
+    protected WebElement VerifyTrustThisDevice;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'ASK FOR A CODE EVERY TIME')]")
+    protected WebElement ClickTrustThisDevice;
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Trust This Device?')]")
     protected WebElement VerifyTrustDevice;
 
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'ASK FOR A CODE EVERY TIME')]//preceding::button)[6]")
@@ -479,6 +485,49 @@ public class HomePage extends BasePage {
         }
     }
 
+    public void clickProviderSignInButton() {
+        waitForSeconds(3);
+        if (verifyElement(SignInBtn)) {
+            waitForElement(SignInBtn);
+            jsClick(SignInBtn);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(10);
+            System.out.println("Enter Otp Page");
+            if (verifyElement(OTPPage)) {
+                System.out.println("Verify OTP Page");
+                waitForElement(EnterOTP);
+                enterValue(EnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+                waitForSeconds(2);
+                waitForElement(ClickVerifyandContinue);
+                mouseClick(ClickVerifyandContinue);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(4);
+                if (verifyElement(VerifyTrustThisDevice)) {
+                    waitForElement(ClickTrustThisDevice);
+                    waitForSeconds(3);
+                    jsClick(ClickTrustThisDevice);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+                verifyElement(VerifyLoginSuccessful);
+                waitForSeconds(5);
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+                if (verifyElement(txtProviderPortalWelcomePage)){
+                    System.out.println("User Navigate to Dashboard Page");
+                }
+                else {
+                    System.out.println("User Not Navigate to Dashboard Page");
+                    waitForElement(elmntDashboard);
+                    jsClick(elmntDashboard);
+                }
+            }
+        } else if (!verifyElement(SignInBtn)) {
+            System.out.println("user already in the home page");
+        }
+    }
 
     public void BTBvisit() {
         int WindowsCount = driver.getWindowHandles().size();
@@ -1460,6 +1509,11 @@ public class HomePage extends BasePage {
             click(elmntLoginBtn);
             waitForSeconds(5);
             driver.manage().deleteAllCookies();
+            ((JavascriptExecutor)driver).executeScript(
+                    "window.localStorage.clear();");
+
+            ((JavascriptExecutor)driver).executeScript(
+                    "window.sessionStorage.clear();");
             blResult = true;
 
 //            if (WindowsCount == 2) {
@@ -1611,21 +1665,21 @@ public class HomePage extends BasePage {
             System.out.println("TxtAPPVersion ::" + strAppVersion);
 
 
-            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
-                writer.write("APP_VERSION=" + strAppVersion + "\n");
-                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
-                writer.write("APP_VERSION=" + strAppVersion + "\n");
-                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+//            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+//                writer.write("APP_VERSION=" + strAppVersion + "\n");
+//                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+//
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
+//
+//            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
+//                writer.write("APP_VERSION=" + strAppVersion + "\n");
+//                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
+//
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
         }
 
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
@@ -2122,6 +2176,8 @@ public class HomePage extends BasePage {
         jsScrollIntoView(elmntDashboard);
         waitForElement(elmntDashboard);
         jsClick(elmntDashboard);
+        driver.manage().deleteAllCookies();
+
         if (isElementDisplayed(txtPatientWelcomePage)) {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntDashboard);

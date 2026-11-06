@@ -29,7 +29,7 @@ public class ProdWebCukes extends AbstractTestNGCucumberTests {
 
     @AfterClass
     public void teardown() {
-//        ExtentService.getInstance().setSystemInfo("Application Name", "V2 Feature Development");
+        ExtentService.getInstance().setSystemInfo("Application Name", "Manage My Health");
 //        ExtentService.getInstance().setSystemInfo("Application URL", TestDataUtil.getValue("&URL&"));
 
         String url1 = TestDataUtil.getValue("&URL&");
@@ -37,6 +37,7 @@ public class ProdWebCukes extends AbstractTestNGCucumberTests {
         String url3 = TestDataUtil.getValue("&HEALTH_MARKET_URL&");
         String url4 = TestDataUtil.getValue("&SEEK_MY_HEALTH_URL&");
         String url5 = TestDataUtil.getValue("&BEATING_THE_BLUES_URL&");
+        String url6 = TestDataUtil.getValue("&EASY_BOOKING_URL&");
 
         // Option 1: Add them as individual keys (recommended for readability)
         ExtentService.getInstance().setSystemInfo("V2 URL", url1);
@@ -44,6 +45,7 @@ public class ProdWebCukes extends AbstractTestNGCucumberTests {
         ExtentService.getInstance().setSystemInfo("HEALTH_MARKET_URL", url3);
         ExtentService.getInstance().setSystemInfo("SEEK_MY_HEALTH_URL", url4);
         ExtentService.getInstance().setSystemInfo("BEATING_THE_BLUES_URL", url5);
+        ExtentService.getInstance().setSystemInfo("EASY_BOOKING_URL", url6);
 
         // Option 2 (Optional): Combine all into one entry if you prefer
         String combinedUrls = String.join(" | ", url1, url2, url3, url4, url5);

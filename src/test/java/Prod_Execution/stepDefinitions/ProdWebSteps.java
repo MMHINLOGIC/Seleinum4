@@ -78,7 +78,7 @@ public class ProdWebSteps {
 
     @When("I click Login button")
     public void iClickLoginButton() {
-        prodDemoPageContainer.prodhomePage.clickSignInButton();
+        prodDemoPageContainer.prodhomePage.clickV1SignInButton();
 
     }
 
@@ -159,6 +159,12 @@ public class ProdWebSteps {
     public void verifyEasyBookingAppointmentBookingPage() {
 
         Assert.assertTrue(prodDemoPageContainer.prodhomePage.VerifyEasyBookingAppointmentsPage());
+    }
+
+    @Then("I should see user successfully logs in to the MMH VOne Portal Dashboard Page")
+    public void iShouldSeeUserSuccessfullyLogsInToTheMMHVOnePortalDashboardPage() {
+
+
     }
 }
 

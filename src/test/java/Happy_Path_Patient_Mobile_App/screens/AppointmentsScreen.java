@@ -24,7 +24,7 @@ public class AppointmentsScreen extends BaseScreen {
 
     //    public static String strTransactionRef = null;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Appointments']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Appointments\"]")
     @iOSXCUITFindBy(id = "Appointments")
     protected WebElement elmntAppointments;
 
@@ -41,7 +41,7 @@ public class AppointmentsScreen extends BaseScreen {
     protected WebElement btnBookAppointment;
 
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Select Practice']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Practice\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Select Practice']")
     protected WebElement elmntSelectLocation;
 
@@ -65,7 +65,7 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='No']")
     protected WebElement btnNO;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Select Provider']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Provider\"]")
     @iOSXCUITFindBy(xpath= "//XCUIElementTypeButton[@name='Select Provider']")
     protected WebElement elmntSelectProvider;
 
@@ -96,7 +96,7 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='OK']")
     protected WebElement btnOk;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Confirm Appointment']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Confirm Appointment']")
     protected WebElement elmntConfirmAppointmentAppointment;
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select Reason for appointment']")
@@ -111,28 +111,32 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Reason for appointment']")
     protected WebElement SelectAppointmentReasonCheckbox;
 
-    @AndroidFindBy(xpath = "//android.view.View[@text='Select Reason']")
+    @AndroidFindBy(xpath = "(//android.widget.Button)[2]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='Select Reason']")
     protected WebElement elmntAppointmentReasonDropdowm;
 
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Confirm Appointment']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Confirm Appointment']")
     protected WebElement elmntConfirmAppointment;
 
     @AndroidFindAll({
-            @AndroidBy(xpath = "(//android.widget.ToggleButton)[1]"),
-            @AndroidBy(xpath = "(//android.widget.ToggleButton)[2]")
+            @AndroidBy(xpath = "(//android.widget.Switch)[1]"),
+            @AndroidBy(xpath = "(//android.widget.Switch)[2]")
     })
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeSwitch")
     protected WebElement toggleTermsAndConditions;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='I AGREE']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='I Agree']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='I Agree']")
     protected WebElement btntermsiagreebutton;
     @AndroidFindBy(xpath = "//android.widget.Button[@text='SEND APPOINTMENT REQUEST']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Send Appointment Request']")
     protected WebElement btnSendAppointmentRequest;
+
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='CONTINUE']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Send Appointment Request']")
+    protected WebElement btnContinueButton;
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='PAY AT HEALTH CENTRE']")
     @iOSXCUITFindBy(id = "Pay at Health Centre")
@@ -172,9 +176,13 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Contact Number *")
     protected WebElement txtContactNumber;
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Pay Now']/following-sibling::android.widget.TextView")
+    @AndroidFindAll({
+            @AndroidBy(xpath= "(//android.widget.TextView[@text='Pay Now:']/following-sibling::android.widget.TextView)[1]"),
+            @AndroidBy(xpath= "(//android.widget.TextView[@text='Pay Now']/following-sibling::android.widget.TextView)[1]"),
+    } )
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Pay Now']/following::XCUIElementTypeOther/XCUIElementTypeStaticText[contains(@name,'$')]")
     protected WebElement elmntAmountInPaymentOption;
+
 
     @AndroidFindBy(xpath = "//android.widget.Button[contains(@text,'PAY NOW')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Pay Now']/following:: XCUIElementTypeButton[1]")
@@ -197,7 +205,7 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "(//XCUIElementTypeStaticText[@name='Payment Checkout'])[1]")
     protected WebElement elmntPaymentCheckout;
 
-    @AndroidFindBy(xpath = "//android.view.View[@text='Card Number: required']/following-sibling::android.view.View//android.widget.EditText")
+    @AndroidFindBy(xpath = "(//android.widget.EditText)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Card Number:']/following::XCUIElementTypeTextField[1]")
     protected WebElement txtCardNumber;
 
@@ -209,11 +217,11 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='CVC:']/following::XCUIElementTypeTextField[1]")
     protected WebElement txtCVC;
 
-    @AndroidFindBy(xpath = "(//android.view.View[@text='Expiry Date (MM)'])[2]")
+    @AndroidFindBy(xpath = "//android.view.View[@text='MM']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='Expiry Date (MM)']/following-sibling::XCUIElementTypeOther[1]")
     protected WebElement drpExpiryMonth;
 
-    @AndroidFindBy(xpath = "(//android.view.View[@text='Expiry Date (YY)'])[2]")
+    @AndroidFindBy(xpath = "//android.view.View[@text='YY']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='Expiry Date (YY)']/following-sibling::XCUIElementTypeOther[1]")
     protected WebElement drpExpiryYear;
 
@@ -273,7 +281,7 @@ public class AppointmentsScreen extends BaseScreen {
             .append("<<TEXT>>").append("']").toString();
 
     String strProviderTextLocator = new StringBuilder()
-            .append("//android.widget.Button[@text='")
+            .append("//android.widget.Button[@content-desc='")
             .append("<<TEXT>>").append("']").toString();
 
     String strButtonTextLocatorIOS = new StringBuilder()
@@ -293,8 +301,8 @@ public class AppointmentsScreen extends BaseScreen {
             .append("<<TEXT>>").append("']").toString();
 
     String strLocationLocator = new StringBuilder()
-            .append("(//android.view.View/android.widget.TextView[@text='")
-            .append("<<LOCATION>>").append("'])[2]").toString();
+            .append("//android.widget.TextView[@text='")
+            .append("<<LOCATION>>").append("']").toString();
 
     String strLocationLocator1 = new StringBuilder()
             .append("//android.view.View/android.widget.TextView[@text='")
@@ -403,7 +411,7 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'HEALTH SUMMARY')]")
     protected WebElement elmntHealthSummaryHeader;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='EXPORT']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='SHARE']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Export')]")
     protected WebElement elmntExportButtonButton;
 
@@ -452,6 +460,7 @@ public class AppointmentsScreen extends BaseScreen {
         waitForSecond(4);
         String data="information circle outline "+strBannerMessages.concat(strExecutionID);
         WebElement elmntBannerMessage = waitForElement(By.xpath(strBannerMessage.replace("<<BANNERMESSAGE>>", data)));
+        System.out.println("elmntBannerMessage  ::"+elmntBannerMessage);
       verifyElement(elmntBannerMessage);
     }
 
@@ -588,18 +597,21 @@ public class AppointmentsScreen extends BaseScreen {
         attachStepLog("Reason", strReason);
         waitForElement(elmntConfirmAppointmentAppointment);
         verifyElement(elmntConfirmAppointmentAppointment);
+        waitForSecond(2);
         waitForElementIgnoreStale(elmntAppointmentReason);
+        waitForSecond(2);
         waitForElement(elmntAppointmentReasonDropdowm);
-        click(elmntAppointmentReasonDropdowm);
+      click(elmntAppointmentReasonDropdowm);
+        waitForSecond(2);
      waitForElementIgnoreStale(SelectAppointmentReason);
      verifyElement(SelectAppointmentReason);
 //     waitForElement(SelectAppointmentReasonCheckbox);
 //     click(SelectAppointmentReasonCheckbox);
-//        WebElement elmntReason = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strReason)));
-//        click(elmntReason);
+        WebElement elmntReason = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strReason)));
+        click(elmntReason);
         waitForSecond(2);
-        tapByCoordinates(354,1055);
-        waitForSecond(2);
+//        tapByCoordinates(362,1055);
+//        waitForSecond(2);
         waitForElement(btnOk);
         click(btnOk);
     }
@@ -647,17 +659,23 @@ public class AppointmentsScreen extends BaseScreen {
         return blResult;
     }
 
-    public void tapSendAppointmentRequest() {
-        waitForSecond(3);
-        waitForElement(btnSendAppointmentRequest);
-        click(btnSendAppointmentRequest);
-    }
 
+//    public void tapSendAppointmentRequest() {
+//        waitForSecond(3);
+//        waitForElement(btnSendAppointmentRequest);
+//        click(btnSendAppointmentRequest);
+//    }
+    public void tabContinueButton() {
+        waitForSecond(3);
+        waitForElement(btnContinueButton);
+        click(btnContinueButton);
+    }
     public void tapPayHealthCentre() {
         waitForSecond(5);
         waitForElement(elmntPaymentOptions);
         waitForElement(btnPayHealthCentre);
-        tapCoordinatesByElement(btnPayHealthCentre);
+//        tapCooridinatesByElement(btnPayHealthCentre);
+        click(btnPayHealthCentre);
 
 
     }
@@ -675,9 +693,12 @@ tapByCoordinates(189,479);
     }
 
     public void tapOK() {
-        waitForSecond(3);
+        waitForSecond(5);
+//        tapByCoordinates(544,1489);
         waitForElement(popUpOk);
         click(popUpOk);
+//waitForSecond(5);
+//        tapByCoordinates(544,1489);
     }
 
     public void tapOKIOS() {
@@ -703,12 +724,14 @@ System.out.println(">>>>"+lstDetails);
 
         waitForSecond(180);
 
-        reLaunchAppAndroid();
-        waitForSecond(2);
+//        reLaunchAppAndroid();
+        navigateToBack();
+        waitForSecond(10);
         waitForElement(elmntAppointmentBookIcon);
+//        performTapAction(elmntAppointmentBookIcon);
         click(elmntAppointmentBookIcon);
         waitForElement(elmntFutureTab);
-        click(elmntFutureTab);
+       click(elmntFutureTab);
 
         System.out.println("Before Swipe");
         waitForSecond(8);
@@ -879,6 +902,7 @@ System.out.println(">>>>"+lstDetails);
         WebElement elmntMonth = waitForElement(By.xpath(strCheckedTextLocator.replace("<<TEXT>>", strMonth)));
         click(elmntMonth);
 
+        waitForElement(drpExpiryYear);
         click(drpExpiryYear);
         WebElement elmntYear = waitForElement(By.xpath(strCheckedTextLocator.replace("<<TEXT>>", strYear)));
         click(elmntYear);
@@ -905,6 +929,7 @@ System.out.println(">>>>"+lstDetails);
         tapByCoordinates(194,610);
     }
     public boolean verifyTransactionApproved() {
+        waitForSecond(5);
         waitForElement(elmntTransactionApproved);
         takeScreenshot(driver);
         return verifyElement(elmntTransactionApproved);
@@ -942,8 +967,10 @@ System.out.println(">>>>"+lstDetails);
 
         waitForSecond(180);
 
-        reLaunchAppAndroid();
-        waitForSecond(3);
+//        reLaunchAppAndroid();
+        navigateToBack();
+
+
         waitForElement(elmntAppointmentBookIcon);
         click(elmntAppointmentBookIcon);
         waitForElement(elmntFutureTab);
@@ -1035,7 +1062,7 @@ System.out.println(">>>>"+lstDetails);
         enterValue(txtReasonForCancellation, "Test Cancel");
         swipeUp();
         waitForElement(btnCancelAppointment);
-        tapCoordinatesByElement(btnCancelAppointment);
+        tapCooridinatesByElement(btnCancelAppointment);
     }
 
     public boolean verifyCancelMessage() {

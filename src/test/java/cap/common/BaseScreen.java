@@ -16,6 +16,9 @@ import io.appium.java_client.touch.WaitOptions;
 import io.appium.java_client.touch.offset.PointOption;
 import org.openqa.selenium.*;
 
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.FluentWait;
@@ -25,12 +28,14 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
 // Static imports for TouchAction wait options and point factory methods.
+import static cap.utilities.DriverUtil.getDriver;
 import static io.appium.java_client.touch.WaitOptions.waitOptions;
 import static io.appium.java_client.touch.offset.PointOption.point;
 
@@ -80,11 +85,19 @@ public class BaseScreen {
     }
 
 
+    public void tapCooridinatesByElement(WebElement element) {
+        waitForSecond(3);
+        int Xcoordinate = element.getLocation().x;
+        int Ycoordinate = element.getLocation().y;
+        TouchAction touchAction = new TouchAction((PerformsTouchActions) driver);
+        touchAction.tap(PointOption.point(Xcoordinate, Ycoordinate)).perform();
+    }
+
 
     /**
      * Starts an Android activity.
      *
-     * @param strAppPackage the package name of the app
+     * @param strAppPackage  the package name of the app
      * @param strAppActivity the activity name to start
      */
     public void startAndroidActivity(String strAppPackage, String strAppActivity) {
@@ -240,12 +253,20 @@ public class BaseScreen {
     /**
      * Relaunches the Android app by closing and reactivating it.
      */
+//    public void reLaunchAppAndroid() {
+//        ((AndroidDriver) driver).closeApp();
+//        System.out.println("App terminated.");
+//        waitForSecond(3);
+//        ((AndroidDriver) driver).activateApp("managemyhealth.co.nz");
+//        System.out.println("App relaunched.");
+//    }
     public void reLaunchAppAndroid() {
-        ((AndroidDriver) driver).closeApp();
-        System.out.println("App terminated.");
+        AndroidDriver driver = (AndroidDriver) getDriver();
+        driver.terminateApp("managemyhealth.co.nz");
+        System.out.println("App terminated");
         waitForSecond(3);
-        ((AndroidDriver) driver).activateApp("managemyhealth.co.nz");
-        System.out.println("App relaunched.");
+        driver.activateApp("managemyhealth.co.nz");
+        System.out.println("App relaunched");
     }
 
     /**
@@ -276,7 +297,7 @@ public class BaseScreen {
      * Clears and enters the specified value into the given element.
      *
      * @param element the WebElement to send keys to
-     * @param value the value to enter
+     * @param value   the value to enter
      * @return true if successful, false otherwise
      */
     public boolean enterValue(WebElement element, String value) {
@@ -317,55 +338,186 @@ public class BaseScreen {
     /**
      * Performs a short swipe up gesture.
      */
+//    public void swipeUpShort() {
+//        Dimension size = driver.manage().window().getSize();
+//        int startX = (int) (size.width * 0.2);
+//        int startY = (int) (size.height * 0.6);
+//        int endX = startX;
+//        int endY = (int) (size.height * 0.2);
+//
+//        new TouchAction<>((PerformsTouchActions) driver)
+//                .press(PointOption.point(startX, startY))
+//                .waitAction(waitOptions(Duration.ofSeconds(1)))
+//                .moveTo(PointOption.point(endX, endY))
+//                .release()
+//                .perform();
+//    }
+
     public void swipeUpShort() {
+
         Dimension size = driver.manage().window().getSize();
-        int startX = (int) (size.width * 0.2);
+
+        int x = (int) (size.width * 0.2);
+
         int startY = (int) (size.height * 0.6);
-        int endX = startX;
         int endY = (int) (size.height * 0.2);
 
-        new TouchAction<>((PerformsTouchActions) driver)
-                .press(PointOption.point(startX, startY))
-                .waitAction(waitOptions(Duration.ofSeconds(1)))
-                .moveTo(PointOption.point(endX, endY))
-                .release()
-                .perform();
+        PointerInput finger = new PointerInput(
+                PointerInput.Kind.TOUCH,
+                "finger");
+
+        Sequence swipe = new Sequence(finger, 1);
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ZERO,
+                        PointerInput.Origin.viewport(),
+                        x,
+                        startY));
+
+        swipe.addAction(
+                finger.createPointerDown(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ofMillis(500),
+                        PointerInput.Origin.viewport(),
+                        x,
+                        endY));
+
+        swipe.addAction(
+                finger.createPointerUp(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+        ((org.openqa.selenium.remote.RemoteWebDriver) driver)
+                .perform(Collections.singletonList(swipe));
     }
 
     /**
      * Performs a swipe up gesture.
      */
+//    public void swipeUp() {
+//        Dimension size = driver.manage().window().getSize();
+//        int startX = (int) (size.width * 0.5);
+//        int startY = (int) (size.height * 0.8);
+//        int endX = (int) (size.width * 0.2);
+//        int endY = (int) (size.height * 0.2);
+//
+//        new TouchAction<>((PerformsTouchActions) driver)
+//                .press(PointOption.point(startX, startY))
+//                .waitAction(waitOptions(Duration.ofSeconds(1)))
+//                .moveTo(PointOption.point(endX, endY))
+//                .release()
+//                .perform();
+//    }
+
     public void swipeUp() {
+
         Dimension size = driver.manage().window().getSize();
-        int startX = (int) (size.width * 0.5);
+
+        int startX = size.width / 2;
         int startY = (int) (size.height * 0.8);
-        int endX = (int) (size.width * 0.2);
+
+        int endX = size.width / 2;
         int endY = (int) (size.height * 0.2);
 
-        new TouchAction<>((PerformsTouchActions) driver)
-                .press(PointOption.point(startX, startY))
-                .waitAction(waitOptions(Duration.ofSeconds(1)))
-                .moveTo(PointOption.point(endX, endY))
-                .release()
-                .perform();
+        PointerInput finger = new PointerInput(
+                PointerInput.Kind.TOUCH,
+                "finger");
+
+        Sequence swipe = new Sequence(finger, 1);
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ZERO,
+                        PointerInput.Origin.viewport(),
+                        startX,
+                        startY));
+
+        swipe.addAction(
+                finger.createPointerDown(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ofMillis(1000),
+                        PointerInput.Origin.viewport(),
+                        endX,
+                        endY));
+
+        swipe.addAction(
+                finger.createPointerUp(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+//        driver.perform(Collections.singletonList(swipe));
     }
 
     /**
      * Performs a swipe down gesture.
      */
+//    public void swipeDown() {
+//        Dimension size = driver.manage().window().getSize();
+//        int startX = (int) (size.width * 0.2);
+//        int startY = (int) (size.height * 0.2);
+//        int endX = (int) (size.width * 0.5);
+//        int endY = (int) (size.height * 0.8);
+//
+//        new TouchAction<>((PerformsTouchActions) driver)
+//                .press(PointOption.point(startX, startY))
+//                .waitAction(waitOptions(Duration.ofSeconds(1)))
+//                .moveTo(PointOption.point(endX, endY))
+//                .release()
+//                .perform();
+//    }
+
+
+
     public void swipeDown() {
+
         Dimension size = driver.manage().window().getSize();
-        int startX = (int) (size.width * 0.2);
+
+        // Start near top
+        int startX = size.width / 2;
         int startY = (int) (size.height * 0.2);
-        int endX = (int) (size.width * 0.5);
+
+        // End near bottom
+        int endX = size.width / 2;
         int endY = (int) (size.height * 0.8);
 
-        new TouchAction<>((PerformsTouchActions) driver)
-                .press(PointOption.point(startX, startY))
-                .waitAction(waitOptions(Duration.ofSeconds(1)))
-                .moveTo(PointOption.point(endX, endY))
-                .release()
-                .perform();
+        PointerInput finger = new PointerInput(
+                PointerInput.Kind.TOUCH,
+                "finger");
+
+        Sequence swipe = new Sequence(finger, 1);
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ZERO,
+                        PointerInput.Origin.viewport(),
+                        startX,
+                        startY));
+
+        swipe.addAction(
+                finger.createPointerDown(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ofMillis(1000),
+                        PointerInput.Origin.viewport(),
+                        endX,
+                        endY));
+
+        swipe.addAction(
+                finger.createPointerUp(
+                        PointerInput.MouseButton.LEFT.asArg()));
+
+//        driver.perform(Collections.singletonList(swipe));
+
+        ((RemoteWebDriver) driver)
+                .perform(Collections.singletonList(swipe));
+
     }
 
     /**
@@ -454,7 +606,7 @@ public class BaseScreen {
     /**
      * Attaches a key-value pair to the step log.
      *
-     * @param key the key
+     * @param key   the key
      * @param value the value
      */
     public void attachStepLog(String key, String value) {
@@ -484,11 +636,11 @@ public class BaseScreen {
 
     /**
      * Enters text using the device keyboard.
-     *
-
-
-
-    /**
+     * <p>
+     * <p>
+     * <p>
+     * <p>
+     * /**
      * Checks if the loop should continue based on the elapsed time.
      *
      * @param milliSec  the maximum duration in milliseconds
@@ -591,7 +743,6 @@ public class BaseScreen {
 //        ((AppiumDriver<WebElement>) driver).activateApp("managemyhealth.co.nz");
 //        System.out.println("App relaunched.");
 //    }
-
     public void reLaunchAppIOS() {
         ((AndroidDriver) driver).closeApp();
         System.out.println("App terminated.");

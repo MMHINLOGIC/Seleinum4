@@ -3164,10 +3164,10 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             System.out.println("Member " + strFamilyMember);
-            waitForSeconds(2);
+            waitForSeconds(3);
             waitForElement(btnRole);
-            waitForElementClickable(btnRole);
-            waitForSeconds(2);
+//            waitForElementClickable(btnRole);
+            waitForSeconds(3);
             jsClick(btnRole);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntRole.replace("<<REPLACEMENT>>", strFamilyMember)));

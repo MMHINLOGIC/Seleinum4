@@ -7,6 +7,7 @@ import org.openqa.selenium.UnexpectedAlertBehaviour;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.devtools.DevTools;
 import org.openqa.selenium.edge.EdgeDriver;
 
 import org.openqa.selenium.firefox.FirefoxDriver;
@@ -41,6 +42,8 @@ public class DriverUtil {
         if (strConfig.isEmpty() || strExecutionType.equalsIgnoreCase("BROWSER")) {
             driver = getLocalDriver(strBrowser);
             driver.manage().window().maximize();
+
+
         } else if (strConfig.isEmpty() || strExecutionType.equalsIgnoreCase("WEBMOBILE")) {
             driver = getLocalDriver(strBrowser);
             driver.manage().window().maximize();
@@ -146,6 +149,10 @@ public class DriverUtil {
         options.addArguments("--disable-blink-features=AutomationControlled");
         options.addArguments("--disable-infobars");
         options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--disable-application-cache");
+        options.addArguments("--disk-cache-size=0");
+
+
 
 //        options.addArguments("--headless=new");
 //        options.addArguments("--disable-gpu");
