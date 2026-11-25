@@ -5637,6 +5637,141 @@ public class WebSteps {
         demoPageContainer.homePage.EasyBookingVisit();
     }
 
+    @And("I click on the Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+//            System.out.println(">> TestDataUtil list2 : "+list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickAllergiesCheckBox(list1, list2));
+            }
+
+
+        }
+
+        demoPageContainer.myHealthRecordsPage.ClickExportButton();
+        demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+        demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+        demoPageContainer.myHealthRecordsPage.DeleteFile();
+
+
+    }
+
+
+
+    @And("I click on the Immunisations Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheImmunisationsCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+//            System.out.println(">> TestDataUtil list2 : "+list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickImmunisationsIconCheckBox(list1, list2));
+            }
+        }
+
+        demoPageContainer.myHealthRecordsPage.ClickExportButton();
+        demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+        demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+    }
+
+    @And("I click on the Conditions Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheConditionsCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+//            System.out.println(">> TestDataUtil list2 : "+list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickClassificationsCheckBox(list1, list2));
+            }
+
+
+        }
+
+        demoPageContainer.myHealthRecordsPage.ClickExportButton();
+        demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+        demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+        demoPageContainer.myHealthRecordsPage.DeleteFile();
+    }
+
+    @And("I click on the Lab Results Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheLabResultsCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+//            System.out.println(">> TestDataUtil list2 : "+list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickLabResultsCheckBox(list1, list2));
+            }
+
+            demoPageContainer.myHealthRecordsPage.ClickExportButton();
+            demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+            demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+            demoPageContainer.myHealthRecordsPage.DeleteFile();
+        }
+    }
+
+    @And("I click on the Clinic Notes Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheClinicNotesCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+//            System.out.println(">> TestDataUtil list2 : "+list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickClinicNotesCheckBox(list1, list2));
+            }
+
+            demoPageContainer.myHealthRecordsPage.ClickExportButton();
+            demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+            demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+            demoPageContainer.myHealthRecordsPage.DeleteFile();
+        }
+
+    }
+
+    @And("I click on the Recalls Check Download PDF and Excel Button and I verify that both files are downloaded correctly")
+    public void iClickOnTheRecallsCheckDownloadPDFAndExcelButtonAndIVerifyThatBothFilesAreDownloadedCorrectly(DataTable dataTable) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+//            demoPageContainer.myHealthRecordsPage.clickMaxvalue1();
+            List<List<String>> tableData = dataTable.asLists(String.class);
+            for (int i = 0; i < tableData.size(); i++) {
+                String strKey = tableData.get(i).get(0).trim();
+                String strKey2 = tableData.get(i).get(1).trim();
+                List<String> list1 = TestDataUtil.getListOfValue(strKey);
+                List<String> list2 = TestDataUtil.getListOfValue(strKey2);
+                System.out.println(">> TestDataUtil list2 : " + list2);
+                Assert.assertTrue(demoPageContainer.myHealthRecordsPage.ClickIconLocatorCheckBox(list1, list2));
+            }
+            demoPageContainer.myHealthRecordsPage.ClickExportButton();
+            demoPageContainer.myHealthRecordsPage.DownloadPDFFile();
+            demoPageContainer.myHealthRecordsPage.DownloadExcelFile();
+            demoPageContainer.myHealthRecordsPage.DeleteFile();
+        }
+    }
+
+
 
 }
 
