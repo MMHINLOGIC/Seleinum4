@@ -1,0 +1,69 @@
+{
+  "comment": "msg04 testdata append proposal (batch did NOT edit the workbook). Reused existing keys, verified present in worksheet 'Happy_Path_Provider_Web' at authoring time (openpyxl read-only): EMAIL FOR DOCTOR (provider login), PASSWORD (provider portal password), PROVIDER_OUT OF MESSAGE (row 68, single scalar out-of-office reply text; also reused as the expected text the patient-side notice/warning must contain), URL (patient V1 portal base URL), PATIENT_USER_LOGIN + PASSWORD FOR DOCTOR (patient login, same keys as the existing Provider_Messages/Alternative_Providers patient-login scenarios), COMPOSE_MESSAGE (row 70, 8-field semicolon list healthCentre;location;serviceName;role;to;subject;body;attachment consumed by the existing 'I enter the {string} to compose an email' binding — 'to' targets Gp2White, the same provider as &EMAIL FOR DOCTOR& in UAT; also used by the proposed 'I select the out of office provider {string}' binding, fields 0-4), DATA FOR PATIENT TO COLLECT TO PRESCRIPTION (duplicate key, effective row 73, 6-field list location;doctor;instructions;urgency;medication;message consumed by the existing 'I select the Medication details{string}' binding — doctor = Gp2White) and VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION (row 42, consumed by the existing 'I see the status for Patient to collect the Prescription{string}' binding). No credential values are recorded here. New option-label values are taken verbatim from the approved manual checklist variants (assignment.json rows 272-276); the two notice-text keys are left blank (NOT_VERIFIED) because their exact portal strings are unknown without a live session — filling them with invented business text is forbidden (guidelines 6.2.5).",
+  "schema": "Each proposed row: KEY (unique, uppercase), UAT, PROD, PREPROD — appended after the last occupied content row of the Happy_Path_Provider_Web worksheet without touching existing rows.",
+  "rows": [
+    {
+      "KEY": "MSG04_OOO_MESSAGE_OPTION_ALLOW",
+      "UAT": "Allow patient to send message",
+      "PROD": "Allow patient to send message",
+      "PREPROD": "Allow patient to send message",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 272 variant text; provider OOO radio-option label",
+      "consumers": "I select the Out Of Office patient message option {string} (PP-MSG-04.01)"
+    },
+    {
+      "KEY": "MSG04_OOO_MESSAGE_OPTION_BLOCK",
+      "UAT": "Do not allow patient to send message",
+      "PROD": "Do not allow patient to send message",
+      "PREPROD": "Do not allow patient to send message",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 273 variant text; provider OOO radio-option label",
+      "consumers": "I select the Out Of Office patient message option {string} (PP-MSG-04.02)"
+    },
+    {
+      "KEY": "MSG04_OOO_MESSAGE_OPTION_DEFER",
+      "UAT": "Do not allow; deliver in regular work hours",
+      "PROD": "Do not allow; deliver in regular work hours",
+      "PREPROD": "Do not allow; deliver in regular work hours",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 274 variant text; provider OOO radio-option label",
+      "consumers": "I select the Out Of Office patient message option {string} (PP-MSG-04.03)"
+    },
+    {
+      "KEY": "MSG04_OOO_RRP_OPTION_ALLOW",
+      "UAT": "Allow patient to request RRP",
+      "PROD": "Allow patient to request RRP",
+      "PREPROD": "Allow patient to request RRP",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 275 variant text; provider OOO radio-option label",
+      "consumers": "I select the Out Of Office patient RRP request option {string} (PP-MSG-04.04)"
+    },
+    {
+      "KEY": "MSG04_OOO_RRP_OPTION_BLOCK",
+      "UAT": "Do not allow patient to request RRP",
+      "PROD": "Do not allow patient to request RRP",
+      "PREPROD": "Do not allow patient to request RRP",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 276 variant text; provider OOO radio-option label",
+      "consumers": "I select the Out Of Office patient RRP request option {string} (PP-MSG-04.05)"
+    },
+    {
+      "KEY": "MSG04_OOO_WORK_HOURS_NOTICE",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "NOT_VERIFIED",
+      "source": "exact patient-portal notice text for 'Patient informed message is delivered in work hours' (checklist row 274 expected result) is unknown without a live session; fill after live certification",
+      "consumers": "I should see the message will be delivered in regular work hours notice {string} (PP-MSG-04.03) — runtime-blocked until filled"
+    },
+    {
+      "KEY": "MSG04_RRP_BLOCKED_NOTICE",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "NOT_VERIFIED",
+      "source": "exact patient-portal block-notice text for 'RRP blocked with notice' (checklist row 276 expected result) is unknown without a live session; fill after live certification",
+      "consumers": "I should see the Repeat Prescription request is blocked with the out of office notice {string} (PP-MSG-04.05) — runtime-blocked until filled"
+    }
+  ]
+}

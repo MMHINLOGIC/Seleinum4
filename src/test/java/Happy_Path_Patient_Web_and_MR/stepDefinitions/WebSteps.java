@@ -6289,6 +6289,43 @@ public class WebSteps {
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectHealthCentreLocation(lstMedicationDetails.get(0)));
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyDoctorNameDisplayedInRrp(TestDataUtil.getValue(strDoctorName)));
     }
+
+    // ===================== PP-MSG-04 (batch msg04) — patient impact of provider Out Of Office =====================
+
+    @Then("I should see the out of office notice {string} on the Patient Compose Message page")
+    public void iShouldSeeTheOutOfOfficeNoticeOnThePatientComposeMessagePage(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeNoticeOnCompose(strMessage));
+    }
+
+    @When("I select the out of office provider {string} on the Compose Message page")
+    public void iSelectTheOutOfOfficeProviderOnTheComposeMessagePage(String strComposeDetails) {
+        Assert.assertTrue(demoPageContainer.messagesPage.selectOutOfOfficeProviderForCompose(strComposeDetails));
+    }
+
+    @Then("I should see the out of office warning popup {string} with the message body read-only and the Send Message button is greyed out")
+    public void iShouldSeeTheOutOfOfficeWarningPopupWithTheMessageBodyReadOnlyAndTheSendMessageButtonIsGreyedOut(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeWarningAndSendDisabled(strMessage));
+    }
+
+    @And("I open an older message from the provider in the Patient Inbox and Reply and see the out of office warning popup {string}")
+    public void iOpenAnOlderMessageFromTheProviderInThePatientInboxAndReplyAndSeeTheOutOfOfficeWarningPopup(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeWarningOnReplyView(strMessage));
+    }
+
+    @Then("I should see the message will be delivered in regular work hours notice {string}")
+    public void iShouldSeeTheMessageWillBeDeliveredInRegularWorkHoursNotice(String strNotice) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyDeliveredInWorkHoursNotice(strNotice));
+    }
+
+    @When("I request a Repeat Prescription with the Medication details {string}")
+    public void iRequestARepeatPrescriptionWithTheMedicationDetails(String strMedicationDetails) {
+        Assert.assertTrue(demoPageContainer.repeatPrescription.requestRepeatPrescription(TestDataUtil.getListOfValue(strMedicationDetails)));
+    }
+
+    @Then("I should see the Repeat Prescription request is blocked with the out of office notice {string}")
+    public void iShouldSeeTheRepeatPrescriptionRequestIsBlockedWithTheOutOfOfficeNotice(String strNotice) {
+        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyRRPBlockedOutOfOfficeNotice(strNotice));
+    }
 }
 
 

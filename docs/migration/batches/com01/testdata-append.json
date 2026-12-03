@@ -1,0 +1,102 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row (row 210 at authoring time); no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the target environment before execution. No semicolon payload keys are introduced: every new key is a scalar value per guidelines 6.2 rule 6. The unique per-scenario suffix that makes the automation-owned posts unambiguous is generated at runtime by NoticeBoardPage and is NOT stored here.",
+  "batch": "com01",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 357-360",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Provider login user for the Background step (same binding and provider role as every existing provider scenario)."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Provider login password for the Background step; also the patient login password, exactly as reused by Practice_Directory_10.feature. Existing key, value not reproduced here."
+    },
+    {
+      "key": "PATIENT_USER_LOGIN",
+      "reason": "Patient login for the patient-side Notice Board verification, same key and binding as Practice_Directory_10.feature (row 7 of the worksheet). Precondition: this patient account must be connected to the health centre named by PP_COM_01_HEALTH_CENTRE (HP-HC-02 patient link)."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "PP_COM_01_HEALTH_CENTRE",
+      "uat": "Automation1_HC1",
+      "prod": "VM07 HC Evo Prod",
+      "preprod": "Test Pre-Prod City Health Centre",
+      "status": "DERIVED_FROM_EXISTING_KEY",
+      "value_source": "Single health-centre name for the notice board post's health centre dropdown. Derived from the first segment of the existing Happy_Path_Provider_Web worksheet key HEALTH_CENTRE (row 210: 'Automation1_HC1;Automation1_Loc1' UAT, 'VM07 HC Evo Prod;VM07 Loc1 Evo Prod' PROD, 'Test Pre-Prod City Health Centre;Automation1_Loc1' PREPROD), which matches the first segment of the Sanity_Patient_Web worksheet key NOTICE_BOARD_MESSAGE (row 86, UAT 'Automation1_HC1;...') used by the existing notice board automation. The whole HEALTH_CENTRE value is a 'centre;location' pair and cannot be reused as-is for this single-value dropdown. Must be confirmed to exist as a Post to Notice Board health centre option in each environment before execution.",
+      "testcase": "PP-COM-01.01, PP-COM-01.02, PP-COM-01.03, PP-COM-01.04"
+    },
+    {
+      "key": "PP_COM_01_EXISTING_CONTENT_TYPE",
+      "uat": "Post to notice board",
+      "prod": "Post to notice board",
+      "preprod": "",
+      "status": "DERIVED_FROM_EXISTING_KEY",
+      "value_source": "Existing content type value, derived from segment 2 of the Sanity_Patient_Web worksheet key NOTICE_BOARD_MESSAGE (row 86: 'Automation1_HC1;Post to notice board;Post Header;...'), the same provider notice board form automated by the existing Sanity flow. PREPROD has no equivalent row and is left blank NOT_VERIFIED. Must be confirmed as an existing content type option in the target environment before execution.",
+      "testcase": "PP-COM-01.01"
+    },
+    {
+      "key": "PP_COM_01_EXISTING_CONTENT_HEADER",
+      "uat": "Post Header",
+      "prod": "Post Header",
+      "preprod": "",
+      "status": "DERIVED_FROM_EXISTING_KEY",
+      "value_source": "Existing content header value, derived from segment 3 of the Sanity_Patient_Web worksheet key NOTICE_BOARD_MESSAGE (row 86) and segment 1 of VERIFY_NOTICE_BOARD_MESSAGE (row 87), the values the existing notice board automation selects and verifies on the patient Notice Board. PREPROD left blank NOT_VERIFIED. Must be confirmed as an existing content header option in the target environment before execution.",
+      "testcase": "PP-COM-01.01"
+    },
+    {
+      "key": "PP_COM_01_NEW_CONTENT_TYPE",
+      "uat": "AICode Notice Type",
+      "prod": "AICode Notice Type",
+      "preprod": "AICode Notice Type",
+      "status": "APPROVED_LITERAL",
+      "value_source": "New automation-created content type for the 'add content type' step of checklist row 358. Base name chosen by this batch; NoticeBoardPage appends the unique per-scenario suffix at runtime so reruns never conflict with a previously added value. LIVE MUTATION NOTE: content types added by this scenario persist in the environment after the run.",
+      "testcase": "PP-COM-01.02, PP-COM-01.03, PP-COM-01.04"
+    },
+    {
+      "key": "PP_COM_01_NEW_CONTENT_HEADER",
+      "uat": "AICode Notice Header",
+      "prod": "AICode Notice Header",
+      "preprod": "AICode Notice Header",
+      "status": "APPROVED_LITERAL",
+      "value_source": "New automation-created content header for the 'add header' step of checklist row 358 and the in-scenario automation-owned post preparation of .03/.04. NoticeBoardPage appends the unique per-scenario suffix at runtime; the suffixed value is the post's unique header used by the edit/delete exact-match guard and the patient-side verification.",
+      "testcase": "PP-COM-01.02, PP-COM-01.03, PP-COM-01.04"
+    },
+    {
+      "key": "PP_COM_01_POST_MESSAGE",
+      "uat": "AICode notice board automation post",
+      "prod": "AICode notice board automation post",
+      "preprod": "AICode notice board automation post",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Post body message text entered into the rich-text editor for the 'formatted text' step of checklist rows 357-360. NoticeBoardPage appends the unique per-scenario suffix at runtime so the patient-side verification distinguishes this post. Toolbar formatting (for example bold) is not certified without a live DOM session; the entered message text is what is asserted.",
+      "testcase": "PP-COM-01.01, PP-COM-01.02, PP-COM-01.03, PP-COM-01.04"
+    },
+    {
+      "key": "PP_COM_01_EDITED_CONTENT_TYPE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Content type to select in the edited post for the 'edit type' step of checklist row 359: a second existing content type of the target environment, whose name the checklist does not provide. When blank, NoticeBoardPage.editAutomationOwnedPost leaves the content type unchanged and edits the header, dates and message (safe degrade, documented in the batch report). May also be filled with the content type created by PP-COM-01.02 ('AICode Notice Type' plus a suffix; scenarios run in feature order) once that flow is live-certified.",
+      "testcase": "PP-COM-01.03"
+    },
+    {
+      "key": "PP_COM_01_EDITED_CONTENT_HEADER",
+      "uat": "AICode Edited Notice Header",
+      "prod": "AICode Edited Notice Header",
+      "preprod": "AICode Edited Notice Header",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Edited content header base value for the 'edit header' step of checklist row 359. NoticeBoardPage appends a fresh unique suffix at runtime; the edited post is verified by exactly one card matching that suffixed header on the provider and patient Notice Boards.",
+      "testcase": "PP-COM-01.03"
+    },
+    {
+      "key": "PP_COM_01_EDITED_POST_MESSAGE",
+      "uat": "AICode edited notice board automation post",
+      "prod": "AICode edited notice board automation post",
+      "preprod": "AICode edited notice board automation post",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Edited post message for the 'edit ... message' step of checklist row 359. NoticeBoardPage appends the same fresh unique suffix as the edited header at runtime.",
+      "testcase": "PP-COM-01.03"
+    }
+  ]
+}

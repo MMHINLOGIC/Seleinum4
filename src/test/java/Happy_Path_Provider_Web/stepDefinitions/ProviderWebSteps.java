@@ -2549,6 +2549,453 @@ public class ProviderWebSteps {
                 TestDataUtil.getValue(strProviderType)));
     }
 
+    // ------------------------------------------------------------------
+    // PP-SEH-03.01 - .05 - SEHR Access Audit & Group (sehr03 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the SEHR Access Audit page")
+    public void asAProviderIAmOnHomePageAndNavigateToTheSehrAccessAuditPage() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening SEHR Access Audit");
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.navigateToSehrAccessAudit(),
+                "The SEHR Access Audit page must be displayed");
+    }
+
+    @When("I search the Access Audit for group {string} with patient name or NHI {string} from date {string} and to date {string}")
+    public void iSearchTheAccessAuditForGroupWithPatientNameOrNhiFromDateAndToDate(
+            String strGroup, String strPatient, String strFromDate, String strToDate) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.searchAccessAudit(
+                TestDataUtil.getValue(strGroup),
+                TestDataUtil.getValue(strPatient),
+                TestDataUtil.getValue(strFromDate),
+                TestDataUtil.getValue(strToDate)),
+                "The Access Audit search must be applied");
+    }
+
+    @Then("I should see the access audit records displayed")
+    public void iShouldSeeTheAccessAuditRecordsDisplayed() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyAccessAuditRecordsDisplayed(),
+                "The Access Audit records grid must be displayed with at least one audit record");
+    }
+
+    @And("I click Clear on the Access Audit search")
+    public void iClickClearOnTheAccessAuditSearch() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.clearAccessAuditFilters(),
+                "The Access Audit Clear action must be performed");
+    }
+
+    @Then("the Access Audit search filters are reset")
+    public void theAccessAuditSearchFiltersAreReset() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyAccessAuditFiltersReset(),
+                "The Access Audit filters must be reset after Clear");
+    }
+
+    @When("I export the Access Audit to Excel")
+    public void iExportTheAccessAuditToExcel() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.exportAccessAuditToExcel(),
+                "The Access Audit Excel export must complete");
+    }
+
+    @Then("the Access Audit export download success is displayed")
+    public void theAccessAuditExportDownloadSuccessIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyAccessAuditExportDownloadSuccess(),
+                "The Access Audit export download-success indicator must be displayed");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to Manage SEHR Group")
+    public void asAProviderIAmOnHomePageAndNavigateToManageSehrGroup() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening Manage SEHR Group");
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.navigateToManageSehrGroup(),
+                "The Manage SEHR Group page must be displayed");
+    }
+
+    @When("I search practices in Manage SEHR Group for {string}")
+    public void iSearchPracticesInManageSehrGroupFor(String strPractice) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.searchPracticesInSehrGroup(
+                TestDataUtil.getValue(strPractice)),
+                "The practice search in Manage SEHR Group must return the target practice");
+    }
+
+    @And("I click the No link for the practice {string} in the SEHR group practices list and confirm Yes")
+    public void iClickTheNoLinkForThePracticeInTheSehrGroupPracticesListAndConfirmYes(String strPractice) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.clickNoLinkForPracticeAndConfirmYes(
+                TestDataUtil.getValue(strPractice)),
+                "The practice 'No' link must be clicked and confirmed Yes to add it to the SEHR group");
+    }
+
+    @Then("the practice {string} is shown as a member of the SEHR group")
+    public void thePracticeIsShownAsAMemberOfTheSehrGroup(String strPractice) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyPracticeIsSehrGroupMember(
+                TestDataUtil.getValue(strPractice)),
+                "The practice must be shown as a Yes member of the SEHR group");
+    }
+
+    @When("I open the practice {string} and select the {string} tab in Manage SEHR Group")
+    public void iOpenThePracticeAndSelectTheTabInManageSehrGroup(String strPractice, String strStaffType) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.openPracticeAndSelectStaffTab(
+                TestDataUtil.getValue(strPractice), TestDataUtil.getValue(strStaffType)),
+                "The practice staff tab must be opened in Manage SEHR Group");
+    }
+
+    @And("I click Create Staff and enter the email {string} and click Add and confirm Yes")
+    public void iClickCreateStaffAndEnterTheEmailAndClickAddAndConfirmYes(String strStaffEmail) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.createStaffWithEmailAndConfirm(
+                TestDataUtil.getValue(strStaffEmail)),
+                "The staff member must be added through Create Staff, Add and confirm Yes");
+    }
+
+    @Then("the staff member {string} is shown as a SEHR group member")
+    public void theStaffMemberIsShownAsASehrGroupMember(String strStaff) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyStaffIsSehrGroupMember(
+                TestDataUtil.getValue(strStaff)),
+                "The staff member must be shown in the SEHR group member list");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to SEHR Group Settings")
+    public void asAProviderIAmOnHomePageAndNavigateToSehrGroupSettings() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening SEHR Group Settings");
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.navigateToSehrGroupSettings(),
+                "The SEHR Group Settings page must be displayed");
+    }
+
+    @When("I open the care setting {string} in the SEHR Group Settings")
+    public void iOpenTheCareSettingInTheSehrGroupSettings(String strCareSetting) {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.openCareSetting(
+                TestDataUtil.getValue(strCareSetting)),
+                "The care setting must be opened from the SEHR Group Settings");
+    }
+
+    @Then("the care setting summary is displayed")
+    public void theCareSettingSummaryIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.sehrAuditPage.verifyCareSettingSummaryDisplayed(),
+                "The care setting summary must be displayed");
+    }
+
+    // ------------------------------------------------------------------
+    // Post to Notice Board, PP-COM-01.01-.04, batch com01. Convention-based
+    // locators, pending live certification (docs/migration/batches/com01).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the Post to Notice Board page")
+    public void asAProviderIAmOnHomePageAndNavigateToThePostToNoticeBoardPage() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.navigateToPostNoticeBoard());
+    }
+
+    @When("I create a new post for health centre {string} with existing content type {string} and content header {string} and message {string}")
+    public void iCreateANewPostForHealthCentreWithExistingContentTypeAndContentHeaderAndMessage(
+            String strHealthCentre, String strContentType, String strContentHeader, String strMessage) {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.createPostWithExistingTypeAndHeader(
+                TestDataUtil.getValue(strHealthCentre),
+                TestDataUtil.getValue(strContentType),
+                TestDataUtil.getValue(strContentHeader),
+                TestDataUtil.getValue(strMessage)));
+    }
+
+    @And("I preview the post and publish it")
+    public void iPreviewThePostAndPublishIt() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.previewAndPublishCreatedPost());
+    }
+
+    @When("I create a new post for health centre {string} with new content type {string} and new content header {string} and message {string} and publish it")
+    public void iCreateANewPostForHealthCentreWithNewContentTypeAndNewContentHeaderAndMessageAndPublishIt(
+            String strHealthCentre, String strContentType, String strContentHeader, String strMessage) {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.createPostWithNewTypeAndHeader(
+                TestDataUtil.getValue(strHealthCentre),
+                TestDataUtil.getValue(strContentType),
+                TestDataUtil.getValue(strContentHeader),
+                TestDataUtil.getValue(strMessage)));
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.publishCreatedPost());
+    }
+
+    @And("I edit the automation-owned post with content type {string} and content header {string} and message {string}")
+    public void iEditTheAutomationOwnedPostWithContentTypeAndContentHeaderAndMessage(
+            String strContentType, String strContentHeader, String strMessage) {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.editAutomationOwnedPost(
+                TestDataUtil.getValue(strContentType),
+                TestDataUtil.getValue(strContentHeader),
+                TestDataUtil.getValue(strMessage)));
+    }
+
+    @And("I save the edited post")
+    public void iSaveTheEditedPost() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.saveEditedPost());
+    }
+
+    @And("I click the Delete action on the automation-owned post")
+    public void iClickTheDeleteActionOnTheAutomationOwnedPost() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.deleteAutomationOwnedPost());
+    }
+
+    @And("I confirm the post deletion")
+    public void iConfirmThePostDeletion() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.confirmPostDeletion());
+    }
+
+    @Then("I should see the post created successfully on the Notice Board")
+    public void iShouldSeeThePostCreatedSuccessfullyOnTheNoticeBoard() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.verifyPostCreatedOnNoticeBoard());
+    }
+
+    @Then("I should see the edited post changes on the Notice Board")
+    public void iShouldSeeTheEditedPostChangesOnTheNoticeBoard() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.verifyPostEditedOnNoticeBoard());
+    }
+
+    @Then("I should see the post removed from the Notice Board")
+    public void iShouldSeeThePostRemovedFromTheNoticeBoard() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.verifyPostRemovedFromNoticeBoard());
+    }
+
+    @When("I open the patient Notice Board under My Health Centre")
+    public void iOpenThePatientNoticeBoardUnderMyHealthCentre() {
+        // Reuse: the patient Notice Board navigation already exists on the
+        // container-registered MyHealthCentresPage (exact behavior match for
+        // "Patient: My Health Centre -> Notice Board").
+        Assert.assertTrue(providerPageContainer.myHealthCentresPage.clickNoticeBoard());
+    }
+
+    @Then("I should see the notice board post with the published content displayed to the patient")
+    public void iShouldSeeTheNoticeBoardPostWithThePublishedContentDisplayedToThePatient() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.verifyPatientPostDisplayed());
+    }
+
+    @Then("I should see the edited notice board post changes displayed to the patient")
+    public void iShouldSeeTheEditedNoticeBoardPostChangesDisplayedToThePatient() {
+        Assert.assertTrue(providerPageContainer.noticeBoardPage.verifyPatientPostEditedDisplayed());
+    }
+
+    // ------------------------------------------------------------------
+    // Configure Services (service-based appointments), PP-SVC-01.14-.26,
+    // batch svc01b. Convention-based locators, pending live certification.
+    // ------------------------------------------------------------------
+
+    @When("I configure the service fees {string}")
+    public void iConfigureTheServiceFees(String strServiceFeesData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceFeesData);
+        System.out.println("Configure Services service fees details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.configureServiceFees(lstDetails));
+    }
+
+    @Then("I should see the service fees saved as {string} on the Configure Services page")
+    public void iShouldSeeTheServiceFeesSavedAsOnTheConfigureServicesPage(String strServiceFeesData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceFeesData);
+        System.out.println("Configure Services verify service fees >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceFeesSaved(lstDetails));
+    }
+
+    @When("I enable the Favourite Service toggle for the service {string}")
+    public void iEnableTheFavouriteServiceToggleForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services favourite service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.enableFavouriteService(lstDetails));
+    }
+
+    @Then("I should see the Favourite Service enabled for the service {string}")
+    public void iShouldSeeTheFavouriteServiceEnabledForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify favourite service >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyFavouriteServiceEnabled(lstDetails));
+    }
+
+    @When("I drag and drop the service {string} above the service {string}")
+    public void iDragAndDropTheServiceAboveTheService(String strSourceServiceData, String strTargetServiceData) {
+        System.out.println("Configure Services drag service "
+                + strSourceServiceData + " above " + strTargetServiceData + " >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage.dragServiceAbove(
+                TestDataUtil.getListOfValue(strSourceServiceData),
+                TestDataUtil.getListOfValue(strTargetServiceData)));
+    }
+
+    @When("I drag and drop the category {string} above the category {string}")
+    public void iDragAndDropTheCategoryAboveTheCategory(String strSourceCategoryName, String strTargetCategoryName) {
+        System.out.println("Configure Services drag category "
+                + strSourceCategoryName + " above " + strTargetCategoryName + " >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage.dragCategoryAbove(
+                TestDataUtil.getValue(strSourceCategoryName),
+                TestDataUtil.getValue(strTargetCategoryName)));
+    }
+
+    @Then("the service {string} should be displayed above the service {string}")
+    public void theServiceShouldBeDisplayedAboveTheService(String strAboveServiceData, String strBelowServiceData) {
+        System.out.println("Configure Services verify service position >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceDisplayedAbove(
+                TestDataUtil.getListOfValue(strAboveServiceData),
+                TestDataUtil.getListOfValue(strBelowServiceData)));
+    }
+
+    @Then("the category {string} should be displayed above the category {string}")
+    public void theCategoryShouldBeDisplayedAboveTheCategory(String strAboveCategoryName, String strBelowCategoryName) {
+        System.out.println("Configure Services verify category position >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyCategoryDisplayedAbove(
+                TestDataUtil.getValue(strAboveCategoryName),
+                TestDataUtil.getValue(strBelowCategoryName)));
+    }
+
+    @When("I clone the service {string}")
+    public void iCloneTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services clone service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.cloneService(lstDetails));
+    }
+
+    @Then("I should see the cloned service displayed as per the existing service {string}")
+    public void iShouldSeeTheClonedServiceDisplayedAsPerTheExistingService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify cloned service >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyClonedServiceSaved(lstDetails));
+    }
+
+    @When("I edit the service {string} with the updated details {string}")
+    public void iEditTheServiceWithTheUpdatedDetails(String strFixtureServiceData, String strEditServiceData) {
+        List<String> lstFixture = TestDataUtil.getListOfValue(strFixtureServiceData);
+        List<String> lstEditDetails = TestDataUtil.getListOfValue(strEditServiceData);
+        System.out.println("Configure Services edit service details >>> :: " + lstEditDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.editServiceDetails(lstFixture, lstEditDetails));
+    }
+
+    @Then("I should see the service {string} updated on the Configure Services page")
+    public void iShouldSeeTheServiceUpdatedOnTheConfigureServicesPage(String strEditServiceData) {
+        List<String> lstEditDetails = TestDataUtil.getListOfValue(strEditServiceData);
+        System.out.println("Configure Services verify edited service >>> :: " + lstEditDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceEditSaved(lstEditDetails));
+    }
+
+    @When("I edit the service category {string} to {string}")
+    public void iEditTheServiceCategoryToTheNewName(String strOldCategoryName, String strNewCategoryName) {
+        System.out.println("Configure Services edit service category >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage.editServiceCategory(
+                TestDataUtil.getValue(strOldCategoryName),
+                TestDataUtil.getValue(strNewCategoryName)));
+    }
+
+    @When("I delete the service {string}")
+    public void iDeleteTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services delete service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.deleteService(lstDetails));
+    }
+
+    @Then("the service {string} should not be displayed on the Configure Services page")
+    public void theServiceShouldNotBeDisplayedOnTheConfigureServicesPage(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify deleted service >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceNotDisplayed(lstDetails));
+    }
+
+    @When("I delete the service category {string}")
+    public void iDeleteTheServiceCategory(String strCategoryName) {
+        System.out.println("Configure Services delete service category >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .deleteServiceCategory(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @Then("the service category {string} should not be displayed on the Configure Services page")
+    public void theServiceCategoryShouldNotBeDisplayedOnTheConfigureServicesPage(String strCategoryName) {
+        System.out.println("Configure Services verify deleted category >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .verifyServiceCategoryNotDisplayed(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @When("I copy the pricing for the service {string}")
+    public void iCopyThePricingForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services copy pricing details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.copyServicePricing(lstDetails));
+    }
+
+    @Then("I should see the copied pricing saved for the service {string}")
+    public void iShouldSeeTheCopiedPricingSavedForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify copied pricing >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyCopiedPricingSaved(lstDetails));
+    }
+
+    @When("I configure the service duration type {string}")
+    public void iConfigureTheServiceDurationType(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services duration type details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.configureServiceDurationType(lstDetails));
+    }
+
+    @Then("I should see the duration type saved for the service {string}")
+    public void iShouldSeeTheDurationTypeSavedForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify duration type >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceDurationTypeSaved(lstDetails));
+    }
+
+    @When("I select the providers for the service {string}")
+    public void iSelectTheProvidersForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services service providers details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.selectServiceProviders(lstDetails));
+    }
+
+    @Then("I should see the service providers saved for the service {string}")
+    public void iShouldSeeTheServiceProvidersSavedForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify service providers >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceProvidersSaved(lstDetails));
+    }
+
+    @When("I select the locations for the service {string}")
+    public void iSelectTheLocationsForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services service locations details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.selectServiceLocations(lstDetails));
+    }
+
+    @Then("I should see the service locations saved for the service {string}")
+    public void iShouldSeeTheServiceLocationsSavedForTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify service locations >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceLocationsSaved(lstDetails));
+    }
+
+    @When("I enable the service {string}")
+    public void iEnableTheService(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services enable service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.enableService(lstDetails));
+    }
+
+    @Then("I should see the service {string} enabled on the Configure Services page")
+    public void iShouldSeeTheServiceEnabledOnTheConfigureServicesPage(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify enabled service >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceEnabled(lstDetails));
+    }
+
+    // ===================== PP-MSG-04 (batch msg04) — Provider Out Of Office patient impact =====================
+
+    @And("I click the Provider Out of Office Settings and Enable Out Of Office Reply option")
+    public void iClickTheProviderOutOfOfficeSettingsAndEnableOutOfOfficeReplyOption() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderOutOfOfficeSetting());
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.enableProviderOutOfOfficeReply());
+    }
+
+    @And("I select the Out Of Office patient message option {string}")
+    public void iSelectTheOutOfOfficePatientMessageOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderOutOfOfficePatientMessageOption(strOption));
+    }
+
+    @And("I select the Out Of Office patient RRP request option {string}")
+    public void iSelectTheOutOfOfficePatientRRPRequestOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderOutOfOfficeRRPOption(strOption));
+    }
+
+    @And("I enter the Provider Out Of Office message {string}")
+    public void iEnterTheProviderOutOfOfficeMessage(String strMessage) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.enterProviderOutOfOfficeMessage(strMessage));
+    }
+
+    @When("I click the Save Button for the Provider Out Of Office settings")
+    public void iClickTheSaveButtonForTheProviderOutOfOfficeSettings() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.saveProviderOutOfOfficeSettings());
+    }
+
     @And("I Disable Additional Assistance Textbox and Enable Accident Yes Button")
     public void iDisableAdditionalAssistanceTextboxAndEnableAccidentYesButton() {
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderDisabledAdditionalAssistanceTextbox());

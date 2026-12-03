@@ -910,6 +910,50 @@ public class RepeatPrescription extends BasePage {
         return blResult;
     }
 
+    // ===================== PP-MSG-04 (batch msg04) additions =====================
+
+    protected String elmntRRPBlockedNoticeText = new StringBuilder()
+            .append("(//*[contains(normalize-space(.),'")
+            .append("<<REPLACEMENT>>")
+            .append("')])[1]")
+            .toString();
+
+    public boolean requestRepeatPrescription(List<String> lstMedicationDetails) {
+        boolean blResult = false;
+        try {
+            System.out.println("Repeat Prescription request details >>> :: " + lstMedicationDetails);
+            blResult = selectHealthCentreLocation(lstMedicationDetails.get(0));
+            blResult = selectDoctor(lstMedicationDetails.get(1)) && blResult;
+            blResult = selectInstructions(lstMedicationDetails.get(2)) && blResult;
+            blResult = selectUrgency(lstMedicationDetails.get(3)) && blResult;
+            blResult = selectMedicationsToRepeat(lstMedicationDetails.get(4)) && blResult;
+            blResult = addMessage(lstMedicationDetails.get(5)) && blResult;
+            blResult = selectTermsAndCondition() && blResult;
+            blResult = clickPayAtHealthCentre() && blResult;
+            jsClick(clickYesButton);
+        } catch (Exception e) {
+            System.out.println("Failed to request the Repeat Prescription >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyRRPBlockedOutOfOfficeNotice(String strNotice) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strNotice);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement notice = waitForElement(By.xpath(elmntRRPBlockedNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            takeScreenshot(driver);
+            blResult = verifyElement(notice) && notice.getText().toLowerCase().contains(strExpected.toLowerCase());
+            System.out.println("Repeat Prescription blocked by out of office notice verified >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Repeat Prescription out of office block notice >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 
     public boolean selectInstructions(String strInstruction) {
         boolean blResult = false;

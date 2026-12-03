@@ -64,6 +64,10 @@ public class ProviderPageContainer {
 
     public ConfigureServicesPage configureServicesPage;
 
+    public SehrAuditPage sehrAuditPage;
+
+    public NoticeBoardPage noticeBoardPage;
+
     public PracticeDirectoryPage practiceDirectoryPage;
 
 
@@ -121,6 +125,8 @@ public class ProviderPageContainer {
         merchantAccountSetupPage = new MerchantAccountSetupPage(driver);
         myHealthCentresPage = new MyHealthCentresPage(driver);
         configureServicesPage = new ConfigureServicesPage(driver);
+        sehrAuditPage = new SehrAuditPage(driver);
+        noticeBoardPage = new NoticeBoardPage(driver);
     }
 
     @After("@WEB")

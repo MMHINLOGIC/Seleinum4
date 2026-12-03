@@ -4449,4 +4449,128 @@ public class MessagesPage extends BasePage {
         return blResult;
     }
 
+    // ===================== PP-MSG-04 (batch msg04) additions =====================
+    // Convention-based locators pending live certification
+    // (docs/migration/batches/msg04/REPORT.md).
+
+    protected String elmntOutOfOfficeNoticeText = new StringBuilder()
+            .append("(//*[contains(normalize-space(.),'")
+            .append("<<REPLACEMENT>>")
+            .append("')])[1]")
+            .toString();
+
+    public boolean verifyOutOfOfficeNoticeOnCompose(String strMessage) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement notice = waitForElement(By.xpath(elmntOutOfOfficeNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            jsScrollIntoView(notice);
+            takeScreenshot(driver);
+            blResult = verifyElement(notice) && notice.getText().toLowerCase().contains(strExpected.toLowerCase());
+            System.out.println("Out of office notice on compose verified >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the out of office notice on compose >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean selectOutOfOfficeProviderForCompose(String strComposeDetails) {
+        boolean blResult = false;
+        try {
+            List<String> lstComposeDetails = TestDataUtil.getListOfValue(strComposeDetails);
+            System.out.println("Compose details (up to provider selection) >>> :: " + lstComposeDetails);
+            blResult = selectHealthCentre(lstComposeDetails.get(0));
+            blResult = selectLocation(lstComposeDetails.get(1)) && blResult;
+            blResult = selectServiceNamePatient(lstComposeDetails.get(2)) && blResult;
+            blResult = selectRolePatient(lstComposeDetails.get(3)) && blResult;
+            blResult = selectToPatient(lstComposeDetails.get(4)) && blResult;
+        } catch (Exception e) {
+            System.out.println("Failed to select the out of office provider on compose >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyOutOfOfficeWarningAndSendDisabled(String strMessage) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement warning = waitForElement(By.xpath(elmntOutOfOfficeNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            takeScreenshot(driver);
+            boolean blWarningShown = verifyElement(warning) && warning.getText().toLowerCase().contains(strExpected.toLowerCase());
+            // Send Message greyed out: the span or its button ancestor carries the disabled state.
+            boolean blSendDisabled = !btnSendMessage.isEnabled()
+                    || "true".equalsIgnoreCase(btnSendMessage.getAttribute("aria-disabled"))
+                    || "true".equalsIgnoreCase(btnSendMessage.findElement(By.xpath("ancestor::button[1]")).getAttribute("disabled"));
+            // Message body read-only: ProseMirror body is no longer contenteditable.
+            boolean blBodyReadOnly = "false".equalsIgnoreCase(txtBoxMessageBody.getAttribute("contenteditable"))
+                    || "true".equalsIgnoreCase(txtBoxMessageBody.getAttribute("readonly"));
+            System.out.println("OOO warning shown >>> :: " + blWarningShown
+                    + " ; send disabled >>> :: " + blSendDisabled + " ; body read-only >>> :: " + blBodyReadOnly);
+            blResult = blWarningShown && blSendDisabled && blBodyReadOnly;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the out of office warning on compose >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean clickInboxSubjectForReply() {
+        // Opens the first (latest) inbox message card to reach the Reply view.
+        // Convention-based: the inbox list is rendered as mat-card titles
+        // (see sentMessageSubject / inboxMessageSubject locators); pending live
+        // certification.
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement firstMessage = waitForElement(By.xpath("(//mat-card-title)[1]"));
+            jsClick(firstMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to open the first inbox message for reply >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyOutOfOfficeWarningOnReplyView(String strMessage) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Open the latest (older) message in the patient Inbox, then Reply.
+            blResult = navigateToInbox();
+            blResult = clickInboxSubjectForReply() && blResult;
+            jsClick(btnReply);
+            WebElement warning = waitForElement(By.xpath(elmntOutOfOfficeNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            takeScreenshot(driver);
+            blResult = verifyElement(warning) && warning.getText().toLowerCase().contains(strExpected.toLowerCase());
+            System.out.println("Out of office warning on reply view verified >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the out of office warning on the reply view >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyDeliveredInWorkHoursNotice(String strNotice) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strNotice);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement notice = waitForElement(By.xpath(elmntOutOfOfficeNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            takeScreenshot(driver);
+            blResult = verifyElement(notice) && notice.getText().toLowerCase().contains(strExpected.toLowerCase());
+            System.out.println("Delivered-in-regular-work-hours notice verified >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the delivered-in-regular-work-hours notice >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 }
