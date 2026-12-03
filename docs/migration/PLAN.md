@@ -1,4 +1,4 @@
-# Yet-to-Automate Migration Plan — 2026-12-03
+﻿# Yet-to-Automate Migration Plan â€” 2026-12-03
 
 Overall plan for authoring every remaining `Yet to Automate using AI` scenario from
 `config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx`
@@ -66,24 +66,28 @@ with "Prohibited package name: java.*". Delete it if it reappears.
 | apc09 | PP-APC-09.01-.02 | `Alternative_Providers.feature`, `AlternativeProviderPage` | dry-run 5/5 incl. tagged legacy chain (commit 66aa1ef) |
 | svc01a | PP-SVC-01.01-.13 | `Configure_Services.feature`, `ConfigureServicesPage` | dry-run 13/13 (commit f3ad286) |
 | svc01b | PP-SVC-01.14-.26 | `Configure_Services.feature`, `ConfigureServicesPage` | dry-run 26/26 module-wide (commit 5921bcf) |
-| svc02 | PP-SVC-02.01-.03 | `Service_Booking_E2E.feature`, patient pages reuse | authoring |
+| svc02 | PP-SVC-02.01-.03 | `Service_Booking_E2E.feature`, patient pages reuse | dry-run 3/3 (commit 51b9b65) |
 | pay01 | PP-PAY-01.01-.04 | `Merchant_Account_Setup.feature`, `MerchantAccountSetupPage` | dry-run 4/4 (commit cfbb2e5) |
 | pay03 | PP-PAY-03.01-.02 | `Payment_Report.feature`, `PaymentReportPage` | dry-run 2/2 (commit d8ea4c8) |
 | msg04 | PP-MSG-04.01-.05 | `Out_Of_Office_Patient_Impact.feature`, `ProviderMessagesPage` | dry-run 5/5 (commit 305550c) |
-| msg07 | PP-MSG-07.01-.05 | `Out_Of_Office_Rules.feature`, `ProviderMessagesPage` | authoring |
-| pat06 | PP-PAT-06.20 | `Search_Patient_Message.feature`, `ProviderPatientSearchPage` | authoring |
+| msg07 | PP-MSG-07.01-.05 | `Out_Of_Office_Rules.feature`, `ProviderMessagesPage` | dry-run 5/5 (commit 8258dee) |
+| pat06 | PP-PAT-06.20 | `Search_Patient_Message.feature`, `ProviderPatientSearchPage` | dry-run 1/1 (commit d72b8c7) |
 | sehr03 | PP-SEH-03.01-.05 | `SEHR_Audit_Group.feature`, `SehrAuditPage` | dry-run 5/5 (commit 324ca64) |
 | com01 | PP-COM-01.01-.04 | `Notice_Board.feature`, `NoticeBoardPage` | dry-run 4/4 (commit f62160d) |
-| ssr01 | PP-SSR-01.01-.05 | `Self_Registration.feature`, `SelfRegistrationPage` | authoring |
-| ssr06 | PP-SSR-06.01-.02 | `Care_Kiosk.feature`, `CareKioskPage` | authoring |
-| rpt04 | PP-RPT-04.01-.14 | `MMH_Report_Admin.feature`, `ReportAdminPage` | authoring |
-| mda01 | PP-MDA-01.01-.09 | `MedicAlert.feature`, `MedicAlertPage` | authoring |
-| con01+02 | PP-CON-01.01-.02, PP-CON-02.01-.05 | `Connected_Services.feature`, `ConnectedServicesPage` | authoring |
-| hlp03 | PP-HLP-03.01-.04, .06, .07 | `Provider_Footer.feature`, `ProviderFooterPage` | authoring |
+| ssr01 | PP-SSR-01.01-.05 | `Self_Registration.feature`, `SelfRegistrationPage` | dry-run 5/5 (commit 307e415) |
+| ssr06 | PP-SSR-06.01-.02 | `Care_Kiosk.feature`, `CareKioskPage` | dry-run 2/2 (commit 4fa4442) |
+| rpt04 | PP-RPT-04.01-.14 | `MMH_Report_Admin.feature`, `ReportAdminPage` | dry-run 14/14 (commit e962170) |
+| mda01 | PP-MDA-01.01-.09 | `MedicAlert.feature`, `MedicAlertPage` | dry-run 9/9 (commit 49a4c3f) |
+| con01+02 | PP-CON-01.01-.02, PP-CON-02.01-.05 | `Connected_Services.feature`, `ConnectedServicesPage` | dry-run 26 rows incl. 20-provider outline (commit faca443) |
+| hlp03 | PP-HLP-03.01-.04, .06, .07 | `Provider_Footer.feature`, `ProviderFooterPage` | dry-run 6/6 (commit 7dee853) |
 
-Testdata: 102 append-only keys committed for Waves A+B (commit ecba3f5;
-Fillo read verified; original-region diff zero). Wave C/D appends follow
-the same single-writer consolidation after their batches land.
+Testdata: 102 keys committed for Waves A+B (ecba3f5) plus 101 keys for Waves C+D (128281e); both appends Fillo-read verified with zero original-region diffs. Final regression sweep of all 20 module runners against the final shared-glue state: every scenario resolved, zero undefined steps.
+
+## Final validation evidence (2026-12-03)
+
+All 122 checklist scenarios are authored, compiled, and binding-checked: full mvn test-compile BUILD SUCCESS; targeted dry-runs (-Dcucumber.execution.dry-run=true, no execution_type) resolve every step of every module runner: Login 6, PracticeDirectoryAll 10, PracticeTerms 4, MerchantAccountSetup 4, PaymentReport 2, ManageProviders03 1 (+ tagged legacy chain for 03.02), AlternativeProviders09 5 (incl. tagged legacy chain for 09.02), SehrAudit 5, NoticeBoard 4, OutOfOfficePatientImpact 5, OutOfOfficeRules 5, ConfigureServices 26, ServiceBookingE2E 3, SelfRegistration 5, CareKiosk 2, MedicAlert 9, ConnectedServices 26 executed rows (20-provider Examples outline), ProviderFooter 6, ReportAdmin 14, SearchPatientMessage 1.
+
+Live execution status: NOT RUN. The login-page footer group (PP-ACT-02) is additionally live-locator-certified read-only (docs/migration/batches/act02/live-certification.md); all logged-in portal surfaces remain convention-based pending an authenticated session (two-step verification boundary) and automation-owned fixtures. Per guidelines section 9, no scenario is marked execution-passed.
 
 Scenario source data for every batch: the commander extracts the exact
 checklist rows and embeds them in the batch assignment
@@ -102,3 +106,4 @@ checklist rows and embeds them in the batch assignment
 | 784f068 | Wave B shared-glue integration (62 provider + 7 patient bindings) |
 | 324ca64 / f62160d / 5921bcf / 305550c | Wave B module commits (SEHR, Notice Board, Configure Services .14-.26, Out of Office impact) |
 | ecba3f5 | Testdata workbook append: 102 keys (Waves A+B), Fillo read verified |
+
