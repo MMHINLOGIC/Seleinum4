@@ -50,7 +50,9 @@ public class LoginPage extends BasePage {
             throw new IllegalStateException("The selected footer item has no HTTP(S) destination: " + label);
         }
         final Set<String> beforeClick = new HashSet<String>(driver.getWindowHandles());
-        element.click();
+        // The Angular SPA re-renders the footer between find and click, stale-ing the
+        // located element; click by locator so the element is re-found at click time.
+        jsClick(link);
         destinationWait.until(current -> {
             Set<String> opened = new HashSet<String>(current.getWindowHandles());
             opened.removeAll(beforeClick);
