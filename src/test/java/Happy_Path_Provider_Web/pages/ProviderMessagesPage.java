@@ -612,4 +612,153 @@ public class ProviderMessagesPage extends BasePage {
     }
 
 
+    // ===================== PP-MSG-04 (batch msg04) additions — Provider Out Of Office patient impact =====================
+    // Locators below are convention-based (no authenticated live session was available to
+    // this batch); see docs/migration/batches/msg04/REPORT.md for the evidence and the
+    // pending live-certification items. The Angular Material radio-option locator mirrors the
+    // verified PracticeTermsPage convention "//mat-radio-button[contains(.,'<label>')]" and the
+    // ProseMirror editor body + "(//iframe)[1]" frame conventions already used by this page
+    // (frameOutOfOffice) and by the patient MessagesPage for the Out of Office editor.
+
+    @FindBy(how = How.XPATH, using = "//label[contains(text(),'Enable Out Of Office Reply')]/preceding-sibling::input[@type='checkbox']")
+    protected WebElement chkboxOutOfOfficeReplyInput;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(@class,'ProseMirror')]")
+    protected WebElement txtOutOfOfficeMessageBody;
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Changes saved successfully')]")
+    protected WebElement txtOutOfOfficeSavedPopup;
+
+    protected String elmntOutOfOfficeOptionRadio = new StringBuilder()
+            .append("//mat-radio-button[contains(.,'")
+            .append("<<REPLACEMENT>>")
+            .append("')]")
+            .toString();
+
+    protected String txtOutOfOfficeSavedPopup1 = "//p[contains(text(),'Changes saved successfully')]";
+
+    /** True only when a verified indicator shows the Enable Out Of Office Reply checkbox is ON. */
+    private boolean isProviderOutOfOfficeReplyEnabled() {
+        try {
+            if ("true".equalsIgnoreCase(chkboxOutOfOfficeReply.getAttribute("aria-checked"))) {
+                return true;
+            }
+        } catch (Exception ignoredException) {
+            System.out.println("Enable Out Of Office Reply label has no aria-checked attribute >>> ::");
+        }
+        try {
+            return chkboxOutOfOfficeReplyInput.isSelected();
+        } catch (Exception ignoredException) {
+            System.out.println("Enable Out Of Office Reply checkbox input not located >>> ::");
+            return false;
+        }
+    }
+
+    /** Toggles the Enable Out Of Office Reply checkbox ON without toggling it twice when already enabled. */
+    public boolean enableProviderOutOfOfficeReply() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(chkboxOutOfOfficeReply);
+            if (!isProviderOutOfOfficeReplyEnabled()) {
+                jsClick(chkboxOutOfOfficeReply);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
+            blResult = isProviderOutOfOfficeReplyEnabled();
+            takeScreenshot(driver);
+            System.out.println("Provider Out Of Office reply enabled >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to enable the Provider Out Of Office reply >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Selects the "patient can send a message while out of office" option in the Out Of Office settings panel. */
+    public boolean selectProviderOutOfOfficePatientMessageOption(String strOption) {
+        return selectProviderOutOfOfficeOption(strOption);
+    }
+
+    /** Selects the "patient can request RRP while out of office" option in the Out Of Office settings panel. */
+    public boolean selectProviderOutOfOfficeRRPOption(String strOption) {
+        return selectProviderOutOfOfficeOption(strOption);
+    }
+
+    private boolean selectProviderOutOfOfficeOption(String strOptionKey) {
+        boolean blResult = false;
+        try {
+            String strOption = TestDataUtil.getValue(strOptionKey);
+            System.out.println("Provider Out Of Office option to select >>> :: " + strOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement optionRadio = waitForElement(By.xpath(elmntOutOfOfficeOptionRadio.replace("<<REPLACEMENT>>", strOption)));
+            jsScrollIntoView(optionRadio);
+            waitForElementClickable(optionRadio);
+            jsClick(optionRadio);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strChecked = optionRadio.getAttribute("aria-checked");
+            if (strChecked == null) {
+                WebElement optionInput = optionRadio.findElement(By.xpath(".//input[@type='radio']"));
+                strChecked = String.valueOf(optionInput.isSelected());
+            }
+            takeScreenshot(driver);
+            blResult = "true".equalsIgnoreCase(strChecked);
+            System.out.println("Provider Out Of Office option selected >>> :: " + strOption + " :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to select the Provider Out Of Office option >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Enters the out-of-office auto reply text into the Out Of Office editor iframe and verifies the typed text. */
+    public boolean enterProviderOutOfOfficeMessage(String strMessage) {
+        boolean blResult = false;
+        try {
+            String strMessageValue = TestDataUtil.getValue(strMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(chkboxOutOfOfficeReply);
+            driver.switchTo().frame(frameOutOfOffice);
+            jsScrollIntoView(txtOutOfOfficeMessageBody);
+            waitForElement(txtOutOfOfficeMessageBody);
+            txtOutOfOfficeMessageBody.click();
+            driver.switchTo().activeElement().clear();
+            driver.switchTo().activeElement().sendKeys(strMessageValue);
+            String strEnteredText = txtOutOfOfficeMessageBody.getText();
+            System.out.println("Entered Provider Out Of Office message >>> :: " + strEnteredText);
+            takeScreenshot(driver);
+            driver.switchTo().parentFrame();
+            blResult = strEnteredText.trim().equalsIgnoreCase(strMessageValue.trim());
+        } catch (Exception e) {
+            System.out.println("Failed to enter the Provider Out Of Office message >>> ::");
+            e.printStackTrace();
+            try {
+                driver.switchTo().parentFrame();
+            } catch (Exception ignoredException) {
+                System.out.println("No Out Of Office frame to return from >>> ::");
+            }
+        }
+        return blResult;
+    }
+
+    /** Saves the Message Settings page and verifies the save confirmation popup. */
+    public boolean saveProviderOutOfOfficeSettings() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(btnSave);
+            waitForElementClickable(btnSave);
+            jsClick(btnSave);
+            waitForElementToAppear(driver, By.xpath(txtOutOfOfficeSavedPopup1));
+            waitForElement(txtOutOfOfficeSavedPopup);
+            takeScreenshot(driver);
+            blResult = verifyElement(txtOutOfOfficeSavedPopup);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println("Provider Out Of Office settings saved >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to save the Provider Out Of Office settings >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 }
