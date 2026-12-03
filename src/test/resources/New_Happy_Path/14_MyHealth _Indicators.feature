@@ -1,6 +1,6 @@
 Feature:MyHealth_Indicators
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,7 +9,7 @@ Feature:MyHealth_Indicators
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template:Pref- User Successfully logs in to the beta v2 Portal.
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -24,7 +24,7 @@ Feature:MyHealth_Indicators
   #145:Click on Inactive to view all inactive indicators in card view
    # These tests Case Covered The Scenario NO: S1
   #}
-  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view.
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -43,7 +43,7 @@ Feature:MyHealth_Indicators
            #174:Click Edit/Delete in All/My Entries Records
            # These tests Case Covered The Scenario NO: S2
       #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Alcohol Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -85,7 +85,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S3
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -131,7 +131,7 @@ Feature:MyHealth_Indicators
            #192:Click Edit/Delete in All/My Entries Records
            # These tests Case Covered The Scenario NO: S5
       #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -167,7 +167,7 @@ Feature:MyHealth_Indicators
       #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S6-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Sugar Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -216,7 +216,7 @@ Feature:MyHealth_Indicators
       #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -250,7 +250,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S9
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S9-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Drinking Survey Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -296,7 +296,7 @@ Feature:MyHealth_Indicators
            #237:Click Edit/Delete in All/My Entries Records
            # These tests Case Covered The Scenario NO: S11
       #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S11-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HBA1C Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -328,7 +328,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S12
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S12-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HDL Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -374,7 +374,7 @@ Feature:MyHealth_Indicators
            #264:Click Edit/Delete in All/My Entries Records
            # These tests Case Covered The Scenario NO: S14
       #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S14-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries LDL Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -418,7 +418,7 @@ Feature:MyHealth_Indicators
 #      | Email Address | Password   |
 #      | &EMAIL_MMH&   | &PASSWORD& |
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S15-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Peak Flow Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -452,7 +452,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S16
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S16-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Smoking Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -486,7 +486,7 @@ Feature:MyHealth_Indicators
       #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S17-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Total Cholesterol Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -520,7 +520,7 @@ Feature:MyHealth_Indicators
       #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S18-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Triglycerides Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -554,7 +554,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S19
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S19-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Waist Size Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -587,7 +587,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S20
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S20-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries BMI Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -620,7 +620,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S21
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S21-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Height card Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -651,7 +651,7 @@ Feature:MyHealth_Indicators
            # These tests Case Covered The Scenario NO: S22
       #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
+  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S22-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Weight card Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
