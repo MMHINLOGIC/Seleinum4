@@ -2087,4 +2087,44 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
 
     }
+
+    // Provider Login footer: PP-ACT-02.01 through PP-ACT-02.06.
+    @Given("the provider login footer is opened using {string}")
+    public void openLoginPage(String applicationUrlKey) {
+        providerPageContainer.loginPage.open(loginFooterData(applicationUrlKey));
+    }
+
+    @When("I open provider login footer link {string}")
+    public void openFooterLink(String label) {
+        providerPageContainer.loginPage.openFooterLink(label);
+    }
+
+    @Then("the provider login footer destination matches {string} and displays {string}")
+    public void verifyDestination(String urlKey, String contentKey) {
+        String expectedUrl = loginFooterData(urlKey);
+        String expectedContent = loginFooterData(contentKey);
+        // Wait for the destination content before checking the canonical URL;
+        // policy links redirect from www to the public site's canonical host.
+        String actualContent = providerPageContainer.loginPage.destinationText(expectedContent);
+        Assert.assertEquals(providerPageContainer.loginPage.destinationUrl(), expectedUrl,
+                "The footer link must open its expected destination");
+        Assert.assertEquals(actualContent, expectedContent,
+                "The destination must display its expected content");
+    }
+
+    @Then("the provider login footer shows copyright {string}")
+    public void verifyCopyright(String copyrightKey) {
+        Assert.assertEquals(providerPageContainer.loginPage.copyrightText(), loginFooterData(copyrightKey),
+                "The login footer must display the expected copyright notice");
+    }
+
+    private static String loginFooterData(String expression) {
+        String value = TestDataUtil.getValue(expression);
+        String unresolved = expression.replace("&", "");
+        if (value == null || value.trim().isEmpty() || value.equals(expression) || value.equals(unresolved)) {
+            throw new IllegalArgumentException("Missing login test data for " + expression
+                    + "; select a populated environment column in Happy_Path_Provider_Web");
+        }
+        return value.trim();
+    }
 }

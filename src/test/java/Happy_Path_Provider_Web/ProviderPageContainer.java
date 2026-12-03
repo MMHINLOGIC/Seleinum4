@@ -20,6 +20,7 @@ public class ProviderPageContainer {
     public static Scenario myScenario;
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
     public ProviderHomePage providerHomePage;
+    public LoginPage loginPage;
     public RepeatScriptSettingPage repeatScriptSettingPage;
     public RRPScriptFeeSettingsPage rrpScriptFeeSettingsPage;
     public PreScreeningPage preScreeningPage;
@@ -79,6 +80,7 @@ public class ProviderPageContainer {
     }
 
     private void initPages() {
+        loginPage = new LoginPage(driver);
         providerHomePage = new ProviderHomePage(driver);
         repeatScriptSettingPage = new RepeatScriptSettingPage(driver);
         rrpScriptFeeSettingsPage = new RRPScriptFeeSettingsPage(driver);
@@ -104,17 +106,23 @@ public class ProviderPageContainer {
 
     @After("@WEB")
     public void afterScenario(Scenario scenario) {
-        if (printTestDataMap.size() > 0) {
-            for (Map.Entry<String, String> entry : printTestDataMap.entrySet()) {
-                scenario.log(entry.getKey().concat(": ").concat(entry.getValue()));
+        try {
+            if (printTestDataMap.size() > 0) {
+                for (Map.Entry<String, String> entry : printTestDataMap.entrySet()) {
+                    scenario.log(entry.getKey().concat(": ").concat(entry.getValue()));
+                }
+            }
+            if (scenario.isFailed()) {
+                byte[] imageBytes = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+                scenario.attach(imageBytes, "image/png", "");
+            }
+            System.out.println("\n Scenario Outline: " + scenario.getName());
+            System.out.println("\n Scenario Status: " + scenario.getStatus());
+        } finally {
+            if (scenario.getSourceTagNames().contains("@LOGIN_PAGE") && loginPage != null) {
+                loginPage.restoreLoginWindow();
             }
         }
-        if (scenario.isFailed()) {
-            byte[] imageBytes = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-            scenario.attach(imageBytes, "image/png", "");
-        }
-        System.out.println("\n Scenario Outline: " + scenario.getName());
-        System.out.println("\n Scenario Status: " + scenario.getStatus());
     }
 
     //  @Before("not @API and not @Mobile and not @Desktop")
