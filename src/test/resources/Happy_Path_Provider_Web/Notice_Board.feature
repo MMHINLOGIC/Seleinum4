@@ -32,7 +32,10 @@ Feature: Post to Notice Board
   they remain execution-pending until certified against the live DOM.
 
   Background:
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_COM_01_01
   Scenario: PP-COM-01.01 - New post with existing content type and header
@@ -40,7 +43,10 @@ Feature: Post to Notice Board
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with existing content type "&PP_COM_01_EXISTING_CONTENT_TYPE&" and content header "&PP_COM_01_EXISTING_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&"
     And I preview the post and publish it
     Then I should see the post created successfully on the Notice Board
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And I open the patient Notice Board under My Health Centre
     Then I should see the notice board post with the published content displayed to the patient
 
@@ -49,7 +55,10 @@ Feature: Post to Notice Board
     Given As a Provider I am on HomePage and navigate to the Post to Notice Board page
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with new content type "&PP_COM_01_NEW_CONTENT_TYPE&" and new content header "&PP_COM_01_NEW_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&" and publish it
     Then I should see the post created successfully on the Notice Board
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And I open the patient Notice Board under My Health Centre
     Then I should see the notice board post with the published content displayed to the patient
 
@@ -60,7 +69,10 @@ Feature: Post to Notice Board
     And I edit the automation-owned post with content type "&PP_COM_01_EDITED_CONTENT_TYPE&" and content header "&PP_COM_01_EDITED_CONTENT_HEADER&" and message "&PP_COM_01_EDITED_POST_MESSAGE&"
     And I save the edited post
     Then I should see the edited post changes on the Notice Board
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And I open the patient Notice Board under My Health Centre
     Then I should see the edited notice board post changes displayed to the patient
 

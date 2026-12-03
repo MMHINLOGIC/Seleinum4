@@ -15,7 +15,10 @@ Feature: Merchant Account Setup
   #       (Windcave PxPay/PxPost) for the selected health centre/location.
 
   Background: Provider admin login
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   # Source rows 237-238. Steps: 1. Setup Online Payments -> Merchant Account Setup -> T&Cs -> Next
   # 2. Edit -> select health centre/location -> trading name, customer ID, PxPay user ID and key,

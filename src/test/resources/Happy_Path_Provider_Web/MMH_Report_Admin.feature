@@ -33,7 +33,10 @@ Feature: MMH Report Admin & Access Permission
   and remain execution-pending live-DOM certification.
 
   Background: Helpdesk user with report access permission.
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_RPT_04_01
   Scenario: PP-RPT-04.01 - Grant report access role
@@ -41,7 +44,10 @@ Feature: MMH Report Admin & Access Permission
     When I open the Report Access Role section and grant the report access role to the user with email "&RPT_04_ROLE_USER_EMAIL&"
     Then the role added to the user message is displayed
     And I log out of the Provider portal
-    And As a user Iam on Provider login and I enter "&RPT_04_ROLE_USER_EMAIL&" and "&RPT_04_ROLE_USER_PASSWORD&" for Provider
+    And As a user I am on MMH login Page
+    And I enter "&RPT_04_ROLE_USER_EMAIL&" and "&RPT_04_ROLE_USER_PASSWORD&" For Beta
+    And I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
     Then the MMH Usage Reports menu is displayed
 
   @PP_RPT_04_02
@@ -50,7 +56,10 @@ Feature: MMH Report Admin & Access Permission
     When I select the report "&RPT_04_AUTHORISED_REPORT&" and the user "&RPT_04_AUTHORISED_USER_EMAIL&" and add the report access
     Then the report "&RPT_04_AUTHORISED_REPORT&" is shown as authorised for the user
     And I log out of the Provider portal
-    And As a user Iam on Provider login and I enter "&RPT_04_AUTHORISED_USER_EMAIL&" and "&RPT_04_AUTHORISED_USER_PASSWORD&" for Provider
+    And As a user I am on MMH login Page
+    And I enter "&RPT_04_AUTHORISED_USER_EMAIL&" and "&RPT_04_AUTHORISED_USER_PASSWORD&" For Beta
+    And I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
     When I open MMH Usage Reports
     Then the report "&RPT_04_AUTHORISED_REPORT&" is available in MMH Usage Reports
     And the unauthorised report "&RPT_04_UNAUTHORISED_REPORT&" is hidden from MMH Usage Reports

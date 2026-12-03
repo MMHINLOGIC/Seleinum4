@@ -5,7 +5,7 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
         features = {"src/test/resources/Happy_Path_Provider_Web/MedicAlert.feature"},
-        glue = {"Happy_Path_Provider_Web"},
+        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
         tags = "@MEDICALERT",
         monochrome = true,
         plugin = {

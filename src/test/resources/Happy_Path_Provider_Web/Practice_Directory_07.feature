@@ -9,7 +9,10 @@ Feature: Practice Directory - Facilities
   Integration points: Patient Portal (connect / Easy Booking pages) -> HP-HC-01, HP-HC-02, HP-EB-01.
 
   Background:
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_PRA_01_07
   Scenario: PP-PRA-01.07 - Facilities

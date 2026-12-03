@@ -5,7 +5,7 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
         features = {"src/test/resources/Happy_Path_Provider_Web/Provider_Footer.feature"},
-        glue = {"Happy_Path_Provider_Web"},
+        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
         tags = "@PROVIDER_FOOTER",
         monochrome = true,
         plugin = {

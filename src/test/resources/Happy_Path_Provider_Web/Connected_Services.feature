@@ -28,7 +28,10 @@ Feature: Connected Services and Seek My Health
   # docs/migration/batches/con01/REPORT.md and con02/REPORT.md).
 
   Background: Provider login
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_CON_01_01
   Scenario: PP-CON-01.01 - Seek My Health Go to website from Connected Services

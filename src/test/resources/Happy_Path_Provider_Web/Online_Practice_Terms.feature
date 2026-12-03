@@ -11,7 +11,10 @@ Feature: Online Practice T&Cs - Edit, publish and audit practice terms
   execution, never against a production practice.
 
   Background:
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_PRA_02_01
   Scenario: PP-PRA-02.01 - Save as Final

@@ -16,7 +16,10 @@ Feature: Practice Directory - Fees
   patient-type fee schema (see the pra01-rest batch report).
 
   Background:
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_PRA_01_08
   Scenario: PP-PRA-01.08 - Fees - online fee structure

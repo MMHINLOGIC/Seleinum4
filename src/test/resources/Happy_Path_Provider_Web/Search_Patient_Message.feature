@@ -14,7 +14,10 @@ Feature: Search_Patient_Message
   Sent items and in the patient Inbox.
 
   Background: Provider logs in to the MMH Provider Portal
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_PAT_06_20
   Scenario: PP-PAT-06.20 Search Patient - Send a Message - Send message to patient
@@ -27,6 +30,9 @@ Feature: Search_Patient_Message
     And I click the Send Message button and verify the message sent successfully popup
     And I navigate to the Provider Inbox from the Patient record
     Then I navigate to Sent items and verify the Sent "&PAT06_SEND_MESSAGE_DETAILS&"
-    Given As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And As a user I am on HomePage and navigate to Inbox
     When I verify received "&PAT06_SEND_MESSAGE_DETAILS&" in the Patient Inbox

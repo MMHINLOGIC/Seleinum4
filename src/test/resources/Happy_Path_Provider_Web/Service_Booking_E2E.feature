@@ -29,7 +29,10 @@ Feature: Service Booking End to End
   remain execution-pending until certified against the live DOM.
 
   Background: Provider login
-    Given As a user Iam on Provider login and I enter "&EMAIL&" and "&PASSWORD&" for Provider
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
   @PP_SVC_02_01
   Scenario: PP-SVC-02.01 - Service booking end to end - Favourite service
@@ -40,7 +43,10 @@ Feature: Service Booking End to End
     And I enable the service "&SVC02_01_SERVICE_DATA&"
     Then I should see the Favourite Service enabled for the service "&SVC02_01_SERVICE_DATA&"
     And I should see the service "&SVC02_01_SERVICE_DATA&" enabled on the Configure Services page
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And As a user I am on Patient HomePage
     And I navigate to the "Book Appointment" page
     And I enter the Service Based appointment details selecting the favourite service on the Services tab "&SVC02_01_BOOK_SERVICE_APPOINTMENT&"
@@ -58,7 +64,10 @@ Feature: Service Booking End to End
     And I create the service with the details "&SVC02_02_SERVICE_DATA&"
     When I enable the service "&SVC02_02_SERVICE_DATA&"
     Then I should see the service "&SVC02_02_SERVICE_DATA&" enabled on the Configure Services page
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And As a user I am on Patient HomePage
     And I navigate to the "Book Appointment" page
     And I enter the Service Based appointment details selecting the service by category on the Services tab "&SVC02_02_BOOK_SERVICE_APPOINTMENT&"
@@ -76,7 +85,10 @@ Feature: Service Booking End to End
     Then I should see the service created with the details "&SVC02_03_SERVICE_DATA&" on the Configure Services page
     When I enable the service "&SVC02_03_SERVICE_DATA&"
     Then I should see the service "&SVC02_03_SERVICE_DATA&" enabled on the Configure Services page
-    And As a user Iam on Patient login page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" for Patient
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    Then I should see user successfully logs in to the MMH portal
     And As a user I am on Patient HomePage
     And I navigate to the "Book Appointment" page
     And I enter the Service Based appointment details selecting the service without a category on the Services tab "&SVC02_03_BOOK_SERVICE_APPOINTMENT&"
