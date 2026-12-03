@@ -59,27 +59,31 @@ with "Prohibited package name: java.*". Delete it if it reappears.
 
 | Batch | Scenario IDs | Owning files | Status |
 |---|---|---|---|
-| act02 (baseline) | PP-ACT-02.01-.06 | `Login_Page.feature`, `LoginPage`, `LoginPageCukes` | authored earlier; dry-run 6/6 passed |
-| pra01 (rest) | PP-PRA-01.01, .04-.10 | `Practice_Directory_01/04..10.feature`, `PracticeDirectoryPage` | pending |
-| pra02 | PP-PRA-02.01-.04 | `Online_Practice_Terms.feature`, `PracticeTermsPage` | pending |
-| pra03 | PP-PRA-03.01-.02 | `Manage_Providers.feature`, `ManageProvidersPage` | pending |
-| apc09 | PP-APC-09.01-.02 | `Alternative_Providers.feature`, `AlternativeProviderPage` | pending |
-| svc01a | PP-SVC-01.01-.13 | `Setup_Services` feature additions, `SetupServicesPage` | pending |
-| svc01b | PP-SVC-01.14-.26 | `Setup_Services` feature additions, `SetupServicesPage` | pending |
-| svc02 | PP-SVC-02.01-.03 | `Service_Booking_E2E.feature`, patient pages reuse | pending |
-| pay01 | PP-PAY-01.01-.04 | `OnlinePaymentSettings.feature`, `OnlinePaymentSettingsPage` | pending |
-| pay03 | PP-PAY-03.01-.02 | `Payment_Report.feature`, `PaymentReportPage` | pending |
-| msg04 | PP-MSG-04.01-.05 | `Provider_Messages.feature` additions, `ProviderMessagesPage` | pending |
-| msg07 | PP-MSG-07.01-.05 | `Out_Of_Office_Rules.feature`, `ProviderMessagesPage` | pending |
-| pat06 | PP-PAT-06.20 | `Search_Patient_Message.feature` | pending |
-| sehr03 | PP-SEH-03.01-.05 | `SEHR_Audit_Group.feature`, `SehrAuditPage` | pending |
-| com01 | PP-COM-01.01-.04 | `Notice_Board.feature`, `NoticeBoardPage` | pending |
-| ssr01 | PP-SSR-01.01-.05 | `Self_Registration.feature`, `SelfRegistrationPage` | pending |
-| ssr06 | PP-SSR-06.01-.02 | `Care_Kiosk.feature`, `CareKioskPage` | pending |
-| rpt04 | PP-RPT-04.01-.14 | `MMH_Report_Admin.feature`, `ReportAdminPage` | pending |
-| mda01 | PP-MDA-01.01-.09 | `MedicAlert.feature`, `MedicAlertPage` | pending |
-| con01+02 | PP-CON-01.01-.02, PP-CON-02.01-.05 | `Connected_Services.feature`, `ConnectedServicesPage` | pending |
-| hlp03 | PP-HLP-03.01-.04, .06, .07 | `Provider_Footer.feature`, `ProviderFooterPage` | pending |
+| act02 (baseline) | PP-ACT-02.01-.06 | `Login_Page.feature`, `LoginPage`, `LoginPageCukes` | dry-run 6/6; footer locators LIVE-CERTIFIED (docs/migration/batches/act02/live-certification.md) |
+| pra01 (rest) | PP-PRA-01.01, .04-.10 | `Practice_Directory_01/04..10.feature`, `PracticeDirectoryPage` | dry-run 10/10 module-wide (commit ff9d7c4) |
+| pra02 | PP-PRA-02.01-.04 | `Online_Practice_Terms.feature`, `PracticeTermsPage` | dry-run 4/4 (commit 6d9c464) |
+| pra03 | PP-PRA-03.01-.02 | `Manage_Providers.feature`, `ManageProvidersPage` | dry-run 1/1 new + tagged legacy chain (commit e5e7f8b) |
+| apc09 | PP-APC-09.01-.02 | `Alternative_Providers.feature`, `AlternativeProviderPage` | dry-run 5/5 incl. tagged legacy chain (commit 66aa1ef) |
+| svc01a | PP-SVC-01.01-.13 | `Configure_Services.feature`, `ConfigureServicesPage` | dry-run 13/13 (commit f3ad286) |
+| svc01b | PP-SVC-01.14-.26 | `Configure_Services.feature`, `ConfigureServicesPage` | dry-run 26/26 module-wide (commit 5921bcf) |
+| svc02 | PP-SVC-02.01-.03 | `Service_Booking_E2E.feature`, patient pages reuse | authoring |
+| pay01 | PP-PAY-01.01-.04 | `Merchant_Account_Setup.feature`, `MerchantAccountSetupPage` | dry-run 4/4 (commit cfbb2e5) |
+| pay03 | PP-PAY-03.01-.02 | `Payment_Report.feature`, `PaymentReportPage` | dry-run 2/2 (commit d8ea4c8) |
+| msg04 | PP-MSG-04.01-.05 | `Out_Of_Office_Patient_Impact.feature`, `ProviderMessagesPage` | dry-run 5/5 (commit 305550c) |
+| msg07 | PP-MSG-07.01-.05 | `Out_Of_Office_Rules.feature`, `ProviderMessagesPage` | authoring |
+| pat06 | PP-PAT-06.20 | `Search_Patient_Message.feature`, `ProviderPatientSearchPage` | authoring |
+| sehr03 | PP-SEH-03.01-.05 | `SEHR_Audit_Group.feature`, `SehrAuditPage` | dry-run 5/5 (commit 324ca64) |
+| com01 | PP-COM-01.01-.04 | `Notice_Board.feature`, `NoticeBoardPage` | dry-run 4/4 (commit f62160d) |
+| ssr01 | PP-SSR-01.01-.05 | `Self_Registration.feature`, `SelfRegistrationPage` | authoring |
+| ssr06 | PP-SSR-06.01-.02 | `Care_Kiosk.feature`, `CareKioskPage` | authoring |
+| rpt04 | PP-RPT-04.01-.14 | `MMH_Report_Admin.feature`, `ReportAdminPage` | authoring |
+| mda01 | PP-MDA-01.01-.09 | `MedicAlert.feature`, `MedicAlertPage` | authoring |
+| con01+02 | PP-CON-01.01-.02, PP-CON-02.01-.05 | `Connected_Services.feature`, `ConnectedServicesPage` | authoring |
+| hlp03 | PP-HLP-03.01-.04, .06, .07 | `Provider_Footer.feature`, `ProviderFooterPage` | authoring |
+
+Testdata: 102 append-only keys committed for Waves A+B (commit ecba3f5;
+Fillo read verified; original-region diff zero). Wave C/D appends follow
+the same single-writer consolidation after their batches land.
 
 Scenario source data for every batch: the commander extracts the exact
 checklist rows and embeds them in the batch assignment
@@ -92,3 +96,9 @@ checklist rows and embeds them in the batch assignment
 | bc8f6e7 | Login footer PP-ACT-02.01-.06 + guidelines/FRAMEWORK_ANALYSIS/checklist workbook |
 | 60d45f2 | PP-PRA-01.02 (cherry-pick of worktree 25b83e8) |
 | 89a3650 | PP-PRA-01.03 Delete Staff + slash-escape binding fix |
+| deae132 | Wave A shared-glue integration (61 bindings, 5 page registrations) |
+| ff9d7c4 / 6d9c464 / e5e7f8b / 66aa1ef / f3ad286 / cfbb2e5 / d8ea4c8 | Wave A module commits (Practice Directory rest, T&Cs, provider type, alternative providers, Configure Services, merchant accounts, payment report) |
+| 032d402 | Login footer live certification evidence (act02 batch docs) |
+| 784f068 | Wave B shared-glue integration (62 provider + 7 patient bindings) |
+| 324ca64 / f62160d / 5921bcf / 305550c | Wave B module commits (SEHR, Notice Board, Configure Services .14-.26, Out of Office impact) |
+| ecba3f5 | Testdata workbook append: 102 keys (Waves A+B), Fillo read verified |
