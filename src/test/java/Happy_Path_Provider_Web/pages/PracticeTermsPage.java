@@ -49,7 +49,10 @@ public class PracticeTermsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Setup Practice')]")
     protected WebElement elmntSetupPracticeButton;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Online Practice T&Cs')]")
+    // LIVE-CERTIFIED: the portal menu label is "Online <br> Practice T&Cs" (a
+    // line-broken two-node text), so contains(text(),...) can never match;
+    // match on the element's whole string value instead.
+    @FindBy(how = How.XPATH, using = "//span[contains(.,'Practice T&Cs')]")
     protected WebElement elmntOnlinePracticeTermsButton;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Online Practice T&Cs')]")
@@ -147,7 +150,8 @@ public class PracticeTermsPage extends BasePage {
     // Navigation
     // ------------------------------------------------------------------
 
-    public boolean navigateToPracticeTerms() {
+    /** LIVE-CERTIFIED menu path (Setup Practice -> the line-broken T&Cs label). */
+    public boolean openPracticeTermsMenu() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -157,8 +161,20 @@ public class PracticeTermsPage extends BasePage {
             waitForElement(elmntOnlinePracticeTermsButton);
             jsClick(elmntOnlinePracticeTermsButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to open the Online Practice T&Cs menu >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean navigateToPracticeTerms() {
+        boolean blResult = false;
+        try {
+            blResult = openPracticeTermsMenu();
             waitForElement(txtPracticeTermsHeader);
-            blResult = verifyElement(txtPracticeTermsHeader);
+            blResult = blResult && verifyElement(txtPracticeTermsHeader);
         } catch (Exception e) {
             System.out.println("Failed to navigate to Online Practice T&Cs >>> :: ");
             e.printStackTrace();

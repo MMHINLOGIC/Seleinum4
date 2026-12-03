@@ -3886,4 +3886,40 @@ public class ProviderWebSteps {
         }
         return value.trim();
     }
+
+    // ------------------------------------------------------------------
+    // DIAGNOSTIC (temporary): dump the current page source to target/ so
+    // convention-based locators can be certified against the live DOM.
+    // Used only by Diagnostic.feature (@DIAGNOSTIC).
+    // ------------------------------------------------------------------
+
+    @When("I dump the current page source to {string}")
+    public void iDumpTheCurrentPageSourceTo(String strFileName) {
+        try {
+            java.io.File dir = new java.io.File("target");
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            java.io.File file = new java.io.File(dir, strFileName.trim());
+            String source = cap.utilities.SharedDriver.getDriver().getPageSource();
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(source);
+            writer.close();
+            System.out.println("Diagnostic page source dumped to >>> :: " + file.getAbsolutePath()
+                    + " (" + source.length() + " chars)");
+        } catch (Exception e) {
+            Assert.fail("Failed to dump the diagnostic page source: " + e.getMessage());
+        }
+    }
+
+    @When("I click the Add Edit Staff link in the Practice Directory")
+    public void iClickTheAddEditStaffLinkInThePracticeDirectory() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickAddStaff());
+    }
+
+    @When("I open the Online Practice T&Cs menu without verifying the header")
+    public void iOpenTheOnlinePracticeTCsMenuWithoutVerifyingTheHeader() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.openPracticeTermsMenu());
+    }
 }

@@ -779,10 +779,10 @@ public class ProviderMessagesPage extends BasePage {
     @FindBy(xpath = "//span[contains(text(),'Setup Modules')]")
     protected WebElement elmtRulesSetupModules;
 
-    @FindBy(xpath = "//span[contains(text(),'Out of Office Rules')]")
+    @FindBy(xpath = "//span[contains(text(),'Out of office Rules')]")
     protected WebElement elmtOutOfOfficeRules;
 
-    @FindBy(xpath = "//h1[contains(text(),'Out of Office Rules')]")
+    @FindBy(xpath = "//h1[contains(text(),'Out of office Rules')]")
     protected WebElement txtOutOfOfficeRulesHeader;
 
     @FindBy(xpath = "//a[text()='EDIT']")

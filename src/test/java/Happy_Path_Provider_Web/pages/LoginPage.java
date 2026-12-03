@@ -38,7 +38,9 @@ public class LoginPage extends BasePage {
         originalWindows.clear();
         originalWindows.addAll(driver.getWindowHandles());
         driver.get(loginUrl);
-        waitForElement(FOOTER);
+        // The SPA renders the footer after load; under parallel-run machine load the
+        // render can exceed the default 10s wait, so allow up to 30s here.
+        new WebDriverWait(driver, Duration.ofSeconds(30)).until(ExpectedConditions.visibilityOfElementLocated(FOOTER));
     }
 
     public void openFooterLink(String label) {

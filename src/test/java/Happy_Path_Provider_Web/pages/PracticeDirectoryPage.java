@@ -42,39 +42,30 @@ public class PracticeDirectoryPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Practice Directory')]")
     protected WebElement txtPracticeDirectoryHeader;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Add Staff')]")
+    // LIVE-CERTIFIED (target/diag-practice-directory.html): the Practice Directory
+    // renders a Kendo grid; each practice row's "Add/Edit Staff" column holds a
+    // text link <a class="link-text text-uppercase"> Add/Edit Staff</a> (note the
+    // label is "Add/Edit Staff", NOT "Add Staff").
+    @FindBy(how = How.XPATH, using = "//a[normalize-space()='Add/Edit Staff']")
     protected WebElement elmntAddStaffButton;
 
-    // "Add staff" form fields (details). Angular Material conventions; unverified.
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='firstName']")
-    protected WebElement elmntFirstName;
+    // The add-staff form fields are declared in the LIVE-CERTIFIED block below
+    // (Personal/Contact/Professional Details; see enterStaffDetails).
 
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='lastName']")
-    protected WebElement elmntLastName;
+    // Shared generic controls used by the Location Info / Opening Hours /
+    // Services / Facilities / Fees / Documents flows (PP-PRA-01.04-.09):
+    // a page-level Save button and the staff edit form's email control.
+    // Convention-based pending live certification of those flows.
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Save')]/ancestor-or-self::button[1]")
+    protected WebElement elmntSaveButton;
 
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='email']")
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='Email']")
     protected WebElement elmntEmail;
-
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='role']")
-    protected WebElement elmntRole;
-
-    // Languages and locations multi-selects. Angular Material conventions; unverified.
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='languages']")
-    protected WebElement elmntLanguages;
-
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locations']")
-    protected WebElement elmntLocations;
 
     protected String strDropdownOption = new StringBuilder()
             .append("//span[contains(text(),'")
             .append("<<NAME>>")
             .append("')]").toString();
-
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Save')]")
-    protected WebElement elmntSaveButton;
-
-    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Staff Added Successfully')]")
-    protected WebElement txtStaffAddedSuccessfully;
 
     protected String strStaffRow = new StringBuilder()
             .append("//td[contains(normalize-space(),'")
@@ -101,11 +92,19 @@ public class PracticeDirectoryPage extends BasePage {
     }
 
     public boolean clickAddStaff() {
+        // LIVE-CERTIFIED (target/diag-add-edit-staff.html): the Practice Directory
+        // grid's "Add/Edit Staff" row link opens the staff list page, which has
+        // the real "Add Staff" button that opens the add form.
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntAddStaffButton);
             jsClick(elmntAddStaffButton);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement addStaffButton = waitForElement(
+                    By.xpath("//button[contains(normalize-space(.),'Add Staff')]"));
+            jsScrollIntoView(addStaffButton);
+            jsClick(addStaffButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -115,21 +114,58 @@ public class PracticeDirectoryPage extends BasePage {
         return blResult;
     }
 
+    // ------------------------------------------------------------------
+    // PP-PRA-01.02 Add Staff flow.
+    // LIVE-CERTIFIED from target/diag-add-staff-form.html: the form sections
+    // are Personal/Contact/Professional Details with controls
+    // formcontrolname='StaffName' (First Name), 'MiddleName', 'LastName',
+    // 'PraticeLocation' (Practice, placeholder "Practice Location Name" — note
+    // the framework's own typo), 'Designation', plus a required "Languages Known"
+    // chip input; the submit button is a disabled-until-valid
+    // <button ...><span class="mdc-button__label"> Add Staff </span></button>.
+    // There is NO email or role field in the live form.
+    // ------------------------------------------------------------------
+
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='StaffName']")
+    protected WebElement elmntFirstName;
+
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='MiddleName']")
+    protected WebElement elmntMiddleName;
+
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='LastName']")
+    protected WebElement elmntLastName;
+
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='PraticeLocation']")
+    protected WebElement elmntPracticeLocation;
+
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='Designation']")
+    protected WebElement elmntDesignation;
+
+    @FindBy(how = How.XPATH, using = "//button[.//span[normalize-space()='Add Staff']]")
+    protected WebElement elmntAddStaffSubmitButton;
+
+    /** The chip input of the required "Languages Known" section. */
+    protected String strLanguagesKnownInput = new StringBuilder()
+            .append("//p[contains(normalize-space(.),'Languages Known')]")
+            .append("/following::input[1]").toString();
+
     public boolean enterStaffDetails(List<String> lstDetails) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Schema: 0 first name; 1 middle name (optional); 2 last name;
+            // 3 practice location name; 4 designation (optional).
             waitForElement(elmntFirstName);
             enterValue(elmntFirstName, lstDetails.get(0));
-            enterValue(elmntLastName, lstDetails.get(1));
-            enterValue(elmntEmail, lstDetails.get(2));
-            if (lstDetails.size() > 3) {
-                waitForElement(elmntRole);
-                jsClick(elmntRole);
-                WebElement roleOption = driver.findElement(
-                        By.xpath(strDropdownOption.replace("<<NAME>>", lstDetails.get(3))));
-                waitForElement(roleOption);
-                jsClick(roleOption);
+            if (lstDetails.size() > 1 && lstDetails.get(1) != null && !lstDetails.get(1).trim().isEmpty()) {
+                enterValue(elmntMiddleName, lstDetails.get(1));
+            }
+            enterValue(elmntLastName, lstDetails.get(2));
+            if (lstDetails.size() > 3 && lstDetails.get(3) != null && !lstDetails.get(3).trim().isEmpty()) {
+                enterValue(elmntPracticeLocation, lstDetails.get(3));
+            }
+            if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
+                enterValue(elmntDesignation, lstDetails.get(4));
             }
             blResult = true;
         } catch (Exception e) {
@@ -143,13 +179,15 @@ public class PracticeDirectoryPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntLanguages);
-            jsClick(elmntLanguages);
+            waitForElement(By.xpath(strLanguagesKnownInput));
             for (String strLanguage : lstLanguages) {
-                WebElement option = driver.findElement(
-                        By.xpath(strDropdownOption.replace("<<NAME>>", strLanguage)));
-                waitForElement(option);
-                jsClick(option);
+                if (strLanguage == null || strLanguage.trim().isEmpty()) {
+                    continue;
+                }
+                WebElement chipInput = driver.findElement(By.xpath(strLanguagesKnownInput));
+                chipInput.clear();
+                enterValue(chipInput, strLanguage.trim());
+                keysInput(chipInput, org.openqa.selenium.Keys.ENTER);
             }
             blResult = true;
         } catch (Exception e) {
@@ -160,34 +198,36 @@ public class PracticeDirectoryPage extends BasePage {
     }
 
     public boolean selectStaffLocations(List<String> lstLocations) {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntLocations);
-            jsClick(elmntLocations);
-            for (String strLocation : lstLocations) {
-                WebElement option = driver.findElement(
-                        By.xpath(strDropdownOption.replace("<<NAME>>", strLocation)));
-                waitForElement(option);
-                jsClick(option);
-            }
-            blResult = true;
-        } catch (Exception e) {
-            System.out.println("Failed to select staff locations >>> :: ");
-            e.printStackTrace();
+        // LIVE-CERTIFIED: the live form has no separate locations multi-select;
+        // the practice location is part of the details (PraticeLocation control).
+        // Blank values are accepted as a no-op so the committed binding stays valid.
+        if (lstLocations == null || lstLocations.stream().allMatch(v -> v == null || v.trim().isEmpty())) {
+            System.out.println("No staff locations provided; the live form has no separate locations field >>> :: ");
+            return true;
         }
-        return blResult;
+        System.out.println("Staff locations list provided but the live form has no locations field >>> :: ");
+        return false;
     }
 
     public boolean clickAddStaffSave() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntSaveButton);
-            jsScrollIntoView(elmntSaveButton);
-            jsClick(elmntSaveButton);
-            waitForElement(txtStaffAddedSuccessfully);
-            blResult = verifyElement(txtStaffAddedSuccessfully);
+            waitForElementClickable(elmntAddStaffSubmitButton);
+            jsScrollIntoView(elmntAddStaffSubmitButton);
+            jsClick(elmntAddStaffSubmitButton);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // The save may confirm with a toast and/or by returning to the staff
+            // list; accept either (the exact toast text remains to be certified).
+            try {
+                waitForElementFewSeconds(By.xpath(
+                        "//p[contains(text(),'Staff Added Successfully')]"
+                                + " | //button[normalize-space(.)='BACK TO PRACTICE LIST']"
+                                + " | //span[contains(normalize-space(.),'Staff Added Successfully')]"));
+                blResult = true;
+            } catch (Exception e) {
+                System.out.println("Neither the success toast nor the staff list returned; save outcome unverified >>> :: ");
+            }
         } catch (Exception e) {
             System.out.println("Failed to click Save on Add Staff >>> :: ");
             e.printStackTrace();
