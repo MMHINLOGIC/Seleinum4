@@ -1,6 +1,6 @@
 Feature: Patient Profile
 
-  @WEB  @PROFILE @SANITY_PATH
+  @WEB  @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -16,7 +16,7 @@ Feature: Patient Profile
 #    389:Navigate to profile & click on Change password - Enter current password, new password & confirm new password & click on change
 #    These test Case Covered The Scenario NO: S1
 #  }
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S1- Existing Patient change the password.
 
     Given As a Existing user I am on HomePage and I navigate to change password in the My Profile
@@ -45,7 +45,7 @@ Feature: Patient Profile
 #    391:Navigate to profile & click on Change address - Enter New address details accordingly & click on update
 #    These test Case Covered The Scenario NO: S2
 #  }
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S2- Existing Patient change the Address.
 
     Given As a Existing user I am on HomePage and I navigate to change address in the My Profile
@@ -66,7 +66,7 @@ Feature: Patient Profile
 #    400:Navigate to profile & click on View Profile - & click on Access Information
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S3- Existing Patient change the Phone Number.
 
     Given As a Existing user I am on HomePage and I navigate to change Phone number in the My Profile
@@ -89,7 +89,7 @@ Feature: Patient Profile
 #  These test Case Covered The Scenario NO: S4
 #  }
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S4- Existing Patient Add the New Emergency Contacts.
 
     Given As a Existing user I am on HomePage and I navigate to Emergency Contacts in the My Profile
@@ -111,7 +111,7 @@ Feature: Patient Profile
 #  409:Add Category in calendar settings- update Category /Cancel
 #  These test Case Covered The Scenario NO: S5
 #  }
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S5- Existing Patient view the Calendar and calendar setting.
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -125,7 +125,7 @@ Feature: Patient Profile
       | Details                     |
       | &CALENDAR_GENERAL_SETTINGS& |
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S5- Existing Patient Add Category in calendar settings- update Category /Cancel.
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -144,7 +144,7 @@ Feature: Patient Profile
 #  411:Delete Event in Calendar
 #  These test Case Covered The Scenario NO: S6
 #  }
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S6- Existing Patient Add Event in calendar and Delete the Event.
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -170,7 +170,7 @@ Feature: Patient Profile
 
 
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S10- Preparation for Patient Automatic Reply Settings, Login as a Provider user
 
     Given As a user Launch the "<V1 Portal>"
@@ -182,7 +182,7 @@ Feature: Patient Profile
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S3- Preparation for Profile Access
 
     Given As a user I am on Doctor portal homepage and Navigate to Search Patient
@@ -195,7 +195,7 @@ Feature: Patient Profile
       | &PROFILE_ACCESS_INFORMATION& |
 
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -207,7 +207,7 @@ Feature: Patient Profile
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @PROFILE @SANITY_PATH
+  @WEB @PROFILE @SANITY_PATH @New_Happy_Path
   Scenario Template: S3- Verify for Profile Access
 
     Given I navigate to View Profile and I see Access Information

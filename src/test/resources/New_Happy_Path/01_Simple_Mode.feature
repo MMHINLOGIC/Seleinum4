@@ -1,6 +1,6 @@
 Feature: Simple Mode
 
-  @WEB @SIMPLE_MODE
+  @WEB @SIMPLE_MODE @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -12,7 +12,7 @@ Feature: Simple Mode
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @SIMPLE_MODE @SIMPLE_MODE_DASHBOARD
+  @WEB @SIMPLE_MODE @SIMPLE_MODE_DASHBOARD @New_Happy_Path
   Scenario: HP-DSH-03.01 - Enable Simple Mode from the Dashboard and use the four main actions
 
     Given the patient is on the standard dashboard
@@ -30,7 +30,7 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB @SIMPLE_MODE @SIMPLE_MODE_PROFILE
+  @WEB @SIMPLE_MODE @SIMPLE_MODE_PROFILE @New_Happy_Path
   Scenario: HP-DSH-03.02 - Enable Simple Mode from Profile and keep it after navigation
 
     Given the patient is on the standard dashboard
@@ -42,7 +42,7 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB @SIMPLE_MODE @SIMPLE_MODE_RECENT_ACTIVITY
+  @WEB @SIMPLE_MODE @SIMPLE_MODE_RECENT_ACTIVITY @New_Happy_Path
   Scenario Template: <Test Case ID> - Open the <Card> card from Recent activity
 
     Given the patient is on the standard dashboard
@@ -63,7 +63,7 @@ Feature: Simple Mode
       | HP-DSH-03.06 | Secure message | &SM_ACTIVITY_MESSAGE&      | &SM_ACTIVITY_MESSAGE_URL&      |
 
 
-  @WEB @SIMPLE_MODE @SIMPLE_MODE_SUPPORT
+  @WEB @SIMPLE_MODE @SIMPLE_MODE_SUPPORT @New_Happy_Path
   Scenario: HP-DSH-03.07 - Get Help & Support link opens the support page
 
     Given the patient is on the standard dashboard

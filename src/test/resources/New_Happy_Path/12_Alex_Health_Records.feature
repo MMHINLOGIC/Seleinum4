@@ -1,6 +1,6 @@
 Feature: Alex Health Records
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -10,7 +10,7 @@ Feature: Alex Health Records
       | New Zealand Standard Time |
 
 
-  @WEB @Mobile @ALEX_Health_Records @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP
+  @WEB @Mobile @ALEX_Health_Records @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -21,7 +21,7 @@ Feature: Alex Health Records
       | Email Address        | Password        |
       | &ALEX_PATIENT_EMAIL& | &ALEX_PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE @New_Happy_Path
   Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details
 
     Given As a user I am on HomePage
