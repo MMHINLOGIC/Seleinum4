@@ -2968,6 +2968,18 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceEnabled(lstDetails));
     }
 
+    // ------------------------------------------------------------------
+    // Configure Services (service-based appointments), PP-SVC-02.03,
+    // batch svc02. Convention-based; pending live certification.
+    // ------------------------------------------------------------------
+
+    @When("I create the service without a category with the details {string}")
+    public void iCreateTheServiceWithoutACategoryWithTheDetails(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services category-less service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.createServiceWithoutCategory(lstDetails));
+    }
+
     // ===================== PP-MSG-04 (batch msg04) — Provider Out Of Office patient impact =====================
 
     @And("I click the Provider Out of Office Settings and Enable Out Of Office Reply option")
@@ -2994,6 +3006,725 @@ public class ProviderWebSteps {
     @When("I click the Save Button for the Provider Out Of Office settings")
     public void iClickTheSaveButtonForTheProviderOutOfOfficeSettings() {
         Assert.assertTrue(providerPageContainer.providerMessagesPage.saveProviderOutOfOfficeSettings());
+    }
+
+    // ------------------------------------------------------------------
+    // PP-SSR-06.01 / .02 - Care Kiosk setup (ssr06 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the Care Kiosk setup page")
+    public void asAProviderIAmOnHomePageAndNavigateToTheCareKioskSetupPage() {
+        Assert.assertTrue(providerPageContainer.careKioskPage.navigateToCareKioskSetup());
+    }
+
+    @And("I verify the Care Kiosk Facility ID is mapped with the health centre {string}")
+    public void iVerifyTheCareKioskFacilityIdIsMappedWithTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.careKioskPage.verifyFacilityIdAndHealthCentreMapping(
+                TestDataUtil.getValue("&CARE_KIOSK_FACILITY_ID&"),
+                TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @When("I enable the Care Kiosk toggle and click the Save button")
+    public void iEnableTheCareKioskToggleAndClickTheSaveButton() {
+        Assert.assertTrue(providerPageContainer.careKioskPage.enableKioskToggleAndSave());
+    }
+
+    @When("I disable the Care Kiosk toggle and click the Save button")
+    public void iDisableTheCareKioskToggleAndClickTheSaveButton() {
+        Assert.assertTrue(providerPageContainer.careKioskPage.disableKioskToggleAndSave());
+    }
+
+    @Then("I should see the Care Kiosk menu displayed with the QR code generated in the Patient portal")
+    public void iShouldSeeTheCareKioskMenuDisplayedWithTheQrCodeGeneratedInThePatientPortal() {
+        Assert.assertTrue(providerPageContainer.careKioskPage.verifyPatientCareKioskMenuWithQRCode());
+    }
+
+    @Then("I should see the Care Kiosk menu not displayed in the Patient portal")
+    public void iShouldSeeTheCareKioskMenuNotDisplayedInThePatientPortal() {
+        Assert.assertTrue(providerPageContainer.careKioskPage.verifyPatientCareKioskMenuNotDisplayed());
+    }
+
+    // ------------------------------------------------------------------
+    // PP-SSR-01 Self Registration (ssr01 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the Self Registration page")
+    public void asAProviderIAmOnHomePageAndNavigateToTheSelfRegistrationPage() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.navigateToSelfRegistration());
+    }
+
+    @When("I select the health centre and location {string} in Self Registration")
+    public void iSelectTheHealthCentreAndLocationInSelfRegistration(String strSettings) {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .selectHealthCentreAndLocation(TestDataUtil.getListOfValue(strSettings)));
+    }
+
+    @And("I copy the Registration Link and open it in the browser")
+    public void iCopyTheRegistrationLinkAndOpenItInTheBrowser() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.copyRegistrationLinkAndOpen());
+    }
+
+    @Then("the Express Registration page must be displayed")
+    public void theExpressRegistrationPageMustBeDisplayed() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .verifyExpressRegistrationPageDisplayed());
+    }
+
+    @And("I copy the Appointment Link and open it in the browser")
+    public void iCopyTheAppointmentLinkAndOpenItInTheBrowser() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.copyAppointmentLinkAndOpen());
+    }
+
+    @Then("the Easy Booking page of the location must be displayed")
+    public void theEasyBookingPageOfTheLocationMustBeDisplayed() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .verifyEasyBookingPageDisplayed());
+    }
+
+    @And("I click the Download QR Code button")
+    public void iClickTheDownloadQrCodeButton() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.clickDownloadQrCode());
+    }
+
+    @Then("the QR Code download must succeed and the download count must increase")
+    public void theQrCodeDownloadMustSucceedAndTheDownloadCountMustIncrease() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.verifyQrDownloadSucceeded());
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.verifyQrDownloadCountIncreased(),
+                "QR download count must increase after the download");
+    }
+
+    @And("the Unique Invite Code must be displayed")
+    public void theUniqueInviteCodeMustBeDisplayed() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .verifyUniqueInviteCodeDisplayed());
+    }
+
+    @And("I click Edit and enable Self Registration Yes and click Save")
+    public void iClickEditAndEnableSelfRegistrationYesAndClickSave() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .clickEditAndSetSelfRegistration(true));
+    }
+
+    @And("I click Edit and disable Self Registration with No and click Save")
+    public void iClickEditAndDisableSelfRegistrationWithNoAndClickSave() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .clickEditAndSetSelfRegistration(false));
+    }
+
+    @Then("the Self Registration setting must be saved as Yes")
+    public void theSelfRegistrationSettingMustBeSavedAsYes() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .verifySelfRegistrationSavedAs("Yes"));
+    }
+
+    @Then("the Self Registration setting must be saved as No")
+    public void theSelfRegistrationSettingMustBeSavedAsNo() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .verifySelfRegistrationSavedAs("No"));
+    }
+
+    @When("I open the patient Sign Up and search for the location {string}")
+    public void iOpenThePatientSignUpAndSearchForTheLocation(String strLocation) {
+        Assert.assertTrue(providerPageContainer.homePage.openPatientSignUp());
+        Assert.assertTrue(providerPageContainer.homePage
+                .searchSignUpLocation(TestDataUtil.getValue(strLocation)));
+    }
+
+    @Then("the location must be offered at the patient sign-up")
+    public void theLocationMustBeOfferedAtThePatientSignUp() {
+        Assert.assertTrue(providerPageContainer.homePage.verifyLocationOfferedAtSignUp());
+    }
+
+    @Then("the location must not be offered at the patient sign-up")
+    public void theLocationMustNotBeOfferedAtThePatientSignUp() {
+        Assert.assertTrue(providerPageContainer.homePage.verifyLocationNotOfferedAtSignUp());
+    }
+
+    // ===================== PP-MSG-07 (batch msg07) — Practice Out of Office Rules (Setup Modules) =====================
+
+    @Given("As a Provider I am on HomePage and navigate to Setup Modules Out of Office Rules and click Edit")
+    public void asAProviderIAmOnHomePageAndNavigateToSetupModulesOutOfOfficeRulesAndClickEdit() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToOutOfOfficeRules());
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.clickOutOfOfficeRulesEdit());
+    }
+
+    @And("I select the Out of Office Rules secure message outside hours option {string}")
+    public void iSelectTheOutOfOfficeRulesSecureMessageOutsideHoursOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectSecureMessagesOutsideHoursRule(strOption));
+    }
+
+    @And("I select the Out of Office Rules RRP while out of office option {string}")
+    public void iSelectTheOutOfOfficeRulesRRPWhileOutOfOfficeOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectRRPWhileOutOfOfficeRule(strOption));
+    }
+
+    @When("I click the Save Button for the Out of Office Rules")
+    public void iClickTheSaveButtonForTheOutOfOfficeRules() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.saveOutOfOfficeRules());
+    }
+
+    // ------------------------------------------------------------------
+    // PP-MDA-01.01 - PP-MDA-01.09 - MedicAlert (Provider) (mda01 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to MedicAlert Search Members")
+    public void asAProviderIAmOnHomePageAndNavigateToMedicAlertSearchMembers() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening MedicAlert Search Members");
+        Assert.assertTrue(providerPageContainer.medicAlertPage.navigateToMedicAlertSearchMembers(),
+                "The MedicAlert Search Members page must be displayed");
+    }
+
+    @When("I search members by MedicAlert number {string}")
+    public void iSearchMembersByMedicAlertNumber(String strMemberNumber) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.searchMemberByNumber(
+                TestDataUtil.getValue(strMemberNumber)),
+                "The MedicAlert member search by MedicAlert number must be performed");
+    }
+
+    @And("I select the reason {string} to view the member")
+    public void iSelectTheReasonToViewTheMember(String strReason) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.selectReasonToViewMember(
+                TestDataUtil.getValue(strReason)),
+                "The reason to view the member must be selected to open the member record");
+    }
+
+    @Then("the member record {string} opens")
+    public void theMemberRecordOpens(String strVerifyIdentifier) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyMemberRecordOpens(
+                TestDataUtil.getValue(strVerifyIdentifier)),
+                "The member record must open and display the expected member identifier");
+    }
+
+    @When("I search members by NHI {string}")
+    public void iSearchMembersByNhi(String strNhi) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.searchMemberByNhi(
+                TestDataUtil.getValue(strNhi)),
+                "The MedicAlert member search by NHI must be performed");
+    }
+
+    @Then("the member {string} is found in the search results")
+    public void theMemberIsFoundInTheSearchResults(String strNhi) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyMemberFoundInSearchResults(
+                TestDataUtil.getValue(strNhi)),
+                "The member must be found in the MedicAlert search results");
+    }
+
+    @When("I open the Advanced search in MedicAlert")
+    public void iOpenTheAdvancedSearchInMedicAlert() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.openAdvancedSearch(),
+                "The MedicAlert Advanced search panel must be displayed");
+    }
+
+    @And("I enter the advanced search name {string} and age {string} and date of birth {string} and gender {string} and city {string} and suburb {string} and search")
+    public void iEnterTheAdvancedSearchNameAndAgeAndDateOfBirthAndGenderAndCityAndSuburbAndSearch(
+            String strName, String strAge, String strDateOfBirth, String strGender,
+            String strCity, String strSuburb) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.enterAdvancedSearchAndSearch(
+                TestDataUtil.getValue(strName),
+                TestDataUtil.getValue(strAge),
+                TestDataUtil.getValue(strDateOfBirth),
+                TestDataUtil.getValue(strGender),
+                TestDataUtil.getValue(strCity),
+                TestDataUtil.getValue(strSuburb)),
+                "The MedicAlert Advanced search must be performed");
+    }
+
+    @Then("matching members are displayed in the advanced search results")
+    public void matchingMembersAreDisplayedInTheAdvancedSearchResults() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyAdvancedSearchResultsDisplayed(),
+                "The advanced search results must display matching members");
+    }
+
+    @When("I open the member tabs {string} and sort and paginate each tab")
+    public void iOpenTheMemberTabsAndSortAndPaginateEachTab(String strTabs) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.openMemberTabsAndSortAndPaginate(
+                TestDataUtil.getListOfValue(strTabs)),
+                "Each member tab must open and be sorted and paginated");
+    }
+
+    @Then("each member tab displays its data")
+    public void eachMemberTabDisplaysItsData() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyEachMemberTabDisplaysData(),
+                "Each member tab must display its data");
+    }
+
+    @When("I open the Incident Report tab and click Add Incident")
+    public void iOpenTheIncidentReportTabAndClickAddIncident() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.openIncidentReportTabAndClickAddIncident(),
+                "The Add Incident form must open from the Incident Report tab");
+    }
+
+    @And("I enter the incident description {string} and save the incident")
+    public void iEnterTheIncidentDescriptionAndSaveTheIncident(String strDescription) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.enterIncidentDescriptionAndSave(
+                TestDataUtil.getValue(strDescription)),
+                "The incident must be saved on the automation-owned member record");
+    }
+
+    @Then("the incident is saved successfully")
+    public void theIncidentIsSavedSuccessfully() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyIncidentSaved(),
+                "The incident save success message must be displayed");
+    }
+
+    @And("I click View Map and the map is displayed")
+    public void iClickViewMapAndTheMapIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.clickViewMapAndVerifyMapDisplayed(),
+                "The map must be displayed after clicking View Map");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to MT32 e-Referrals")
+    public void asAProviderIAmOnHomePageAndNavigateToMt32EReferrals() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening MT32 e-Referrals");
+        Assert.assertTrue(providerPageContainer.medicAlertPage.navigateToMt32EReferrals(),
+                "The MT32 e-Referrals page must be displayed");
+    }
+
+    @Then("the e-Referrals grid is displayed")
+    public void theEReferralsGridIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyEReferralsGridDisplayed(),
+                "The e-Referrals grid must be displayed with at least one referral");
+    }
+
+    @When("I download the referral {string}")
+    public void iDownloadTheReferral(String strReferral) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.downloadReferral(
+                TestDataUtil.getValue(strReferral)),
+                "The referral must be downloaded from the e-Referrals grid");
+    }
+
+    @Then("the referral download success is displayed")
+    public void theReferralDownloadSuccessIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyReferralDownloadSuccess(),
+                "The referral download-success indicator must be displayed");
+    }
+
+    @And("the new PMS referral {string} appears in the e-Referrals grid")
+    public void theNewPmsReferralAppearsInTheEReferralsGrid(String strReferral) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyPmsReferralAppears(
+                TestDataUtil.getValue(strReferral)),
+                "The new PMS referral must appear in the MMH e-Referrals grid");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to MedicAlert CSV Exports and Reports")
+    public void asAProviderIAmOnHomePageAndNavigateToMedicAlertCsvExportsAndReports() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening MedicAlert CSV Exports and Reports");
+        Assert.assertTrue(providerPageContainer.medicAlertPage.navigateToCsvExportsAndReports(),
+                "The MedicAlert CSV Exports and Reports page must be displayed");
+    }
+
+    @When("I set the export dates from {string} and to {string}")
+    public void iSetTheExportDatesFromAndTo(String strFromDate, String strToDate) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.setExportDates(
+                TestDataUtil.getValue(strFromDate), TestDataUtil.getValue(strToDate)),
+                "The MedicAlert export date range must be set");
+    }
+
+    @And("I open each report {string} and its grid is displayed")
+    public void iOpenEachReportAndItsGridIsDisplayed(String strReports) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.openEachReportAndVerifyGrid(
+                TestDataUtil.getListOfValue(strReports)),
+                "Each MedicAlert report must open and display its grid");
+    }
+
+    @Then("I export each report to CSV and the download success is displayed")
+    public void iExportEachReportToCsvAndTheDownloadSuccessIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.exportEachReportToCsvAndVerifyDownload(),
+                "Each MedicAlert report CSV export must display the download-success indicator");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to MedicAlert MMH Activations")
+    public void asAProviderIAmOnHomePageAndNavigateToMedicAlertMmhActivations() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening MedicAlert MMH Activations");
+        Assert.assertTrue(providerPageContainer.medicAlertPage.navigateToMmhActivations(),
+                "The MedicAlert MMH Activations page must be displayed");
+    }
+
+    @Then("the activated members are displayed")
+    public void theActivatedMembersAreDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyActivatedMembersDisplayed(),
+                "The activated members must be displayed in the MMH Activations grid");
+    }
+
+    @And("I open the Audit Report in MedicAlert")
+    public void iOpenTheAuditReportInMedicAlert() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.openAuditReport(),
+                "The Audit Report must be opened from the MedicAlert module");
+    }
+
+    @Then("the login audit is displayed")
+    public void theLoginAuditIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyLoginAuditDisplayed(),
+                "The login audit must be displayed in the audit report grid");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to MedicAlert Update Email")
+    public void asAProviderIAmOnHomePageAndNavigateToMedicAlertUpdateEmail() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "The provider home page must be displayed before opening MedicAlert Update Email");
+        Assert.assertTrue(providerPageContainer.medicAlertPage.navigateToUpdateEmail(),
+                "The MedicAlert Update Email page must be displayed");
+    }
+
+    @When("I enter the Member ID {string} and email {string} and new email {string} and click Check")
+    public void iEnterTheMemberIdAndEmailAndNewEmailAndClickCheck(
+            String strMemberId, String strEmail, String strNewEmail) {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.enterUpdateEmailDetailsAndCheck(
+                TestDataUtil.getValue(strMemberId),
+                TestDataUtil.getValue(strEmail),
+                TestDataUtil.getValue(strNewEmail)),
+                "The member email update details must be entered and checked");
+    }
+
+    @Then("the member email is verified for update")
+    public void theMemberEmailIsVerifiedForUpdate() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.verifyEmailCheckedForUpdate(),
+                "The member email must be verified and ready for the update after Check");
+    }
+
+    @And("I click Update and the member email is updated successfully")
+    public void iClickUpdateAndTheMemberEmailIsUpdatedSuccessfully() {
+        Assert.assertTrue(providerPageContainer.medicAlertPage.clickUpdateAndVerifyEmailUpdated(),
+                "The member email update must complete with the success message");
+    }
+
+    // ------------------------------------------------------------------
+    // PP-CON-01.01/.02 - Connected Services (con01 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the Connected Services page")
+    public void asAProviderIAmOnHomePageAndNavigateToTheConnectedServicesPage() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "Provider must reach the MMH provider home page");
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.navigateToConnectedServices(),
+                "Provider must reach the Connected Services page");
+    }
+
+    @When("I click Go to website for the Seek My Health connected service")
+    public void iClickGoToWebsiteForTheSeekMyHealthConnectedService() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .openConnectedServiceWebsite("Seek My Health", "Go to website"),
+                "The Seek My Health website must open from the Connected Services page");
+    }
+
+    @When("I click Visit Website for the connected service {string}")
+    public void iClickVisitWebsiteForTheConnectedService(String strProvider) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .openConnectedServiceWebsite(strProvider, "Visit Website"),
+                "The connected service website must open for the provider " + strProvider);
+    }
+
+    @Then("the connected service website {string} opens")
+    public void theConnectedServiceWebsiteOpens(String strExpectedUrl) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifyExternalWebsiteDestination(TestDataUtil.getValue(strExpectedUrl)),
+                "The connected service website must open at the expected destination");
+    }
+
+    // ------------------------------------------------------------------
+    // PP-CON-02.01-.05 - Seek My Health for providers (con02 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to Seek My Health from the left menu")
+    public void asAProviderIAmOnHomePageAndNavigateToSeekMyHealthFromTheLeftMenu() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "Provider must reach the MMH provider home page");
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.openSeekMyHealthFromLeftMenu(),
+                "Seek My Health must open in a new window from the provider left menu");
+    }
+
+    @Then("the Seek My Health page {string} opens in a new window without a second login")
+    public void theSeekMyHealthPageOpensInANewWindowWithoutASecondLogin(String strExpectedUrl) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifySeekMyHealthOpenedWithoutLogin(TestDataUtil.getValue(strExpectedUrl), true),
+                "Seek My Health must open in a new window without a second login");
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page {string} opens in a new window without a second login")
+    public void asAProviderIAmOnHomePageAndNavigateToSeekMyHealthAndThePageOpensInANewWindowWithoutASecondLogin(String strExpectedUrl) {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "Provider must reach the MMH provider home page");
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.openSeekMyHealthFromLeftMenu(),
+                "Seek My Health must open in a new window from the provider left menu");
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifySeekMyHealthOpenedWithoutLogin(TestDataUtil.getValue(strExpectedUrl), false),
+                "Seek My Health must open in a new window without a second login");
+    }
+
+    @When("I click the profile picture on the Seek My Health page")
+    public void iClickTheProfilePictureOnTheSeekMyHealthPage() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickSeekMyHealthProfilePicture(),
+                "The profile picture must be clickable on the Seek My Health page");
+    }
+
+    @Then("I am returned to the MMH provider dashboard without a second login")
+    public void iAmReturnedToTheMmhProviderDashboardWithoutASecondLogin() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyReturnToMmhDashboard(),
+                "The provider must be navigated back to the MMH dashboard without a login");
+    }
+
+    @When("I browse the Seek My Health sections {string}")
+    public void iBrowseTheSeekMyHealthSections(String strSections) {
+        List<String> lstSections = TestDataUtil.getListOfValue(strSections);
+        System.out.println("Seek My Health sections >>> :: " + lstSections);
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.browseSeekMyHealthSections(lstSections),
+                "Every Seek My Health section must open and show its articles");
+    }
+
+    @When("I search for the article {string} and open it")
+    public void iSearchForTheArticleAndOpenIt(String strSearchTerm) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .searchArticleAndOpen(TestDataUtil.getValue(strSearchTerm)),
+                "The searched article must be found and opened");
+    }
+
+    @Then("the matching article {string} is displayed with related articles")
+    public void theMatchingArticleIsDisplayedWithRelatedArticles(String strSearchTerm) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifyArticleWithRelatedArticles(TestDataUtil.getValue(strSearchTerm)),
+                "The matching article must be displayed with related articles");
+    }
+
+    @And("I click the bookmark icon on the article")
+    public void iClickTheBookmarkIconOnTheArticle() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickBookmarkIcon(),
+                "The article must be bookmarked through the bookmark icon");
+    }
+
+    @And("I open My Bookmarks")
+    public void iOpenMyBookmarks() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.openMyBookmarks(),
+                "My Bookmarks must open and list the bookmark entries");
+    }
+
+    @Then("the bookmarked article {string} is displayed in My Bookmarks")
+    public void theBookmarkedArticleIsDisplayedInMyBookmarks(String strSearchTerm) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifyBookmarkedArticle(TestDataUtil.getValue(strSearchTerm)),
+                "The respective article must be displayed in the bookmark section");
+    }
+
+    @When("I print the bookmarked article")
+    public void iPrintTheBookmarkedArticle() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.openBookmarkedArticleAndPrint(),
+                "The bookmarked article must be opened and its print triggered");
+    }
+
+    @Then("the article print completes and the bookmarked article is still displayed")
+    public void theArticlePrintCompletesAndTheBookmarkedArticleIsStillDisplayed() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyArticleAfterPrint(),
+                "The print functionality must work and leave the bookmarked article displayed");
+    }
+
+    @And("I click Share on the article")
+    public void iClickShareOnTheArticle() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOnArticle(),
+                "The share options must be available on the article");
+    }
+
+    @And("I click the Facebook share option")
+    public void iClickTheFacebookShareOption() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Facebook"),
+                "The Facebook share option must be clicked");
+    }
+
+    @And("I click the Whatsapp share option")
+    public void iClickTheWhatsappShareOption() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Whatsapp"),
+                "The Whatsapp share option must be clicked");
+    }
+
+    @And("I click the LinkedIn share option")
+    public void iClickTheLinkedInShareOption() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("LinkedIn"),
+                "The LinkedIn share option must be clicked");
+    }
+
+    @Then("the browser navigates to {string} to share the article")
+    public void theBrowserNavigatesToToShareTheArticle(String strExpectedUrl) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage
+                        .verifyShareSiteDestination(TestDataUtil.getValue(strExpectedUrl)),
+                "The browser must navigate to the share site URL to share the article");
+    }
+
+    @And("I return to the article from the share site")
+    public void iReturnToTheArticleFromTheShareSite() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.returnToArticleFromShareSite(),
+                "The article window must be reachable again after the share site navigation");
+    }
+
+    @When("I click the Copy Link share option")
+    public void iClickTheCopyLinkShareOption() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Copy Link"),
+                "The Copy Link share option must be clicked");
+    }
+
+    @Then("the article link is copied successfully")
+    public void theArticleLinkIsCopiedSuccessfully() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyArticleLinkCopied(),
+                "The article link must be copied successfully");
+    }
+
+    @And("the copied article link opens the respective article page in another window")
+    public void theCopiedArticleLinkOpensTheRespectiveArticlePageInAnotherWindow() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.openCopiedArticleLinkInNewWindow(),
+                "The copied article link must open the respective article page in another window");
+    }
+
+    // ------------------------------------------------------------------
+    // PP-RPT-04.01 - .14 - MMH Report Admin & Access Permission (rpt04).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to Access Permission")
+    public void asAProviderIAmOnHomePageAndNavigateToAccessPermission() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.navigateToAccessPermission());
+    }
+
+    @When("I open the Report Access Role section and grant the report access role to the user with email {string}")
+    public void iOpenTheReportAccessRoleSectionAndGrantTheReportAccessRoleToTheUserWithEmail(String strEmail) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage
+                .grantReportAccessRole(TestDataUtil.getValue(strEmail)));
+    }
+
+    @Then("the role added to the user message is displayed")
+    public void theRoleAddedToTheUserMessageIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.verifyRoleAddedToUser());
+    }
+
+    @When("I log out of the Provider portal")
+    public void iLogOutOfTheProviderPortal() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickProviderLogoutButton());
+    }
+
+    @Then("the MMH Usage Reports menu is displayed")
+    public void theMmhUsageReportsMenuIsDisplayed() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.verifyMmhUsageReportsMenuShown());
+    }
+
+    @When("I select the report {string} and the user {string} and add the report access")
+    public void iSelectTheReportAndTheUserAndAddTheReportAccess(String strReport, String strUserEmail) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.authoriseUserForReport(
+                TestDataUtil.getValue(strReport),
+                TestDataUtil.getValue(strUserEmail)));
+    }
+
+    @Then("the report {string} is shown as authorised for the user")
+    public void theReportIsShownAsAuthorisedForTheUser(String strReport) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage
+                .verifyReportAuthorisedForUser(TestDataUtil.getValue(strReport)));
+    }
+
+    @When("I open MMH Usage Reports")
+    public void iOpenMmhUsageReports() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.navigateToMmhUsageReports());
+    }
+
+    @Then("the report {string} is available in MMH Usage Reports")
+    public void theReportIsAvailableInMmhUsageReports(String strReport) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage
+                .verifyReportAvailableInUsageReports(TestDataUtil.getValue(strReport)));
+    }
+
+    @Then("the unauthorised report {string} is hidden from MMH Usage Reports")
+    public void theUnauthorisedReportIsHiddenFromMmhUsageReports(String strReport) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage
+                .verifyReportNotAvailableInUsageReports(TestDataUtil.getValue(strReport)));
+    }
+
+    @When("I open the report {string} in MMH Usage Reports")
+    public void iOpenTheReportInMmhUsageReports(String strReport) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage
+                .openReportInUsageReports(TestDataUtil.getValue(strReport)));
+    }
+
+    @Given("As a Provider I am on HomePage and navigate to Report Admin")
+    public void asAProviderIAmOnHomePageAndNavigateToReportAdmin() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.navigateToReportAdmin());
+    }
+
+    @When("I select the report {string} in Report Admin and move the user {string} selecting DHB {string} and PHO {string} where required")
+    public void iSelectTheReportInReportAdminAndMoveTheUserSelectingDhbAndPhoWhereRequired(
+            String strReport, String strUserEmail, String strDhb, String strPho) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.selectReportAndMoveUser(
+                TestDataUtil.getValue(strReport),
+                TestDataUtil.getValue(strUserEmail),
+                TestDataUtil.getValue(strDhb),
+                TestDataUtil.getValue(strPho)));
+    }
+
+    @Then("the report {string} summary grid is shown with the username {string} and the time zone")
+    public void theReportSummaryGridIsShownWithTheUsernameAndTheTimeZone(String strReport, String strUserName) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.verifyReportSummaryGridShown(
+                TestDataUtil.getValue(strReport),
+                TestDataUtil.getValue(strUserName)));
+    }
+
+    @When("I download the report as Excel")
+    public void iDownloadTheReportAsExcel() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.downloadReportAsExcel());
+    }
+
+    @When("I download the report as PDF")
+    public void iDownloadTheReportAsPdf() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.downloadReportAsPdf());
+    }
+
+    // ===================== PP-PAT-06.20 (batch pat06) — Search Patient: Send a Message =====================
+
+    @Given("As a user I am on Provider Portal homepage and Navigate to Search Patient")
+    public void asAUserIAmOnProviderPortalHomepageAndNavigateToSearchPatient() {
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.navigateToSearchPatient());
+    }
+
+    @And("As I enter the Search Patient details {string}")
+    public void asIEnterTheSearchPatientDetails(String strSearchDetails) {
+        List<String> lstSearchDetails = TestDataUtil.getListOfValue(strSearchDetails);
+        System.out.println("Search Patient details >>> :: " + lstSearchDetails);
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectHealthCentre(TestDataUtil.getValue(lstSearchDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectSearchOrder(TestDataUtil.getValue(lstSearchDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.enterPatientName(TestDataUtil.getValue(lstSearchDetails.get(2))));
+    }
+
+    @When("I Click the Search button and verify the search results")
+    public void iClickTheSearchButtonAndVerifyTheSearchResults() {
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.clickSearchButtonAndVerifyResults());
+    }
+
+    @And("I open the Patient record from the search results")
+    public void iOpenThePatientRecordFromTheSearchResults() {
+        List<String> lstSearchDetails = TestDataUtil.getListOfValue("&PAT06_SEARCH_PATIENT&");
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.openPatientRecord(TestDataUtil.getValue(lstSearchDetails.get(2))));
+    }
+
+    @And("I click the Send a Message button on the Patient record")
+    public void iClickTheSendAMessageButtonOnThePatientRecord() {
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.clickSendMessageOnRecord());
+    }
+
+    @And("I select the Location, Service Name, Subject, Body and Attach file {string}")
+    public void iSelectTheLocationServiceNameSubjectBodyAndAttachFile(String strMessageDetails) {
+        List<String> lstMessageDetails = TestDataUtil.getListOfValue(strMessageDetails);
+        System.out.println("Send a Message details >>> :: " + lstMessageDetails);
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectMessageLocation(TestDataUtil.getValue(lstMessageDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectMessageServiceName(TestDataUtil.getValue(lstMessageDetails.get(2))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.enterMessageSubject(TestDataUtil.getValue(lstMessageDetails.get(5))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.enterMessageBody(TestDataUtil.getValue(lstMessageDetails.get(6))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.attachMessageFile(TestDataUtil.getValue(lstMessageDetails.get(7))));
+    }
+
+    @And("I click the Send Message button and verify the message sent successfully popup")
+    public void iClickTheSendMessageButtonAndVerifyTheMessageSentSuccessfullyPopup() {
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.clickSendMessageAndVerifySentSuccessfully());
+    }
+
+    @And("I navigate to the Provider Inbox from the Patient record")
+    public void iNavigateToTheProviderInboxFromThePatientRecord() {
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.navigateToProviderInboxFromRecord());
     }
 
     @And("I Disable Additional Assistance Textbox and Enable Accident Yes Button")
@@ -3107,6 +3838,50 @@ public class ProviderWebSteps {
         String unresolved = expression.replace("&", "");
         if (value == null || value.trim().isEmpty() || value.equals(expression) || value.equals(unresolved)) {
             throw new IllegalArgumentException("Missing login test data for " + expression
+                    + "; select a populated environment column in Happy_Path_Provider_Web");
+        }
+        return value.trim();
+    }
+
+    // Provider portal footer (logged in): PP-HLP-03.01-.04, .06, .07.
+    @When("I open the provider portal footer link {string}")
+    public void openProviderPortalFooterLink(String labelKey) {
+        providerPageContainer.providerFooterPage.openFooterLink(providerFooterData(labelKey));
+    }
+
+    @Then("the provider portal footer destination matches {string} and displays {string}")
+    public void verifyProviderPortalFooterDestination(String urlKey, String contentKey) {
+        String expectedUrl = providerFooterData(urlKey);
+        String expectedContent = providerFooterData(contentKey);
+        // Wait for the destination content before checking the URL, mirroring
+        // the login-footer binding (policy links redirect to the canonical host).
+        String actualContent = providerPageContainer.providerFooterPage.destinationText(expectedContent);
+        Assert.assertEquals(providerPageContainer.providerFooterPage.destinationUrl(), expectedUrl,
+                "The provider portal footer link must open its expected destination");
+        Assert.assertEquals(actualContent, expectedContent,
+                "The destination must display its expected content");
+    }
+
+    @And("the provider portal footer destination must present a ready support form without submitting it")
+    public void verifyProviderPortalFooterSupportForm() {
+        // LIVE BOUNDARY: the form is only verified present and reachable;
+        // submitting it would send a live message outside the authorized scope.
+        Assert.assertTrue(providerPageContainer.providerFooterPage.destinationFormPresent(),
+                "The Support destination must present its contact form ready for input");
+    }
+
+    @Then("the provider portal footer shows copyright {string}")
+    public void verifyProviderPortalFooterCopyright(String copyrightKey) {
+        Assert.assertEquals(providerPageContainer.providerFooterPage.copyrightText(),
+                providerFooterData(copyrightKey),
+                "The provider portal footer must display the expected copyright notice");
+    }
+
+    private static String providerFooterData(String expression) {
+        String value = TestDataUtil.getValue(expression);
+        String unresolved = expression.replace("&", "");
+        if (value == null || value.trim().isEmpty() || value.equals(expression) || value.equals(unresolved)) {
+            throw new IllegalArgumentException("Missing provider footer test data for " + expression
                     + "; select a populated environment column in Happy_Path_Provider_Web");
         }
         return value.trim();

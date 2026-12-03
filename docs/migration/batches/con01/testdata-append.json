@@ -1,0 +1,223 @@
+[
+  {
+    "comment": "con01 proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web. Columns are the existing A:D contract (KEY/UAT/PROD/PREPROD). At read time (2026-12-03) the last row with content in column A was row 1129 (MSG04_RRP_BLOCKED_NOTICE, already including other batches' appended keys); append after the last occupied content row at append time, do not insert, sort or touch existing rows (E136 and the duplicate-key rows must be preserved unchanged). The workbook itself is NOT edited by this batch; the single writer performs the append. The external website URLs are the same in every environment (public sites), so UAT/PROD/PREPROD share one value. All URL assertions are contains-checks (verifyURLContains), so a root domain value also matches deeper destinations such as login redirects.",
+    "rows": [
+      {
+        "key": "PP_CON_SMH_URL",
+        "uat": "https://seekmyhealth.co.nz/",
+        "prod": "https://seekmyhealth.co.nz/",
+        "preprod": "https://seekmyhealth.co.nz/",
+        "value_source": "Derived from existing repository source, not fabricated: patient portal connected-services anchor //a[@href='https://seekmyhealth.co.nz/'] (Happy_Path_Patient_Web_and_MR.pages.HomePage) and the expected-URL assertion https://seekmyhealth.co.nz/ (Prod_Execution.pages.ProdHomePage.ClickSeekMyHealth). Used by PP-CON-01.01 (Go to website) and by the con02 SSO cases.",
+        "schema": "single value (Seek My Health website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.01 (and reused by PP-CON-02.01 to PP-CON-02.05, con02 batch)",
+        "status": "DERIVED_FROM_EXISTING_SOURCE"
+      },
+      {
+        "key": "PP_CON_01_02_HEALTHIFY_URL",
+        "uat": "https://healthify.nz/",
+        "prod": "https://healthify.nz/",
+        "preprod": "https://healthify.nz/",
+        "value_source": "Derived from existing repository source: patient connected-services anchor //a[@href='https://healthify.nz/'] (Sanity_Patient_Web.pages.ResourcesPage, the connected-services destination list where Health Navigator is the Healthify site).",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "DERIVED_FROM_EXISTING_SOURCE"
+      },
+      {
+        "key": "PP_CON_01_02_HEALTHPOINT_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced anywhere in the repository or workbook; deliberately left blank per guidelines 6.2 rule 5 (never fabricate URLs). The commander must live-certify the Healthpoint Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_MY_ACC_URL",
+        "uat": "https://my.acc.co.nz/",
+        "prod": "https://my.acc.co.nz/",
+        "preprod": "https://my.acc.co.nz/",
+        "value_source": "Derived from existing repository source: patient connected-services My ACC destination https://my.acc.co.nz/login?goto= (Happy_Path_Patient_Web_and_MR.pages.HomePage.navigateMyAcc). Root domain stored; the contains check also matches the login?goto= destination.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "DERIVED_FROM_EXISTING_SOURCE"
+      },
+      {
+        "key": "PP_CON_01_02_MY_HEALTH_ACCOUNT_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the My Health Account Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_WOMENS_REFUGE_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Women's Refuge Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_WAITEMATA_ENDOSCOPY_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Waitemata Endoscopy Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_PLUNKET_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Plunket Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_SKIN_INSTITUTE_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Skin Institute Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_ACCESS_COMMUNITY_HEALTH_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Access Community Health Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_TOTAL_CARE_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Total Care Health Services Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_BAY_AUDILOGY_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Bay Audiology Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_CAREHQ_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the CareHQ Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_DILWORTH_HEARING_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Dilworth Hearing Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_HEALTH_DISABILITY_ADVOCACY_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Health & Disability Advocacy Service Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_NZ_TELEPSYCH_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the NZ Telepsych Network Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_FERTILITY_ASSOCIATES_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Fertility Associates Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_HEALTHVISION_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Healthvision Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_BEYOND_RADIOLOGY_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Beyond Radiology Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_ST_JOHN_MEDICAL_ALARM_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the St John Medical Alarm Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_01_02_ALLEVIA_RADIOLOGY_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Not evidenced in the repository; left blank per guidelines 6.2 rule 5. Live-certify the Allevia Radiology Visit Website destination before the row can run.",
+        "schema": "single value (connected service provider website URL; asserted with a contains check)",
+        "testcase": "PP-CON-01.02",
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "reused_existing_keys_no_append": [
+      "URL (row 2) - provider portal base URL used by the Background login binding",
+      "EMAIL (row 3) - Background provider login",
+      "PASSWORD (row 4) - Background provider login"
+    ],
+    "notes": "The Examples Provider column values in Connected_Services.feature are the literal connected-service display names enumerated by the source row (they are UI labels, not environment data) and are NOT passed through TestDataUtil. Only the expected destination URLs are data keys. Blank URL rows deliberately block their Examples row from resolving until live-certified; TestDataUtil.getValue returns a value that cannot match a real destination, so the row fails loudly instead of silently passing. No semicolon-list payloads are introduced by this batch. No credential values appear in this file."
+  }
+]

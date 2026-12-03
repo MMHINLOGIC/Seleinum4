@@ -4573,4 +4573,31 @@ public class MessagesPage extends BasePage {
         return blResult;
     }
 
+    // ===================== PP-MSG-07 (batch msg07) additions =====================
+
+    /** Asserts the practice out-of-hours secure-message block notice and that the message cannot be sent. */
+    public boolean verifyOutOfHoursMessageBlockNotice(String strNotice) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strNotice);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement notice = waitForElement(By.xpath(elmntOutOfOfficeNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            jsScrollIntoView(notice);
+            takeScreenshot(driver);
+            boolean blNoticeShown = verifyElement(notice) && notice.getText().toLowerCase().contains(strExpected.toLowerCase());
+            // Blocked: the Send Message span or its button ancestor carries the disabled state
+            // (same convention as the committed msg04 verifyOutOfOfficeWarningAndSendDisabled).
+            boolean blSendDisabled = !btnSendMessage.isEnabled()
+                    || "true".equalsIgnoreCase(btnSendMessage.getAttribute("aria-disabled"))
+                    || "true".equalsIgnoreCase(btnSendMessage.findElement(By.xpath("ancestor::button[1]")).getAttribute("disabled"));
+            System.out.println("Out of hours secure message block notice shown >>> :: " + blNoticeShown
+                    + " ; send disabled >>> :: " + blSendDisabled);
+            blResult = blNoticeShown && blSendDisabled;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the out of hours secure message block notice >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 }

@@ -22,6 +22,7 @@ public class ProviderPageContainer {
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
     public ProviderHomePage providerHomePage;
     public LoginPage loginPage;
+    public ProviderFooterPage providerFooterPage;
     public RepeatScriptSettingPage repeatScriptSettingPage;
     public RRPScriptFeeSettingsPage rrpScriptFeeSettingsPage;
     public PreScreeningPage preScreeningPage;
@@ -68,6 +69,18 @@ public class ProviderPageContainer {
 
     public NoticeBoardPage noticeBoardPage;
 
+    public CareKioskPage careKioskPage;
+
+    public SelfRegistrationPage selfRegistrationPage;
+
+    public MedicAlertPage medicAlertPage;
+
+    public ConnectedServicesPage connectedServicesPage;
+
+    public ReportAdminPage reportAdminPage;
+
+    public ProviderPatientSearchPage providerPatientSearchPage;
+
     public PracticeDirectoryPage practiceDirectoryPage;
 
 
@@ -98,6 +111,7 @@ public class ProviderPageContainer {
 
     private void initPages() {
         loginPage = new LoginPage(driver);
+        providerFooterPage = new ProviderFooterPage(driver);
         providerHomePage = new ProviderHomePage(driver);
         repeatScriptSettingPage = new RepeatScriptSettingPage(driver);
         rrpScriptFeeSettingsPage = new RRPScriptFeeSettingsPage(driver);
@@ -127,6 +141,12 @@ public class ProviderPageContainer {
         configureServicesPage = new ConfigureServicesPage(driver);
         sehrAuditPage = new SehrAuditPage(driver);
         noticeBoardPage = new NoticeBoardPage(driver);
+        careKioskPage = new CareKioskPage(driver);
+        selfRegistrationPage = new SelfRegistrationPage(driver);
+        medicAlertPage = new MedicAlertPage(driver);
+        connectedServicesPage = new ConnectedServicesPage(driver);
+        reportAdminPage = new ReportAdminPage(driver);
+        providerPatientSearchPage = new ProviderPatientSearchPage(driver);
     }
 
     @After("@WEB")
@@ -146,6 +166,9 @@ public class ProviderPageContainer {
         } finally {
             if (scenario.getSourceTagNames().contains("@LOGIN_PAGE") && loginPage != null) {
                 loginPage.restoreLoginWindow();
+            }
+            if (scenario.getSourceTagNames().contains("@PROVIDER_FOOTER") && providerFooterPage != null) {
+                providerFooterPage.restorePortalWindow();
             }
         }
     }

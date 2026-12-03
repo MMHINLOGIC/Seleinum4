@@ -6326,6 +6326,91 @@ public class WebSteps {
     public void iShouldSeeTheRepeatPrescriptionRequestIsBlockedWithTheOutOfOfficeNotice(String strNotice) {
         Assert.assertTrue(demoPageContainer.repeatPrescription.verifyRRPBlockedOutOfOfficeNotice(strNotice));
     }
+
+    // ===================== PP-MSG-07 (batch msg07) — practice out-of-hours rules =====================
+
+    @Then("I should see the out of hours secure message block notice {string} on the Patient Compose Message page")
+    public void iShouldSeeTheOutOfHoursSecureMessageBlockNoticeOnThePatientComposeMessagePage(String strNotice) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfHoursMessageBlockNotice(strNotice));
+    }
+
+    // ------------------------------------------------------------------
+    // Service-based booking on the patient Book Appointment -> Services
+    // tab, PP-SVC-02.01-.03, batch svc02. Chain mirrors the verified
+    // Service-Based Alex flow (VerifyV3BookAppointmentPage -> appointment
+    // is for -> reason -> additional -> Continue -> Services tab), with
+    // the variant-specific service selection of each source row.
+    // Convention-based additions; pending live certification.
+    // ------------------------------------------------------------------
+
+    @And("I enter the Service Based appointment details selecting the favourite service on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheFavouriteService(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyFavouriteServiceDisplayed(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
+        }
+    }
+
+    @And("I enter the Service Based appointment details selecting the service by category on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheServiceByCategory(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceCategoryEntry(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
+        }
+    }
+
+    @And("I enter the Service Based appointment details selecting the service without a category on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheServiceWithoutACategory(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServiceDisplayedOnServicesTab(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
+        }
+    }
 }
 
 

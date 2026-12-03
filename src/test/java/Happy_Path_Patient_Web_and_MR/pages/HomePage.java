@@ -3392,6 +3392,106 @@ public class HomePage extends BasePage {
         }
         return blResult;
     }
+
+    // ------------------------------------------------------------------
+    // PP-SSR-01.04/.05 patient Sign Up -> search location (ssr01 batch).
+    // Convention-based locators; execution-pending live DOM certification.
+    // The Sign Up entry is on the patient login page this page already
+    // owns; the Express Registration surface is verified by the existing
+    // elmntVerifySelfRegistrationPage locator of this page.
+    // ------------------------------------------------------------------
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
+    protected WebElement elmntPatientSignUp;
+
+    @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")
+    protected WebElement elmntSignUpLocationSearch;
+
+    protected String strSignUpLocationResult = new StringBuilder()
+            .append("//span[contains(text(),\"")
+            .append("<<LOCATION>>")
+            .append("\")] | //div[contains(normalize-space(),\"")
+            .append("<<LOCATION>>")
+            .append("\")]").toString();
+
+    /** Location searched in the patient Sign Up flow; drives the verify methods. */
+    protected String lastSearchedSignUpLocation;
+
+    /** Opens the patient Sign Up from the patient login page. */
+    public boolean openPatientSignUp() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntPatientSignUp);
+            jsClick(elmntPatientSignUp);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifySelfRegistrationPage);
+            blResult = verifyElement(elmntVerifySelfRegistrationPage);
+        } catch (Exception e) {
+            System.out.println("Failed to open the patient Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Searches the location in the patient Sign Up (Express Registration) form. */
+    public boolean searchSignUpLocation(String strLocation) {
+        boolean blResult = false;
+        try {
+            if (strLocation == null || strLocation.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing Sign Up location for the search");
+            }
+            lastSearchedSignUpLocation = strLocation.trim();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntSignUpLocationSearch);
+            enterValue(elmntSignUpLocationSearch, lastSearchedSignUpLocation);
+            Keys strSearchKey = Keys.ENTER;
+            elmntSignUpLocationSearch.sendKeys(strSearchKey);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to search the Sign Up location >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Verifies the searched location is offered at the patient Sign Up. */
+    public boolean verifyLocationOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement locationResult = waitForElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            blResult = verifyElement(locationResult);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Verifies the searched location is NOT offered at the patient Sign Up. */
+    public boolean verifyLocationNotOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = notVerifyElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location not offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }
 
 

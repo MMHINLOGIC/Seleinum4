@@ -1635,4 +1635,50 @@ public class ConfigureServicesPage extends BasePage {
         }
         return blResult;
     }
+
+    /**
+     * PP-SVC-02.03 (batch svc02): create a service with NO category. The
+     * payload keeps the svc01 create schema (0 category — EMPTY here;
+     * 1 service name; 2 subtitle; 3 description; 4 icon; 5 duration);
+     * the category mat-select is left untouched so the service saves
+     * category-less. Convention-based; pending live certification.
+     */
+    public boolean createServiceWithoutCategory(List<String> lstDetails) {
+        boolean blResult = false;
+        try {
+            if (lstDetails == null || lstDetails.size() < 6) {
+                throw new IllegalArgumentException(
+                        "Incomplete service payload: expected 6 base fields, found "
+                                + (lstDetails == null ? 0 : lstDetails.size()));
+            }
+            if (lstDetails.get(0) != null && !lstDetails.get(0).trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Category field must be empty for the category-less service payload; refusing to create");
+            }
+            if (lstDetails.get(1) == null || lstDetails.get(1).trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Missing service name at payload index 1; refusing to create an unspecified service");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntAddServiceButton);
+            jsClick(elmntAddServiceButton);
+            waitForElement(elmntServiceName);
+            enterValue(elmntServiceName, lstDetails.get(1).trim());
+            enterValue(elmntServiceSubtitle, lstDetails.get(2).trim());
+            enterValue(elmntServiceDescription, lstDetails.get(3).trim());
+            jsScrollIntoView(elmntServiceIcon);
+            jsClick(elmntServiceIcon);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement iconOption = driver.findElement(
+                    By.xpath(strDropdownOption.replace("<<NAME>>", lstDetails.get(4).trim())));
+            waitForElement(iconOption);
+            jsClick(iconOption);
+            enterValue(elmntServiceDuration, lstDetails.get(5).trim());
+            blResult = clickSaveAndVerifySavedPopup();
+        } catch (Exception e) {
+            System.out.println("Failed to create the category-less service >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }
