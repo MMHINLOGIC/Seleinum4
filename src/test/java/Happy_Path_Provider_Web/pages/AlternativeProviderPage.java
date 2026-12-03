@@ -7,6 +7,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindAll;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class AlternativeProviderPage extends BasePage {
     public AlternativeProviderPage(WebDriver driver) {
@@ -322,6 +323,40 @@ public class AlternativeProviderPage extends BasePage {
             blResult=verifyElement(clickChangessavedsuccessfully);
         } catch (Exception e) {
             System.out.println("Failed to click Secure Messages >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-APC-09.01 (batch apc09): verifies the patient is redirected off the MMH patient
+     * portal to the external alternative (CareHQ) practice booking page after accepting the
+     * alternative-provider consent form. The consent YES click is performed by the existing
+     * patient binding (AppointmentsPage.verifyAlternativeProvider); this method then asserts
+     * that the focused window's URL no longer contains the patient portal host
+     * (mirrors the same-window getCurrentUrl() convention used by that method).
+     * Convention-based locator/expectation pending live certification.
+     */
+    public boolean verifyPatientRedirectedToExternalProvider(String strPortalUrl) {
+        boolean blResult = false;
+        try {
+            String strPortalHost = strPortalUrl.trim();
+            int intProtocolIndex = strPortalHost.indexOf("://");
+            if (intProtocolIndex >= 0) {
+                strPortalHost = strPortalHost.substring(intProtocolIndex + 3);
+            }
+            int intPathIndex = strPortalHost.indexOf('/');
+            if (intPathIndex >= 0) {
+                strPortalHost = strPortalHost.substring(0, intPathIndex);
+            }
+            int intPortIndex = strPortalHost.indexOf(':');
+            if (intPortIndex >= 0) {
+                strPortalHost = strPortalHost.substring(0, intPortIndex);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = wait.until(ExpectedConditions.not(ExpectedConditions.urlContains(strPortalHost)));
+        } catch (Exception e) {
+            System.out.println("Failed to verify patient redirect to external alternative provider >>> :: ");
             e.printStackTrace();
         }
         return blResult;
