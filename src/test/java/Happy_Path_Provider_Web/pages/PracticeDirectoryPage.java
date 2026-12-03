@@ -209,4 +209,117 @@ public class PracticeDirectoryPage extends BasePage {
         }
         return blResult;
     }
+
+    // ------------------------------------------------------------------
+    // PP-PRA-01.03 "Delete Staff" flow.
+    //
+    // LIVE BOUNDARY: deletion is destructive and only ever targets a dedicated
+    // automation-owned staff fixture (the record created by PP-PRA-01.02).
+    // The exact-match guard below fails BEFORE the Confirm popup is confirmed
+    // when the target is missing, ambiguous, or not the automation-owned row.
+    //
+    // Locators follow the same Angular Material conventions as the add-staff
+    // flow above (mat-table staff grid, row edit action, confirm popup) and
+    // remain execution-pending live-DOM certification, like the rest of this
+    // page.
+    // ------------------------------------------------------------------
+
+    /** The automation-owned staff identifier resolved during the Edit step; drives the delete guard. */
+    private String targetStaffIdentifier;
+
+    /** Exact-match staff row locator: exactly one row may match the identifier. */
+    protected String strExactStaffRow = new StringBuilder()
+            .append("//td[normalize-space()='")
+            .append("<<NAME>>")
+            .append("']").toString();
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Delete')]")
+    protected WebElement elmntDeleteButton;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Confirm')]")
+    protected WebElement elmntConfirmDeleteButton;
+
+    public boolean navigateToPracticeDirectoryAddEditStaff() {
+        boolean blResult = false;
+        try {
+            blResult = navigateToPracticeDirectory();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // The staff grid is the main Practice Directory listing.
+            blResult = blResult && verifyElement(txtPracticeDirectoryHeader);
+        } catch (Exception e) {
+            System.out.println("Failed to navigate to Practice Directory Add/Edit Staff >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean clickEditForStaff(String staffIdentifier) {
+        boolean blResult = false;
+        try {
+            if (staffIdentifier == null || staffIdentifier.trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Missing automation-owned staff identifier; refusing to edit/delete");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strRow = strExactStaffRow.replace("<<NAME>>", staffIdentifier.trim());
+            List<WebElement> matchingRows = driver.findElements(By.xpath(strRow));
+            if (matchingRows.size() != 1) {
+                throw new IllegalStateException("Exact-match guard failed for staff '"
+                        + staffIdentifier.trim() + "': expected exactly one matching row, found "
+                        + matchingRows.size() + "; refusing to edit/delete");
+            }
+            targetStaffIdentifier = staffIdentifier.trim();
+            WebElement rowAction = matchingRows.get(0)
+                    .findElement(By.xpath(".//following-sibling::td//i | ./..//i[contains(@class,'edit')]"));
+            jsScrollIntoView(rowAction);
+            jsClick(rowAction);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to click Edit for the automation-owned staff >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean clickDeleteAndConfirm() {
+        boolean blResult = false;
+        try {
+            if (targetStaffIdentifier == null || targetStaffIdentifier.trim().isEmpty()) {
+                throw new IllegalStateException(
+                        "No automation-owned staff target was resolved; refusing to delete");
+            }
+            // Re-run the exact-match ownership guard before the destructive action.
+            List<WebElement> matchingRows = driver.findElements(
+                    By.xpath(strExactStaffRow.replace("<<NAME>>", targetStaffIdentifier)));
+            if (matchingRows.size() != 1) {
+                throw new IllegalStateException("Ownership re-verification failed for staff '"
+                        + targetStaffIdentifier + "': expected exactly one matching row, found "
+                        + matchingRows.size() + "; failing before confirmation");
+            }
+            waitForElement(elmntDeleteButton);
+            jsClick(elmntDeleteButton);
+            waitForElement(elmntConfirmDeleteButton);
+            jsClick(elmntConfirmDeleteButton);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to click Delete and Confirm for the automation-owned staff >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyStaffNotDisplayed(String staffIdentifier) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = notVerifyElement(
+                    By.xpath(strExactStaffRow.replace("<<NAME>>", staffIdentifier.trim())));
+        } catch (Exception e) {
+            System.out.println("Failed to verify the staff record disappeared from the list >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

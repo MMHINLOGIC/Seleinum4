@@ -2042,6 +2042,32 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.practiceDirectoryPage.verifyNewStaffInList(TestDataUtil.getValue(strVerify)));
     }
 
+    // NOTE: the '/' in "Add/Edit" is escaped (\\/) because cucumber-expressions
+    // treats an unescaped '/' as the alternative separator (Add|Edit). The
+    // feature file keeps the literal "Add/Edit Staff" step text.
+    @Given("As a Provider I am on HomePage and navigate to Practice Directory Add\\/Edit Staff")
+    public void asAProviderIAmOnHomePageAndNavigateToPracticeDirectoryAddEditStaff() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.navigateToPracticeDirectoryAddEditStaff());
+    }
+
+    @When("I click the Edit action for the automation-owned staff {string}")
+    public void iClickTheEditActionForTheAutomationOwnedStaff(String strStaff) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .clickEditForStaff(TestDataUtil.getValue(strStaff)));
+    }
+
+    @And("I click Delete and Confirm in the Confirm delete popup")
+    public void iClickDeleteAndConfirmInTheConfirmDeletePopup() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickDeleteAndConfirm());
+    }
+
+    @Then("the automation-owned staff {string} must no longer be displayed in the staff list")
+    public void theAutomationOwnedStaffMustNoLongerBeDisplayedInTheStaffList(String strStaff) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyStaffNotDisplayed(TestDataUtil.getValue(strStaff)));
+    }
+
     @And("I Disable Additional Assistance Textbox and Enable Accident Yes Button")
     public void iDisableAdditionalAssistanceTextboxAndEnableAccidentYesButton() {
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderDisabledAdditionalAssistanceTextbox());
