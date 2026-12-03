@@ -1,0 +1,48 @@
+{
+  "testcaseId": "PP-PRA-01.02",
+  "worksheet": "Happy_Path_Provider_Web",
+  "date": "2026-12-03",
+  "note": "Data append proposals only. The workbook is NOT modified by this delivery; one owner serializes the actual XLSX append. Values left blank are pending live discovery of the automation-owned fixture and are deliberately NOT fabricated.",
+  "appendRows": [
+    {
+      "key": "PRACTICE_DIRECTORY_ADD_STAFF_DETAILS",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "listSchema": "firstName;lastName;email;role",
+      "purpose": "Add Staff form 'details' inputs (semicolon order matches enterStaffDetails: index 0=first name, 1=last name, 2=email, 3=role).",
+      "status": "NOT_VERIFIED",
+      "comment": "Pending: values must come from the dedicated automation-owned staff fixture; not created during authoring (LIVE BOUNDARY)."
+    },
+    {
+      "key": "PRACTICE_DIRECTORY_ADD_STAFF_LANGUAGES",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "listSchema": "language1;language2",
+      "purpose": "Add Staff 'languages' multi-select values (semicolon list).",
+      "status": "NOT_VERIFIED",
+      "comment": "Pending: must match the exact language options shown in the Add Staff form."
+    },
+    {
+      "key": "PRACTICE_DIRECTORY_ADD_STAFF_LOCATIONS",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "listSchema": "location1;location2",
+      "purpose": "Add Staff 'locations' multi-select values (semicolon list).",
+      "status": "NOT_VERIFIED",
+      "comment": "Pending: must match an existing practice location in the selected environment."
+    },
+    {
+      "key": "PRACTICE_DIRECTORY_ADD_STAFF_VERIFY",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "listSchema": "scalar",
+      "purpose": "Unique full-name identifier used to confirm the new staff appears in the Practice Directory list.",
+      "status": "NOT_VERIFIED",
+      "comment": "Pending: the resolved first name + last name of the automation-owned staff fixture."
+    }
+  ]
+}

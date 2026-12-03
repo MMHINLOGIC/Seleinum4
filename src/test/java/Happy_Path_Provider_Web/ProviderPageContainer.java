@@ -53,6 +53,8 @@ public class ProviderPageContainer {
 
     public ManageProvidersPage manageProviderspage;
 
+    public PracticeDirectoryPage practiceDirectoryPage;
+
 
 
     public ProviderPageContainer() {
@@ -102,6 +104,7 @@ public class ProviderPageContainer {
         appointmentReasonPage = new AppointmentReasonPage(driver);
         preScreeningQuestionnairePage=new PreScreeningQuestionnairePage(driver);
         manageProviderspage=new ManageProvidersPage(driver);
+        practiceDirectoryPage=new PracticeDirectoryPage(driver);
     }
 
     @After("@WEB")

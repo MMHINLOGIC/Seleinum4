@@ -2012,6 +2012,36 @@ public class ProviderWebSteps {
 
     }
 
+    @Given("As a Provider I am on HomePage and navigate to My Practice Directory page")
+    public void asAProviderIAmOnHomePageAndNavigateToMyPracticeDirectoryPage() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.navigateToPracticeDirectory());
+    }
+
+    @When("I click Add Staff and enter the staff details {string}")
+    public void iClickAddStaffAndEnterTheStaffDetails(String strStaffDetails) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strStaffDetails);
+        System.out.println("Practice Directory Add Staff details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickAddStaff());
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.enterStaffDetails(lstDetails));
+    }
+
+    @And("I select the staff languages {string} and locations {string}")
+    public void iSelectTheStaffLanguagesAndLocations(String strLanguages, String strLocations) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.selectStaffLanguages(TestDataUtil.getListOfValue(strLanguages)));
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.selectStaffLocations(TestDataUtil.getListOfValue(strLocations)));
+    }
+
+    @And("I click Save on the Practice Directory Add Staff form")
+    public void iClickSaveOnThePracticeDirectoryAddStaffForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickAddStaffSave());
+    }
+
+    @Then("I should see the new staff in the Practice Directory list {string}")
+    public void iShouldSeeTheNewStaffInThePracticeDirectoryList(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.verifyNewStaffInList(TestDataUtil.getValue(strVerify)));
+    }
+
     @And("I Disable Additional Assistance Textbox and Enable Accident Yes Button")
     public void iDisableAdditionalAssistanceTextboxAndEnableAccidentYesButton() {
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderDisabledAdditionalAssistanceTextbox());
