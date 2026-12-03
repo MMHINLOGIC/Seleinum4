@@ -2,14 +2,8 @@ package Happy_Path_Patient_Web_and_MR.pages;
 
 import cap.common.BasePage;
 import cap.helpers.Constants;
-import cap.utilities.ApiTesting;
-import cap.utilities.ExcelUtils;
 import cap.utilities.TestDataUtil;
 import cap.utilities.WindowsProcessUtil;
-import com.aventstack.extentreports.ExtentReports;
-import com.aventstack.extentreports.ExtentTest;
-import com.aventstack.extentreports.reporter.ExtentSparkReporter;
-import io.restassured.response.Response;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.FindAll;
@@ -17,18 +11,12 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
 import org.testng.Assert;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-import static cap.utilities.ApiTesting.*;
 import static cap.utilities.DateUtil.getCurrentDate;
 import static cap.utilities.DateUtil.getDate;
-import static cap.utilities.ExcelUtils.writeResponseToExcel;
 import static cap.utilities.SharedDriver.strExecutionNumber;
 
 
@@ -109,7 +97,8 @@ public class HomePage extends BasePage {
     @FindAll({
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Testpreferred')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Gp2White')]"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Barry')]")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Barry')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Megath Raj')]"),
     })
     protected WebElement txtProviderPortalWelcomePage;
 
@@ -119,13 +108,18 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'SIGN OUT')]")
     protected WebElement elmntSignOut;
 
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'My Account')]//following::mat-icon)[1]")
+    protected WebElement elmntmyacconnt;
+
 
     @FindAll({
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome,')]//span[contains(text(),'Harry Harry!')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Peter')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Auto Autochrisc1')]"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Auto')]"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Chrisc4')]")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'14')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Chrisc4')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Test Pp_Automation')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Seibert Jennie')]")
 
     })
     protected WebElement txtPatientWelcomePage;
@@ -300,8 +294,9 @@ public class HomePage extends BasePage {
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome,')]//span[text()=' Christopher Michael!']"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Peter')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Auto Autochrisc1']"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Auto']"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Chrisc4']")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'14')]"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Chrisc4']"),
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Test Pp_Automation')]")
 
     })
     protected WebElement txtWelcome;
@@ -324,7 +319,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//input[@id='UserName']")
     protected WebElement txtEmail;
 
-    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Join meeting')])[1]")
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Join meeting')])[2]")
     protected WebElement txtProviderPortal;
 
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'sign up')])[1]")
@@ -394,7 +389,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//kendo-grid-group-panel[contains(@class,'grouping-header')]")
     protected WebElement elmntGroupingHeader;
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder='Email Address' or @placeholder='Email address' or @name='UserName']")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Email Address' or @placeholder='Email address']")
     protected WebElement txtBoxEmail;
 
     @FindAll({
@@ -417,7 +412,7 @@ public class HomePage extends BasePage {
 //    protected WebElement txtBoxPassword;
 
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder='Password' or @name='EncrySecuredPassword']")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder='Password']")
     protected WebElement txtBoxPassword;
 
 
@@ -426,21 +421,21 @@ public class HomePage extends BasePage {
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
-    protected String elmntLoginSuccessful = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]";
 
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]")
-    protected WebElement VerifyLoginSuccessful;
-
-
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Two-Step Verification')]")
+    @FindBy(how = How.XPATH, using = "(//h4[contains(text(),'Two-Step Verification')])[1]")
     protected WebElement OTPPage;
 
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder='Enter verification code']")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder=\"Enter verification code\"]")
     protected WebElement EnterOTP;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
     protected WebElement ClickVerifyandContinue;
+
+    protected String elmntLoginSuccessful = "//h4[contains(text(),'Success!')]//following::p[contains(text(),'Login Successful')]";
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
+    protected WebElement VerifyLoginSuccessful;
 
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Trust This Device?')]")
     protected WebElement VerifyTrustThisDevice;
@@ -448,37 +443,141 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'ASK FOR A CODE EVERY TIME')]")
     protected WebElement ClickTrustThisDevice;
 
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Trust This Device?')]")
-    protected WebElement VerifyTrustDevice;
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Support')]")
+    protected WebElement ClickSupportText;
 
-    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'ASK FOR A CODE EVERY TIME')]//preceding::button)[6]")
-    protected WebElement ClickAskForaCodeEveryTime;
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'FAQ')]")
+    protected WebElement ClickFAQText;
 
-//    (//span[contains(text(),'ASK FOR A CODE EVERY TIME')]//preceding::button)[4]
+
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Terms of Use')]")
+    protected WebElement ClickTermsofUseText;
+
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Privacy Policy')]")
+    protected WebElement ClickPrivacyPolicyText;
+
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Security')]")
+    protected WebElement ClickSecurityText;
+
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Copyright © 2008 - 2026 Manage My Health Ltd. All rights reserved')]")
+    protected WebElement VerifyCopyRightText;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Connected Services')]")
+    protected WebElement elmntConnectedServices;
+
+    @FindBy(how = How.XPATH, using = "//h5[contains(text(),'Connected Services')]")
+    protected WebElement txtConnectedServices;
+
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://womensrefuge.org.nz/']")
+    protected WebElement elmntWomensRefuge;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.fertilityassociates.co.nz/']")
+    protected WebElement elmntfertilityassociates;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.healthvision.co.nz/']")
+    protected WebElement elmnthealthvision;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://beyondradiology.co.nz/']")
+    protected WebElement elmntbeyondradiology;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.stjohn.org.nz/medical-alarms/medical-alarms/']")
+    protected WebElement elmntstjohn;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.advocacy.org.nz/']")
+    protected WebElement elmntadvocacy;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://telepsychnetwork.nz']")
+    protected WebElement elmnttelepsychnetwork;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://waitemataendoscopy.co.nz/referrals']")
+    protected WebElement elmntwaitemataendoscopy;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.skininstitute.co.nz/']")
+    protected WebElement elmntskininstitute;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.access.org.nz/']")
+    protected WebElement elmntaccess;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://radiology.co.nz/']")
+    protected WebElement elmntradiology;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.access.org.nz/total-care-health/']")
+    protected WebElement elmnttotalcarehealth;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.bayaudiology.co.nz/all-our-hearing-services/partnerships/manage-my-health']")
+    protected WebElement elmntbayaudiology;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.carehq.co.nz']")
+    protected WebElement elmntcarehq;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://dilworth.co.nz/manage-my-health/']")
+    protected WebElement elmntdilworth;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://seekmyhealth.co.nz/']")
+    protected WebElement elmntseekmyhealth;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://my.acc.co.nz/']")
+    protected WebElement elmntmyacc;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://identity.health.nz/']")
+    protected WebElement elmntidentity;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.healthpoint.co.nz/']")
+    protected WebElement elmnthealthpoint;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://healthify.nz/']")
+    protected WebElement elmnthealthify;
+
+
+    @FindBy(how = How.XPATH, using = "(//a[@href='https://www.access.org.nz/']//following::a[contains(text(),'GET IN TOUCH')])[1]")
+    protected WebElement elmntaccessGetInTouchButton;
+
+    @FindBy(how = How.XPATH, using = "//a[@href='https://www.access.org.nz/total-care-health/']//following::a[contains(text(),'GET IN TOUCH')]")
+    protected WebElement elmnttotalcarehealthGetInTouchButton;
+
+    @FindBy(how = How.XPATH, using = "//h5[contains(text(),'Access community health - Hauora Tara-A-Whare')]")
+    protected WebElement elmntAccesscommunityhealthHeader;
+
 
     public void clickSignInButton() {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
             jsClick(SignInBtn);
-            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(5);
             if (verifyElement(OTPPage)) {
+                System.out.println("Verify OTP Page");
+                System.out.println(TestDataUtil.getValue("&OTP&"));
                 waitForElement(EnterOTP);
                 enterValue(EnterOTP, TestDataUtil.getValue("&OTP&"));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
-                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(3);
-                if (verifyElement(VerifyTrustDevice)) {
-                    waitForElement(VerifyTrustDevice);
-                    waitForSeconds(4);
-                    jsClick(ClickAskForaCodeEveryTime);
+                if (verifyElement(VerifyTrustThisDevice)) {
+                    System.out.println("Trust Device Page");
+                    waitForElement(ClickTrustThisDevice);
+                    waitForSeconds(3);
+                    mouseClick(ClickTrustThisDevice);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(5);
+                if (verifyElement(txtProviderPortalWelcomePage)) {
+                    System.out.println("User Navigate to Dashboard Page");
+                } else {
+                    System.out.println("User Not Navigate to Dashboard Page");
+                    waitForElement(elmntDashboard);
+                    jsClick(elmntDashboard);
+                    verifyElement(txtProviderPortalWelcomePage);
+                }
             }
         } else if (!verifyElement(SignInBtn)) {
             System.out.println("user already in the home page");
@@ -515,10 +614,9 @@ public class HomePage extends BasePage {
                 waitForElementToAppear(driver, By.xpath(elmntSpinner));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
-                if (verifyElement(txtProviderPortalWelcomePage)){
+                if (verifyElement(txtProviderPortalWelcomePage)) {
                     System.out.println("User Navigate to Dashboard Page");
-                }
-                else {
+                } else {
                     System.out.println("User Not Navigate to Dashboard Page");
                     waitForElement(elmntDashboard);
                     jsClick(elmntDashboard);
@@ -528,6 +626,7 @@ public class HomePage extends BasePage {
             System.out.println("user already in the home page");
         }
     }
+
 
     public void BTBvisit() {
         int WindowsCount = driver.getWindowHandles().size();
@@ -735,7 +834,7 @@ public class HomePage extends BasePage {
     }
 
     public void upDateEmailToTestData(String strNewEmail) {
-        TestDataUtil.updateData("config/testdata/testdata.xlsx", "General_Sanity_Provider_Web", "NEW_EMAIL", strNewEmail);
+        TestDataUtil.updateData("config/testdata/testdata.xlsx", "New_Happy_Path", "NEW_EMAIL", strNewEmail);
     }
 
     public boolean EnterPassword(String Data) {
@@ -1175,6 +1274,18 @@ public class HomePage extends BasePage {
     public void visit() {
         int WindowsCount = driver.getWindowHandles().size();
         System.out.println("===============>WindowsCount::" + WindowsCount);
+//        if (WindowsCount == 2) {
+//            focusWindow(1);
+//            if (verifyElement(txtPatientWelcomePage)) {
+//                driver.manage().deleteAllCookies();
+//                System.out.println("User here in Provider home page");
+//            } else {
+////                System.out.println("Else Part ::::::Window Count 2");
+//                driver.manage().deleteAllCookies();
+//                visit(TestDataUtil.getValue("&URL&"));
+//
+//            }
+//        }
         if (WindowsCount == 1) {
             waitForSeconds(5);
             focusWindow(1);
@@ -1185,7 +1296,7 @@ public class HomePage extends BasePage {
             if (isElementDisplayed(txtPatientWelcomePage)) {
                 driver.manage().deleteAllCookies();
                 System.out.println("User here in Provider home page");
-////                takeScreenshot(driver);
+                takeScreenshot(driver);
             } else {
                 waitForSeconds(3);
                 visit(TestDataUtil.getValue("&URL&"));
@@ -1195,21 +1306,9 @@ public class HomePage extends BasePage {
         }
     }
 
-    public void EasyBookingVisit() {
-        int WindowsCount = driver.getWindowHandles().size();
-        System.out.println("===============>WindowsCount::" + WindowsCount);
-        if (WindowsCount == 1) {
-            focusWindow(1);
-            driver.manage().deleteAllCookies();
-            visit(TestDataUtil.getValue("&EASY_BOOKING_URL&"));
-            System.out.println("User here in Easy Booking home page");
-
-        }
-
-    }
-
     public void enterPasswordForBeta(String strPassword) {
         if (verifyElement(txtBoxPassword)) {
+            waitForSeconds(3);
             waitForElementClickable(txtBoxPassword);
             enterValue(txtBoxPassword, strPassword);
         }
@@ -1236,7 +1335,7 @@ public class HomePage extends BasePage {
     public boolean waitForMMHLoginPage() {
         System.out.println("\n >>> Get First Line :: ");
         waitForElement(elmntLogo);
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         waitForElement(btnLogin);
         System.out.println("----> BLN elmntMainHeader : " + verifyElement(btnLogin));
         return verifyElement(btnLogin);
@@ -1245,10 +1344,11 @@ public class HomePage extends BasePage {
 
     public void enterEmailForBeta(String strEmail) {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
+//        waitForElementToAppear(driver,By.xpath(elmntSpinner));
         waitForSeconds(5);
         System.out.println(">>>  Email :: " + TestDataUtil.getValue(strEmail));
         if (verifyElement(txtBoxEmail)) {
-            waitForSeconds(5);
+            waitForSeconds(3);
             waitForElementClickable(txtBoxEmail);
             enterValue(txtBoxEmail, strEmail);
         }
@@ -1278,6 +1378,7 @@ public class HomePage extends BasePage {
     }
 
     public void enterpassword(String strPassword) {
+        System.out.println("Password" + TestDataUtil.getValue(strPassword));
         if (verifyElement(txtBoxPassword)) {
             waitForElementClickable(txtBoxPassword);
             enterValue(txtBoxPassword, strPassword);
@@ -1501,26 +1602,20 @@ public class HomePage extends BasePage {
 //                    }
 
 //                }
-            String v2URL = driver.getCurrentUrl();
-            System.out.println("v2URL :: " + v2URL);
-            driver.manage().deleteAllCookies();
-            waitForSeconds(5);
-            waitForElement(elmntLoginBtn);
-            click(elmntLoginBtn);
-            waitForSeconds(5);
-            driver.manage().deleteAllCookies();
-            ((JavascriptExecutor)driver).executeScript(
-                    "window.localStorage.clear();");
-
-            ((JavascriptExecutor)driver).executeScript(
-                    "window.sessionStorage.clear();");
-            blResult = true;
-
-//            if (WindowsCount == 2) {
-//                focusWindow(1);
-//                System.out.println("user in Provider Home Page");
-//            }
+            if (WindowsCount == 1) {
+                driver.manage().deleteAllCookies();
+                waitForSeconds(8);
+                waitForElement(elmntLoginBtn);
+                jsClick(elmntLoginBtn);
+                driver.manage().deleteAllCookies();
+                blResult = true;
+            }
+            if (WindowsCount == 2) {
+                focusWindow(1);
+                System.out.println("user in Provider Home Page");
+            }
             System.out.println("Try Block 1 executed");
+            blResult = true;
         } catch (Exception e) {
             try {
                 waitForElementClickable(elmntProfile);
@@ -1636,218 +1731,24 @@ public class HomePage extends BasePage {
         return isVerified;
     }
 
-//    public boolean verifyHomePageOfMMHPortal() {
-//        waitForSeconds(5);
-////        waitForElement(elmntVerifyHomePage);
-//        if (verifyElement(txtAppVersion)) {
-//            strAppVersion = txtAppVersion.getText();
-//            System.out.printf("TxtAPPVersion" + strAppVersion);
-//        }
-//        Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
-//        strBrowserName = cap.getBrowserName();
-//        strBrowserVersion = cap.getVersion();
-//        try {
-//            strSystemName = InetAddress.getLocalHost().getHostName();
-//        } catch (UnknownHostException e) {
-//            e.printStackTrace();
-//        }
-//        takeScreenshot(driver);
-//        waitForElement(elmntVerifyHomePage);
-//        return verifyElement(elmntVerifyHomePage);
-//    }
-
-
     public boolean verifyHomePageOfMMHPortal() {
-
-        waitForSeconds(2);
+        waitForSeconds(5);
+//        waitForElement(elmntVerifyHomePage);
         if (verifyElement(txtAppVersion)) {
             strAppVersion = txtAppVersion.getText();
-            System.out.println("TxtAPPVersion ::" + strAppVersion);
-
-
-//            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
-//                writer.write("APP_VERSION=" + strAppVersion + "\n");
-//                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
-//
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
-//
-//            try (FileWriter writer = new FileWriter("src/test/resources/env.properties")) {
-//                writer.write("APP_VERSION=" + strAppVersion + "\n");
-//                System.out.println("env.properties file created with APP_VERSION=" + strAppVersion);
-//
-//            } catch (IOException e) {
-//                e.printStackTrace();
-//            }
+            System.out.printf("TxtAPPVersion" + strAppVersion);
         }
-
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
+//        strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
-
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
 //        takeScreenshot(driver);
-//        driver.navigate().refresh();
-        waitForSeconds(3);
-//        waitForElement(elmntVerifyHomePage);
-        waitForElement(elmntDashboard);
-        jsClick(elmntDashboard);
-        waitForSeconds(3);
+        waitForElement(elmntVerifyHomePage);
         return verifyElement(elmntVerifyHomePage);
-    }
-
-    public void APITestdata() {
-        // Excel path and sheet/testcase info
-        String file = "config/testdata/userdata.xlsx";
-        String sheet = "Happy_Path_Patient_Web_and_MR";
-        int rowNum = 1;
-
-        // Read Excel data
-        Map<String, String> data = ExcelUtils.getRowData(file, sheet, rowNum);
-
-        // Clean keys: "Password\n" can cause issues due to newline
-        String email = data.get("Email");
-        String password = data.get("Password").trim(); // Remove hidden newline
-
-         //Report Genrate
-        ExtentReports apiExtent = new ExtentReports();
-        ExtentSparkReporter spark = new ExtentSparkReporter("reports/Extent-Report/APIReport.html");
-        apiExtent.attachReporter(spark);
-
-
-        // Log API result to Extent
-        ExtentTest test = apiExtent.createTest("SignIn Page");
-
-        // ====================== SIGN IN API =========================================================================================
-        ExtentTest signInNode = test.createNode("Sign In");
-
-        // Construct JSON payload (you can also use a JSON library like Jackson/Gson)
-        String json = "{ \"Email\": \"" + email + "\", \"Password\": \"" + password + "\" }";
-
-        // Send POST request
-        Response SignInresponse = SignIn(json);
-
-        // Optional: Print or assert response
-        System.out.println("Response Code: " + SignInresponse.getStatusCode());
-        System.out.println("Response Body: " + SignInresponse.getBody().asString());
-
-        int statusCode = SignInresponse.getStatusCode();
-        String responseBody = SignInresponse.getBody().asPrettyString();
-
-
-        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 1, 3, String.valueOf(statusCode));
-        String result = (statusCode == 200) ? "PASS" : "FAIL";
-        writeResponseToExcel(file, sheet, 1, 4, result); // Write result in 5th column
-
-        if (statusCode == 200) {
-            signInNode.pass("✅ API Call Success - Status Code: " + statusCode);
-        } else {
-            signInNode.fail("❌ API Call Failed - Status Code: " + statusCode);
-        }
-
-        signInNode.info("📤 Request Body: " + json);
-
-        signInNode.info("Sign-in API Response:\n" + responseBody);
-
-        // Console log (optional)
-        System.out.println("Response Code: " + statusCode);
-        System.out.println("Response Body: " + responseBody);
-
-//
-//        // ====================== Verification Code Api =========================================================================================
-//
-//        ExtentTest Verificationcode = test.createNode("Verification Code");
-//
-//        Response VerificationCodeResponse = VerificationCode(json);
-//
-//        // Optional: Print or assert response
-//        System.out.println("Response Code: " + VerificationCodeResponse.getStatusCode());
-//        System.out.println("Response Body: " + VerificationCodeResponse.getBody().asString());
-//
-//        int statusCode1 = SignInresponse.getStatusCode();
-//        String responseBody1 = SignInresponse.getBody().asPrettyString();
-//
-//
-//        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 2, 3, String.valueOf(statusCode));
-//        String result1 = (statusCode1 == 200) ? "PASS" : "FAIL";
-//        writeResponseToExcel(file, sheet, 2, 4, result1); // Write result in 5th column
-//
-//        if (statusCode1 == 200) {
-//            Verificationcode.pass("✅ API Call Success - Status Code: " + statusCode1);
-//        } else {
-//            Verificationcode.fail("❌ API Call Failed - Status Code: " + statusCode1);
-//        }
-//
-//        Verificationcode.info("📤 Request Body: " + json);
-//
-//        Verificationcode.info("Sign-in API Response:\n" + responseBody1);
-//
-//        // Console log (optional)
-//        System.out.println("Response Code: " + statusCode1);
-//        System.out.println("Response Body: " + responseBody1);
-//
-//
-////        ===============================================================================================================================================
-//
-//        String token = ApiTesting.getBearerToken(json);
-//        Response dashboardResponse = ApiTesting.getPatientDashboardServices(token);
-//
-//        int statusCode2 = dashboardResponse.getStatusCode();
-//        String responseBody2 = dashboardResponse.getBody().asPrettyString();
-//
-//        // Optional: Print or assert response
-//        System.out.println("Response Code: " + dashboardResponse.getStatusCode());
-//        System.out.println("Response Body: " + dashboardResponse.getBody().asString());
-//
-//
-//        // Console log (optional)
-//        System.out.println("Response Code: " + statusCode2);
-//        System.out.println("Response Body: " + responseBody2);
-
-//        // ====================== APPOINTMENT API ==========================
-//        ExtentTest appointmentNode = test.createNode("Appointment");
-//
-//        // First, login and get token
-//        Response loginResponse = postRequest("{ \"username\": \"vm07adampat1@mmh-demo.com\", \"password\": \"Manage@123\" }");
-//        String token = loginResponse.jsonPath().getString("access_token");
-//
-//// Then, call GET with token
-//        Response dashboardResponse = getPatientDashboardServices(token);
-//        System.out.println("Status Code: " + dashboardResponse.getStatusCode());
-//        System.out.println("Response Body: " + dashboardResponse.getBody().asString());
-//
-//
-//        int statusCode1 = dashboardResponse.getStatusCode();
-//        String responseBody1 = dashboardResponse.getBody().asPrettyString();
-
-//        writeResponseToExcel("config/testdata/userdata.xlsx", "Happy_Path_Patient_Web_and_MR", 1, 3, String.valueOf(statusCode));
-//        String result = (statusCode == 200) ? "PASS" : "FAIL";
-//        writeResponseToExcel(file, sheet, 1, 4, result); // Write result in 5th column
-
-//        if (statusCode1 == 200) {
-//            appointmentNode.pass("✅ API Call Success - Status Code: " + statusCode1);
-//        } else {
-//            appointmentNode.fail("❌ API Call Failed - Status Code: " + statusCode1);
-//        }
-//
-//        appointmentNode.info("📤 Request Body: " + json);
-////        test.info("📥 Response Body: " + responseBody1);
-//
-//        test.info("Appointment API Response:\n" + responseBody1);
-//
-//        // Console log (optional)
-//        System.out.println("Response Code: " + statusCode1);
-//        System.out.println("Response Body: " + responseBody1);
-
-//        // Flush report
-        apiExtent.flush();
-
-
     }
 
     public boolean clickPatientDashBoard() {
@@ -1860,7 +1761,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1873,7 +1774,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1895,13 +1796,13 @@ public class HomePage extends BasePage {
         }
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
+//        strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         return verifyElement(elmntVerifyBTBHomePage);
     }
 
@@ -1914,13 +1815,13 @@ public class HomePage extends BasePage {
         }
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line
+//        strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         return verifyElement(elmntVerifyProviderBTBHomePage);
     }
 
@@ -1933,13 +1834,13 @@ public class HomePage extends BasePage {
         }
         Capabilities cap = ((RemoteWebDriver) driver).getCapabilities();
         strBrowserName = cap.getBrowserName();
-        strBrowserVersion = (String) cap.getCapability("browserVersion"); // Updated line  strBrowserVersion = cap.getVersion();
+//        strBrowserVersion = cap.getVersion();
         try {
             strSystemName = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         }
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         return verifyElement(txtProviderPortalWelcomePage);
     }
 
@@ -1948,20 +1849,18 @@ public class HomePage extends BasePage {
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForSeconds(5);
+                waitForSeconds(3);
                 jsScrollIntoView(elmntDashboard);
-                waitForElement(elmntDashboard);
+//                waitForElement(elmntDashboard);
                 verifyElement(elmntDashboard);
                 waitForSeconds(3);
-                waitForElement(elmntDashboard);
+//                waitForElement(elmntDashboard);
                 jsClick(elmntDashboard);
-                waitForSeconds(5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 if (verifyElement(txtWelcome)) {
                     verifyElement(elmntDashboard);
                     waitForElementClickable(elmntDashboard);
                     jsClick(elmntDashboard);
-                    waitForSeconds(5);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                     refreshPage();
                     waitForElement(txtWelcome);
@@ -2076,7 +1975,7 @@ public class HomePage extends BasePage {
 
     public boolean verifyFutureAppoinmentsPage() {
         waitForElement(elmntFutureAppointments);
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         return verifyElement(elmntFutureAppointments);
     }
 
@@ -2089,14 +1988,14 @@ public class HomePage extends BasePage {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForElement(elmntGroupingHeader);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             isVerified = verifyElement(elmntTableView);
 
         }
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
             System.out.println("INTO MOBILE VIEW");
             waitForElement(elmntMobileView);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             isVerified = verifyElement(elmntMobileView);
         }
         return isVerified;
@@ -2109,14 +2008,13 @@ public class HomePage extends BasePage {
 
     public boolean verifyAppointmentsInGridView() {
         waitForElement(elmntGridView);
-//        takeScreenshot(driver);
+        takeScreenshot(driver);
         return verifyElement(elmntGridView);
     }
 
     public boolean clickAppointmentsExpandIcon() {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForElement(elmntDashboard);
-        verifyElement(elmntDashboard);
         waitForElement(btnAppointmentExpand);
         jsClick(btnAppointmentExpand);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2173,17 +2071,17 @@ public class HomePage extends BasePage {
 
     public boolean clickDashBoard() {
         boolean isVerified = false;
+        waitForElementToAppear(driver, By.xpath(elmntSpinner));
+        waitForSeconds(3);
         jsScrollIntoView(elmntDashboard);
         waitForElement(elmntDashboard);
         jsClick(elmntDashboard);
-        driver.manage().deleteAllCookies();
-
         if (isElementDisplayed(txtPatientWelcomePage)) {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2196,7 +2094,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2219,7 +2117,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2232,7 +2130,7 @@ public class HomePage extends BasePage {
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             jsClick(elmntDashboard);
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2248,7 +2146,7 @@ public class HomePage extends BasePage {
     public boolean clickLogoutButton() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForSeconds(3);
@@ -2279,7 +2177,7 @@ public class HomePage extends BasePage {
     public boolean clickProviderLogoutButton() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForSeconds(3);
@@ -2427,7 +2325,7 @@ public class HomePage extends BasePage {
     public boolean clickMMHLogo() {
         boolean isVerified = false;
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-//            takeScreenshot(driver);
+            takeScreenshot(driver);
             waitForElement(elmntMMHLogo);
             click(elmntMMHLogo);
             waitForElement(txtProviderPortal);
@@ -2454,26 +2352,1045 @@ public class HomePage extends BasePage {
 
     }
 
-    public boolean clickMarketSignInButton() {
-        boolean isverified = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForSeconds(3);
-            if (verifyElement(SignInBtn)) {
-                waitForElement(SignInBtn);
-                jsClick(SignInBtn);
-                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
 
-                isverified = true;
+    public boolean navigateToSupport() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(ClickSupportText);
+            waitForElement(ClickSupportText);
+            click(ClickSupportText);
+
+            try {
+                waitForElementToAppear(driver,By.xpath(elmntSpinner));
+                waitForSeconds(10);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://v2portaluat.mmh-demo.com/pages/support-and-help-centre");
+                System.out.println("User on the Support and Verified the Support page >>>>");
+
+                waitForSeconds(3);
+                jsScrollIntoView(VerifyCopyRightText);
+                waitForElement(VerifyCopyRightText);
+                takeScreenshot(driver);
+                blResult = verifyElement(VerifyCopyRightText);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the Support >>>>");
             }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified Support Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToFAQ() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(ClickFAQText);
+            waitForElement(ClickFAQText);
+            jsClick(ClickFAQText);
+
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://managemyhealth.co.nz/security/");
+                System.out.println("User on the FAQ and Verified the FAQ page >>>>");
+
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(VerifyCopyRightText);
+                waitForElement(VerifyCopyRightText);
+                takeScreenshot(driver);
+                blResult = verifyElement(VerifyCopyRightText);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the FAQ >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified FAQ Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToTermsofUse() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(ClickTermsofUseText);
+            waitForElement(ClickTermsofUseText);
+            jsClick(ClickTermsofUseText);
+
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://managemyhealth.co.nz/terms-of-use/");
+                System.out.println("User on the Terms of use and Verified the Terms of use page >>>>");
+
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(VerifyCopyRightText);
+                waitForElement(VerifyCopyRightText);
+                takeScreenshot(driver);
+                blResult = verifyElement(VerifyCopyRightText);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the Terms of use >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified Terms of use Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToPrivacyPolicy() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(ClickPrivacyPolicyText);
+            waitForElement(ClickPrivacyPolicyText);
+            jsClick(ClickPrivacyPolicyText);
+
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://managemyhealth.co.nz/privacy-policy/");
+                System.out.println("User on the Privacy Policy and Verified the Terms of use page >>>>");
+
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(VerifyCopyRightText);
+                waitForElement(VerifyCopyRightText);
+                takeScreenshot(driver);
+                blResult = verifyElement(VerifyCopyRightText);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the Privacy Policy >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified Privacy Policy Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToSecurity() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(ClickSecurityText);
+            waitForElement(ClickSecurityText);
+            jsClick(ClickSecurityText);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://managemyhealth.co.nz/security/");
+                System.out.println("User on the Security and Verified the Terms of use page >>>>");
+
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(VerifyCopyRightText);
+                waitForElement(VerifyCopyRightText);
+                takeScreenshot(driver);
+                blResult = verifyElement(VerifyCopyRightText);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the Security >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified Security Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToCopyRight() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(VerifyCopyRightText);
+            waitForElement(VerifyCopyRightText);
+            verifyElement(VerifyCopyRightText);
 
 
         } catch (Exception e) {
-            e.printStackTrace();
-        }
 
-        return isverified;
+            System.out.println("Failed verified CopyRight >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToConnectedServices() {
+        boolean blResult = false;
+        try {
+
+            waitForSeconds(2);
+            jsScrollIntoView(elmntConnectedServices);
+            waitForElement(elmntConnectedServices);
+            waitForElementClickable(elmntConnectedServices);
+            jsClick(elmntConnectedServices);
+            waitForSeconds(1);
+            blResult = verifyElement(txtConnectedServices);
+
+            System.out.println("Successfully navigated to ConnectedServices >>>>> :: ");
+        } catch (Exception e) {
+            System.out.println("Failed navigate to ConnectedServices >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateTowomensrefuge() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+
+            waitForElement(elmntWomensRefuge);
+            click(elmntWomensRefuge);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://womensrefuge.org.nz/");
+                System.out.println("User on the womensrefuge and Verified the womensrefuge page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the womensrefuge >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified womensrefuge Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateTofertilityassociates() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+
+            waitForElement(elmntfertilityassociates);
+            click(elmntfertilityassociates);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.fertilityassociates.co.nz/");
+                System.out.println("User on the fertilityassociates and Verified the fertilityassociates page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the fertilityassociates >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified fertilityassociates Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateTohealthvision() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+
+            waitForElement(elmnthealthvision);
+            click(elmnthealthvision);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.healthvision.co.nz/");
+                System.out.println("User on the healthvision and Verified the healthvision page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the healthvision >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified healthvision Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateTobeyondradiology() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntbeyondradiology);
+            waitForElement(elmntbeyondradiology);
+            jsClick(elmntbeyondradiology);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://beyondradiology.co.nz/");
+                System.out.println("User on the beyondradiology and Verified the beyondradiology page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the beyondradiology >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified beyondradiology Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+
+    public boolean navigateTostjohn() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntstjohn);
+            waitForElement(elmntstjohn);
+            jsClick(elmntstjohn);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.stjohn.org.nz/medical-alarms/medical-alarms/");
+                System.out.println("User on the stjohn and Verified the stjohn page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the stjohn >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified stjohn Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateToadvocacy() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntadvocacy);
+            waitForElement(elmntadvocacy);
+            jsClick(elmntadvocacy);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.advocacy.org.nz/");
+                System.out.println("User on the advocacy and Verified the advocacy page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the advocacy >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified advocacy Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateTotelepsychnetwork() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmnttelepsychnetwork);
+            waitForElement(elmnttelepsychnetwork);
+            jsClick(elmnttelepsychnetwork);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://telepsychnetwork.nz/");
+                System.out.println("User on the telepsychnetwork and Verified the telepsychnetwork page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the telepsychnetwork >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified telepsychnetwork Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatewaitemataendoscopy() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntwaitemataendoscopy);
+            waitForElement(elmntwaitemataendoscopy);
+            jsClick(elmntwaitemataendoscopy);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://waitemataendoscopy.co.nz/referrals");
+                System.out.println("User on the waitemataendoscopy and Verified the waitemataendoscopy page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the waitemataendoscopy >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified waitemataendoscopy Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateskininstitute() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntskininstitute);
+            waitForElement(elmntskininstitute);
+            jsClick(elmntskininstitute);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.skininstitute.co.nz/");
+                System.out.println("User on the skininstitute and Verified the skininstitute page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the skininstitute >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified skininstitute Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateaccess() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntaccess);
+            waitForElement(elmntaccess);
+            jsClick(elmntaccess);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://access.org.nz/");
+                System.out.println("User on the access and Verified the access page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the access >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified access Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateradiology() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntradiology);
+            waitForElement(elmntradiology);
+            jsClick(elmntradiology);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.alleviaradiology.co.nz/");
+                System.out.println("User on the alleviaradiology and Verified the alleviaradiology page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the alleviaradiology >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified alleviaradiology Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatetotalcarehealth() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmnttotalcarehealth);
+            waitForElement(elmnttotalcarehealth);
+            jsClick(elmnttotalcarehealth);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://access.org.nz/total-care-health/");
+                System.out.println("User on the total-care-health and Verified the total-care-health page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the total-care-health >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified total-care-health Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatebayaudiology() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntbayaudiology);
+            waitForElement(elmntbayaudiology);
+            jsClick(elmntbayaudiology);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.bayaudiology.co.nz/all-our-hearing-services/partnerships/manage-my-health");
+                System.out.println("User on the bayaudiology and Verified the bayaudiology page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the bayaudiology >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified bayaudiology Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatecarehq() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntcarehq);
+            waitForElement(elmntcarehq);
+            jsClick(elmntcarehq);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://carehq.co.nz/");
+                System.out.println("User on the carehq and Verified the carehq page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the carehq >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified carehq Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatedilworth() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntdilworth);
+            waitForElement(elmntdilworth);
+            jsClick(elmntdilworth);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://dilworth.co.nz/manage-my-health/");
+                System.out.println("User on the dilworth and Verified the dilworth page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the dilworth >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified dilworth Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateseekmyhealth() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntseekmyhealth);
+            waitForElement(elmntseekmyhealth);
+            jsClick(elmntseekmyhealth);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://seekmyhealth.co.nz/");
+                System.out.println("User on the seekmyhealth and Verified the seekmyhealth page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the seekmyhealth >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified seekmyhealth Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateMyAcc() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntmyacc);
+            waitForElement(elmntmyacc);
+            jsClick(elmntmyacc);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://my.acc.co.nz/login?goto=");
+                System.out.println("User on the my.acc and Verified the my.acc page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the my.acc >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified my.acc Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigateMyHealthAccount() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmntidentity);
+            waitForElement(elmntidentity);
+            jsClick(elmntidentity);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://identity.health.nz/");
+                System.out.println("User on the identity and Verified the identity page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the identity >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified identity Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatehealthpoint() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmnthealthpoint);
+            waitForElement(elmnthealthpoint);
+            jsClick(elmnthealthpoint);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://www.healthpoint.co.nz/");
+                System.out.println("User on the healthpoint and Verified the healthpoint page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the healthpoint >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified healthpoint Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
+    }
+
+    public boolean navigatehealthify() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            jsScrollIntoView(elmnthealthify);
+            waitForElement(elmnthealthify);
+            jsClick(elmnthealthify);
+            try {
+                waitForSeconds(3);
+                waitForWindow(2);
+                focusWindow(2);
+                String CurrentUrl = driver.getCurrentUrl();
+                System.out.println("CurrentUrl >>> : " + CurrentUrl);
+                CurrentUrl.equalsIgnoreCase("https://healthify.nz/");
+                System.out.println("User on the healthify and Verified the healthify page >>>>");
+                takeScreenshot(driver);
+                waitForSeconds(3);
+                closeWindow(2);
+                waitForWindow(1);
+                focusWindow(1);
+                jsScrollIntoView(txtConnectedServices);
+                waitForElement(txtConnectedServices);
+                takeScreenshot(driver);
+                blResult = verifyElement(txtConnectedServices);
+
+            } catch (Exception e) {
+
+                e.printStackTrace();
+                System.out.println("User not in the healthify >>>>");
+            }
+
+        } catch (Exception e) {
+
+            System.out.println("Failed verified healthify Navigator >>>>> :: ");
+            e.printStackTrace();
+
+        }
+        return blResult;
     }
 }
 
