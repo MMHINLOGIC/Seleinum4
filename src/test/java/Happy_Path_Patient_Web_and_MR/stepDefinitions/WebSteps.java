@@ -6280,6 +6280,23 @@ public class WebSteps {
 
 
     }
+
+    @And("Microsoft Authenticator is configured")
+    public void microsoftAuthenticatorIsConfigured() {
+        String secret = TestDataUtil.getValue("&AUTHENTICATOR_SECRET&");
+        String configuredSecret = System.getenv("MMH_AUTHENTICATOR_SECRET");
+        String source;
+        if (configuredSecret != null && !configuredSecret.trim().isEmpty()) {
+            source = "MMH_AUTHENTICATOR_SECRET environment variable";
+        } else if (System.getProperties().containsKey("AUTHENTICATOR_SECRET")) {
+            source = "AUTHENTICATOR_SECRET Java system property";
+        } else {
+            source = "Excel sheet " + System.getProperty(Constants.ENV_VARIABLE_APPLICATION)
+                    + ", column " + System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
+        }
+        System.out.println("[AuthenticatorApp] Secret configuration source: " + source);
+        cap.utilities.AuthenticatorApp.validateSecret(secret);
+    }
 }
 
 
