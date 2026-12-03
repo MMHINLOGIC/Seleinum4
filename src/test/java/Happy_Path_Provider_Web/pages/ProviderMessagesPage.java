@@ -761,4 +761,92 @@ public class ProviderMessagesPage extends BasePage {
         return blResult;
     }
 
+    // ===================== PP-MSG-07 (batch msg07) — Practice Out of Office Rules (Setup Modules) =====================
+    // Checklist rows 293-297: the PRACTICE-LEVEL out-of-office hours rules configured under
+    // Setup Modules -> Out of Office Rules -> Edit (distinct from the provider-level Out of
+    // Office reply settings of the msg04 block above). Locators are convention-based (no
+    // authenticated live session was available to this batch); see
+    // docs/migration/batches/msg07/REPORT.md. Navigation mirrors the verified
+    // AlternativeProviderPage Setup Modules convention (Dashboard -> Setup Modules ->
+    // submenu item -> h1 header), and the EDIT link mirrors AlternativeProviderPage
+    // elmtEditButton ("//a[text()='EDIT']"). Rule-option selection and saving REUSE the
+    // committed msg04 members of this page (selectProviderOutOfOfficeOption radio
+    // convention, btnSave, "Changes saved successfully" popup).
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Dashboard')]")
+    protected WebElement elmntRulesDashboard;
+
+    @FindBy(xpath = "//span[contains(text(),'Setup Modules')]")
+    protected WebElement elmtRulesSetupModules;
+
+    @FindBy(xpath = "//span[contains(text(),'Out of Office Rules')]")
+    protected WebElement elmtOutOfOfficeRules;
+
+    @FindBy(xpath = "//h1[contains(text(),'Out of Office Rules')]")
+    protected WebElement txtOutOfOfficeRulesHeader;
+
+    @FindBy(xpath = "//a[text()='EDIT']")
+    protected WebElement elmtOutOfOfficeRulesEdit;
+
+    /** Navigates the provider portal: Dashboard -> Setup Modules -> Out of Office Rules, and verifies the page header. */
+    public boolean navigateToOutOfOfficeRules() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntRulesDashboard);
+            waitForElement(elmntRulesDashboard);
+            jsClick(elmntRulesDashboard);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmtRulesSetupModules);
+            waitForElementClickable(elmtRulesSetupModules);
+            jsClick(elmtRulesSetupModules);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmtOutOfOfficeRules);
+            waitForElementClickable(elmtOutOfOfficeRules);
+            jsClick(elmtOutOfOfficeRules);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(txtOutOfOfficeRulesHeader);
+            blResult = verifyElement(txtOutOfOfficeRulesHeader);
+            System.out.println("Navigated to Out of Office Rules >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to navigate to the Out of Office Rules >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Clicks the EDIT link on the Out of Office Rules page and verifies the editable settings panel (Save button) is open. */
+    public boolean clickOutOfOfficeRulesEdit() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmtOutOfOfficeRulesEdit);
+            waitForElementClickable(elmtOutOfOfficeRulesEdit);
+            jsClick(elmtOutOfOfficeRulesEdit);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(btnSave);
+            blResult = verifyElement(btnSave);
+            System.out.println("Out of Office Rules edit panel opened >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to open the Out of Office Rules edit panel >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Selects the practice rule option for secure messages sent outside the configured hours (allow/restrict/schedule). */
+    public boolean selectSecureMessagesOutsideHoursRule(String strOption) {
+        return selectProviderOutOfOfficeOption(strOption);
+    }
+
+    /** Selects the practice rule option for RRP requests while out of office (allow/restrict). */
+    public boolean selectRRPWhileOutOfOfficeRule(String strOption) {
+        return selectProviderOutOfOfficeOption(strOption);
+    }
+
+    /** Saves the Out of Office Rules page and verifies the save confirmation popup (reuses the committed msg04 save flow). */
+    public boolean saveOutOfOfficeRules() {
+        return saveProviderOutOfOfficeSettings();
+    }
+
 }
