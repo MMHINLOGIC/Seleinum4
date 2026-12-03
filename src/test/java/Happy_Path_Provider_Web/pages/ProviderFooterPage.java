@@ -1,0 +1,143 @@
+package Happy_Path_Provider_Web.pages;
+
+import cap.common.BasePage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Logged-in provider portal footer (PP-HLP-03.01-.04, .06, .07).
+ * Mirrors the live-certified {@link LoginPage} footer pattern
+ * (footer.mainContent-footer, exact-label link matching, new-window handling,
+ * content-text wait); the logged-in portal surface itself is not yet
+ * live-certified, so every locator here is convention-based and
+ * execution-pending. No support form is ever submitted through this page.
+ */
+public class ProviderFooterPage extends BasePage {
+    private static final By FOOTER = By.cssSelector("footer.mainContent-footer");
+    private static final By COPYRIGHT = By.cssSelector("footer.mainContent-footer p");
+    private static final By SUPPORT_FORM = By.tagName("form");
+    private final WebDriverWait destinationWait;
+    private final Set<String> portalWindows = new HashSet<String>();
+    private String portalWindow;
+    private String portalWindowUrl;
+
+    public ProviderFooterPage(WebDriver driver) {
+        super(driver);
+        destinationWait = new WebDriverWait(driver, Duration.ofSeconds(30));
+    }
+
+    /**
+     * Opens the exact-label footer link of the signed-in provider portal,
+     * tolerating a destination that opens in a new window.
+     */
+    public void openFooterLink(String label) {
+        WebElement footer = waitForElement(FOOTER);
+        jsScrollIntoView(footer);
+        By link = By.xpath("//footer[contains(concat(' ', normalize-space(@class), ' '),"
+                + " ' mainContent-footer ')]//a[normalize-space(.)=" + xpathLiteral(label) + "]");
+        WebElement element = waitForElementClickable(link);
+        String href = element.getAttribute("href");
+        if (href == null || !(href.startsWith("https://") || href.startsWith("http://"))) {
+            throw new IllegalStateException("The selected footer item has no HTTP(S) destination: " + label);
+        }
+        rememberPortalWindow();
+        final Set<String> beforeClick = new HashSet<String>(driver.getWindowHandles());
+        final String portalUrlBeforeClick = portalWindowUrl;
+        element.click();
+        destinationWait.until(current -> {
+            Set<String> opened = new HashSet<String>(current.getWindowHandles());
+            opened.removeAll(beforeClick);
+            if (opened.size() > 1) {
+                throw new IllegalStateException("The footer link opened more than one new window");
+            }
+            if (!opened.isEmpty()) {
+                current.switchTo().window(opened.iterator().next());
+                return !"about:blank".equals(current.getCurrentUrl());
+            }
+            return !portalUrlBeforeClick.equals(current.getCurrentUrl());
+        });
+    }
+
+    public String destinationUrl() {
+        return driver.getCurrentUrl();
+    }
+
+    public String destinationText(String expected) {
+        // Policy pages use an h2; support-style pages use div.text-overlay
+        // (mirrors the live-certified LoginPage destination-content wait).
+        By content = By.xpath("//*[self::h1 or self::h2 or self::h3"
+                + " or (self::div and contains(concat(' ',normalize-space(@class),' '),' text-overlay '))]"
+                + "[normalize-space(.)=" + xpathLiteral(expected) + "]");
+        return destinationWait.until(ExpectedConditions.visibilityOfElementLocated(content)).getText().trim();
+    }
+
+    /**
+     * The Support destination must present its contact form ready for input.
+     * The form is only verified as present and displayed; it is never submitted.
+     */
+    public boolean destinationFormPresent() {
+        WebElement form = destinationWait.until(ExpectedConditions.visibilityOfElementLocated(SUPPORT_FORM));
+        return form.isDisplayed();
+    }
+
+    public String copyrightText() {
+        return waitForElement(COPYRIGHT).getText().trim();
+    }
+
+    /**
+     * Closes any window a footer link opened and returns focus to the portal
+     * window (mirrors LoginPage.restoreLoginWindow; invoked by the container
+     * after-hook for @PROVIDER_FOOTER scenarios).
+     */
+    public void restorePortalWindow() {
+        if (portalWindow == null) {
+            return;
+        }
+        Set<String> opened = new HashSet<String>(driver.getWindowHandles());
+        opened.removeAll(portalWindows);
+        for (String window : opened) {
+            driver.switchTo().window(window);
+            driver.close();
+        }
+        if (!driver.getWindowHandles().contains(portalWindow)) {
+            throw new IllegalStateException("The provider portal window was closed unexpectedly");
+        }
+        driver.switchTo().window(portalWindow);
+    }
+
+    /** Records the portal window context once, before the first footer click. */
+    private void rememberPortalWindow() {
+        if (portalWindow != null) {
+            return;
+        }
+        portalWindow = driver.getWindowHandle();
+        portalWindowUrl = driver.getCurrentUrl();
+        portalWindows.clear();
+        portalWindows.addAll(driver.getWindowHandles());
+    }
+
+    private static String xpathLiteral(String text) {
+        if (!text.contains("'")) {
+            return "'" + text + "'";
+        }
+        if (!text.contains("\"")) {
+            return "\"" + text + "\"";
+        }
+        String[] parts = text.split("'", -1);
+        StringBuilder literal = new StringBuilder("concat(");
+        for (int index = 0; index < parts.length; index++) {
+            if (index > 0) {
+                literal.append(",\"'\",");
+            }
+            literal.append("'").append(parts[index]).append("'");
+        }
+        return literal.append(")").toString();
+    }
+}
