@@ -890,6 +890,26 @@ public class RepeatPrescription extends BasePage {
         return blResult;
     }
 
+    // pra03 (PP-PRA-03.01): verifies the named provider IS offered in the RRP
+    // doctor dropdown (positive mirror of verifyEnabledDoctorName).
+    public boolean verifyDoctorNameDisplayedInRrp(String strDoctor) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElementClickable(drpdownDoctor);
+            jsClick(drpdownDoctor);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            WebElement ddlDoctor = waitForElementSeconds(By.xpath(selectDoctor.replace("<<REPLACEMENT>>", strDoctor)));
+            blResult = (ddlDoctor != null && !isElementNotDisplayed(ddlDoctor));
+        } catch (Exception e) {
+            System.out.println("Doctor not displayed in the Request Medication dropdown");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 
     public boolean selectInstructions(String strInstruction) {
         boolean blResult = false;

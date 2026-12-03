@@ -3,6 +3,7 @@ package Happy_Path_Provider_Web;
 import Happy_Path_Patient_Web_and_MR.pages.AppointmentsPage;
 import Happy_Path_Patient_Web_and_MR.pages.HomePage;
 import Happy_Path_Provider_Web.pages.*;
+import Sanity_Patient_Web.pages.MyHealthCentresPage;
 import cap.helpers.Constants;
 import cap.utilities.SharedDriver;
 import io.cucumber.java.After;
@@ -52,6 +53,16 @@ public class ProviderPageContainer {
 
 
     public ManageProvidersPage manageProviderspage;
+
+    public PaymentReportPage paymentReportPage;
+
+    public PracticeTermsPage practiceTermsPage;
+
+    public MerchantAccountSetupPage merchantAccountSetupPage;
+
+    public MyHealthCentresPage myHealthCentresPage;
+
+    public ConfigureServicesPage configureServicesPage;
 
     public PracticeDirectoryPage practiceDirectoryPage;
 
@@ -105,6 +116,11 @@ public class ProviderPageContainer {
         preScreeningQuestionnairePage=new PreScreeningQuestionnairePage(driver);
         manageProviderspage=new ManageProvidersPage(driver);
         practiceDirectoryPage=new PracticeDirectoryPage(driver);
+        paymentReportPage = new PaymentReportPage(driver);
+        practiceTermsPage = new PracticeTermsPage(driver);
+        merchantAccountSetupPage = new MerchantAccountSetupPage(driver);
+        myHealthCentresPage = new MyHealthCentresPage(driver);
+        configureServicesPage = new ConfigureServicesPage(driver);
     }
 
     @After("@WEB")

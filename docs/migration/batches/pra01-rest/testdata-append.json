@@ -1,0 +1,160 @@
+{
+  "batch": "pra01-rest",
+  "worksheet": "Happy_Path_Provider_Web",
+  "columns": ["KEY", "UAT", "PROD", "PREPROD"],
+  "appendPolicy": "Append-only: add each row after the last occupied content row. Never insert into, sort, move, delete or replace existing rows. Existing duplicate keys and cell E136 remain untouched.",
+  "notes": [
+    "Values marked NOT_VERIFIED are left blank on purpose: no live provider portal session was available during authoring, so the business values could not be observed. Fill them from an authorized live recording before execution.",
+    "PP_PRA_01_01_EDIT_STAFF must resolve to exactly one row of the staff grid: it identifies the automation-owned staff fixture created by PP-PRA-01.02. Coordinate its value with the pending PRACTICE_DIRECTORY_ADD_STAFF_* rows of the earlier pra01 (first) batch, which are also absent from the current workbook.",
+    "The three *_PHOTO / *_FILE keys reference the repository file config/Images/MMHtest.jpg (the established automation-owned sample upload file); the file's existence in this checkout was verified, and the value is environment-independent, so it is proposed for all three environment columns."
+  ],
+  "rows": [
+    {
+      "key": "PP_PRA_01_01_EDIT_STAFF",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.01",
+      "schema": "single value: staff grid identifier (first + last name as displayed) of the automation-owned staff created by PP-PRA-01.02"
+    },
+    {
+      "key": "PP_PRA_01_01_EDIT_STAFF_DETAILS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.01",
+      "schema": "firstName;lastName;email (ordered, 3 fields) - updated staff details"
+    },
+    {
+      "key": "PP_PRA_01_01_STAFF_PHOTO",
+      "uat": "MMHtest.jpg", "prod": "MMHtest.jpg", "preprod": "MMHtest.jpg",
+      "status": "VERIFIED_FILE",
+      "case": "PP-PRA-01.01",
+      "schema": "single value: file name under config/Images/ uploaded as the staff photo"
+    },
+    {
+      "key": "PP_PRA_01_01_EDIT_STAFF_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.01",
+      "schema": "single value: updated staff grid identifier that must appear exactly once after the edit"
+    },
+    {
+      "key": "PP_PRA_01_04_LOCATION_INFO_DETAILS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.04",
+      "schema": "address;suburb;city;postCode;phoneNumber;email (ordered, 6 fields) - updated location info"
+    },
+    {
+      "key": "PP_PRA_01_04_LOCATION_PHOTO",
+      "uat": "MMHtest.jpg", "prod": "MMHtest.jpg", "preprod": "MMHtest.jpg",
+      "status": "VERIFIED_FILE",
+      "case": "PP-PRA-01.04",
+      "schema": "single value: file name under config/Images/ uploaded as the location photo"
+    },
+    {
+      "key": "PP_PRA_01_04_LOCATION_INFO_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.04",
+      "schema": "semicolon list of expected visible updated location values (address, contacts)"
+    },
+    {
+      "key": "PP_PRA_01_05_OPENING_HOURS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.05",
+      "schema": "MondayOpen;MondayClose;TuesdayOpen;TuesdayClose;WednesdayOpen;WednesdayClose;ThursdayOpen;ThursdayClose;FridayOpen;FridayClose;SaturdayOpen;SaturdayClose;SundayOpen;SundayClose (ordered, 14 fields)"
+    },
+    {
+      "key": "PP_PRA_01_05_OPENING_HOURS_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.05",
+      "schema": "semicolon list of expected visible saved opening-hours texts"
+    },
+    {
+      "key": "PP_PRA_01_06_SERVICE_DETAILS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.06",
+      "schema": "serviceName;serviceDescription;sequence (ordered, 3 fields) - automation-owned service"
+    },
+    {
+      "key": "PP_PRA_01_06_SERVICE_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.06",
+      "schema": "single value: service name that must be listed after the save"
+    },
+    {
+      "key": "PP_PRA_01_07_FACILITIES",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.07",
+      "schema": "semicolon list of facility names to select on the Facility tab"
+    },
+    {
+      "key": "PP_PRA_01_07_FACILITIES_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.07",
+      "schema": "semicolon list of facility names that must remain displayed (selected) after the save"
+    },
+    {
+      "key": "PP_PRA_01_08_FEES_DETAILS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.08",
+      "schema": "inClinicRegistered;videoRegistered;phoneRegistered;inClinicCasual;videoCasual;phoneCasual (ordered, 6 fields) - PROVISIONAL schema; the weekday/weekend, business/after-hours and ACC/CSC/HUHC/ACC+CSC dimensions are pending live DOM certification of the Fees tab form"
+    },
+    {
+      "key": "PP_PRA_01_08_ONLINE_FEES_DETAILS",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.08",
+      "schema": "inClinicRegistered;videoRegistered;phoneRegistered;inClinicCasual;videoCasual;phoneCasual (ordered, 6 fields) - Online Fees, same PROVISIONAL schema as PP_PRA_01_08_FEES_DETAILS"
+    },
+    {
+      "key": "PP_PRA_01_08_FEES_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.08",
+      "schema": "semicolon list of expected visible fee values in the directory output"
+    },
+    {
+      "key": "PP_PRA_01_09_DOCUMENT_DESCRIPTION",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.09",
+      "schema": "single value: description of the automation-owned document"
+    },
+    {
+      "key": "PP_PRA_01_09_DOCUMENT_FILE",
+      "uat": "MMHtest.jpg", "prod": "MMHtest.jpg", "preprod": "MMHtest.jpg",
+      "status": "VERIFIED_FILE",
+      "case": "PP-PRA-01.09",
+      "schema": "single value: file name under config/Images/ uploaded as the document"
+    },
+    {
+      "key": "PP_PRA_01_09_DOCUMENT_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.09",
+      "schema": "single value: document name that must be listed after the save"
+    },
+    {
+      "key": "PP_PRA_01_10_DIRECTORY_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.10",
+      "schema": "practiceName;staff;hours;services;facilities;fees;documents (ordered, 7 expected visible texts in the patient view of the practice directory)"
+    },
+    {
+      "key": "PP_PRA_01_10_FEES_VERIFY",
+      "uat": "", "prod": "", "preprod": "",
+      "status": "NOT_VERIFIED",
+      "case": "PP-PRA-01.10",
+      "schema": "semicolon list of expected visible fee texts on the patient Book Appointment page"
+    }
+  ]
+}

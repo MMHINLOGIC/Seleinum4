@@ -2068,6 +2068,487 @@ public class ProviderWebSteps {
                 .verifyStaffNotDisplayed(TestDataUtil.getValue(strStaff)));
     }
 
+    // ------------------------------------------------------------------
+    // PP-PAY-03.01 / PP-PAY-03.02 - Payment Report (search and exports).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to the Payment Report page")
+    public void asAProviderIAmOnHomePageAndNavigateToThePaymentReportPage() {
+        Assert.assertTrue(providerPageContainer.paymentReportPage.navigateToPaymentReport());
+    }
+
+    @When("I search the Payment Report for health centre {string} and location {string} with status {string} from date {string} and to date {string} and text {string}")
+    public void iSearchThePaymentReportForHealthCentreAndLocationWithStatusFromDateAndToDateAndText(
+            String strHealthCentre, String strLocation, String strStatus,
+            String strFromDate, String strToDate, String strSearchText) {
+        Assert.assertTrue(providerPageContainer.paymentReportPage.searchPayments(
+                TestDataUtil.getValue(strHealthCentre),
+                TestDataUtil.getValue(strLocation),
+                TestDataUtil.getValue(strStatus),
+                TestDataUtil.getValue(strFromDate),
+                TestDataUtil.getValue(strToDate),
+                TestDataUtil.getValue(strSearchText)));
+    }
+
+    @When("I export the Payment Report to PDF")
+    public void iExportThePaymentReportToPdf() {
+        Assert.assertTrue(providerPageContainer.paymentReportPage.exportPaymentReportToPDF());
+    }
+
+    @When("I export the Payment Report to Excel")
+    public void iExportThePaymentReportToExcel() {
+        Assert.assertTrue(providerPageContainer.paymentReportPage.exportPaymentReportToExcel());
+    }
+
+    @Then("I should see the payment details grid displayed with payment results")
+    public void iShouldSeeThePaymentDetailsGridDisplayedWithPaymentResults() {
+        Assert.assertTrue(providerPageContainer.paymentReportPage.verifyPaymentDetailsGridDisplayed());
+    }
+
+    // ------------------------------------------------------------------
+    // PP-PAY-01.01 - .04 - Merchant Account Setup (pay01 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to Setup Online Payments Merchant Account Setup page")
+    public void asAProviderIAmOnHomePageAndNavigateToSetupOnlinePaymentsMerchantAccountSetupPage() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSetupOnlinePayments());
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickMerchantAccountSetup());
+    }
+
+    @And("I accept the Merchant Account Setup terms and conditions and click Next")
+    public void iAcceptTheMerchantAccountSetupTermsAndConditionsAndClickNext() {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.acceptTermsAndClickNext());
+    }
+
+    @And("I click Edit and select the health centre {string}")
+    public void iClickEditAndSelectTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickEditButton());
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.selectHealthCentre(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @And("I enter the merchant account details {string} and click Save")
+    public void iEnterTheMerchantAccountDetailsAndClickSave(String strMerchantAccountDetails) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.enterMerchantAccountDetails(TestDataUtil.getListOfValue(strMerchantAccountDetails)));
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickSaveButton());
+    }
+
+    @When("I click Activate and Submit Request for the merchant account")
+    public void iClickActivateAndSubmitRequestForTheMerchantAccount() {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickActivateAndSubmitRequest());
+    }
+
+    @When("I click Inactivate and Submit Request for the merchant account")
+    public void iClickInactivateAndSubmitRequestForTheMerchantAccount() {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickInactivateAndSubmitRequest());
+    }
+
+    @Then("I should see the merchant account activation success {string}")
+    public void iShouldSeeTheMerchantAccountActivationSuccess(String strExpectedMessage) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyMerchantAccountRequestResult(TestDataUtil.getValue(strExpectedMessage)));
+    }
+
+    @And("I verify the appointment booking payment options are displayed for the health centre {string}")
+    public void iVerifyTheAppointmentBookingPaymentOptionsAreDisplayedForTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyAppointmentPaymentOptionsDisplayedAtLocation(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @And("I verify the appointment booking payment options are not displayed for the health centre {string}")
+    public void iVerifyTheAppointmentBookingPaymentOptionsAreNotDisplayedForTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyAppointmentPaymentOptionsHiddenAtLocation(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @And("I verify the RRP payment options are displayed for the health centre {string}")
+    public void iVerifyTheRRPPaymentOptionsAreDisplayedForTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyRRPPaymentOptionsDisplayedAtLocation(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @And("I verify the RRP online payment options are not displayed for the health centre {string}")
+    public void iVerifyTheRRPOnlinePaymentOptionsAreNotDisplayedForTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyRRPPaymentOptionsHiddenAtLocation(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    // ------------------------------------------------------------------
+    // PP-PRA-02.01 - .04 - Online Practice T&Cs (pra02 batch).
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to Online Practice T&Cs")
+    public void asAProviderIAmOnHomePageAndNavigateToOnlinePracticeTCs() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
+                "Provider must reach the MMH provider home page");
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.navigateToPracticeTerms(),
+                "Provider must reach the Online Practice T&Cs page");
+    }
+
+    @When("I select the health centre {string} and click Edit in the practice terms setup")
+    public void iSelectTheHealthCentreAndClickEditInThePracticeTermsSetup(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                        .selectHealthCentreAndEdit(TestDataUtil.getValue(strHealthCentre)),
+                "The practice terms editor must open for the selected health centre");
+    }
+
+    @And("I change the practice terms text to {string} and click Save as Final")
+    public void iChangeThePracticeTermsTextToAndClickSaveAsFinal(String strTermsText) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                        .changeTermsTextAndSaveAsFinal(TestDataUtil.getValue(strTermsText)),
+                "The practice terms must be saved as Final");
+    }
+
+    @Then("the practice terms Last Updated date and time is updated")
+    public void thePracticeTermsLastUpdatedDateAndTimeIsUpdated() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.verifyLastUpdatedChanged(),
+                "The practice terms Last Updated date/time must change after Save as Final");
+    }
+
+    @And("I change the practice terms text to {string} and click Save as Draft")
+    public void iChangeThePracticeTermsTextToAndClickSaveAsDraft(String strTermsText) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                        .changeTermsTextAndSaveAsDraft(TestDataUtil.getValue(strTermsText)),
+                "The practice terms must be saved as Draft");
+    }
+
+    @Then("the practice terms are saved as draft only and not published")
+    public void thePracticeTermsAreSavedAsDraftOnlyAndNotPublished() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.verifyTermsSavedAsDraft(),
+                "The practice terms must show the draft-saved state and must not be published");
+    }
+
+    @When("I click Mark as Final and Next in the practice terms setup")
+    public void iClickMarkAsFinalAndNextInThePracticeTermsSetup() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.clickMarkAsFinalAndNext(),
+                "Mark as Final and Next must advance the practice terms publish flow");
+    }
+
+    @And("I keep the default Publish option and click Save, OK and Continue in the practice terms setup")
+    public void iKeepTheDefaultPublishOptionAndClickSaveOkAndContinueInThePracticeTermsSetup() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.publishDefaultSaveAndContinue(),
+                "The practice terms publish flow must complete through Save, OK and Continue");
+    }
+
+    @Then("the patient sees the published practice terms {string} in the My Health Centre terms")
+    public void thePatientSeesThePublishedPracticeTermsInTheMyHealthCentreTerms(String strTermsText) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                        .verifyPatientMyHealthCentreTerms(TestDataUtil.getValue(strTermsText)),
+                "The patient My Health Centre must display the published practice terms");
+    }
+
+    @When("I click View Audit and select the health centre {string} in the practice terms setup")
+    public void iClickViewAuditAndSelectTheHealthCentreInThePracticeTermsSetup(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                        .clickViewAuditAndSelectHealthCentre(TestDataUtil.getValue(strHealthCentre)),
+                "The practice terms audit must open for the selected health centre");
+    }
+
+    @And("I click More Info for the practice terms audit record")
+    public void iClickMoreInfoForThePracticeTermsAuditRecord() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.clickMoreInfoForAuditRecord(),
+                "The practice terms audit More Info view must open");
+    }
+
+    @Then("the practice terms audit grid is displayed with the terms version shown")
+    public void thePracticeTermsAuditGridIsDisplayedWithTheTermsVersionShown() {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage.verifyAuditGridAndVersion(),
+                "The practice terms audit grid must be displayed with the terms version shown");
+    }
+
+    // ------------------------------------------------------------------
+    // PP-PRA-01.01, .04 - .10 - Practice Directory (pra01-rest batch).
+    // ------------------------------------------------------------------
+
+    @When("I update the automation-owned staff details {string} and photo {string}")
+    public void iUpdateTheAutomationOwnedStaffDetailsAndPhoto(String strDetails, String strPhoto) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .updateStaffDetailsAndPhoto(TestDataUtil.getListOfValue(strDetails), TestDataUtil.getValue(strPhoto)));
+    }
+
+    @And("I click Update on the Practice Directory Edit Staff form")
+    public void iClickUpdateOnThePracticeDirectoryEditStaffForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickEditStaffUpdate());
+    }
+
+    @Then("I should see the updated staff details {string} in the Practice Directory list")
+    public void iShouldSeeTheUpdatedStaffDetailsInThePracticeDirectoryList(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyUpdatedStaffInList(TestDataUtil.getValue(strVerify)));
+    }
+
+    @When("I open the Location Info tab and edit the location details {string} and photo {string}")
+    public void iOpenTheLocationInfoTabAndEditTheLocationDetailsAndPhoto(String strDetails, String strPhoto) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .editLocationInfo(TestDataUtil.getListOfValue(strDetails), TestDataUtil.getValue(strPhoto)));
+    }
+
+    @And("I click Save on the Location Info form")
+    public void iClickSaveOnTheLocationInfoForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickLocationInfoSave());
+    }
+
+    @Then("I should see the updated location details {string} in the Practice Directory")
+    public void iShouldSeeTheUpdatedLocationDetailsInThePracticeDirectory(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyUpdatedLocationInfo(TestDataUtil.getListOfValue(strVerify)));
+    }
+
+    @When("I open the Opening Hours tab and set the hours {string}")
+    public void iOpenTheOpeningHoursTabAndSetTheHours(String strHours) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .editOpeningHours(TestDataUtil.getListOfValue(strHours)));
+    }
+
+    @And("I click Save on the Opening Hours form")
+    public void iClickSaveOnTheOpeningHoursForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickOpeningHoursSave());
+    }
+
+    @Then("I should see the saved opening hours {string}")
+    public void iShouldSeeTheSavedOpeningHours(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.verifyOpeningHoursSaved(TestDataUtil.getListOfValue(strVerify)));
+    }
+
+    @When("I open the Services tab and click Add Service")
+    public void iOpenTheServicesTabAndClickAddService() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openServicesTabAndAddService());
+    }
+
+    @And("I enter the service details {string}")
+    public void iEnterTheServiceDetails(String strDetails) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .enterServiceDetails(TestDataUtil.getListOfValue(strDetails)));
+    }
+
+    @And("I click Save on the Add Service form")
+    public void iClickSaveOnTheAddServiceForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickServiceSave());
+    }
+
+    @Then("I should see the service {string} listed in the Practice Directory services")
+    public void iShouldSeeTheServiceListedInThePracticeDirectoryServices(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyServiceListed(TestDataUtil.getValue(strVerify)));
+    }
+
+    @When("I open the Facility tab and select the facilities {string}")
+    public void iOpenTheFacilityTabAndSelectTheFacilities(String strFacilities) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .selectFacilities(TestDataUtil.getListOfValue(strFacilities)));
+    }
+
+    @And("I click Save on the Facility form")
+    public void iClickSaveOnTheFacilityForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickFacilitySave());
+    }
+
+    @Then("I should see the facilities {string} saved in the Practice Directory")
+    public void iShouldSeeTheFacilitiesSavedInThePracticeDirectory(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyFacilitiesSaved(TestDataUtil.getListOfValue(strVerify)));
+    }
+
+    @When("I open the Fees tab and add the in-clinic fee structure {string}")
+    public void iOpenTheFeesTabAndAddTheInClinicFeeStructure(String strFees) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .addFeeStructure(TestDataUtil.getListOfValue(strFees)));
+    }
+
+    @And("I add the online fee structure {string}")
+    public void iAddTheOnlineFeeStructure(String strOnlineFees) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .addOnlineFeeStructure(TestDataUtil.getListOfValue(strOnlineFees)));
+    }
+
+    @And("I click Save on the Fees form")
+    public void iClickSaveOnTheFeesForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickFeesSave());
+    }
+
+    @Then("I should see the saved fee structure {string} in the Practice Directory")
+    public void iShouldSeeTheSavedFeeStructureInThePracticeDirectory(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyFeeStructureSaved(TestDataUtil.getListOfValue(strVerify)));
+    }
+
+    @When("I open the Documents tab and click Add Document")
+    public void iOpenTheDocumentsTabAndClickAddDocument() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openDocumentsTabAndAddDocument());
+    }
+
+    @And("I enter the document description {string} and upload the file {string}")
+    public void iEnterTheDocumentDescriptionAndUploadTheFile(String strDescription, String strFile) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .enterDocumentDetails(TestDataUtil.getValue(strDescription), TestDataUtil.getValue(strFile)));
+    }
+
+    @And("I click Save on the Add Document form")
+    public void iClickSaveOnTheAddDocumentForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.clickDocumentSave());
+    }
+
+    @Then("I should see the document {string} listed in the Practice Directory documents")
+    public void iShouldSeeTheDocumentListedInThePracticeDirectoryDocuments(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyDocumentListed(TestDataUtil.getValue(strVerify)));
+    }
+
+    @When("I open Connect to a Health Centre and search for the practice {string}")
+    public void iOpenConnectToAHealthCentreAndSearchForThePractice(String strPracticeName) {
+        Assert.assertTrue(providerPageContainer.myHealthCentresPage.clickConnectToHealthCentre());
+        Assert.assertTrue(providerPageContainer.myHealthCentresPage.clickConnectAHealthCentre());
+        Assert.assertTrue(providerPageContainer.myHealthCentresPage
+                .searchHealthCentre(TestDataUtil.getValue(strPracticeName)));
+    }
+
+    @And("I open the practice overview in the patient view")
+    public void iOpenThePracticeOverviewInThePatientView() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openPracticeOverviewInPatientView());
+    }
+
+    @Then("I should see the updated practice directory details {string} in the patient view")
+    public void iShouldSeeTheUpdatedPracticeDirectoryDetailsInThePatientView(String strVerify) {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyPatientDirectoryDetails(TestDataUtil.getListOfValue(strVerify)));
+    }
+
+    @And("I verify the practice fees {string} on Book Appointment")
+    public void iVerifyThePracticeFeesOnBookAppointment(String strFeesVerify) {
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickAppointmentMenu());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickBookAppointment());
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage
+                .verifyPracticeFeesOnBookAppointment(TestDataUtil.getListOfValue(strFeesVerify)));
+    }
+
+    // ------------------------------------------------------------------
+    // Configure Services (service-based appointments), PP-SVC-01.01-.13,
+    // batch svc01a. Convention-based locators, pending live certification.
+    // ------------------------------------------------------------------
+
+    @Given("As a Provider I am on HomePage and navigate to Configure Services page")
+    public void asAProviderIAmOnHomePageAndNavigateToConfigureServicesPage() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickAppointmentSetting());
+        Assert.assertTrue(providerPageContainer.configureServicesPage.clickConfigureServices());
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyConfigureServicesPage());
+    }
+
+    @When("I enable the Service Based Appointments toggle and click Save")
+    public void iEnableTheServiceBasedAppointmentsToggleAndClickSave() {
+        Assert.assertTrue(providerPageContainer.configureServicesPage.enableServiceBasedAppointmentsAndSave());
+    }
+
+    @Then("I click Configure Services and the Configure Services page should be displayed")
+    public void iClickConfigureServicesAndTheConfigureServicesPageShouldBeDisplayed() {
+        Assert.assertTrue(providerPageContainer.configureServicesPage.clickConfigureServices());
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyConfigureServicesPage());
+    }
+
+    @When("I add the service category {string}")
+    public void iAddTheServiceCategory(String strCategoryName) {
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .addServiceCategory(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @Then("I should see the service category {string} saved on the Configure Services page")
+    public void iShouldSeeTheServiceCategorySavedOnTheConfigureServicesPage(String strCategoryName) {
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .verifyServiceCategorySaved(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @When("I add the service category {string} and set it visible to patients")
+    public void iAddTheServiceCategoryAndSetItVisibleToPatients(String strCategoryName) {
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .addServiceCategoryVisibleToPatients(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @Then("I should see the service category {string} saved as visible to patients on the Configure Services page")
+    public void iShouldSeeTheServiceCategorySavedAsVisibleToPatientsOnTheConfigureServicesPage(String strCategoryName) {
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .verifyServiceCategoryVisibleToPatients(TestDataUtil.getValue(strCategoryName)));
+    }
+
+    @When("I create the service with the details {string}")
+    public void iCreateTheServiceWithTheDetails(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services create service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.createServiceWithDetails(lstDetails));
+    }
+
+    @Then("I should see the service created with the details {string} on the Configure Services page")
+    public void iShouldSeeTheServiceCreatedWithTheDetailsOnTheConfigureServicesPage(String strServiceData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Configure Services verify service details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceDetailsSaved(lstDetails));
+    }
+
+    @When("I create the service with the consultation mode {string}")
+    public void iCreateTheServiceWithTheConsultationMode(String strServiceModeData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceModeData);
+        System.out.println("Configure Services consultation mode details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.createServiceWithConsultationMode(lstDetails));
+    }
+
+    @Then("I should see the consultation mode saved for the service {string}")
+    public void iShouldSeeTheConsultationModeSavedForTheService(String strServiceModeData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceModeData);
+        System.out.println("Configure Services verify consultation mode >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceConsultationModeSaved(lstDetails));
+    }
+
+    @When("I create the service with the booking route {string}")
+    public void iCreateTheServiceWithTheBookingRoute(String strServiceRouteData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceRouteData);
+        System.out.println("Configure Services booking route details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.createServiceWithBookingRoute(lstDetails));
+    }
+
+    @Then("I should see the booking route saved for the service {string}")
+    public void iShouldSeeTheBookingRouteSavedForTheService(String strServiceRouteData) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strServiceRouteData);
+        System.out.println("Configure Services verify booking route >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.configureServicesPage.verifyServiceBookingRouteSaved(lstDetails));
+    }
+
+    // ------------------------------------------------------------------
+    // PP-APC-09.01 - patient redirected to the external alternative
+    // provider booking page (apc09 batch; 09.02 reuses the legacy chain).
+    // ------------------------------------------------------------------
+
+    @Then("I verify the patient is redirected to the external alternative provider booking page {string}")
+    public void iVerifyThePatientIsRedirectedToTheExternalAlternativeProviderBookingPage(String strPortalUrl) {
+        Assert.assertTrue(providerPageContainer.alternativeProviderPage
+                .verifyPatientRedirectedToExternalProvider(TestDataUtil.getValue(strPortalUrl)));
+    }
+
+    // ------------------------------------------------------------------
+    // PP-PRA-03.01 - parameterised provider type selection in Manage
+    // Providers (pra03 batch). 03.02 reuses the existing Nurse chain.
+    // ------------------------------------------------------------------
+
+    @When("I search the staff {string} in Manage Providers grid and open the Edit provider type editor")
+    public void iSearchTheStaffInManageProvidersGridAndOpenTheEditProviderTypeEditor(String strStaffDetails) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strStaffDetails);
+        System.out.println("Manage Providers staff details >>> :: " + lstDetails);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(lstDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(lstDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.manageProviderspage.selectSearchTextBox(TestDataUtil.getValue(lstDetails.get(2))));
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectSearch());
+        Assert.assertTrue(providerPageContainer.manageProviderspage.openProviderTypeEditorForStaff(
+                TestDataUtil.getValue(lstDetails.get(2)), TestDataUtil.getValue(lstDetails.get(3))));
+    }
+
+    @And("I select the provider type {string} and click Update to verify provider type updated successfully")
+    public void iSelectTheProviderTypeAndClickUpdateToVerifyProviderTypeUpdatedSuccessfully(String strProviderType) {
+        Assert.assertTrue(providerPageContainer.manageProviderspage.selectProviderType(TestDataUtil.getValue(strProviderType)));
+        Assert.assertTrue(providerPageContainer.manageProviderspage.clickUpdateButton());
+    }
+
+    @Then("the Manage Providers grid must show the staff {string} with provider type {string}")
+    public void theManageProvidersGridMustShowTheStaffWithProviderType(String strStaffDetails, String strProviderType) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strStaffDetails);
+        Assert.assertTrue(providerPageContainer.manageProviderspage.verifyProviderTypeInGrid(
+                TestDataUtil.getValue(lstDetails.get(2)), TestDataUtil.getValue(lstDetails.get(3)),
+                TestDataUtil.getValue(strProviderType)));
+    }
+
     @And("I Disable Additional Assistance Textbox and Enable Accident Yes Button")
     public void iDisableAdditionalAssistanceTextboxAndEnableAccidentYesButton() {
         Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderDisabledAdditionalAssistanceTextbox());

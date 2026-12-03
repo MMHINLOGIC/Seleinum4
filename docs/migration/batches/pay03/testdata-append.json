@@ -1,0 +1,61 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row; no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the environment where payments exist before execution.",
+  "batch": "pay03",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 245-246",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Provider login user for the Background step; same provider role/environment contract as every existing provider scenario."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Provider login password for the Background step; existing key, value not reproduced here."
+    },
+    {
+      "key": "HEALTH_CENTRE",
+      "reason": "Payment Report health-centre filter; same provider-portal health centre entity already referenced by other provider scenarios (e.g. OnlinePaymentSettings flows)."
+    },
+    {
+      "key": "LOCATION",
+      "reason": "Payment Report location filter; same provider-portal location entity already referenced by existing provider scenarios."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "PAYMENT_REPORT_SEARCH_STATUS",
+      "uat": "Any",
+      "prod": "Any",
+      "preprod": "Any",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Fixed UI dropdown option listed in checklist row 245 steps: 'status (Any/Approved/Declined)'. 'Any' is the broadest status filter and is not environment-specific.",
+      "testcase": "PP-PAY-03.01"
+    },
+    {
+      "key": "PAYMENT_REPORT_FROM_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Start of the Payment Report date-range filter. Must be chosen in each environment to cover the dates of the payments whose existence the row-245 precondition 'Payments exist' assumes. Not fabricated.",
+      "testcase": "PP-PAY-03.01"
+    },
+    {
+      "key": "PAYMENT_REPORT_TO_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "End of the Payment Report date-range filter. Same verification requirement as PAYMENT_REPORT_FROM_DATE.",
+      "testcase": "PP-PAY-03.01"
+    },
+    {
+      "key": "PAYMENT_REPORT_SEARCH_TEXT",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Free-text search filter from checklist row 245 steps ('... dates, text -> Search'). The row does not name the expected text token; must be supplied from an environment record that exists under the chosen filters. A blank value is safely skipped by PaymentReportPage.searchPayments.",
+      "testcase": "PP-PAY-03.01"
+    }
+  ]
+}

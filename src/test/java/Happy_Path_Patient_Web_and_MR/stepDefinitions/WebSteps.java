@@ -6280,6 +6280,15 @@ public class WebSteps {
 
 
     }
+
+    // pra03 (PP-PRA-03.01): positive RRP availability check (doctor offered).
+    @Then("I select the Patient to collect Script Medication details{string} Verify patient should able to view the Doctor {string}")
+    public void iSelectThePatientToCollectScriptMedicationDetailsVerifyPatientShouldAbleToViewTheDoctor(String strMedicationDetails, String strDoctorName) {
+        System.out.println("\nMedicationDetails >>> :" + strMedicationDetails);
+        List<String> lstMedicationDetails = TestDataUtil.getListOfValue(strMedicationDetails);
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectHealthCentreLocation(lstMedicationDetails.get(0)));
+        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyDoctorNameDisplayedInRrp(TestDataUtil.getValue(strDoctorName)));
+    }
 }
 
 
