@@ -2,6 +2,7 @@ package cap.common;
 
 import Happy_Path_Patient_Web_and_MR.DemoPageContainer;
 //import Sanity_Patient_Web.SanityPageContainer;
+import Sanity_Patient_Web.SanityPageContainer;
 import cap.helpers.Constants;
 import cap.utilities.WaitTimeUtil;
 import io.appium.java_client.AppiumDriver;
@@ -81,7 +82,17 @@ public class BasePage {
     protected boolean verifyURLContains(String strURLValue) {
         return wait.until(ExpectedConditions.urlContains(strURLValue));
     }
-/** explicit wait condition where we can pause or wait for an element before proceeding to the next step.In this method, declare the elements Xpath like containsText,Text....*/
+
+
+    public void takeScreenshotSanity(WebDriver driver) {
+        try {
+            SanityPageContainer.myScenario.attach(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES), "image/png", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** explicit wait condition where we can pause or wait for an element before proceeding to the next step.In this method, declare the elements Xpath like containsText,Text....*/
 
     protected WebElement waitForElement(By by) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(by));

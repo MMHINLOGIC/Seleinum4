@@ -3885,6 +3885,43 @@ public class SanityWebSteps {
 
         }
     }
+
+    @And("Navigate to book appointment page in Book an Appointment icon card from dashboard")
+    public void navigateToBookAppointmentPageInBookAnAppointmentIconCardFromDashboard() {
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.ClickBookanAppoinmentIconfromDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.declineCovidPreScreeningPopup());
+
+    }
+
+    @And("Navigate to book appointment page in Header Book an Appointment icon card from dashboard")
+    public void navigateToBookAppointmentPageInHeaderBookAnAppointmentIconCardFromDashboard() {
+
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.ClickBookanAppoinmentHeaderIconfromDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.declineCovidPreScreeningPopup());
+    }
+
+    @And("Navigate to Inbox bar by clicking Messages from text dashboard")
+    public void navigateToInboxBarByClickingMessagesFromTextDashboard() {
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.ClickToMessagesIcon());
+
+    }
+
+    @And("Navigate to Request Medication page by Clicking on New Repeat Prescription Icon from dashboard")
+    public void navigateToRequestMedicationPageByClickingOnNewRepeatPrescriptionIconFromDashboard() {
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.ClickNewRepeatPrescriptionIcon());
+
+    }
+
+    @And("Navigate to My Health Centres by clicking Link To Health Centre text from dashboard")
+    public void navigateToMyHealthCentresByClickingLinkToHealthCentreTextFromDashboard() {
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToDashboard());
+        Assert.assertTrue(sanityPageContainer.dashboardPage.navigateToMyHealthCentres());
+
+    }
 }
 
 

@@ -10,8 +10,8 @@ import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
 
 @CucumberOptions(features = {"src/test/resources/New_Happy_Path"},
         monochrome = true,
-        tags = "@SERVICE_BASED_ALEX_APPOINTMENTS1",
-        glue = {"Happy_Path_Patient_Web_and_MR","Happy_Path_Provider_Web","Sanity_Patient_Web"},
+        tags = "@GLOBAL_SEARCH",
+        glue = {"New_Happy_Path","Happy_Path_Patient_Web_and_MR","Happy_Path_Provider_Web","Sanity_Patient_Web"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",

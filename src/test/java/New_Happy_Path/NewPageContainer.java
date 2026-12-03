@@ -11,7 +11,10 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
-import java.New_Happy_Path.pages.SimpleMode;
+import New_Happy_Path.pages.Appointment_Fees;
+import New_Happy_Path.pages.Global_Search;
+import New_Happy_Path.pages.Patient_Messages;
+import New_Happy_Path.pages.SimpleMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -20,7 +23,10 @@ public class NewPageContainer {
     public static Scenario myScenario;
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
 
-    public java.New_Happy_Path.pages.SimpleMode simpleMode;
+    public SimpleMode simpleMode;
+    public Global_Search globalSearch;
+    public Appointment_Fees appointmentFees;
+    public Patient_Messages patientMessages;
 
 
     public NewPageContainer(){
@@ -40,6 +46,9 @@ public class NewPageContainer {
     private void initPages() {
 
         simpleMode=new SimpleMode(driver);
+        globalSearch = new Global_Search(driver);
+        appointmentFees = new Appointment_Fees(driver);
+        patientMessages = new Patient_Messages(driver);
     }
 
     @After("@WEB")
