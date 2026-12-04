@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ProviderHomePage extends BasePage {
     public static String strAppVersion;
@@ -224,6 +225,80 @@ public class ProviderHomePage extends BasePage {
 
     @FindBy (how = How.XPATH, using = "//span[contains(text(),'BOOK APPOINTMENT')]/i")
     protected WebElement elmntPatientBookAppointment;
+
+    // ------------------------------------------------------------------
+    // Configure Services navigation locators (intent i038).
+    // Every locator below is quoted from a captured UAT DOM dump under
+    // Seleinum4\target\. The dump filename is part of each comment and is
+    // repeated in the helpers' failure messages. If one of these controls
+    // stops matching, fix it from a fresh dump - never guess a replacement.
+    // ------------------------------------------------------------------
+
+    // DUMP: diag-stage1-dashboard.html - <a class="navbar-brand" style="cursor: pointer;">
+    // LIVE-OBSERVED: the provider sidebar only renders after this MMH logo is clicked.
+    @FindBy(xpath = "//a[contains(@class,'navbar-brand')]")
+    protected WebElement elmntProviderNavbarBrand;
+
+    // DUMP: diag-stage2-setup-modules.html - <a class="menu-header" ...><i ...></i><span>Setup Modules</span>
+    @FindBy(xpath = "//span[normalize-space()='Setup Modules']")
+    protected WebElement elmntSetupModulesMenu;
+
+    // DUMP: diag-stage2-setup-modules.html - <a class="test-anchor" href="/settings/appointment-settings">
+    // This sidebar link IS the Appointment Settings page. There is no
+    // //span[text()='Appointment Settings'] sidebar entry (0 occurrences in that dump).
+    @FindBy(xpath = "//a[@href='/settings/appointment-settings']")
+    protected WebElement elmntAppointmentsSettingsLink;
+
+    // DUMP: diag-stage3-appointments.html - <h1 class="view-info">Appointment Settings</h1>
+    @FindBy(xpath = "//h1[contains(@class,'view-info') and normalize-space()='Appointment Settings']")
+    protected WebElement elmntAppointmentSettingsHeading;
+
+    // DUMP: diag-stage1-dashboard.html - <h1>Welcome <span></span><!----><span style="word-wrap: break-word;"> Dr. Gp1</span></h1>
+    // The live provider dashboard has NO comma after "Welcome" and contains no
+    // "My Home page" text, so the legacy //*[contains(text(),'Welcome,')] check never matched.
+    @FindBy(xpath = "//h1[contains(normalize-space(),'Welcome')]")
+    protected WebElement elmntProviderDashboardWelcomeHeading;
+
+    // DUMP: diag-stage3-appointments.html - <mat-select role="combobox" formcontrolname="healthCenter" ... aria-disabled="false">
+    // The select is directly enabled; no Edit click is needed before selecting.
+    @FindBy(xpath = "//mat-select[@formcontrolname='healthCenter']")
+    protected WebElement elmntHealthCentreSelect;
+
+    // DUMP: diag-hc-2.html - <button class="... btn-primary-rect ..."><span class="mdc-button__label"><span>CONFIGURE SERVICES</span></span></button>
+    // Rendered only when the health centre is "Rainbow Medical Centre".
+    @FindBy(xpath = "//button[.//span[normalize-space()='CONFIGURE SERVICES']]")
+    protected WebElement elmntConfigureServicesButton;
+
+    // DUMP: diag-hc-2.html - 11th <div role="tab" aria-posinset="11"><span class="mdc-tab__text-label">Configure Services</span>
+    // Fallback entry point only: the tab group paginates, so the tab can be scrolled out of view.
+    @FindBy(xpath = "//div[@role='tab'][.//span[contains(@class,'mdc-tab__text-label') and normalize-space()='Configure Services']]")
+    protected WebElement elmntConfigureServicesTab;
+
+    // DUMP: diag-hc-2.html - <mat-slide-toggle id="mat-mdc-slide-toggle-8"><button role="switch" aria-checked="true" disabled="">
+    //   ...</button></mat-slide-toggle><span class="m-l-5">Enable Service Based Appointments</span>
+    // The toggle has no formcontrolname; for Rainbow it is checked AND disabled,
+    // and the Appointment Settings page has no Save button and no save toast.
+    @FindBy(xpath = "//span[normalize-space()='Enable Service Based Appointments']/preceding::mat-slide-toggle[1]//button[@role='switch']")
+    protected WebElement elmntServiceBasedAppointmentsSwitch;
+
+    // DUMP: diag-hc-options.html - <div role="listbox" class="mat-mdc-select-panel ..." id="mat-select-1-panel">
+    protected static final String strHealthCentrePanelSelector = "div.mat-mdc-select-panel[role='listbox']";
+
+    // DUMP: diag-hc-options.html - <mat-option ...><span class="mdc-list-item__primary-text"> Rainbow Medical Centre </span>
+    // Option text is padded by Angular -> compare with trim(), never with a literal text()= XPath.
+    protected static final String strHealthCentreOptionSelector = "//div[contains(@class,'cdk-overlay')]//mat-option";
+
+    // DUMP: diag-cs-final.html - <h1 class="view-info"> Configure Services </h1>
+    protected static final String strConfigureServicesHeadingXpath =
+            "//h1[contains(@class,'view-info') and normalize-space()='Configure Services']";
+
+    // Dump filenames used in failure messages so every broken locator names its evidence.
+    protected static final String strDumpProviderDashboard = "diag-stage1-dashboard.html";
+    protected static final String strDumpSetupModules = "diag-stage2-setup-modules.html";
+    protected static final String strDumpAppointmentSettings = "diag-stage3-appointments.html";
+    protected static final String strDumpHealthCentreOptions = "diag-hc-options.html";
+    protected static final String strDumpRainbowAppointmentSettings = "diag-hc-2.html";
+    protected static final String strDumpConfigureServicesPage = "diag-cs-final.html";
 
 
 
@@ -522,15 +597,14 @@ public class ProviderHomePage extends BasePage {
         boolean blResult = false;
         try{
 
-        if (verifyElement(txtProviderPortalWelcomePage)) {
-            verifyElement(txtProviderPortalWelcomePage);
+        if (isProviderDashboardDisplayed()) {
             waitForElement(elmtMMHLogo);
             waitForElementClickable(elmtMMHLogo);
             jsClick(elmtMMHLogo);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = verifyElement(txtProviderPortalWelcomePage);
+            blResult = isProviderDashboardDisplayed();
         }
-            if (!verifyElement(txtProviderPortalWelcomePage)){
+            if (!isProviderDashboardDisplayed()){
                 focusWindow(1);
 //                if (verifyElement(elmntLogoutPopup)){
 //                    click(elmntLogoutPopupButton);
@@ -540,14 +614,27 @@ public class ProviderHomePage extends BasePage {
                 waitForElementClickable(elmtMMHLogo);
                 jsClick(elmtMMHLogo);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-              waitForElement(txtProviderPortalWelcomePage);
-                blResult=verifyElement(txtProviderPortalWelcomePage);
+              waitForElement(elmntProviderDashboardWelcomeHeading);
+                blResult=isProviderDashboardDisplayed();
             }
         } catch (Exception e) {
             System.out.println("Cannot Successfully switch to doctor portal");
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    /**
+     * True when the provider dashboard (or another signed-in home page) is on screen.
+     * <p>
+     * The legacy check keyed on "Welcome," / "My Home page" and never matched the
+     * live provider dashboard. DUMP: diag-stage1-dashboard.html renders
+     * {@code <h1>Welcome <span></span><span> Dr. Gp1</span></h1>} - no comma, and no
+     * "My Home page" text anywhere in the dump - so the check is now the dump-traced
+     * "h1 containing Welcome" plus the historic account-name locator as a fallback.
+     */
+    private boolean isProviderDashboardDisplayed() {
+        return verifyElement(elmntProviderDashboardWelcomeHeading) || verifyElement(txtProviderPortalWelcomePage);
     }
 
     public boolean launchPatientUrl() {
@@ -998,28 +1085,200 @@ public class ProviderHomePage extends BasePage {
     public boolean clickAppointmentSetting() {
         boolean blresult = false;
         try {
-            jsScrollIntoView(elmntAppointments);
-            waitForElement(elmntAppointments);
-            click(elmntAppointments);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntAppointmentSetting);
-            waitForElement(elmntAppointmentSetting);
-            jsClick(elmntAppointmentSetting);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            waitForElement(elmntAppointmentSettingHeader);
-            verifyElement(elmntAppointmentSettingHeader);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntAppointmentSettingEditButton);
-            waitForElementClickable(elmntAppointmentSettingEditButton);
-            jsClick(elmntAppointmentSettingEditButton);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            System.out.println("Successfully see the Appointment Setting");
-            blresult = verifyElement(txtAppointmentSettingHeader);
+            // LIVE-PROVEN nav (scout fact f129, section 1.g): the sidebar must be
+            // opened first, then the "Appointments" link leads straight to the
+            // Appointment Settings page. There is no //span[text()='Appointment
+            // Settings'] element and no Edit control to click - the settings form
+            // is directly editable once the page loads.
+            if (!openSetupModules()) {
+                System.out.println("Failed to open Setup Modules before clicking Appointments");
+                return false;
+            }
+            WebElement appointmentsLink = findVisibleOrFail(By.xpath("//a[@href='/settings/appointment-settings']"),
+                    10, strDumpSetupModules, "sidebar 'Appointments' link (href=/settings/appointment-settings)");
+            jsScrollIntoView(appointmentsLink);
+            jsClick(appointmentsLink);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // DUMP: diag-stage3-appointments.html - <h1 class="view-info">Appointment Settings</h1>
+            WebElement appointmentSettingsHeading = findVisibleOrFail(
+                    By.xpath("//h1[contains(@class,'view-info') and normalize-space()='Appointment Settings']"),
+                    15, strDumpAppointmentSettings, "h1 'Appointment Settings'");
+            System.out.println("Successfully navigated to Appointment Settings");
+            blresult = verifyElement(appointmentSettingsHeading);
+        } catch (IllegalStateException e) {
+            throw e;
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Failed to click Appointment Message >>> :: ");
+            System.out.println("Failed to open Appointment Settings >>> :: " + e.getMessage());
         }
         return blresult;
+    }
+
+    /**
+     * Opens the provider sidebar (Setup Modules) and waits for the Appointments link.
+     * <p>
+     * DUMP: diag-stage1-dashboard.html - the sidebar links are not rendered until the
+     * MMH logo {@code <a class="navbar-brand">} is clicked; this is stage 0 of the nav.
+     * DUMP: diag-stage2-setup-modules.html - "Setup Modules" is an accordion header whose
+     * sub-list holds the Appointments link, so it is only clicked while that link is hidden
+     * (clicking an already-expanded header collapses it).
+     */
+    public boolean openSetupModules() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        WebElement navbarBrand = findVisibleOrFail(By.xpath("//a[contains(@class,'navbar-brand')]"),
+                10, strDumpProviderDashboard, "MMH logo (a.navbar-brand) - the provider sidebar only renders after this click");
+        jsClick(navbarBrand);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        if (!verifyElement(elmntAppointmentsSettingsLink)) {
+            WebElement setupModules = findVisibleOrFail(By.xpath("//span[normalize-space()='Setup Modules']"),
+                    10, strDumpSetupModules, "sidebar 'Setup Modules' header");
+            jsScrollIntoView(setupModules);
+            jsClick(setupModules);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        }
+        findVisibleOrFail(By.xpath("//a[@href='/settings/appointment-settings']"),
+                10, strDumpSetupModules, "sidebar 'Appointments' link (href=/settings/appointment-settings)");
+        System.out.println("Setup Modules is expanded; the Appointments link is visible");
+        return true;
+    }
+
+    /**
+     * Selects a health centre on the Appointment Settings page.
+     * <p>
+     * DUMP: diag-stage3-appointments.html - {@code <mat-select formcontrolname="healthCenter">}.
+     * DUMP: diag-hc-options.html - the open panel is
+     * {@code <div role="listbox" class="mat-mdc-select-panel">} and the options are
+     * {@code <mat-option><span class="mdc-list-item__primary-text"> Rainbow Medical Centre </span>}
+     * (the option text is padded by Angular, hence the trim()/equalsIgnoreCase comparison).
+     * Selecting "Rainbow Medical Centre" is what makes the CONFIGURE SERVICES button render.
+     */
+    public boolean selectHealthCentre(String strHealthCentre) {
+        if (strHealthCentre == null || strHealthCentre.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "selectHealthCentre needs a health centre name, e.g. \"Rainbow Medical Centre\"");
+        }
+        String expectedHealthCentre = strHealthCentre.trim();
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        WebElement healthCentreSelect = findVisibleOrFail(By.xpath("//mat-select[@formcontrolname='healthCenter']"),
+                15, strDumpAppointmentSettings, "health centre mat-select (formcontrolname='healthCenter')");
+        jsScrollIntoView(healthCentreSelect);
+        jsClick(healthCentreSelect);
+        findVisibleOrFail(By.cssSelector(strHealthCentrePanelSelector), 10, strDumpHealthCentreOptions,
+                "health centre option panel (div.mat-mdc-select-panel[role='listbox'])");
+
+        List<WebElement> options = driver.findElements(By.xpath(strHealthCentreOptionSelector));
+        WebElement matchingOption = null;
+        StringBuilder offeredOptions = new StringBuilder();
+        for (WebElement option : options) {
+            String optionText = option.getText() == null ? "" : option.getText().trim();
+            offeredOptions.append("['").append(optionText).append("'] ");
+            if (matchingOption == null && optionText.equalsIgnoreCase(expectedHealthCentre)) {
+                matchingOption = option;
+            }
+        }
+        if (matchingOption == null) {
+            throw new IllegalStateException("Health centre '" + expectedHealthCentre
+                    + "' is not offered by the live select. Options captured in dump "
+                    + strDumpHealthCentreOptions + ": " + offeredOptions
+                    + "- verify the practice's health centre names instead of guessing one.");
+        }
+        jsClick(matchingOption);
+        waitForElementDisappear(driver, By.cssSelector(strHealthCentrePanelSelector));
+        System.out.println("Selected health centre: " + expectedHealthCentre);
+        return true;
+    }
+
+    /**
+     * Opens the Configure Services page from Appointment Settings.
+     * <p>
+     * DUMP: diag-hc-2.html - the primary entry point is
+     * {@code <button class="... btn-primary-rect"><span>CONFIGURE SERVICES</span></button>}, rendered
+     * only for "Rainbow Medical Centre". The fallback is the 11th tab
+     * {@code <div role="tab"><span class="mdc-tab__text-label">Configure Services</span>}.
+     * DUMP: diag-cs-final.html - readiness marker {@code <h1 class="view-info"> Configure Services </h1>}
+     * (the CS page is a client-rendered tab swap, so the heading - not a URL change - is awaited).
+     */
+    public boolean openConfigureServicesButton() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        WebElement entryPoint;
+        boolean viaButton;
+        if (verifyElement(elmntConfigureServicesButton)) {
+            entryPoint = findVisibleOrFail(By.xpath("//button[.//span[normalize-space()='CONFIGURE SERVICES']]"),
+                    10, strDumpRainbowAppointmentSettings, "CONFIGURE SERVICES button");
+            viaButton = true;
+        } else if (verifyElement(elmntConfigureServicesTab)) {
+            entryPoint = findVisibleOrFail(
+                    By.xpath("//div[@role='tab'][.//span[contains(@class,'mdc-tab__text-label') and normalize-space()='Configure Services']]"),
+                    10, strDumpRainbowAppointmentSettings, "'Configure Services' tab");
+            viaButton = false;
+        } else {
+            throw new IllegalStateException("Neither the CONFIGURE SERVICES button nor the "
+                    + "'Configure Services' tab is present (dumps " + strDumpRainbowAppointmentSettings
+                    + "). Both only render once the health centre is 'Rainbow Medical Centre' - "
+                    + "call selectHealthCentre(\"Rainbow Medical Centre\") first.");
+        }
+        jsScrollIntoView(entryPoint);
+        jsClick(entryPoint);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        findVisibleOrFail(By.xpath(strConfigureServicesHeadingXpath), 20, strDumpConfigureServicesPage,
+                "h1 'Configure Services'");
+        System.out.println("Configure Services opened via " + (viaButton ? "the CONFIGURE SERVICES button"
+                : "the Configure Services tab"));
+        return true;
+    }
+
+    /**
+     * Asserts that "Enable Service Based Appointments" is switched on for the selected
+     * health centre.
+     * <p>
+     * DUMP: diag-hc-2.html - the label {@code <span>Enable Service Based Appointments</span>}
+     * follows its toggle; the switch is
+     * {@code <button role="switch" aria-checked="true" disabled="" ...>}. The toggle has no
+     * formcontrolname, and the Appointment Settings page has no Save button and no
+     * "Changes Saved Successfully" toast (Save = 0 occurrences in diag-hc-2.html), so the
+     * switch state is asserted here instead of saved.
+     *
+     * @return true when aria-checked is "true"; false when the live switch is off.
+     */
+    public boolean verifyServiceBasedAppointmentsEnabled() {
+        WebElement switchButton = findVisibleOrFail(
+                By.xpath("//span[normalize-space()='Enable Service Based Appointments']/preceding::mat-slide-toggle[1]//button[@role='switch']"),
+                10, strDumpRainbowAppointmentSettings, "'Enable Service Based Appointments' switch");
+        String ariaChecked = switchButton.getAttribute("aria-checked");
+        String disabledAttribute = switchButton.getAttribute("disabled");
+        boolean enabled = "true".equalsIgnoreCase(ariaChecked);
+        System.out.println("Enable Service Based Appointments: aria-checked=" + ariaChecked
+                + ", disabled=" + disabledAttribute);
+        if (!enabled) {
+            System.out.println("WARNING: 'Enable Service Based Appointments' is NOT checked for the "
+                    + "selected health centre (aria-checked=" + ariaChecked + ").");
+        }
+        return enabled;
+    }
+
+    /**
+     * Waits for a dump-traced element to be present and visible, and fails fast with the
+     * dump filename that evidences the locator.
+     *
+     * @throws IllegalStateException when the element never becomes visible in the timeout
+     */
+    private WebElement findVisibleOrFail(By by, int intTimeoutSeconds, String strDumpFileName, String strElementDescription) {
+        long lngDeadline = System.currentTimeMillis() + (intTimeoutSeconds * 1000L);
+        while (System.currentTimeMillis() < lngDeadline) {
+            for (WebElement element : driver.findElements(by)) {
+                try {
+                    if (element.isDisplayed()) {
+                        return element;
+                    }
+                } catch (StaleElementReferenceException e) {
+                    // The DOM re-rendered between findElements and isDisplayed; retry until the deadline.
+                }
+            }
+            waitForSeconds(1);
+        }
+        throw new IllegalStateException("Cannot find " + strElementDescription + " within "
+                + intTimeoutSeconds + "s. Locator: " + by + ". Traced to dump " + strDumpFileName
+                + " - re-capture the page and fix the locator from the new dump instead of guessing.");
     }
 
     public boolean clickAppointmentMessage() {
