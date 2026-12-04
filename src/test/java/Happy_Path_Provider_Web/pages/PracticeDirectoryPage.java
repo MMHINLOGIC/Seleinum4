@@ -273,9 +273,10 @@ public class PracticeDirectoryPage extends BasePage {
                 }
                 String strLabel = "//mat-checkbox//label[contains(normalize-space(.),'"
                         + strLanguage.trim() + "')]";
-                // Load-tolerant wait: the Languages section renders slowly under
-                // parallel browser load (live-observed >10s with 4 lanes).
-                waitForElement(By.xpath(strLabel), 30);
+                // LIVE-OBSERVED: after the Gender selection Angular re-renders the
+                // form and the Languages section can stay visibility-hidden; wait
+                // for PRESENCE (30s, load-tolerant) and click by label.
+                waitForPresenceOfElement(By.xpath(strLabel));
                 jsClick(driver.findElement(By.xpath(strLabel)));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
