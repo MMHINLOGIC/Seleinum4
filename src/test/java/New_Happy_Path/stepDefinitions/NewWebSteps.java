@@ -559,4 +559,183 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.helpSupport.verifySupportPageWithoutSignIn(lstLink.get(1), lstLink.get(2)));
     }
 
+    /* ======================= Easy Booking ======================= */
+    /* Booking data (';' separated): location;reason;appointment type;provider;duration;payment option */
+
+    @Given("the patient opens the Easy Booking practice search signed out {string}")
+    public void patientOpensTheEasyBookingPracticeSearchSignedOut(String strUrl) {
+        Assert.assertTrue(newPageContainer.easyBooking.openPracticeSearchSignedOut(TestDataUtil.getValue(strUrl)));
+    }
+
+    @When("the patient searches Easy Booking for the location in {string}")
+    public void patientSearchesEasyBookingForTheLocationIn(String strLocation) {
+        Assert.assertTrue(newPageContainer.easyBooking.searchPractice(TestDataUtil.getListOfValue(strLocation).get(0)));
+    }
+
+    @Then("the location in {string} is listed in the Easy Booking results")
+    public void locationIsListedInTheEasyBookingResults(String strLocation) {
+        Assert.assertTrue(newPageContainer.easyBooking.selectResultTab("HEALTH CENTRES"));
+        Assert.assertTrue(newPageContainer.easyBooking.verifyPracticeListed(TestDataUtil.getListOfValue(strLocation).get(0)));
+    }
+
+    @When("the patient opens More Info for the location in {string}")
+    public void patientOpensMoreInfoForTheLocationIn(String strLocation) {
+        Assert.assertTrue(newPageContainer.easyBooking.openPracticeDetails(TestDataUtil.getListOfValue(strLocation).get(0)));
+    }
+
+    @Then("the location details, opening hours and contacts are shown for {string}")
+    public void locationDetailsOpeningHoursAndContactsAreShownFor(String strLocation) {
+        Assert.assertTrue(newPageContainer.easyBooking.verifyPracticeDetails(TestDataUtil.getListOfValue(strLocation).get(0)));
+    }
+
+    @When("the patient opens the Easy Booking {string} tab")
+    public void patientOpensTheEasyBookingTab(String strTab) {
+        Assert.assertTrue(newPageContainer.easyBooking.openPracticeTab(strTab));
+    }
+
+    @Then("the location services are listed")
+    public void locationServicesAreListed() {
+        Assert.assertTrue(newPageContainer.easyBooking.verifyServicesListed());
+    }
+
+    /* Staff data: staff name;location the staff member works at */
+    @When("the patient searches Easy Booking for the staff member in {string}")
+    public void patientSearchesEasyBookingForTheStaffMemberIn(String strStaff) {
+        Assert.assertTrue(newPageContainer.easyBooking.searchPractice(TestDataUtil.getListOfValue(strStaff).get(0)));
+    }
+
+    @Then("the staff member in {string} is listed under Medical Staff")
+    public void staffMemberIsListedUnderMedicalStaff(String strStaff) {
+        Assert.assertTrue(newPageContainer.easyBooking.selectResultTab("MEDICAL STAFF"));
+        Assert.assertTrue(newPageContainer.easyBooking.verifyStaffListed(TestDataUtil.getListOfValue(strStaff).get(0)));
+    }
+
+    @When("the patient opens More Info for the staff member's location in {string}")
+    public void patientOpensMoreInfoForTheStaffMembersLocationIn(String strStaff) {
+        String strLocation = TestDataUtil.getListOfValue(strStaff).get(1);
+        Assert.assertTrue(newPageContainer.easyBooking.searchPractice(strLocation));
+        /* The results keep the last tab (Medical Staff), so switch back to Health Centres. */
+        Assert.assertTrue(newPageContainer.easyBooking.selectResultTab("HEALTH CENTRES"));
+        Assert.assertTrue(newPageContainer.easyBooking.openPracticeDetails(strLocation));
+    }
+
+    @When("the patient opens the staff panel in {string}")
+    public void patientOpensTheStaffPanelIn(String strStaff) {
+        Assert.assertTrue(newPageContainer.easyBooking.openTeamMember(TestDataUtil.getListOfValue(strStaff).get(0)));
+    }
+
+    @Then("the staff panel shows the staff details in {string}")
+    public void staffPanelShowsTheStaffDetailsIn(String strStaff) {
+        List<String> lstStaff = TestDataUtil.getListOfValue(strStaff);
+        Assert.assertTrue(newPageContainer.easyBooking.verifyStaffPanel(lstStaff.get(0), lstStaff.get(1)));
+    }
+
+    @When("the patient closes the staff panel and the Team list is shown again in {string}")
+    public void patientClosesTheStaffPanelAndTheTeamListIsShownAgainIn(String strStaff) {
+        Assert.assertTrue(newPageContainer.easyBooking.closeStaffPanel(TestDataUtil.getListOfValue(strStaff).get(0)));
+    }
+
+    @When("the patient clicks Book Now for the location in {string}")
+    public void patientClicksBookNowForTheLocationIn(String strBooking) {
+        Assert.assertTrue(newPageContainer.easyBooking.clickBookNow(TestDataUtil.getListOfValue(strBooking).get(0)));
+    }
+
+    @When("the patient enters the Easy Booking appointment details in {string}")
+    public void patientEntersTheEasyBookingAppointmentDetailsIn(String strBooking) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBooking);
+        Assert.assertTrue(newPageContainer.easyBooking.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2)));
+    }
+
+    @When("the patient selects the provider and the first available slot in {string}")
+    public void patientSelectsTheProviderAndTheFirstAvailableSlotIn(String strBooking) {
+        Assert.assertTrue(newPageContainer.easyBooking.selectProviderAndFirstSlot(TestDataUtil.getListOfValue(strBooking).get(3)));
+    }
+
+    @When("the patient continues the Easy Booking and answers {string} to pre-screening")
+    public void patientContinuesTheEasyBookingAndAnswersToPreScreening(String strAnswer) {
+        Assert.assertTrue(newPageContainer.easyBooking.continueBooking(strAnswer));
+    }
+
+    @Then("the Easy Booking summary shows the selected slot in {string}")
+    public void easyBookingSummaryShowsTheSelectedSlotIn(String strBooking) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBooking);
+        Assert.assertTrue(newPageContainer.easyBooking.verifyBookingSummary(lstBooking.get(3), lstBooking.get(4)));
+    }
+
+    @When("the patient answers {string} to the Easy Booking question {string}")
+    public void patientAnswersToTheEasyBookingQuestion(String strAnswer, String strQuestion) {
+        Assert.assertTrue(newPageContainer.easyBooking.answerBookingQuestion(strQuestion, strAnswer));
+    }
+
+    @When("the patient signs in to complete the Easy Booking with {string} and {string}")
+    public void patientSignsInToCompleteTheEasyBookingWith(String strEmail, String strPassword) {
+        Assert.assertTrue(newPageContainer.easyBooking.signInToCompleteBooking(TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)));
+    }
+
+    @When("the patient enters the registered email {string} on Easy Booking Sign Up")
+    public void patientEntersTheRegisteredEmailOnEasyBookingSignUp(String strEmail) {
+        Assert.assertTrue(newPageContainer.easyBooking.enterEmailOnSignUp(TestDataUtil.getValue(strEmail)));
+    }
+
+    @Then("Easy Booking Sign Up shows that the email already exists")
+    public void easyBookingSignUpShowsThatTheEmailAlreadyExists() {
+        Assert.assertTrue(newPageContainer.easyBooking.verifyAccountAlreadyExists());
+    }
+
+    @When("the patient clicks Sign In on the email already exists message")
+    public void patientClicksSignInOnTheEmailAlreadyExistsMessage() {
+        Assert.assertTrue(newPageContainer.easyBooking.clickSignInFromAccountExists());
+    }
+
+    @Then("the Easy Booking payment page shows the selected slot in {string}")
+    public void easyBookingPaymentPageShowsTheSelectedSlotIn(String strBooking) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBooking);
+        Assert.assertTrue(newPageContainer.easyBooking.verifyPaymentPage(lstBooking.get(3), lstBooking.get(0), lstBooking.get(4)));
+    }
+
+    @When("the patient selects the payment option and books the appointment in {string}")
+    public void patientSelectsThePaymentOptionAndBooksTheAppointmentIn(String strBooking) {
+        Assert.assertTrue(newPageContainer.easyBooking.selectPaymentOption(TestDataUtil.getListOfValue(strBooking).get(5)));
+        Assert.assertTrue(newPageContainer.easyBooking.acceptTermsAndConfirmBooking());
+    }
+
+    @Then("the booked appointment is listed in Upcoming Appointments for {string}")
+    public void bookedAppointmentIsListedInUpcomingAppointmentsFor(String strBooking) {
+        Assert.assertTrue(newPageContainer.easyBooking.verifyBookedAppointmentInUpcoming(TestDataUtil.getListOfValue(strBooking).get(3)));
+    }
+
+    @Then("the Notifications panel lists the booking notification {string}")
+    public void notificationsPanelListsTheBookingNotification(String strNotification) {
+        Assert.assertTrue(newPageContainer.easyBooking.verifyBookingNotification(TestDataUtil.getValue(strNotification)));
+    }
+
+    /* ======================= Self Check-in ======================= */
+    /* Self Check-in data (';' separated): url;practice name */
+
+    @Given("the patient opens Self Check-in in {string}")
+    public void patientOpensSelfCheckInIn(String strSelfCheckIn) {
+        List<String> lstSelfCheckIn = TestDataUtil.getListOfValue(strSelfCheckIn);
+        Assert.assertTrue(newPageContainer.selfCheckIn.openSelfCheckIn(lstSelfCheckIn.get(0), lstSelfCheckIn.get(1)));
+    }
+
+    @When("the patient clicks {string} on Self Check-in")
+    public void patientClicksOnSelfCheckIn(String strButton) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.clickStepButton(strButton));
+    }
+
+    @Then("Self Check-in asks whether the patient has a letter of referral")
+    public void selfCheckInAsksWhetherThePatientHasALetterOfReferral() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyReferralQuestion());
+    }
+
+    @Then("Self Check-in shows the reception message {string}")
+    public void selfCheckInShowsTheReceptionMessage(String strMessage) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyReceptionMessage(TestDataUtil.getValue(strMessage)));
+    }
+
+    @Then("Self Check-in shows the Your Details page")
+    public void selfCheckInShowsTheYourDetailsPage() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyYourDetailsPage());
+    }
+
 }

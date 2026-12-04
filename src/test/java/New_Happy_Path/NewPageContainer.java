@@ -20,6 +20,8 @@ import New_Happy_Path.pages.Seek_My_Health;
 import New_Happy_Path.pages.MedicAlert;
 import New_Happy_Path.pages.Language;
 import New_Happy_Path.pages.Help_Support;
+import New_Happy_Path.pages.Easy_Booking;
+import New_Happy_Path.pages.Self_Check_In;
 import New_Happy_Path.pages.SimpleMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,6 +41,8 @@ public class NewPageContainer {
     public MedicAlert medicAlert;
     public Language language;
     public Help_Support helpSupport;
+    public Easy_Booking easyBooking;
+    public Self_Check_In selfCheckIn;
 
 
     public NewPageContainer(){
@@ -67,6 +71,8 @@ public class NewPageContainer {
         medicAlert = new MedicAlert(driver);
         language = new Language(driver);
         helpSupport = new Help_Support(driver);
+        easyBooking = new Easy_Booking(driver);
+        selfCheckIn = new Self_Check_In(driver);
     }
 
     @After("@WEB")
