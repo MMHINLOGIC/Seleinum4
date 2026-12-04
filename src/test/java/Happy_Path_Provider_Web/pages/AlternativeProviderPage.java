@@ -354,7 +354,21 @@ public class AlternativeProviderPage extends BasePage {
                 strPortalHost = strPortalHost.substring(0, intPortIndex);
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = wait.until(ExpectedConditions.not(ExpectedConditions.urlContains(strPortalHost)));
+            final String host = strPortalHost;
+            // LIVE-OBSERVED: after consent the external booking page can open in
+            // a NEW window while the original tab stays on the MMH portal, so the
+            // redirect is proven if ANY open window leaves the portal host.
+            blResult = wait.until(current -> {
+                for (String handle : current.getWindowHandles()) {
+                    current.switchTo().window(handle);
+                    String url = current.getCurrentUrl();
+                    if (url != null && !url.contains(host) && !url.equals("about:blank")
+                            && !url.startsWith("data:")) {
+                        return true;
+                    }
+                }
+                return Boolean.FALSE;
+            });
         } catch (Exception e) {
             System.out.println("Failed to verify patient redirect to external alternative provider >>> :: ");
             e.printStackTrace();
