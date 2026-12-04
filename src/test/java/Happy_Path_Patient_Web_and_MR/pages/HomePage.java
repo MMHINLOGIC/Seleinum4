@@ -1776,9 +1776,15 @@ public class HomePage extends BasePage {
     /** Set when the current Beta chain should skip (that user is already signed in). */
     public static boolean blSkipNextSignIn;
 
-    /** Lightweight check: the authenticated portal home is displayed. */
+    /** Lightweight check: the authenticated PROVIDER portal home is displayed
+     *  (LIVE-CERTIFIED: 'Setup Practice' is a provider-menu-only marker, so a
+     *  patient-portal home after a patient login never satisfies the cache). */
     public boolean isPortalHomeDisplayed() {
-        return verifyElement(elmntVerifyHomePage);
+        try {
+            return verifyElement(By.xpath("//span[contains(text(),'Setup Practice')]"));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public boolean clickPatientDashBoard() {
