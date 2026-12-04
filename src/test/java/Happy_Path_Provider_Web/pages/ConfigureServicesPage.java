@@ -1643,7 +1643,25 @@ public class ConfigureServicesPage extends BasePage {
             throw new IllegalArgumentException(
                     "Duration type must be Slot or Minutes, found '" + strDurationType + "'");
         }
-        WebElement radioInput = waitForElement(By.xpath(strRadioXPath));
+        // LIVE-OBSERVED (v7 run of PP-SVC-01.04): the mat-radio-button's native
+        // input is visually hidden by Angular Material, so a VISIBILITY wait on
+        // it always times out. Wait for PRESENCE and drive it with JS clicks.
+        WebElement radioInput;
+        try {
+            radioInput = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(15))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(By.xpath(strRadioXPath)));
+        } catch (org.openqa.selenium.TimeoutException te) {
+            List<WebElement> radios = driver.findElements(By.xpath(
+                    "//form[.//input[@name='serviceName']]//mat-radio-button"));
+            StringBuilder strValues = new StringBuilder();
+            for (WebElement radio : radios) {
+                strValues.append("['").append(radio.getAttribute("value")).append("'] ");
+            }
+            throw new IllegalStateException("Duration radio '" + strDurationType
+                    + "' was not present; live radio values in the form: " + strValues, te);
+        }
         jsScrollIntoView(radioInput);
         if (!radioInput.isSelected()) {
             jsClick(radioInput);
