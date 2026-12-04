@@ -50,6 +50,22 @@ public class WebSteps {
     @Then("I should see user successfully logs in to the MMH portal")
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHPortal() {
 //        Assert.assertTrue(demoPageContainer.homePage.veriflyTeamscondition());
+        // SESSION-LOGIN CACHE: after a cached skip the browser legitimately sits
+        // on whichever portal page the previous scenario ended on, so the home
+        // headline may not be present; in that state the authenticated provider
+        // portal is verified by the provider-menu marker instead.
+        if (HomePage.strLastBetaLoginEmail != null) {
+            try {
+                Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
+                return;
+            } catch (AssertionError | Exception e) {
+                System.out.println("Home headline not displayed; verifying the cached "
+                        + "provider portal state by its menu marker >>> :: ");
+                Assert.assertTrue(demoPageContainer.homePage.isPortalHomeDisplayed(),
+                        "The cached provider session must still display the provider portal");
+                return;
+            }
+        }
         Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
     }
 

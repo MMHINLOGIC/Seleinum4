@@ -231,10 +231,13 @@ public class PracticeDirectoryPage extends BasePage {
             }
             // LIVE-CERTIFIED (diag-add-staff-before-save.html): Gender is a REQUIRED
             // mat-radio-group; the submit stays disabled while it is ng-invalid.
+            // The container click does NOT toggle the radio — the native input
+            // inside the mat-radio-button must be clicked.
             if (lstDetails.size() > 6 && lstDetails.get(6) != null && !lstDetails.get(6).trim().isEmpty()) {
-                WebElement genderOption = waitForElement(By.xpath(
-                        "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim() + "')]"));
-                jsClick(genderOption);
+                WebElement genderInput = waitForElement(By.xpath(
+                        "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim()
+                                + "')]//input[@type='radio']"));
+                jsClick(genderInput);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
         } catch (Exception e) {
