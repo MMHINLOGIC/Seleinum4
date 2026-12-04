@@ -237,7 +237,7 @@ public class PracticeDirectoryPage extends BasePage {
             if (lstDetails.size() > 6 && lstDetails.get(6) != null && !lstDetails.get(6).trim().isEmpty()) {
                 By genderHost = By.xpath(
                         "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim() + "')]");
-                waitForElementPresence(genderHost, 30);
+                waitForPresenceOfElement(genderHost);
                 jsClick(driver.findElement(genderHost));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 WebElement host = driver.findElement(genderHost);
