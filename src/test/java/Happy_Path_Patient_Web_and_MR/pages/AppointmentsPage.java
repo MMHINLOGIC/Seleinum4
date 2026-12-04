@@ -203,11 +203,11 @@ public class AppointmentsPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locationCenter']")
     protected WebElement elmntLocationCenter;
-    @FindAll({
-            @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']"),
-            @FindBy(how = How.XPATH, using = "//mat-select[@formcontolname='locations']")
-    })
 
+    // LIVE-CERTIFIED (diag-manage-providers.html): the location filter on the
+    // Manage Providers page is formcontrolname='locations' (plural; the legacy
+    // 'location'-singular and typo'd 'formcontolname' locators never matched).
+    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locations']")
     protected WebElement elmntProviderLocationCenter;
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='provider']")

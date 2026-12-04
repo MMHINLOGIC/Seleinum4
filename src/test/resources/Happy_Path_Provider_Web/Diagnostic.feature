@@ -86,3 +86,12 @@ Feature: Live DOM diagnostics for locator certification
     When I open the Self Registration menu without verifying the header
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
     When I dump the current page source to "diag-self-registration-location.html"
+
+  @DIAG_15
+  Scenario: Dump the Manage Providers page
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to My Manage Providers page
+    When I dump the current page source to "diag-manage-providers.html"
