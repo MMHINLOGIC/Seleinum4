@@ -93,7 +93,10 @@ public class ProviderFooterPage extends BasePage {
     /**
      * Closes any window a footer link opened and returns focus to the portal
      * window (mirrors LoginPage.restoreLoginWindow; invoked by the container
-     * after-hook for @PROVIDER_FOOTER scenarios).
+     * after-hook for @PROVIDER_FOOTER scenarios). LIVE-OBSERVED: portal-relative
+     * footer links (e.g. patient-support) navigate the SAME window away from the
+     * portal, so after closing extra windows the portal window is re-navigated
+     * to the recorded portal URL to restore the home state for the next scenario.
      */
     public void restorePortalWindow() {
         if (portalWindow == null) {
@@ -109,6 +112,19 @@ public class ProviderFooterPage extends BasePage {
             throw new IllegalStateException("The provider portal window was closed unexpectedly");
         }
         driver.switchTo().window(portalWindow);
+        // Same-window footer navigation leaves the portal window on the
+        // destination; go back to the recorded portal URL.
+        String currentUrl = driver.getCurrentUrl();
+        if (portalWindowUrl != null && currentUrl != null
+                && !currentUrl.equals(portalWindowUrl)
+                && !isSamePortalSection(currentUrl)) {
+            driver.get(portalWindowUrl);
+        }
+    }
+
+    private boolean isSamePortalSection(String url) {
+        // The portal URL recorded before the footer click is the signed-in home.
+        return url.trim().equalsIgnoreCase(portalWindowUrl == null ? "" : portalWindowUrl.trim());
     }
 
     /** Records the portal window context once, before the first footer click. */
