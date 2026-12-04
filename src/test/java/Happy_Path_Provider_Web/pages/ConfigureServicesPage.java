@@ -583,16 +583,21 @@ public class ConfigureServicesPage extends BasePage {
         try {
             WebElement serviceRow = waitForServiceRow(lstDetails.get(1).trim());
             if (serviceRow == null) {
+                System.out.println("VERIFY-FAIL: the service row '" + lstDetails.get(1) + "' never appeared in the list");
                 return false;
             }
             String strSubtitle = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
             if (!isBlank(lstDetails.get(2)) && !normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(2)))) {
+                System.out.println("VERIFY-FAIL: subtitle mismatch - row shows '" + strSubtitle
+                        + "', expected to contain '" + lstDetails.get(2) + "'");
                 return false;
             }
             if (!isBlank(lstDetails.get(4))) {
                 String strIconSrc = serviceRow.findElement(By.xpath(XP_SERVICE_ICON_IN_ROW)).getAttribute("src");
                 if (strIconSrc == null
                         || !strIconSrc.toLowerCase(Locale.ROOT).contains(lstDetails.get(4).trim().toLowerCase(Locale.ROOT))) {
+                    System.out.println("VERIFY-FAIL: icon src mismatch - row src is '"
+                            + strIconSrc + "', expected to contain '" + lstDetails.get(4) + "'");
                     return false;
                 }
             }
@@ -600,6 +605,8 @@ public class ConfigureServicesPage extends BasePage {
                 String strDuration = normalizeText(textOf(serviceRow.findElement(By.xpath(XP_SERVICE_DURATION_IN_ROW))));
                 if (!strDuration.toLowerCase(Locale.ROOT)
                         .contains(normalizeText(lstDetails.get(5)).toLowerCase(Locale.ROOT))) {
+                    System.out.println("VERIFY-FAIL: duration mismatch - row shows '" + strDuration
+                            + "', expected to contain '" + lstDetails.get(5) + "'");
                     return false;
                 }
             }
@@ -607,12 +614,18 @@ public class ConfigureServicesPage extends BasePage {
                 return true;
             }
             if (!openServiceForEdit(lstDetails.get(1).trim())) {
+                System.out.println("VERIFY-FAIL: could not reopen '" + lstDetails.get(1) + "' for the description check");
                 return false;
             }
             String strInternalDescription = driver.findElement(
                     By.xpath(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT)).getAttribute("value");
             cancelServiceForm();
-            return normalizeText(strInternalDescription).contains(normalizeText(lstDetails.get(3)));
+            if (!normalizeText(strInternalDescription).contains(normalizeText(lstDetails.get(3)))) {
+                System.out.println("VERIFY-FAIL: internal description mismatch - form shows '"
+                        + strInternalDescription + "', expected to contain '" + lstDetails.get(3) + "'");
+                return false;
+            }
+            return true;
         } catch (UnsupportedOperationException e) {
             throw e;
         } catch (Exception e) {
