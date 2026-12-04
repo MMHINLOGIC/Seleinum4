@@ -11,7 +11,7 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
-import java.New_Happy_Path.pages.SimpleMode;
+import New_Happy_Path.pages.SimpleMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -20,7 +20,7 @@ public class NewPageContainer {
     public static Scenario myScenario;
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
 
-    public java.New_Happy_Path.pages.SimpleMode simpleMode;
+    public SimpleMode simpleMode;
 
 
     public NewPageContainer(){

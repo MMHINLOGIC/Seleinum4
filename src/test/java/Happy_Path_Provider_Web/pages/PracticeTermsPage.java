@@ -193,7 +193,7 @@ public class PracticeTermsPage extends BasePage {
                         + (port > 0 ? ":" + port : "") + "/settings/setup-online";
                 driver.get(directUrl);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElement(txtPracticeTermsHeader, 30);
+                waitForElement(By.xpath("//h1[contains(text(),'Online Practice T&Cs')]"), 30);
                 blResult = verifyElement(txtPracticeTermsHeader);
             } catch (Exception e) {
                 System.out.println("Direct T&Cs route navigation failed >>> :: ");

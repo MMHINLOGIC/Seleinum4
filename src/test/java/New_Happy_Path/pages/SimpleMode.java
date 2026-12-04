@@ -1,4 +1,4 @@
-package java.New_Happy_Path.pages;
+package New_Happy_Path.pages;
 
 import cap.common.BasePage;
 import org.openqa.selenium.By;
