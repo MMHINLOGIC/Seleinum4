@@ -587,9 +587,13 @@ public class ConfigureServicesPage extends BasePage {
                 return false;
             }
             String strSubtitle = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
-            if (!isBlank(lstDetails.get(2)) && !normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(2)))) {
-                System.out.println("VERIFY-FAIL: subtitle mismatch - row shows '" + strSubtitle
-                        + "', expected to contain '" + lstDetails.get(2) + "'");
+            // LIVE-OBSERVED (v13 run of PP-SVC-01.04): the row's service-desc
+            // slot is fed by the form's Internal Description input (payload
+            // index 3), NOT the Service Subtitle input - the subtitle is a
+            // form-only field that never renders in the row.
+            if (!isBlank(lstDetails.get(3)) && !normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(3)))) {
+                System.out.println("VERIFY-FAIL: row description mismatch - row shows '" + strSubtitle
+                        + "', expected to contain '" + lstDetails.get(3) + "'");
                 return false;
             }
             if (!isBlank(lstDetails.get(4))) {
