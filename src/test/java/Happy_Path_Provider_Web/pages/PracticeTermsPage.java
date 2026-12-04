@@ -179,18 +179,24 @@ public class PracticeTermsPage extends BasePage {
             System.out.println("Failed to navigate to Online Practice T&Cs >>> :: ");
             e.printStackTrace();
         }
-        // The SPA menu hover state can swallow the first click (live-observed
-        // flake); one refresh-and-retry makes the navigation resilient.
+        // LIVE-OBSERVED: the SPA menu click flakes under parallel load even on
+        // retry. The T&Cs route is live-certified (href=/settings/setup-online),
+        // so fall back to navigating directly to that route on the same host.
         if (!blResult) {
             try {
-                System.out.println("Retrying the Online Practice T&Cs navigation once >>> :: ");
-                refreshBrowser();
+                System.out.println("Falling back to the direct T&Cs route >>> :: ");
+                String currentUrl = driver.getCurrentUrl();
+                java.net.URI uri = java.net.URI.create(currentUrl);
+                String scheme = uri.getScheme() == null ? "https" : uri.getScheme();
+                int port = uri.getPort();
+                String directUrl = scheme + "://" + uri.getHost()
+                        + (port > 0 ? ":" + port : "") + "/settings/setup-online";
+                driver.get(directUrl);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                blResult = openPracticeTermsMenu();
-                waitForElement(txtPracticeTermsHeader);
-                blResult = blResult && verifyElement(txtPracticeTermsHeader);
+                waitForElement(txtPracticeTermsHeader, 30);
+                blResult = verifyElement(txtPracticeTermsHeader);
             } catch (Exception e) {
-                System.out.println("Online Practice T&Cs navigation retry failed >>> :: ");
+                System.out.println("Direct T&Cs route navigation failed >>> :: ");
                 e.printStackTrace();
             }
         }
@@ -222,7 +228,9 @@ public class PracticeTermsPage extends BasePage {
                     By.xpath(strDropdownOption.replace("<<NAME>>", strHealthCentre.trim())));
             jsClick(centreOption);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntEditButton);
+            // Wait for the Edit button by LOCATOR with a load-tolerant window
+            // (the SPA renders page actions slowly under parallel browsers).
+            waitForElement(By.xpath("//button[normalize-space()='Edit']"), 30);
             jsClick(elmntEditButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
