@@ -55,7 +55,12 @@ public class PracticeTermsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//a[contains(@href,'setup-online')]")
     protected WebElement elmntOnlinePracticeTermsButton;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Online Practice T&Cs')]")
+    // LIVE-CERTIFIED (diag-practice-terms3.html): the page renders no H1 — its
+    // headings are h4 'Setup Online' (page title) and h3 'Practice Terms &
+    // Conditions' (the & entity breaks a contains(text(),'T&Cs') match). Accept
+    // either heading as the page-load marker.
+    @FindBy(how = How.XPATH, using = "//h4[normalize-space(.)='Setup Online']"
+            + " | //h3[contains(normalize-space(.),'Practice Terms')]")
     protected WebElement txtPracticeTermsHeader;
 
     // ----- Health centre selection and Edit (healthCenter form control convention) -----
@@ -194,7 +199,8 @@ public class PracticeTermsPage extends BasePage {
                         + (port > 0 ? ":" + port : "") + "/settings/setup-online";
                 driver.get(directUrl);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElement(By.xpath("//h1[contains(text(),'Online Practice T&Cs')]"), 30);
+                waitForElement(By.xpath("//h4[normalize-space(.)='Setup Online']"
+                        + " | //h3[contains(normalize-space(.),'Practice Terms')]"), 30);
                 blResult = verifyElement(txtPracticeTermsHeader);
             } catch (Exception e) {
                 System.out.println("Direct T&Cs route navigation failed >>> :: ");
