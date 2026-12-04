@@ -3950,4 +3950,10 @@ public class ProviderWebSteps {
     public void iOpenTheSelfRegistrationMenuWithoutVerifyingTheHeader() {
         Assert.assertTrue(providerPageContainer.selfRegistrationPage.openSelfRegistrationMenu());
     }
+
+    @When("I click the practice {string} on the Self Registration page")
+    public void iClickThePracticeOnTheSelfRegistrationPage(String strPractice) {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage
+                .clickPracticeOnSelfRegistration(TestDataUtil.getValue(strPractice)));
+    }
 }

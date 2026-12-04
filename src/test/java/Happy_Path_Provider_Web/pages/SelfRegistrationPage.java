@@ -65,7 +65,9 @@ public class SelfRegistrationPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Self Registration')]")
     protected WebElement elmntSelfRegistrationModule;
 
-    protected String txtSelfRegistrationHeader = "//h1[contains(text(),'Self Registration')]";
+    // LIVE-CERTIFIED (diag-self-registration.html): the page header is
+    // "Onboarding of patients" and the page lists practice cards as h3 titles.
+    protected String txtSelfRegistrationHeader = "//h1[contains(normalize-space(.),'Onboarding of patients')]";
 
     /**
      * Opens Setup Modules -> Self Registration WITHOUT verifying the page header
@@ -87,6 +89,29 @@ public class SelfRegistrationPage extends BasePage {
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to open the Self Registration menu >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * LIVE-CERTIFIED (diag-self-registration.html): the page lists practices as
+     * h3 card titles (e.g. "Automation1_HC1"); clicking the practice opens its
+     * onboarding details.
+     */
+    public boolean clickPracticeOnSelfRegistration(String strPracticeName) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement practice = waitForElement(By.xpath(
+                    "//h3[contains(normalize-space(.),'" + strPracticeName.trim() + "')]"));
+            jsScrollIntoView(practice);
+            jsClick(practice);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to click the practice on the Self Registration page >>> :: ");
             e.printStackTrace();
         }
         return blResult;
@@ -137,10 +162,36 @@ public class SelfRegistrationPage extends BasePage {
                         "Self Registration settings must contain healthCentre;location (2 fields)");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = selectDropdown(elmntHealthCentreSelect, lstSettings.get(0).trim());
-            blResult = blResult && selectDropdown(elmntLocationSelect, lstSettings.get(1).trim());
+            // LIVE-CERTIFIED (diag-self-registration*.html): the health centre is
+            // chosen by clicking its practice card (an h3 title); the location is
+            // then picked from the "Select Location" mat-select that the card opens.
+            blResult = clickPracticeOnSelfRegistration(lstSettings.get(0).trim());
+            blResult = blResult && selectLocationOnSelfRegistration(lstSettings.get(1).trim());
         } catch (Exception e) {
             System.out.println("Failed to select the health centre and location in Self Registration >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** LIVE-CERTIFIED: the practice card's "Select Location" mat-select. */
+    public boolean selectLocationOnSelfRegistration(String strLocationName) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement locationSelect = waitForElement(By.xpath(
+                    "//mat-label[contains(normalize-space(.),'Select Location')]"
+                            + "/ancestor::mat-form-field//mat-select"));
+            jsScrollIntoView(locationSelect);
+            jsClick(locationSelect);
+            WebElement option = waitForElement(By.xpath(
+                    "//span[contains(normalize-space(.),'" + strLocationName.trim() + "')]"));
+            jsClick(option);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to select the location on the Self Registration page >>> :: ");
             e.printStackTrace();
         }
         return blResult;

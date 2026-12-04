@@ -1751,6 +1751,23 @@ public class HomePage extends BasePage {
         return verifyElement(elmntVerifyHomePage);
     }
 
+    // ------------------------------------------------------------------
+    // SESSION-LOGIN CACHE (idempotent provider Beta login): lets a whole
+    // module runner log in ONCE per browser; every following scenario's
+    // Background login becomes a no-op while the same user stays signed in.
+    // ------------------------------------------------------------------
+
+    /** The email of the last completed Beta login in this JVM. */
+    public static String strLastBetaLoginEmail;
+
+    /** Set when the current Beta chain should skip (that user is already signed in). */
+    public static boolean blSkipNextSignIn;
+
+    /** Lightweight check: the authenticated portal home is displayed. */
+    public boolean isPortalHomeDisplayed() {
+        return verifyElement(elmntVerifyHomePage);
+    }
+
     public boolean clickPatientDashBoard() {
         boolean isVerified = false;
         jsScrollIntoView(elmntDashboard);

@@ -1,6 +1,7 @@
 package Happy_Path_Patient_Web_and_MR.stepDefinitions;
 
 import Happy_Path_Patient_Web_and_MR.DemoPageContainer;
+import Happy_Path_Patient_Web_and_MR.pages.HomePage;
 import cap.helpers.Constants;
 import cap.utilities.TestDataUtil;
 import io.cucumber.datatable.DataTable;
@@ -28,6 +29,13 @@ public class WebSteps {
 
     @Given("As a user I am on MMH login Page")
     public void asAUserIAmOnMMHLoginPage() {
+        // SESSION-LOGIN CACHE: skip the login-page navigation when the cached
+        // user is still signed in (whole-module single-browser runs).
+        if (HomePage.strLastBetaLoginEmail != null
+                && demoPageContainer.homePage.isPortalHomeDisplayed()) {
+            System.out.println("Provider session active (cached login); skipping login-page navigation >>> :: ");
+            return;
+        }
         demoPageContainer.homePage.visit();
         Assert.assertTrue(demoPageContainer.homePage.clickBetaLoginButton());
     }
@@ -691,9 +699,22 @@ public class WebSteps {
 
     @When("I enter {string} and {string} For Beta")
     public void iEnterEmailAddressAndPasswordForBeta(String strEmail, String strPassword) {
-        demoPageContainer.homePage.enterEmailForBeta(TestDataUtil.getValue(strEmail));
+        String strEmailValue = TestDataUtil.getValue(strEmail);
+        // SESSION-LOGIN CACHE: when the requested user is already signed in,
+        // make the credential entry and the following sign-in no-ops.
+        if (HomePage.strLastBetaLoginEmail != null
+                && strEmailValue != null
+                && strEmailValue.trim().equalsIgnoreCase(HomePage.strLastBetaLoginEmail.trim())
+                && demoPageContainer.homePage.isPortalHomeDisplayed()) {
+            System.out.println("Provider session active for the requested user; skipping credential entry >>> :: ");
+            HomePage.blSkipNextSignIn = true;
+            return;
+        }
+        HomePage.blSkipNextSignIn = false;
+        demoPageContainer.homePage.enterEmailForBeta(strEmailValue);
         demoPageContainer.homePage.enterPasswordForBeta(TestDataUtil.getValue(strPassword));
-
+        // Cache the user this chain is signing in as; consumed by the sign-in step.
+        HomePage.strLastBetaLoginEmail = strEmailValue == null ? null : strEmailValue.trim();
     }
 
 //    @Then("I should see user successfully logs in to the MMH portal")
@@ -708,6 +729,13 @@ public class WebSteps {
 
     @When("I click SignIn button")
     public void iClickSignInButton() {
+        // SESSION-LOGIN CACHE: consume the skip flag when the same user is
+        // already signed in (no OTP re-entry).
+        if (HomePage.blSkipNextSignIn) {
+            HomePage.blSkipNextSignIn = false;
+            System.out.println("Provider session active; skipping SignIn/OTP >>> :: ");
+            return;
+        }
         demoPageContainer.homePage.clickSignInButton();
     }
 

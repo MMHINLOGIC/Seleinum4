@@ -5,8 +5,8 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
         features = {
-                "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_01.feature",
                 "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_02.feature",
+                "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_01.feature",
                 "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_03.feature",
                 "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_04.feature",
                 "src/test/resources/Happy_Path_Provider_Web/Practice_Directory_05.feature",

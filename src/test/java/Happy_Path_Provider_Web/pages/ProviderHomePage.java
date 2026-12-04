@@ -902,6 +902,10 @@ public class ProviderHomePage extends BasePage {
             jsClick(btnExitApp);
             waitForElement(txtProviderPortal);
             isVerified = verifyElement(txtProviderPortal);
+            // SESSION-LOGIN CACHE: the signed-in session ended; clear it so the
+            // next Beta login runs the full OTP flow again.
+            Happy_Path_Patient_Web_and_MR.pages.HomePage.strLastBetaLoginEmail = null;
+            Happy_Path_Patient_Web_and_MR.pages.HomePage.blSkipNextSignIn = false;
         }
         return isVerified;
     }
