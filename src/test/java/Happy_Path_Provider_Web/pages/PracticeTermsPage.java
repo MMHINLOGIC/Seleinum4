@@ -202,6 +202,9 @@ public class PracticeTermsPage extends BasePage {
     // ------------------------------------------------------------------
 
     /** Selects the health centre and clicks Edit WITHOUT waiting for the editor control (diagnostic-friendly). */
+    /** The health centre last selected in the editor flow; drives the editor reopen. */
+    protected String strSelectedHealthCentre;
+
     public boolean selectHealthCentreAndClickEditOnly(String strHealthCentre) {
         boolean blResult = false;
         try {
@@ -209,6 +212,7 @@ public class PracticeTermsPage extends BasePage {
                 throw new IllegalArgumentException(
                         "Missing health centre data key value; refusing to open the practice terms editor");
             }
+            strSelectedHealthCentre = strHealthCentre.trim();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntHealthCentreSelect);
             jsClick(elmntHealthCentreSelect);
@@ -247,14 +251,30 @@ public class PracticeTermsPage extends BasePage {
         return blResult;
     }
 
+    /**
+     * LIVE-CERTIFIED resilience: the editor can auto-close between steps (live
+     * observed); waits for the practiceTerms editor and reopens it once through
+     * the stored health centre if it is not visible.
+     */
+    protected WebElement waitForTermsEditorWithReopen() {
+        try {
+            return waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+        } catch (Exception e) {
+            System.out.println("Terms editor not visible; reopening once >>> :: ");
+            if (strSelectedHealthCentre != null && !strSelectedHealthCentre.trim().isEmpty()) {
+                selectHealthCentreAndClickEditOnly(strSelectedHealthCentre);
+            }
+            return waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+        }
+    }
+
     public boolean changeTermsTextAndSaveAsFinal(String strTermsText) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            // Re-find the editor and button by locator: the cached @FindBy element
-            // goes stale when Angular re-renders the editor after opening it.
-            WebElement editor = waitForElement(
-                    By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+            // Re-find the editor by locator; the live page can auto-close the
+            // editor between steps, so reopen it once through the stored HC.
+            WebElement editor = waitForTermsEditorWithReopen();
             editor.clear();
             enterValue(editor, strTermsText);
             WebElement saveFinal = waitForElement(By.xpath(
@@ -275,9 +295,8 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            // Re-find the editor and button by locator (stale-element hardening).
-            WebElement editor = waitForElement(
-                    By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+            // Re-find the editor by locator; reopen once if the page auto-closed it.
+            WebElement editor = waitForTermsEditorWithReopen();
             editor.clear();
             enterValue(editor, strTermsText);
             WebElement saveDraft = waitForElement(By.xpath(

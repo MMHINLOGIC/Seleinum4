@@ -141,6 +141,9 @@ public class PracticeDirectoryPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='Designation']")
     protected WebElement elmntDesignation;
 
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='RegNo']")
+    protected WebElement elmntRegistrationNumber;
+
     @FindBy(how = How.XPATH, using = "//button[.//span[normalize-space()='Add Staff']]")
     protected WebElement elmntAddStaffSubmitButton;
 
@@ -217,6 +220,11 @@ public class PracticeDirectoryPage extends BasePage {
             }
             if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
                 enterValue(elmntDesignation, lstDetails.get(4));
+            }
+            // LIVE-CERTIFIED: Registration Number is a required field; without it the
+            // Add Staff submit button stays disabled.
+            if (lstDetails.size() > 5 && lstDetails.get(5) != null && !lstDetails.get(5).trim().isEmpty()) {
+                enterValue(elmntRegistrationNumber, lstDetails.get(5));
             }
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");
