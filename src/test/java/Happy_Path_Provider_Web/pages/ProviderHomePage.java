@@ -1111,6 +1111,21 @@ public class ProviderHomePage extends BasePage {
                     By.xpath("//h1[contains(@class,'view-info') and normalize-space()='Appointment Settings']"),
                     15, strDumpAppointmentSettings, "h1 'Appointment Settings'");
             System.out.println("Successfully navigated to Appointment Settings");
+            // LIVE-OBSERVED (DIAG_25): the SBA toggle and the CONFIGURE SERVICES
+            // button render only for the ALEX service-based health centre; the
+            // default (Evo_3_46_Dev_HC) is rule-based and shows neither, so
+            // every SVC scenario must land on the Rainbow settings form.
+            // Fail fast if the workbook key does not resolve - never guess.
+            String strSvcHealthCentre = cap.utilities.TestDataUtil.getValue("&SVC01_HEALTH_CENTRE&");
+            if (strSvcHealthCentre == null || strSvcHealthCentre.trim().isEmpty()
+                    || strSvcHealthCentre.trim().startsWith("&")) {
+                throw new IllegalStateException(
+                        "SVC01_HEALTH_CENTRE key did not resolve from the workbook; refusing to guess a health centre");
+            }
+            if (!selectHealthCentre(strSvcHealthCentre)) {
+                System.out.println("Failed to select the service-based health centre");
+                return false;
+            }
             blresult = verifyElement(appointmentSettingsHeading);
         } catch (IllegalStateException e) {
             throw e;
