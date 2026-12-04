@@ -1536,27 +1536,36 @@ public class ConfigureServicesPage extends BasePage {
                 return false;
             }
         }
-        // LIVE-OBSERVED (v5 run of PP-SVC-01.04): after a category is created
-        // the Angular card list re-fetches and re-renders, so a cached card
-        // reference goes stale between finding it and clicking inside it.
-        // Re-find the card fresh on every attempt and retry on stale.
-        for (int intAttempt = 1; intAttempt <= 3; intAttempt++) {
+        // LIVE-OBSERVED (v5/v10 runs): the Angular card list re-renders
+        // frequently and even scrolling can trigger a re-render, so the
+        // two-step pattern (cached card -> child button) goes stale between
+        // find and click. Click through ONE absolute locator that embeds the
+        // category name (the card's name span renders lower-cased), re-find
+        // after scrolling, and retry up to six times on stale.
+        String strCardNameLower = normalizeText(strCategoryName).toLowerCase(Locale.ROOT);
+        String strAddServicesAbsolute =
+                "//div[contains(@class,'category-list')]/mat-card[.//span[contains(@class,'category-name')]"
+                        + "[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
+                        + " 'abcdefghijklmnopqrstuvwxyz'))='" + strCardNameLower + "']]"
+                        + "/button[contains(@class,'add-service-btn')]";
+        for (int intAttempt = 1; intAttempt <= 6; intAttempt++) {
             try {
-                WebElement freshCard = intAttempt == 1
-                        ? categoryCard
-                        : waitForCategoryCard(strCategoryName);
-                if (freshCard == null) {
-                    System.out.println("Category card vanished (attempt " + intAttempt + ")");
-                    return false;
-                }
-                WebElement addServices = freshCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
+                WebElement addServices = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(15))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .presenceOfElementLocated(By.xpath(strAddServicesAbsolute)));
                 jsScrollIntoView(addServices);
+                // the scroll can itself trigger the re-render: re-find before clicking
+                addServices = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(5))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .presenceOfElementLocated(By.xpath(strAddServicesAbsolute)));
                 jsClick(addServices);
                 WebElement placeholderRow = waitForNewPlaceholderRow(lstExistingPlaceholders, 20);
                 if (placeholderRow == null) {
                     System.out.println("The '+ Add New Services' placeholder row did not render (attempt "
                             + intAttempt + ")");
-                    if (intAttempt < 3) {
+                    if (intAttempt < 6) {
                         waitForSeconds(2);
                         continue;
                     }
@@ -1568,9 +1577,9 @@ public class ConfigureServicesPage extends BasePage {
                 waitForElement(By.xpath(XP_SERVICE_FORM));
                 return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
             } catch (org.openqa.selenium.StaleElementReferenceException se) {
-                System.out.println("Stale card reference while opening the create form (attempt "
-                        + intAttempt + "); the list re-rendered - retrying: " + se.getMessage());
-                if (intAttempt == 3) {
+                System.out.println("Stale reference while opening the create form (attempt "
+                        + intAttempt + "); the list re-rendered - retrying");
+                if (intAttempt == 6) {
                     return false;
                 }
                 waitForSeconds(2);
