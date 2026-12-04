@@ -251,9 +251,17 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntTermsEditor, strTermsText);
-            jsScrollIntoView(elmntSaveAsFinalButton);
-            jsClick(elmntSaveAsFinalButton);
+            // Re-find the editor and button by locator: the cached @FindBy element
+            // goes stale when Angular re-renders the editor after opening it.
+            WebElement editor = waitForElement(
+                    By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+            editor.clear();
+            enterValue(editor, strTermsText);
+            WebElement saveFinal = waitForElement(By.xpath(
+                    "//button[contains(normalize-space(.),'Save As Final')]"
+                            + " | //span[normalize-space()='Save As Final']"), 20);
+            jsScrollIntoView(saveFinal);
+            jsClick(saveFinal);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -267,9 +275,16 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntTermsEditor, strTermsText);
-            jsScrollIntoView(elmntSaveAsDraftButton);
-            jsClick(elmntSaveAsDraftButton);
+            // Re-find the editor and button by locator (stale-element hardening).
+            WebElement editor = waitForElement(
+                    By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+            editor.clear();
+            enterValue(editor, strTermsText);
+            WebElement saveDraft = waitForElement(By.xpath(
+                    "//button[contains(normalize-space(.),'Save As Draft')]"
+                            + " | //span[normalize-space()='Save As Draft']"), 20);
+            jsScrollIntoView(saveDraft);
+            jsClick(saveDraft);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {

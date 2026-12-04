@@ -171,11 +171,12 @@ public class PracticeDirectoryPage extends BasePage {
     }
 
     /**
-     * LIVE-CERTIFIED (target/diag-location-picker.html): the picker renders the
-     * practice locations as mat-checkbox list items whose mdc-label text is the
-     * location name; clicking the label toggles the checkbox. The field scrolls
-     * under the sticky header at the viewport top, so it is centered first
-     * (live-observed ElementClickInterceptedException at y=14).
+     * LIVE-CERTIFIED (target/diag-location-picker.html + diag-add-staff-after-details.html):
+     * the picker renders the practice locations as mat-checkbox list items whose
+     * mdc-label text is the location name; clicking the label toggles the checkbox.
+     * The panel is dismissed with a keyboard Escape through the Actions API —
+     * keysInput performs a NATIVE element click first (BasePage:507), which the
+     * sticky header intercepts at the viewport top (live-observed).
      */
     protected boolean selectPracticeLocationInForm(String strLocationName) {
         boolean blResult = false;
@@ -186,8 +187,9 @@ public class PracticeDirectoryPage extends BasePage {
             waitForElement(By.xpath(strLabel));
             jsClick(driver.findElement(By.xpath(strLabel)));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            // Close the picker panel by pressing Escape on the readonly input.
-            keysInput(elmntPracticeLocation, org.openqa.selenium.Keys.ESCAPE);
+            // Close the picker panel with a keyboard Escape (no element click).
+            new org.openqa.selenium.interactions.Actions(driver)
+                    .sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -209,13 +211,13 @@ public class PracticeDirectoryPage extends BasePage {
                 enterValue(elmntMiddleName, lstDetails.get(1));
             }
             enterValue(elmntLastName, lstDetails.get(2));
+            blResult = true;
             if (lstDetails.size() > 3 && lstDetails.get(3) != null && !lstDetails.get(3).trim().isEmpty()) {
-                blResult = selectPracticeLocationInForm(lstDetails.get(3));
+                blResult = selectPracticeLocationInForm(lstDetails.get(3)) && blResult;
             }
             if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
                 enterValue(elmntDesignation, lstDetails.get(4));
             }
-            blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");
             e.printStackTrace();
@@ -223,19 +225,24 @@ public class PracticeDirectoryPage extends BasePage {
         return blResult;
     }
 
+    /**
+     * LIVE-CERTIFIED (diag-add-staff-after-details.html): the "Languages Known"
+     * section renders each language as a mat-checkbox with an mdc-label (e.g.
+     * "English"); clicking the label toggles the checkbox. It is NOT a chip input.
+     */
     public boolean selectStaffLanguages(List<String> lstLanguages) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(By.xpath(strLanguagesKnownInput));
             for (String strLanguage : lstLanguages) {
                 if (strLanguage == null || strLanguage.trim().isEmpty()) {
                     continue;
                 }
-                WebElement chipInput = driver.findElement(By.xpath(strLanguagesKnownInput));
-                chipInput.clear();
-                enterValue(chipInput, strLanguage.trim());
-                keysInput(chipInput, org.openqa.selenium.Keys.ENTER);
+                String strLabel = "//mat-checkbox//label[contains(normalize-space(.),'"
+                        + strLanguage.trim() + "')]";
+                waitForElement(By.xpath(strLabel));
+                jsClick(driver.findElement(By.xpath(strLabel)));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
             blResult = true;
         } catch (Exception e) {

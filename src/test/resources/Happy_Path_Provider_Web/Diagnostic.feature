@@ -63,3 +63,9 @@ Feature: Live DOM diagnostics for locator certification
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit without waiting for the editor
     When I dump the current page source to "diag-terms-after-edit-click.html"
+
+  @DIAG_11
+  Scenario: Dump the Add Staff form right after details entry
+    Given As a Provider I am on HomePage and navigate to My Practice Directory page
+    When I click Add Staff and enter the staff details "&PRACTICE_DIRECTORY_ADD_STAFF_DETAILS&"
+    When I dump the current page source to "diag-add-staff-after-details.html"
