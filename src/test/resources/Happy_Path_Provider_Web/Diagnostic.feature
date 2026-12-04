@@ -102,6 +102,24 @@ Feature: Live DOM diagnostics for locator certification
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     When I attempt the patient login and dump the page to "diag-patient-login-stall.html"
 
+  @DIAG_18
+  Scenario: Dump the logged-in Support destination
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    When I open the provider portal footer link "&HLP03_SUPPORT_LINK_LABEL&"
+    When I dump the current page source to "diag-support-destination.html"
+
+  @DIAG_19
+  Scenario: Dump the logged-in FAQ destination
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    When I open the provider portal footer link "&HLP03_FAQ_LINK_LABEL&"
+    When I dump the current page source to "diag-faq-destination.html"
+
   @DIAG_17
   Scenario: Try the patient login with the alternate OTP key
     Given As a user Launch the "&URL&"

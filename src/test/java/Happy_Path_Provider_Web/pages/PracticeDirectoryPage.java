@@ -208,23 +208,26 @@ public class PracticeDirectoryPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // Schema: 0 first name; 1 middle name (optional); 2 last name;
             // 3 practice location name; 4 designation (optional).
+            // LIVE-OBSERVED: native clear()+sendKeys gets intercepted by the sticky
+            // header when a field sits at the viewport top; enter every field
+            // through the JavaScript path (jsEnterValue) instead.
             waitForElement(elmntFirstName);
-            enterValue(elmntFirstName, lstDetails.get(0));
+            jsEnterValue(elmntFirstName, lstDetails.get(0));
             if (lstDetails.size() > 1 && lstDetails.get(1) != null && !lstDetails.get(1).trim().isEmpty()) {
-                enterValue(elmntMiddleName, lstDetails.get(1));
+                jsEnterValue(elmntMiddleName, lstDetails.get(1));
             }
-            enterValue(elmntLastName, lstDetails.get(2));
+            jsEnterValue(elmntLastName, lstDetails.get(2));
             blResult = true;
             if (lstDetails.size() > 3 && lstDetails.get(3) != null && !lstDetails.get(3).trim().isEmpty()) {
                 blResult = selectPracticeLocationInForm(lstDetails.get(3)) && blResult;
             }
             if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
-                enterValue(elmntDesignation, lstDetails.get(4));
+                jsEnterValue(elmntDesignation, lstDetails.get(4));
             }
             // LIVE-CERTIFIED: Registration Number is a required field; without it the
             // Add Staff submit button stays disabled.
             if (lstDetails.size() > 5 && lstDetails.get(5) != null && !lstDetails.get(5).trim().isEmpty()) {
-                enterValue(elmntRegistrationNumber, lstDetails.get(5));
+                jsEnterValue(elmntRegistrationNumber, lstDetails.get(5));
             }
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");
