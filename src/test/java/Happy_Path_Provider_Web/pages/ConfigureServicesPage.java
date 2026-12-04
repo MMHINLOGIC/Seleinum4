@@ -1490,8 +1490,22 @@ public class ConfigureServicesPage extends BasePage {
             }
             WebElement categoryCard = waitForCategoryCard(strCategoryName);
             if (categoryCard == null) {
-                System.out.println("Category card not found for '" + strCategoryName + "'");
-                return false;
+                // LIVE-OBSERVED (v4 run of PP-SVC-01.04): a service can only be
+                // created under an existing category, and the scenario data names
+                // a per-scenario category that does not exist yet. Create it with
+                // the live-proven add-category dialog (PP-SVC-01.02) before
+                // continuing - never guess a different parent.
+                System.out.println("Category card not found for '" + strCategoryName
+                        + "'; creating the category first");
+                if (!addServiceCategory(strCategoryName)) {
+                    System.out.println("Failed to create the missing category '" + strCategoryName + "'");
+                    return false;
+                }
+                categoryCard = waitForCategoryCard(strCategoryName);
+                if (categoryCard == null) {
+                    System.out.println("Category card still not found after creating '" + strCategoryName + "'");
+                    return false;
+                }
             }
             WebElement addServices = categoryCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
             jsScrollIntoView(addServices);
