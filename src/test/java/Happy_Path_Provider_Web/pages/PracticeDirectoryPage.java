@@ -229,16 +229,27 @@ public class PracticeDirectoryPage extends BasePage {
             if (lstDetails.size() > 5 && lstDetails.get(5) != null && !lstDetails.get(5).trim().isEmpty()) {
                 jsEnterValue(elmntRegistrationNumber, lstDetails.get(5));
             }
-            // LIVE-CERTIFIED (diag-add-staff-before-save.html): Gender is a REQUIRED
-            // mat-radio-group; the submit stays disabled while it is ng-invalid.
-            // The container click does NOT toggle the radio — the native input
-            // inside the mat-radio-button must be clicked.
+            // LIVE-CERTIFIED (diag dumps + runs): Gender is a REQUIRED mat-radio-group;
+            // the submit stays disabled while it is ng-invalid. The native input is
+            // VISUALLY HIDDEN by Angular Material, so no visibility wait can find
+            // it — click the visible host first, verify the checked state, and
+            // JS-click the hidden input as the fallback.
             if (lstDetails.size() > 6 && lstDetails.get(6) != null && !lstDetails.get(6).trim().isEmpty()) {
-                WebElement genderInput = waitForElement(By.xpath(
-                        "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim()
-                                + "')]//input[@type='radio']"));
-                jsClick(genderInput);
+                By genderHost = By.xpath(
+                        "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim() + "')]");
+                waitForElementPresence(genderHost, 30);
+                jsClick(driver.findElement(genderHost));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                WebElement host = driver.findElement(genderHost);
+                if (!host.getAttribute("class").contains("mat-mdc-radio-checked")) {
+                    System.out.println("Gender radio host click did not check it; JS-clicking the input >>> :: ");
+                    WebElement input = driver.findElement(By.xpath(
+                            "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim()
+                                    + "')]//input[@type='radio']"));
+                    ((org.openqa.selenium.JavascriptExecutor) driver)
+                            .executeScript("arguments[0].click();", input);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
             }
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");

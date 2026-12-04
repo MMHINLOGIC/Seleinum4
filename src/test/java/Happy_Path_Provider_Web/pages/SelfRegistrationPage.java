@@ -589,7 +589,10 @@ public class SelfRegistrationPage extends BasePage {
     // MUTATION, automation-owned health centre and location only).
     // ------------------------------------------------------------------
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Edit')]")
+    // LIVE-CERTIFIED (diag-self-registration-location.html): the settings Edit
+    // control is a <button class="btn btn-primary-pill"> Edit </button> — a
+    // button, not a span.
+    @FindBy(how = How.XPATH, using = "//button[normalize-space()='Edit']")
     protected WebElement elmntEditButton;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Save')]")
