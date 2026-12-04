@@ -201,7 +201,8 @@ public class PracticeTermsPage extends BasePage {
     // PP-PRA-02.01 / PP-PRA-02.02 / PP-PRA-02.03 - select centre and edit
     // ------------------------------------------------------------------
 
-    public boolean selectHealthCentreAndEdit(String strHealthCentre) {
+    /** Selects the health centre and clicks Edit WITHOUT waiting for the editor control (diagnostic-friendly). */
+    public boolean selectHealthCentreAndClickEditOnly(String strHealthCentre) {
         boolean blResult = false;
         try {
             if (strHealthCentre == null || strHealthCentre.trim().isEmpty()) {
@@ -211,18 +212,34 @@ public class PracticeTermsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntHealthCentreSelect);
             jsClick(elmntHealthCentreSelect);
-            WebElement centreOption = driver.findElement(
+            // Wait for the option by LOCATOR so the overlay has time to render
+            // (live-observed flake when the element is located before the overlay).
+            WebElement centreOption = waitForElement(
                     By.xpath(strDropdownOption.replace("<<NAME>>", strHealthCentre.trim())));
-            waitForElement(centreOption);
             jsClick(centreOption);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntEditButton);
             jsClick(elmntEditButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntTermsEditor);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to select health centre and click Edit (no editor wait) >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean selectHealthCentreAndEdit(String strHealthCentre) {
+        boolean blResult = false;
+        try {
+            blResult = selectHealthCentreAndClickEditOnly(strHealthCentre);
+            // LIVE-CERTIFIED (diag-terms-after-edit-click.html): the editor is a
+            // textarea[@formcontrolname='practiceTerms'] with Save As Final/Draft
+            // buttons; allow 30s for the slow UAT render.
+            waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
             // Capture the pre-edit Last Updated value for the PP-PRA-02.01 comparison.
             strLastUpdatedBefore = readLastUpdatedValue();
-            blResult = verifyElement(elmntTermsEditor);
+            blResult = blResult && verifyElement(elmntTermsEditor);
         } catch (Exception e) {
             System.out.println("Failed to select health centre and open the practice terms editor >>> :: ");
             e.printStackTrace();

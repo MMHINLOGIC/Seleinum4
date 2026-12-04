@@ -55,7 +55,9 @@ public class PaymentReportPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']")
     protected WebElement elmntLocationSelect;
 
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='status']")
+    // LIVE-CERTIFIED (diag-payment-report.html): the status filter control is
+    // formcontrolname='paymentStatus' (not 'status').
+    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='paymentStatus']")
     protected WebElement elmntStatusSelect;
 
     // Double-quoted replacement keeps values containing an apostrophe valid.

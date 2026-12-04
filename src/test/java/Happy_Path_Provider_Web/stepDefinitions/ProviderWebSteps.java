@@ -3935,4 +3935,10 @@ public class ProviderWebSteps {
     public void iClickThePracticeLocationFieldInTheAddStaffForm() {
         Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openPracticeLocationPicker());
     }
+
+    @When("I select the health centre {string} and click Edit without waiting for the editor")
+    public void iSelectTheHealthCentreAndClickEditWithoutWaitingForTheEditor(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.practiceTermsPage
+                .selectHealthCentreAndClickEditOnly(TestDataUtil.getValue(strHealthCentre)));
+    }
 }

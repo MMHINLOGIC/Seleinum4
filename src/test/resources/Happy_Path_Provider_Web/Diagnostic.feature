@@ -57,3 +57,9 @@ Feature: Live DOM diagnostics for locator certification
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit in the practice terms setup
     When I dump the current page source to "diag-terms-edit-mode.html"
+
+  @DIAG_10
+  Scenario: Dump the state right after the T&Cs Edit click
+    Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
+    When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit without waiting for the editor
+    When I dump the current page source to "diag-terms-after-edit-click.html"

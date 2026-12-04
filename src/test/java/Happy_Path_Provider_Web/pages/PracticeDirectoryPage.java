@@ -154,7 +154,12 @@ public class PracticeDirectoryPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntPracticeLocation);
+            // The sticky header intercepts clicks on the field at the viewport
+            // top (live-observed at y=14); center the field first.
+            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center'});", elmntPracticeLocation);
+            waitForSeconds(1);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsClick(elmntPracticeLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
@@ -168,7 +173,9 @@ public class PracticeDirectoryPage extends BasePage {
     /**
      * LIVE-CERTIFIED (target/diag-location-picker.html): the picker renders the
      * practice locations as mat-checkbox list items whose mdc-label text is the
-     * location name; clicking the label toggles the checkbox.
+     * location name; clicking the label toggles the checkbox. The field scrolls
+     * under the sticky header at the viewport top, so it is centered first
+     * (live-observed ElementClickInterceptedException at y=14).
      */
     protected boolean selectPracticeLocationInForm(String strLocationName) {
         boolean blResult = false;
@@ -203,7 +210,7 @@ public class PracticeDirectoryPage extends BasePage {
             }
             enterValue(elmntLastName, lstDetails.get(2));
             if (lstDetails.size() > 3 && lstDetails.get(3) != null && !lstDetails.get(3).trim().isEmpty()) {
-                selectPracticeLocationInForm(lstDetails.get(3));
+                blResult = selectPracticeLocationInForm(lstDetails.get(3));
             }
             if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
                 enterValue(elmntDesignation, lstDetails.get(4));
