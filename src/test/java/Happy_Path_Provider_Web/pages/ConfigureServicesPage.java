@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,9 +14,9 @@ import java.util.Locale;
  * Page object for the provider "Configure Services" module (service-based
  * appointments), checklist cases PP-SVC-01.01 to PP-SVC-02.03.
  *
- * <h2>Ground truth (rewritten from UAT DOM dumps, read-only)</h2>
- * Every locator in this class is quoted from one of these captured dumps and
- * carries the dump file name in the comment above it:
+ * <h2>Ground truth (UAT DOM dumps + live recon, read-only)</h2>
+ * Every locator in this class is quoted from a captured dump or from the
+ * 2026-12-04 live recon, and carries that source in the comment above it:
  * <ul>
  *   <li>{@code diag-cs-final.html} - the Configure Services landing page for
  *       Rainbow Medical Centre (4 categories, Favourites empty).</li>
@@ -23,10 +24,14 @@ import java.util.Locale;
  *       "Add Service Category" dialog open (one textarea, Cancel / Add
  *       Category buttons).</li>
  *   <li>{@code diag-service-config.html} - the same page with the service
- *       create form open at step 1 ("Add New Services"), Pricing tab active.</li>
+ *       form open ("Add New Services"), Pricing tab active.</li>
+ *   <li>live recon facts {@code f137}-{@code f148} (report at
+ *       {@code .legion/tmp/i041-recon-report.md}) - the observed live flows
+ *       for visibility, create/edit/NEXT, duration, icon, clone, delete and
+ *       Locations &amp; Providers.</li>
  * </ul>
- * No locator in this class is convention-based. Where the portal control was
- * never captured, the method fails fast with an
+ * No locator in this class is convention-based. Where the portal control is
+ * unknown or the live app is defective, the method fails fast with an
  * {@link UnsupportedOperationException} that names the missing ground truth;
  * it never guesses a locator and never silently passes.
  *
@@ -57,14 +62,42 @@ import java.util.Locale;
  *       row/card that the save must produce.</li>
  * </ul>
  *
- * <h2>NOT-IN-DUMPS fail-fast policy</h2>
- * These controls/states were never captured, so the owning method throws
- * instead of guessing: the Add Category dialog visibility control (the dialog
- * has one field only), the category-tag click-to-toggle behaviour, the service
- * form step 2 (Locations &amp; Providers tab content and its submit button), the
- * delete confirmation dialog, the clone result state, the icon picker option
- * list, the duration value option list, the copy-pricing source options and
- * the category-less "add service" affordance.
+ * <h2>Live recon (facts f137-f148, see .legion/tmp/i041-recon-report.md)</h2>
+ * The 2026-12-04 live recon closed most of the former NOT-IN-DUMPS gaps and the
+ * flows below are implemented from those observed facts:
+ * <ul>
+ *   <li>f137 - span.category-tag is the visibility toggle (visualtrue /
+ *       visualfalse); new categories start visible.</li>
+ *   <li>f138 - "+ Add New Services" only creates a placeholder row named
+ *       "Click to configure service_&lt;n&gt;"; the empty create form opens from
+ *       that row's service-name link. button.update-button "NEXT" IS THE
+ *       SUBMIT - there is no step 2.</li>
+ *   <li>f139 - Slot options 1-4, Minutes options 5/10/15/20/30/45/60; the
+ *       radio must be clicked through its inner input.</li>
+ *   <li>f140 - the icon picker is img.icon-select-main -&gt; .icon-popup -&gt;
+ *       img.icon-select-option (alt = icon name), closed by
+ *       .icon-popup-overlay.</li>
+ *   <li>f143 - clone creates "Copy of &lt;name&gt;_&lt;n&gt;" immediately.</li>
+ *   <li>f145 - the delete and category-delete dialogs (button.continue-btn
+ *       "DELETE SERVICE" / "Yes" / guard "OK").</li>
+ *   <li>f147 - the Locations &amp; Providers tab inside the same form
+ *       (.location-tab-left / .location-tab-right).</li>
+ * </ul>
+ *
+ * <h2>Remaining fail-fast policy</h2>
+ * These controls/states still cannot be implemented, so the owning method
+ * throws instead of guessing:
+ * <ul>
+ *   <li>the copy-pricing source option list - the live app throws
+ *       "Cannot read properties of undefined (reading 'IsCopyPricing')" and no
+ *       option panel ever renders (f146);</li>
+ *   <li>an icon that the practice's Select Icon popup does not render (f140 -
+ *       the practice offers 10 icons; fixture heart/star do not exist);</li>
+ *   <li>the category-less "add service" affordance - no global add-service
+ *       control exists (recon-confirmed);</li>
+ *   <li>physical CDK drag reordering - the handles are live-confirmed (f148)
+ *       but the drag mechanics still need an authorized live run.</li>
+ * </ul>
  *
  * <h2>Payload schemas (semicolon lists, validated before any index read)</h2>
  * <pre>
@@ -181,6 +214,9 @@ public class ConfigureServicesPage extends BasePage {
     private static final String XP_ADD_NEW_SERVICES_BUTTON =
             ".//button[contains(@class,'add-service-btn')][contains(normalize-space(.),'Add New Services')]";
 
+    /** f138 — "+ Add New Services" only creates a placeholder row carrying this name prefix. */
+    private static final String PLACEHOLDER_SERVICE_NAME_PREFIX = "Click to configure service_";
+
     // ==================================================================
     // Add Service Category dialog locators — diag-add-cat-dialog.html
     // ==================================================================
@@ -243,10 +279,32 @@ public class ConfigureServicesPage extends BasePage {
             XP_SERVICE_FORM + "//div[contains(@class,'duration-selection')]"
                     + "[.//mat-radio-button[@value='Minutes']]//mat-select";
 
-    /** diag-service-config.html §4.d — the rendered icon grid of the "Select Icon" setting-block. */
-    private static final String XP_ICON_PICKER_IMAGES =
+    /** f139 — the live Slot option list is 1, 2, 3, 4. */
+    private static final List<String> SLOT_DURATION_OPTIONS = Arrays.asList("1", "2", "3", "4");
+
+    /** f139 — the live Minutes option list is 5, 10, 15, 20, 30, 45, 60. */
+    private static final List<String> MINUTE_DURATION_OPTIONS =
+            Arrays.asList("5", "10", "15", "20", "30", "45", "60");
+
+    /** f139 — the option renders as mat-option in the open select panel (text is the number). */
+    private static final String XP_DURATION_OPTION_PREFIX = "//mat-option[normalize-space(.)='";
+
+    /** diag-service-config.html §4.d + f140 — the Select Icon block's current icon; clicking it opens the popup. */
+    private static final String XP_ICON_SELECT_MAIN =
             XP_SERVICE_FORM + "//div[contains(@class,'setting-block')]"
-                    + "[.//label[contains(.,'Select Icon')]]//img";
+                    + "[.//label[contains(.,'Select Icon')]]//img[contains(@class,'icon-select-main')]";
+
+    /** f140 — the inline icon popup (class token, so the .icon-popup-overlay sibling is excluded). */
+    private static final String XP_ICON_POPUP =
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' icon-popup ')]";
+
+    /** f140 — one img.icon-select-option per rendered icon inside the popup (alt = icon name). */
+    private static final String XP_ICON_POPUP_OPTIONS =
+            XP_ICON_POPUP + "//img[contains(@class,'icon-select-option')]";
+
+    /** f140 — transparent overlay that closes the popup (invisible; a JS click works). */
+    private static final String XP_ICON_POPUP_OVERLAY =
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' icon-popup-overlay ')]";
 
     /** diag-service-config.html §4.e — consultation mode switches; stable name attributes ModeVisit/ModePhone/ModeVideo. */
     private static final String XP_CONSULTATION_MODE_SWITCH_PREFIX =
@@ -261,10 +319,30 @@ public class ConfigureServicesPage extends BasePage {
             "//div[contains(concat(' ', normalize-space(@class), ' '), ' tab ')]"
                     + "[.//span[normalize-space()='Pricing']]";
 
-    /** diag-service-config.html §4.g — the Locations &amp; Providers tab (content is NOT-IN-DUMPS). */
+    /** diag-service-config.html §4.g — the Locations &amp; Providers tab (f147: content lives in the same form). */
     private static final String XP_LOCATIONS_AND_PROVIDERS_TAB =
             "//div[contains(concat(' ', normalize-space(@class), ' '), ' tab ')]"
                     + "[.//span[contains(normalize-space(.),'Locations & Providers')]]";
+
+    /** f147 — left "Enable Locations" panel inside the same form. */
+    private static final String XP_LOCATION_TAB_LEFT =
+            XP_SERVICE_FORM + "//div[contains(@class,'location-tab-left')]";
+
+    /** f147 — right "Configure Providers" panel. */
+    private static final String XP_LOCATION_TAB_RIGHT =
+            XP_SERVICE_FORM + "//div[contains(@class,'location-tab-right')]";
+
+    /** f147 — one div.location-tab-toggle-row per practice location in .location-tab-list. */
+    private static final String XP_LOCATION_TOGGLE_ROWS =
+            XP_LOCATION_TAB_LEFT + "//div[contains(@class,'location-tab-toggle-row')]";
+
+    /** f147 — a location row's enable switch: mat-slide-toggle.w-toggle &gt; button[role=switch]. */
+    private static final String XP_LOCATION_TOGGLE =
+            ".//mat-slide-toggle[contains(@class,'w-toggle')]//button[@role='switch']";
+
+    /** f147 — per-provider rows render as mat-checkbox; the label text contains the provider name. */
+    private static final String XP_PROVIDER_CHECKBOXES =
+            XP_LOCATION_TAB_RIGHT + "//mat-checkbox";
 
     /** diag-service-config.html §4.h — copy-pricing source mat-select (no formcontrolname; placeholder only). */
     private static final String XP_COPY_SOURCE_SELECT =
@@ -282,6 +360,19 @@ public class ConfigureServicesPage extends BasePage {
     private static final String XP_STEP_ONE_CANCEL_BUTTON =
             XP_SERVICE_FORM + "//div[contains(@class,'action-buttons')]//button[contains(@class,'cancel-button')]";
 
+    /** f145 — Delete Service dialog confirm: mat-dialog-container &gt; button.continue-btn "DELETE SERVICE". */
+    private static final String XP_SERVICE_DELETE_CONFIRM =
+            "//mat-dialog-container//button[contains(@class,'continue-btn')]"
+                    + "[contains(normalize-space(.),'DELETE SERVICE')]";
+
+    /** f145 — the generic dialog continue button (used to detect which category dialog rendered). */
+    private static final String XP_DIALOG_CONTINUE =
+            "//mat-dialog-container//button[contains(@class,'continue-btn')]";
+
+    /** f145 — category guard dialog: single button.continue-btn "OK" (services still exist). */
+    private static final String XP_CATEGORY_DELETE_GUARD_OK =
+            "//mat-dialog-container//button[contains(@class,'continue-btn')][normalize-space()='OK']";
+
     /** diag-hc-2.html §1.g — Appointment Settings "Enable Service Based Appointments" switch (no formcontrolname). */
     private static final String XP_SERVICE_BASED_APPOINTMENTS_SWITCH =
             "//span[normalize-space()='Enable Service Based Appointments']"
@@ -298,7 +389,7 @@ public class ConfigureServicesPage extends BasePage {
                     + "and normalize-space()='Configure Services']]";
 
     // ==================================================================
-    // Public API — every signature below is unchanged from base HEAD 5ec2456.
+    // Public API — every signature below is unchanged from base HEAD c47a0b7.
     // ==================================================================
 
     /**
@@ -392,18 +483,38 @@ public class ConfigureServicesPage extends BasePage {
     /**
      * PP-SVC-01.03: add a category that is visible to patients.
      *
-     * NOT-IN-DUMPS: diag-add-cat-dialog.html has exactly one field and two
-     * buttons - there is no visibility control in the dialog - and no dump
-     * proves that span.category-tag can be clicked to toggle visibility.
-     * Refusing to guess.
+     * f137: the Add Service Category dialog has one field only, and a new
+     * category starts VISIBLE (visualtrue). The visibility control is the
+     * card's clickable span.category-tag: clicking it flips
+     * visualtrue/visualfalse instantly. So create through the dialog, make
+     * sure the tag is visualtrue (one toggle only when needed), then verify.
      */
     public boolean addServiceCategoryVisibleToPatients(String strCategoryName) {
         if (strCategoryName == null || strCategoryName.trim().isEmpty()) {
             throw new IllegalArgumentException("Missing service category name; refusing to add");
         }
-        throw notInDumps("add a category visible to patients",
-                "the Add Service Category dialog has one textarea only (no visibility control) "
-                        + "and category-tag click-to-toggle behaviour");
+        try {
+            if (!addServiceCategory(strCategoryName)) {
+                return false;
+            }
+            WebElement categoryCard = waitForCategoryCard(strCategoryName.trim());
+            if (categoryCard == null) {
+                return false;
+            }
+            // f137 - span.category-tag IS the toggle (visualtrue / visualfalse).
+            WebElement visibilityTag = categoryCard.findElement(By.xpath(XP_CATEGORY_VISIBILITY_TAG));
+            String strClass = visibilityTag.getAttribute("class");
+            if (strClass == null || !strClass.contains("visualtrue")) {
+                jsScrollIntoView(visibilityTag);
+                jsClick(visibilityTag);
+                waitForSeconds(1);
+            }
+            return verifyServiceCategoryVisibleToPatients(strCategoryName.trim());
+        } catch (Exception e) {
+            System.out.println("Failed to add the category visible to patients >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
     }
 
     /** PP-SVC-01.04: create a service with name, subtitle, internal description, icon and duration. */
@@ -507,6 +618,7 @@ public class ConfigureServicesPage extends BasePage {
         } catch (Exception e) {
             System.out.println("Failed to verify the created service details >>> :: ");
             e.printStackTrace();
+            cancelServiceForm();
             return false;
         }
     }
@@ -580,9 +692,12 @@ public class ConfigureServicesPage extends BasePage {
      * its switch, immediately followed (when enabled) by a
      * div.pricing-section whose first div.pricing-data-row holds the 18
      * input.price-input cells (3 modes x 6 age groups, diag-service-config.html
-     * §4.h). This method writes the first cell (In-person, &lt;14) of the first
-     * benefit row. The step-2 submit is NOT-IN-DUMPS, so the method advances
-     * with NEXT and then fails fast rather than pretending the fees persisted.
+     * §4.h; f144 re-verified live with 324 price inputs). This method writes
+     * the first cell (In-person, &lt;14) of the first benefit row.
+     *
+     * f138: button.update-button "NEXT" IS THE SUBMIT - there is no step 2.
+     * After NEXT the form closes, so the save is verified through
+     * verifyServiceFeesSaved (reopen the form and read the switches/cells).
      */
     public boolean configureServiceFees(List<String> lstDetails) {
         requireServicePayload(lstDetails, 10);
@@ -605,8 +720,7 @@ public class ConfigureServicesPage extends BasePage {
             cancelServiceForm();
             return false;
         }
-        cancelServiceForm();
-        throw stepTwoNotInDumps("verify that the configured fees persisted");
+        return verifyServiceFeesSaved(lstDetails);
     }
 
     /** PP-SVC-01.14: read the fee switches and the same positional cells back from the reopened form. */
@@ -632,7 +746,13 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** PP-SVC-01.15: enable the "Enable Favourite" switch, then advance (step-2 submit is NOT-IN-DUMPS). */
+    /**
+     * PP-SVC-01.15: enable the "Enable Favourite" switch and submit.
+     *
+     * f142 re-verified the unnamed switch inside the "Enable Favourite"
+     * setting-block (default false). f138: NEXT is the submit (no step 2), so
+     * persistence is verified by reopening the form (verifyFavouriteServiceEnabled).
+     */
     public boolean enableFavouriteService(List<String> lstDetails) {
         requireServicePayload(lstDetails, 6);
         if (!openServiceForEdit(lstDetails.get(1).trim())) {
@@ -650,8 +770,7 @@ public class ConfigureServicesPage extends BasePage {
             cancelServiceForm();
             return false;
         }
-        cancelServiceForm();
-        throw stepTwoNotInDumps("verify that the favourite switch persisted");
+        return verifyFavouriteServiceEnabled(lstDetails);
     }
 
     /** PP-SVC-01.15: verify the "Enable Favourite" switch from the reopened form (favourite rows are NOT-IN-DUMPS). */
@@ -722,29 +841,40 @@ public class ConfigureServicesPage extends BasePage {
     /**
      * PP-SVC-01.17: clone a service.
      *
-     * NOT-IN-DUMPS: the clone icon is captured, but the clone result state
-     * (a prefilled form or an inline duplicate row) never was. Refusing to
-     * click and guess what happens.
+     * f143: clicking the row's img[mattooltip='Clone'] IMMEDIATELY creates a
+     * duplicate row named "Copy of &lt;ServiceName&gt;_&lt;counter&gt;" in the
+     * same category (snackbar "Service cloned successfully.", no dialog/form).
      */
     public boolean cloneService(List<String> lstDetails) {
         requireServicePayload(lstDetails, 6);
-        throw notInDumps("clone a service", "the clone result state (clone form prefill vs inline duplicate row)");
+        String strSourceName = lstDetails.get(1).trim();
+        try {
+            WebElement sourceRow = waitForServiceRow(strSourceName);
+            if (sourceRow == null) {
+                return false;
+            }
+            jsScrollIntoView(sourceRow);
+            WebElement cloneIcon = sourceRow.findElement(By.xpath(XP_SERVICE_CLONE_ICON));
+            jsClick(cloneIcon);
+            return waitForClonedRow(strSourceName) != null;
+        } catch (Exception e) {
+            System.out.println("Failed to clone the service >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
     }
 
-    /** PP-SVC-01.17: verify a clone row by the "Copy of &lt;name&gt;" convention captured in diag-cs-final.html. */
+    /** PP-SVC-01.17: verify a clone row whose name starts with "Copy of " + the source name (f143). */
     public boolean verifyClonedServiceSaved(List<String> lstDetails) {
         requireServicePayload(lstDetails, 6);
         try {
-            String strSourceName = lstDetails.get(1).trim();
-            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-                String strRowName = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW)));
-                if (!strRowName.equalsIgnoreCase(strSourceName) && strRowName.contains(strSourceName)) {
-                    String strSubtitle = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
-                    return isBlank(lstDetails.get(2))
-                            || normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(2)));
-                }
+            WebElement cloneRow = waitForClonedRow(lstDetails.get(1).trim());
+            if (cloneRow == null) {
+                return false;
             }
-            return false;
+            String strSubtitle = textOf(cloneRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
+            return isBlank(lstDetails.get(2))
+                    || normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(2)));
         } catch (Exception e) {
             System.out.println("Failed to verify the cloned service >>> :: ");
             e.printStackTrace();
@@ -752,7 +882,13 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** PP-SVC-01.18: edit the service step-1 details, then advance (step-2 submit is NOT-IN-DUMPS). */
+    /**
+     * PP-SVC-01.18: edit the service details and submit.
+     *
+     * f143: the inline form opens PREFILLED from mat-icon[mattooltip='Edit'] (or
+     * the .service-name u link). f138: NEXT is the submit (no step 2); the save
+     * is verified by reopening the row through verifyServiceEditSaved.
+     */
     public boolean editServiceDetails(List<String> lstFixture, List<String> lstEditDetails) {
         if (lstFixture == null || lstFixture.size() < 6) {
             throw new IllegalArgumentException("Incomplete service fixture payload: expected 6 base fields, found "
@@ -781,8 +917,7 @@ public class ConfigureServicesPage extends BasePage {
             cancelServiceForm();
             return false;
         }
-        cancelServiceForm();
-        throw stepTwoNotInDumps("verify that the edited service persisted");
+        return verifyServiceEditSaved(lstEditDetails);
     }
 
     /** PP-SVC-01.18: verify the edited row (name, subtitle, duration and icon). */
@@ -847,15 +982,31 @@ public class ConfigureServicesPage extends BasePage {
     }
 
     /**
-     * PP-SVC-01.19: delete a service.
+     * PP-SVC-01.19: delete a service through its row dialog.
      *
-     * NOT-IN-DUMPS: the row delete icon is captured, but no delete
-     * confirmation dialog (or the immediate-delete state) ever was; clicking
-     * blindly would either orphan a dialog or destroy data unverified.
+     * f145: the row's mat-icon[mattooltip='Delete'] opens the "Delete Service"
+     * dialog with button.cancel-btn "CANCEL" and button.continue-btn
+     * "DELETE SERVICE"; confirming removes the row.
      */
     public boolean deleteService(List<String> lstDetails) {
         requireServicePayload(lstDetails, 6);
-        throw notInDumps("delete a service", "the delete confirmation dialog and the post-delete state");
+        String strServiceName = lstDetails.get(1).trim();
+        try {
+            WebElement serviceRow = waitForServiceRow(strServiceName);
+            if (serviceRow == null) {
+                return false;
+            }
+            jsScrollIntoView(serviceRow);
+            WebElement deleteIcon = serviceRow.findElement(By.xpath(XP_SERVICE_DELETE_ICON));
+            jsClick(deleteIcon);
+            WebElement confirm = waitForElement(By.xpath(XP_SERVICE_DELETE_CONFIRM), 15);
+            jsClick(confirm);
+            return waitForServiceRowToDisappear(strServiceName, 15);
+        } catch (Exception e) {
+            System.out.println("Failed to delete the service >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
     }
 
     /** PP-SVC-01.19: verify the service name is no longer rendered. */
@@ -870,13 +1021,51 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** PP-SVC-01.20: delete a service category (delete confirmation dialog is NOT-IN-DUMPS). */
+    /**
+     * PP-SVC-01.20: delete a service category through its header dialog.
+     *
+     * f145: the card header's mat-icon[mattooltip='Delete'] renders one of two
+     * dialogs. With services remaining it is the guard
+     * ("Cannot delete Service Category. Please remove all services under this
+     * category before deleting it.") with a single button.continue-btn "OK" -
+     * the category is NOT deleted. With no services it is the confirmation
+     * ("Are you sure you want to delete the category?") with button.cancel-btn
+     * "No" + button.continue-btn "Yes"; confirming deletes the card and the
+     * list briefly re-fetches (momentarily empty - wait for the re-render).
+     */
     public boolean deleteServiceCategory(String strCategoryName) {
         if (strCategoryName == null || strCategoryName.trim().isEmpty()) {
             throw new IllegalArgumentException("Missing category name; refusing to delete");
         }
-        throw notInDumps("delete a service category",
-                "the category delete confirmation dialog and the post-delete state");
+        String strName = strCategoryName.trim();
+        try {
+            WebElement categoryCard = waitForCategoryCard(strName);
+            if (categoryCard == null) {
+                return false;
+            }
+            jsScrollIntoView(categoryCard);
+            WebElement deleteIcon = categoryCard.findElement(By.xpath(XP_CATEGORY_DELETE_ICON));
+            jsClick(deleteIcon);
+            WebElement continueButton = waitForElement(By.xpath(XP_DIALOG_CONTINUE), 15);
+            String strLabel = normalizeText(textOf(continueButton));
+            if ("OK".equalsIgnoreCase(strLabel)) {
+                // f145 guard dialog: services still exist under this category.
+                jsClick(continueButton);
+                waitForSeconds(1);
+                System.out.println("Category '" + strName
+                        + "' still has services; guard dialog dismissed without deleting");
+                return false;
+            }
+            jsClick(continueButton);
+            boolean blGone = waitForCategoryCardToDisappear(strName, 15);
+            // f145: the list momentarily empties while it re-fetches.
+            waitForCategoryListRendered(5);
+            return blGone && waitForCategoryCardToDisappear(strName, 3);
+        } catch (Exception e) {
+            System.out.println("Failed to delete the service category >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
     }
 
     /** PP-SVC-01.20: verify the category card is no longer rendered. */
@@ -896,10 +1085,13 @@ public class ConfigureServicesPage extends BasePage {
     /**
      * PP-SVC-01.21: copy pricing into the service.
      *
-     * The source mat-select and the COPY PRICING button are captured, but the
-     * select's option list (it only renders a placeholder), the source-type
-     * control and the post-copy state are NOT-IN-DUMPS. The controls are
-     * asserted present, then the method refuses to guess a source.
+     * f146: the source mat-select and the COPY PRICING button are present, but
+     * opening the source select throws
+     * "TypeError: Cannot read properties of undefined (reading 'IsCopyPricing')"
+     * in the app's Global ErrorHandler and NO option panel ever renders. The
+     * source option list is unobserved, so this method asserts the controls
+     * are present and then stays fail-fast at source selection, naming the
+     * live app defect (never guessing a source).
      */
     public boolean copyServicePricing(List<String> lstDetails) {
         requireServicePayload(lstDetails, 8);
@@ -917,8 +1109,12 @@ public class ConfigureServicesPage extends BasePage {
         } finally {
             cancelServiceForm();
         }
-        throw notInDumps("copy pricing",
-                "the copy-pricing source option list, the source-type control and the post-copy state");
+        throw new UnsupportedOperationException(
+                "Cannot copy pricing: the live app's copy-pricing source select is broken - opening it throws "
+                        + "\"TypeError: Cannot read properties of undefined (reading 'IsCopyPricing')\" and no "
+                        + "option panel renders, so the source option list is unobserved (live recon f146, report "
+                        + "section 9). Fix the application defect before implementing this step; refusing to guess "
+                        + "a copy-pricing source.");
     }
 
     /**
@@ -950,7 +1146,14 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** PP-SVC-01.22/.23: select the duration type, then advance (step-2 submit is NOT-IN-DUMPS). */
+    /**
+     * PP-SVC-01.22/.23: select the duration type/value and submit.
+     *
+     * f139: Slot options 1-4, Minutes options 5/10/15/20/30/45/60; the radio is
+     * clicked through its inner input. f138: NEXT is the submit (no step 2),
+     * so persistence is verified by reopening the form
+     * (verifyServiceDurationTypeSaved).
+     */
     public boolean configureServiceDurationType(List<String> lstDetails) {
         requireServicePayload(lstDetails, 7);
         if (!openServiceForEdit(lstDetails.get(1).trim())) {
@@ -971,8 +1174,7 @@ public class ConfigureServicesPage extends BasePage {
             cancelServiceForm();
             return false;
         }
-        cancelServiceForm();
-        throw stepTwoNotInDumps("verify that the duration type persisted");
+        return verifyServiceDurationTypeSaved(lstDetails);
     }
 
     /** PP-SVC-01.22/.23: verify the row duration text and the reopened radio selection. */
@@ -1015,32 +1217,163 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** PP-SVC-01.24: select providers for a location - Locations &amp; Providers content is NOT-IN-DUMPS. */
+    /**
+     * PP-SVC-01.24: enable a location and select providers, then submit.
+     *
+     * f147: the "Locations &amp; Providers" div.tab lives inside the SAME form.
+     * Enabling = the location row's mat-slide-toggle.w-toggle; selecting (to
+     * load its providers) = clicking the row's name span. Providers are
+     * mat-checkbox rows in .location-tab-right - tick the inner input.
+     * f138: NEXT is the submit, so persistence is verified by reopening the
+     * form (verifyServiceProvidersSaved). Payload: 1 name; 6 location;
+     * 7 providers '|'-separated.
+     */
     public boolean selectServiceProviders(List<String> lstDetails) {
         requireServicePayload(lstDetails, 8);
-        throw notInDumps("select service providers",
-                "the Locations & Providers tab content (location list, provider list, search)");
+        String strLocation = lstDetails.get(6) == null ? "" : lstDetails.get(6).trim();
+        if (strLocation.isEmpty()) {
+            throw new IllegalArgumentException("Missing location at payload index 6; refusing to select providers");
+        }
+        if (!openServiceForEdit(lstDetails.get(1).trim())) {
+            return false;
+        }
+        try {
+            openLocationsAndProvidersTab();
+            if (waitForLocationRow(strLocation) == null) {
+                System.out.println("Location row '" + strLocation + "' not found in the Locations & Providers tab");
+                cancelServiceForm();
+                return false;
+            }
+            // f147 - enable the location, then select its name to load providers.
+            enableLocationToggle(strLocation);
+            clickLocationName(strLocation);
+            for (String strProvider : splitDelimited(lstDetails.get(7), "\\|")) {
+                if (strProvider.trim().isEmpty()) {
+                    continue;
+                }
+                tickProviderCheckbox(strProvider.trim());
+            }
+            clickNextStepOne();
+        } catch (UnsupportedOperationException e) {
+            cancelServiceForm();
+            throw e;
+        } catch (Exception e) {
+            System.out.println("Failed to select the service providers >>> :: ");
+            e.printStackTrace();
+            cancelServiceForm();
+            return false;
+        }
+        return verifyServiceProvidersSaved(lstDetails);
     }
 
-    /** PP-SVC-01.24: verify providers - Locations &amp; Providers content is NOT-IN-DUMPS. */
+    /**
+     * PP-SVC-01.24: verify the per-provider checkboxes are ticked.
+     *
+     * f147: reopening the location's name span loads its provider list; the
+     * saved state is input.checked on the inner mat-checkbox input.
+     */
     public boolean verifyServiceProvidersSaved(List<String> lstDetails) {
         requireServicePayload(lstDetails, 8);
-        throw notInDumps("verify service providers",
-                "the Locations & Providers tab content (location list, provider list, search)");
+        String strLocation = lstDetails.get(6) == null ? "" : lstDetails.get(6).trim();
+        if (strLocation.isEmpty()) {
+            throw new IllegalArgumentException("Missing location at payload index 6; refusing to verify providers");
+        }
+        if (!openServiceForEdit(lstDetails.get(1).trim())) {
+            return false;
+        }
+        try {
+            openLocationsAndProvidersTab();
+            if (waitForLocationRow(strLocation) == null) {
+                return false;
+            }
+            clickLocationName(strLocation);
+            for (String strProvider : splitDelimited(lstDetails.get(7), "\\|")) {
+                if (strProvider.trim().isEmpty()) {
+                    continue;
+                }
+                WebElement checkboxInput = waitForProviderCheckbox(strProvider.trim());
+                if (checkboxInput == null || !checkboxInput.isSelected()) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (UnsupportedOperationException e) {
+            throw e;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the saved service providers >>> :: ");
+            e.printStackTrace();
+            return false;
+        } finally {
+            cancelServiceForm();
+        }
     }
 
-    /** PP-SVC-01.25: select locations - Locations &amp; Providers content is NOT-IN-DUMPS. */
+    /**
+     * PP-SVC-01.25: enable the requested locations and submit.
+     *
+     * f147: each location is enabled through its mat-slide-toggle.w-toggle and
+     * selected by clicking its name span. Payload: 1 name; 6 locations
+     * '|'-separated. f138: NEXT is the submit, so persistence is verified by
+     * reopening the form (verifyServiceLocationsSaved).
+     */
     public boolean selectServiceLocations(List<String> lstDetails) {
         requireServicePayload(lstDetails, 7);
-        throw notInDumps("select service locations",
-                "the Locations & Providers tab content (location list, search, enable-all)");
+        if (!openServiceForEdit(lstDetails.get(1).trim())) {
+            return false;
+        }
+        try {
+            openLocationsAndProvidersTab();
+            for (String strLocation : splitDelimited(lstDetails.get(6), "\\|")) {
+                if (strLocation.trim().isEmpty()) {
+                    continue;
+                }
+                enableLocationToggle(strLocation.trim());
+                clickLocationName(strLocation.trim());
+            }
+            clickNextStepOne();
+        } catch (UnsupportedOperationException e) {
+            cancelServiceForm();
+            throw e;
+        } catch (Exception e) {
+            System.out.println("Failed to select the service locations >>> :: ");
+            e.printStackTrace();
+            cancelServiceForm();
+            return false;
+        }
+        return verifyServiceLocationsSaved(lstDetails);
     }
 
-    /** PP-SVC-01.25: verify locations - Locations &amp; Providers content is NOT-IN-DUMPS. */
+    /** PP-SVC-01.25: verify the locations' w-toggle switches are on (f147). */
     public boolean verifyServiceLocationsSaved(List<String> lstDetails) {
         requireServicePayload(lstDetails, 7);
-        throw notInDumps("verify service locations",
-                "the Locations & Providers tab content (location list, search, enable-all)");
+        if (!openServiceForEdit(lstDetails.get(1).trim())) {
+            return false;
+        }
+        try {
+            openLocationsAndProvidersTab();
+            for (String strLocation : splitDelimited(lstDetails.get(6), "\\|")) {
+                if (strLocation.trim().isEmpty()) {
+                    continue;
+                }
+                WebElement locationRow = waitForLocationRow(strLocation.trim());
+                if (locationRow == null) {
+                    return false;
+                }
+                WebElement toggle = locationRow.findElement(By.xpath(XP_LOCATION_TOGGLE));
+                if (!"true".equalsIgnoreCase(toggle.getAttribute("aria-checked"))) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (UnsupportedOperationException e) {
+            throw e;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the saved service locations >>> :: ");
+            e.printStackTrace();
+            return false;
+        } finally {
+            cancelServiceForm();
+        }
     }
 
     /** PP-SVC-01.26: enable the service through the row switch (persisted immediately, no save/toast). */
@@ -1085,25 +1418,35 @@ public class ConfigureServicesPage extends BasePage {
     /**
      * PP-SVC-02.03: create a service with no category.
      *
-     * NOT-IN-DUMPS: there is no global "add service" affordance outside a
-     * category card (diag-cs-final.html §2.h: exactly one Add New Services
-     * button per rendered category).
+     * Fail-fast: recon re-confirmed that there is no global "add service"
+     * affordance outside a category card - the page-level button is
+     * "+ ADD SERVICE CATEGORY" and each card owns one "+ Add New Services"
+     * button (diag-cs-final.html §2.h, f138 context). A category-less create
+     * cannot be driven through this UI.
      */
     public boolean createServiceWithoutCategory(List<String> lstDetails) {
         if (lstDetails == null || lstDetails.size() < 6) {
             throw new IllegalArgumentException("Incomplete service payload: expected 6 base fields, found "
                     + (lstDetails == null ? 0 : lstDetails.size()));
         }
-        throw notInDumps("create a service without a category",
-                "any global add-service affordance outside a category card");
+        throw new UnsupportedOperationException("Cannot create a service without a category: no global "
+                + "add-service affordance exists outside a category card - the page-level control only adds "
+                + "a category and each card owns its own '+ Add New Services' button (live recon confirmed, "
+                + "report section 2). The service-based UI requires a category; refusing to guess a flow.");
     }
 
     // ==================================================================
-    // Internal helpers (protected ones keep their base-HEAD names; all
-    // locators they use are dump-verified constants above).
+    // Internal helpers (protected ones keep their base-HEAD names; the
+    // locators they use are dump-verified or live-recon constants above).
     // ==================================================================
 
-    /** Open the step-1 service form for an existing service through its row Edit icon. */
+    /**
+     * Open the inline service form for an existing service.
+     *
+     * f143: the row's mat-icon[mattooltip='Edit'] OR the .service-name u link
+     * opens the same PREFILLED form. The edit icon is tried first (dump-known),
+     * with the name link as the recon-confirmed fallback.
+     */
     protected boolean openServiceForEdit(String strServiceName) {
         try {
             WebElement serviceRow = waitForServiceRow(strServiceName);
@@ -1112,8 +1455,11 @@ public class ConfigureServicesPage extends BasePage {
                 return false;
             }
             jsScrollIntoView(serviceRow);
-            WebElement editIcon = serviceRow.findElement(By.xpath(XP_SERVICE_EDIT_ICON));
-            jsClick(editIcon);
+            List<WebElement> editIcons = serviceRow.findElements(By.xpath(XP_SERVICE_EDIT_ICON));
+            WebElement openControl = !editIcons.isEmpty()
+                    ? editIcons.get(0)
+                    : serviceRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
+            jsClick(openControl);
             waitForElement(By.xpath(XP_SERVICE_FORM));
             return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
         } catch (Exception e) {
@@ -1124,26 +1470,66 @@ public class ConfigureServicesPage extends BasePage {
     }
 
     /**
-     * Create a service: open the per-category form, fill every dump-verified
-     * step-1 control, then advance. Step 2 and its submit are NOT-IN-DUMPS,
-     * so the method always ends in a fail-fast exception after NEXT.
+     * Open the empty create form for a NEW service.
+     *
+     * f138: "+ Add New Services" does NOT open a form - it immediately creates
+     * a placeholder row named "Click to configure service_&lt;n&gt;". The create
+     * form then opens by clicking that placeholder row's .service-name link.
+     */
+    private boolean openCreateServiceForm(String strCategoryName) {
+        try {
+            List<String> lstExistingPlaceholders = new ArrayList<>();
+            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                if (!nameCells.isEmpty()) {
+                    String strName = textOf(nameCells.get(0));
+                    if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
+                        lstExistingPlaceholders.add(strName);
+                    }
+                }
+            }
+            WebElement categoryCard = waitForCategoryCard(strCategoryName);
+            if (categoryCard == null) {
+                System.out.println("Category card not found for '" + strCategoryName + "'");
+                return false;
+            }
+            WebElement addServices = categoryCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
+            jsScrollIntoView(addServices);
+            jsClick(addServices);
+            WebElement placeholderRow = waitForNewPlaceholderRow(lstExistingPlaceholders, 20);
+            if (placeholderRow == null) {
+                System.out.println("The '+ Add New Services' placeholder row did not render");
+                return false;
+            }
+            WebElement nameLink = placeholderRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
+            jsScrollIntoView(nameLink);
+            jsClick(nameLink);
+            waitForElement(By.xpath(XP_SERVICE_FORM));
+            return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
+        } catch (Exception e) {
+            System.out.println("Failed to open the create service form for '" + strCategoryName + "' >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Create a service through the real live flow.
+     *
+     * f138: "+ Add New Services" creates a placeholder row, the placeholder's
+     * name link opens the empty form, and button.update-button "NEXT" IS THE
+     * SUBMIT - there is no step 2. After NEXT the placeholder is replaced by
+     * the named row, so the save is verified through verifyServiceDetailsSaved.
      */
     protected boolean createService(List<String> lstDetails, String strConsultationModes, String strBookingRoute) {
         requireServicePayload(lstDetails, 6);
         if (isBlank(lstDetails.get(0))) {
             throw new IllegalArgumentException("Missing category at payload index 0; refusing to create");
         }
+        if (!openCreateServiceForm(lstDetails.get(0).trim())) {
+            return false;
+        }
         try {
-            WebElement categoryCard = waitForCategoryCard(lstDetails.get(0).trim());
-            if (categoryCard == null) {
-                System.out.println("Category card not found for '" + lstDetails.get(0).trim() + "'");
-                return false;
-            }
-            WebElement addServices = categoryCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
-            jsScrollIntoView(addServices);
-            jsClick(addServices);
-            waitForElement(By.xpath(XP_SERVICE_FORM));
-
             enterValue(waitForElement(By.xpath(XP_SERVICE_NAME_INPUT)), lstDetails.get(1).trim());
             enterValue(waitForElement(By.xpath(XP_SERVICE_SUBTITLE_INPUT)), lstDetails.get(2).trim());
             enterValue(waitForElement(By.xpath(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT)), lstDetails.get(3).trim());
@@ -1165,8 +1551,7 @@ public class ConfigureServicesPage extends BasePage {
             cancelServiceForm();
             return false;
         }
-        cancelServiceForm();
-        throw stepTwoNotInDumps("verify that the created service persisted");
+        return verifyServiceDetailsSaved(lstDetails);
     }
 
     /** Select each '|'-separated consultation mode through its ModeVisit/ModePhone/ModeVideo switch. */
@@ -1184,17 +1569,33 @@ public class ConfigureServicesPage extends BasePage {
         ensureSwitchOn(XP_ROUTE_SWITCH_PREFIX + routeSwitchName(strBookingRoute) + "']");
     }
 
-    /** Select the duration radio (Slot / Minutes). The numeric value needs an option list that is NOT-IN-DUMPS. */
+    /**
+     * Select the duration radio (Slot / Minutes).
+     *
+     * f139: the radio must be clicked through its inner input - a click on the
+     * mat-radio-button host does NOT toggle it. The method verifies the radio
+     * actually became selected.
+     */
     protected void selectDurationType(String strDurationType) {
+        String strRadioXPath;
         if ("Slot".equalsIgnoreCase(strDurationType)) {
-            jsClick(waitForElement(By.xpath(XP_DURATION_RADIO_SLOT_INPUT)));
+            strRadioXPath = XP_DURATION_RADIO_SLOT_INPUT;
         } else if ("Minutes".equalsIgnoreCase(strDurationType)) {
-            jsClick(waitForElement(By.xpath(XP_DURATION_RADIO_MINUTES_INPUT)));
+            strRadioXPath = XP_DURATION_RADIO_MINUTES_INPUT;
         } else {
             throw new IllegalArgumentException(
                     "Duration type must be Slot or Minutes, found '" + strDurationType + "'");
         }
-        waitForSeconds(1);
+        WebElement radioInput = waitForElement(By.xpath(strRadioXPath));
+        jsScrollIntoView(radioInput);
+        if (!radioInput.isSelected()) {
+            jsClick(radioInput);
+            waitForSeconds(1);
+        }
+        if (!driver.findElement(By.xpath(strRadioXPath)).isSelected()) {
+            throw new IllegalStateException("The '" + strDurationType
+                    + "' duration radio did not become selected after clicking its inner input (f139)");
+        }
     }
 
     /** Exact-text service row lookup, waiting up to 30s for the list to render. */
@@ -1382,28 +1783,32 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** Apply the duration payload: type plus (when required) the numeric value. */
+    /**
+     * Apply the duration payload: type plus (when required) the numeric value.
+     *
+     * f139: "Slot" renders "&lt;n&gt; Slot" (options 1-4), "Minutes" renders
+     * "&lt;n&gt; mins" (options 5/10/15/20/30/45/60).
+     */
     private void applyDuration(String strDuration) {
         if (isBlank(strDuration)) {
             return;
         }
         String strValue = strDuration.trim();
-        if (strValue.toLowerCase(Locale.ROOT).contains("slot")) {
-            selectDurationType("Slot");
-            String strNumber = extractNumber(strValue);
-            if (!isBlank(strNumber)) {
-                verifySelectedDurationValue(XP_DURATION_VALUE_SELECT_SLOT, strNumber);
-            }
-        } else {
-            selectDurationType("Minutes");
-            applyDurationValue(strValue);
+        boolean blSlot = strValue.toLowerCase(Locale.ROOT).contains("slot");
+        selectDurationType(blSlot ? "Slot" : "Minutes");
+        String strNumber = extractNumber(strValue);
+        if (!isBlank(strNumber)) {
+            applyDurationValue(strNumber);
         }
     }
 
     /**
-     * Select a numeric duration value. The mat-select option list was never
-     * captured, so only an already-selected matching value is accepted;
-     * anything else fails fast.
+     * Select a numeric duration value from the LIVE option list (f139).
+     *
+     * The select belonging to the checked radio is enabled; its options are
+     * 1-4 for Slot and 5/10/15/20/30/45/60 for Minutes. A value outside the
+     * observed list is a payload error and fails with a clear message instead
+     * of guessing an option.
      */
     private void applyDurationValue(String strValue) {
         String strNumber = extractNumber(strValue);
@@ -1411,24 +1816,31 @@ public class ConfigureServicesPage extends BasePage {
             throw new IllegalArgumentException(
                     "Duration value '" + strValue + "' contains no number; refusing to select");
         }
-        String strSelectXPath = isSelectedDurationType("Slot")
+        boolean blSlot = isSelectedDurationType("Slot");
+        List<String> lstAllowed = blSlot ? SLOT_DURATION_OPTIONS : MINUTE_DURATION_OPTIONS;
+        if (!lstAllowed.contains(strNumber)) {
+            throw new IllegalArgumentException("Duration value '" + strNumber + "' is not in the live "
+                    + (blSlot ? "Slot" : "Minutes") + " option list " + lstAllowed
+                    + " (f139); refusing to guess an option");
+        }
+        String strSelectXPath = blSlot
                 ? XP_DURATION_VALUE_SELECT_SLOT
                 : XP_DURATION_VALUE_SELECT_MINUTES;
-        verifySelectedDurationValue(strSelectXPath, strNumber);
-    }
-
-    /** Read the closed duration select's selected line; accept only an existing match. */
-    private void verifySelectedDurationValue(String strSelectXPath, String strExpected) {
         WebElement select = waitForElement(By.xpath(strSelectXPath));
-        String strSelected = normalizeText(textOf(select));
-        if (strSelected.equals(strExpected)) {
+        if (normalizeText(textOf(select)).equals(strNumber)) {
             return;
         }
-        // The number option list was never captured (diag-service-config.html
-        // only records the closed select showing "1"), so no option may be
-        // invented: fail fast and name the missing ground truth.
-        throw notInDumps("select the duration value '" + strExpected + "'",
-                "the duration number mat-select option list (the closed select shows '" + strSelected + "')");
+        jsScrollIntoView(select);
+        jsClick(select);
+        WebElement option = waitForElement(By.xpath(XP_DURATION_OPTION_PREFIX + strNumber + "']"));
+        jsScrollIntoView(option);
+        jsClick(option);
+        waitForSeconds(1);
+        String strSelected = normalizeText(textOf(waitForElement(By.xpath(strSelectXPath))));
+        if (!strSelected.equals(strNumber)) {
+            throw new IllegalStateException("The duration select did not accept '" + strNumber
+                    + "' (it shows '" + strSelected + "')");
+        }
     }
 
     /** Read which duration radio is selected. */
@@ -1441,34 +1853,68 @@ public class ConfigureServicesPage extends BasePage {
     }
 
     /**
-     * Select the requested icon only when the rendered grid already offers
-     * it. The icon picker option list is NOT-IN-DUMPS, so an unavailable icon
-     * fails fast instead of guessing a picker interaction.
+     * Select an icon through the real live picker (f140).
+     *
+     * Click img.icon-select-main to open the inline .icon-popup, then click the
+     * img.icon-select-option whose alt matches the requested name, then close
+     * the popup via the transparent .icon-popup-overlay. The practice only
+     * renders 10 icons (doctor, child_growth, uterus, report, ear,
+     * skin_hydration, body_measurement, bp_monitor, bmi, height_measurement);
+     * an icon absent from the rendered list fails fast instead of guessing.
      */
     private void applyIcon(String strIcon) {
         if (isBlank(strIcon)) {
             return;
         }
-        String strWanted = strIcon.trim().toLowerCase(Locale.ROOT);
-        List<WebElement> icons = driver.findElements(By.xpath(XP_ICON_PICKER_IMAGES));
-        List<String> lstRendered = new ArrayList<>();
-        for (WebElement icon : icons) {
-            String strAlt = icon.getAttribute("alt");
-            String strSrc = icon.getAttribute("src");
-            lstRendered.add(strAlt == null ? String.valueOf(strSrc) : strAlt);
-            boolean blMatch = (strAlt != null && strAlt.equalsIgnoreCase(strWanted))
-                    || (strSrc != null && strSrc.toLowerCase(Locale.ROOT).contains(strWanted + ".svg"));
-            if (blMatch) {
-                String strClass = icon.getAttribute("class");
-                if (strClass == null || !strClass.contains("selected")) {
-                    jsScrollIntoView(icon);
-                    jsClick(icon);
+        String strWanted = strIcon.trim();
+        try {
+            WebElement iconMain = waitForElement(By.xpath(XP_ICON_SELECT_MAIN));
+            jsScrollIntoView(iconMain);
+            jsClick(iconMain);
+            waitForElement(By.xpath(XP_ICON_POPUP));
+            List<WebElement> lstOptions = driver.findElements(By.xpath(XP_ICON_POPUP_OPTIONS));
+            List<String> lstRendered = new ArrayList<>();
+            for (WebElement option : lstOptions) {
+                String strAlt = option.getAttribute("alt");
+                lstRendered.add(strAlt == null ? "" : strAlt);
+                if (strAlt != null && strAlt.equalsIgnoreCase(strWanted)) {
+                    jsScrollIntoView(option);
+                    jsClick(option);
+                    closeIconPopup();
+                    return;
                 }
+            }
+            closeIconPopup();
+            throw new UnsupportedOperationException("Cannot select the service icon '" + strWanted
+                    + "': the practice's Select Icon popup renders only " + lstRendered
+                    + " (live recon f140; the report's observed list is doctor, child_growth, uterus, report, "
+                    + "ear, skin_hydration, body_measurement, bp_monitor, bmi, height_measurement). "
+                    + "Fixture icons such as heart/star do not exist in this practice; refusing to guess.");
+        } catch (UnsupportedOperationException e) {
+            throw e;
+        } catch (Exception e) {
+            closeIconPopup();
+            System.out.println("Failed to open the icon picker for '" + strWanted + "' >>> :: ");
+            e.printStackTrace();
+            throw new IllegalStateException("The Select Icon popup could not be used for '" + strWanted
+                    + "' (live recon f140)", e);
+        }
+    }
+
+    /** Close the icon popup through its transparent overlay when it is still open (f140). */
+    private void closeIconPopup() {
+        try {
+            if (driver.findElements(By.xpath(XP_ICON_POPUP)).isEmpty()) {
                 return;
             }
+            List<WebElement> overlays = driver.findElements(By.xpath(XP_ICON_POPUP_OVERLAY));
+            if (!overlays.isEmpty()) {
+                jsClick(overlays.get(0));
+                waitForSeconds(1);
+            }
+        } catch (Exception e) {
+            System.out.println("Could not close the icon popup >>> :: " + e.getMessage());
         }
-        throw notInDumps("select the service icon '" + strIcon.trim() + "'",
-                "the icon picker option list (the Select Icon grid rendered only " + lstRendered + ")");
     }
 
     /** Ensure a switch is on (aria-checked=true). */
@@ -1485,6 +1931,186 @@ public class ConfigureServicesPage extends BasePage {
     private boolean isSwitchOn(String strSwitchXPath) {
         return "true".equalsIgnoreCase(
                 waitForElement(By.xpath(strSwitchXPath)).getAttribute("aria-checked"));
+    }
+
+    /**
+     * Wait for a clone row named "Copy of " + the source name (f143).
+     *
+     * The app appends "_&lt;counter&gt;", so the match is a case-insensitive
+     * prefix check.
+     */
+    private WebElement waitForClonedRow(String strSourceName) {
+        String strPrefix = ("Copy of " + strSourceName).toLowerCase(Locale.ROOT);
+        long lngDeadline = System.currentTimeMillis() + 30000L;
+        while (System.currentTimeMillis() < lngDeadline) {
+            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                if (!nameCells.isEmpty()
+                        && textOf(nameCells.get(0)).toLowerCase(Locale.ROOT).startsWith(strPrefix)) {
+                    return serviceRow;
+                }
+            }
+            waitForSeconds(1);
+        }
+        return null;
+    }
+
+    /** Wait for a new "Click to configure service_&lt;n&gt;" placeholder row (f138). */
+    private WebElement waitForNewPlaceholderRow(List<String> lstExcludedNames, int intSeconds) {
+        long lngDeadline = System.currentTimeMillis() + (intSeconds * 1000L);
+        while (System.currentTimeMillis() < lngDeadline) {
+            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                if (nameCells.isEmpty()) {
+                    continue;
+                }
+                String strName = textOf(nameCells.get(0));
+                if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX) && !lstExcludedNames.contains(strName)) {
+                    return serviceRow;
+                }
+            }
+            waitForSeconds(1);
+        }
+        return null;
+    }
+
+    /** Open the Locations &amp; Providers tab inside the open service form (f147). */
+    private void openLocationsAndProvidersTab() {
+        WebElement tab = waitForElement(By.xpath(XP_LOCATIONS_AND_PROVIDERS_TAB));
+        jsScrollIntoView(tab);
+        String strClass = tab.getAttribute("class");
+        if (strClass == null || !strClass.contains("active")) {
+            jsClick(tab);
+            waitForSeconds(1);
+        }
+        waitForElement(By.xpath(XP_LOCATION_TAB_LEFT));
+        waitForSeconds(1);
+    }
+
+    /** First non-empty name span of a location row, excluding the toggle's own spans (f147). */
+    private WebElement findLocationNameSpan(WebElement locationRow) {
+        for (WebElement span : locationRow.findElements(
+                By.xpath(".//span[not(ancestor::mat-slide-toggle)]"))) {
+            if (!normalizeText(span.getText()).isEmpty()) {
+                return span;
+            }
+        }
+        return null;
+    }
+
+    /** Find a location row by its rendered name span (f147). */
+    private WebElement findLocationRow(String strLocationName) {
+        String strWanted = normalizeText(strLocationName).toLowerCase(Locale.ROOT);
+        for (WebElement locationRow : driver.findElements(By.xpath(XP_LOCATION_TOGGLE_ROWS))) {
+            WebElement nameSpan = findLocationNameSpan(locationRow);
+            if (nameSpan != null
+                    && normalizeText(nameSpan.getText()).toLowerCase(Locale.ROOT).equals(strWanted)) {
+                return locationRow;
+            }
+        }
+        return null;
+    }
+
+    /** Wait for a location row to render (f147). */
+    private WebElement waitForLocationRow(String strLocationName) {
+        long lngDeadline = System.currentTimeMillis() + 15000L;
+        while (System.currentTimeMillis() < lngDeadline) {
+            WebElement locationRow = findLocationRow(strLocationName);
+            if (locationRow != null) {
+                return locationRow;
+            }
+            waitForSeconds(1);
+        }
+        return null;
+    }
+
+    /** Enable a location through its mat-slide-toggle.w-toggle switch (f147). */
+    private void enableLocationToggle(String strLocationName) {
+        WebElement locationRow = waitForLocationRow(strLocationName);
+        if (locationRow == null) {
+            throw new IllegalStateException("Location row '" + strLocationName + "' is not rendered (f147)");
+        }
+        WebElement toggle = locationRow.findElement(By.xpath(XP_LOCATION_TOGGLE));
+        jsScrollIntoView(toggle);
+        if (!"true".equalsIgnoreCase(toggle.getAttribute("aria-checked"))) {
+            jsClick(toggle);
+            waitForSeconds(1);
+        }
+        locationRow = waitForLocationRow(strLocationName);
+        toggle = locationRow.findElement(By.xpath(XP_LOCATION_TOGGLE));
+        if (!"true".equalsIgnoreCase(toggle.getAttribute("aria-checked"))) {
+            throw new IllegalStateException("Location '" + strLocationName + "' did not enable (f147)");
+        }
+    }
+
+    /** Select a location by clicking the row's name span so its providers load (f147). */
+    private void clickLocationName(String strLocationName) {
+        WebElement locationRow = waitForLocationRow(strLocationName);
+        if (locationRow == null) {
+            throw new IllegalStateException("Location row '" + strLocationName + "' is not rendered (f147)");
+        }
+        WebElement nameSpan = findLocationNameSpan(locationRow);
+        if (nameSpan == null) {
+            throw new IllegalStateException("Location row '" + strLocationName + "' has no name span (f147)");
+        }
+        jsScrollIntoView(nameSpan);
+        jsClick(nameSpan);
+        waitForSeconds(1);
+    }
+
+    /** Wait for the mat-checkbox input of a provider row in the right panel (f147). */
+    private WebElement waitForProviderCheckbox(String strProviderName) {
+        String strWanted = normalizeText(strProviderName).toLowerCase(Locale.ROOT);
+        long lngDeadline = System.currentTimeMillis() + 15000L;
+        while (System.currentTimeMillis() < lngDeadline) {
+            for (WebElement checkbox : driver.findElements(By.xpath(XP_PROVIDER_CHECKBOXES))) {
+                if (normalizeText(checkbox.getText()).toLowerCase(Locale.ROOT).contains(strWanted)) {
+                    List<WebElement> inputs = checkbox.findElements(By.xpath(".//input[@type='checkbox']"));
+                    if (!inputs.isEmpty()) {
+                        return inputs.get(0);
+                    }
+                }
+            }
+            waitForSeconds(1);
+        }
+        return null;
+    }
+
+    /** Tick a provider's mat-checkbox through its inner input (f147). */
+    private void tickProviderCheckbox(String strProviderName) {
+        WebElement checkboxInput = waitForProviderCheckbox(strProviderName);
+        if (checkboxInput == null) {
+            throw new IllegalStateException("Provider '" + strProviderName
+                    + "' checkbox is not rendered for the selected location (f147)");
+        }
+        jsScrollIntoView(checkboxInput);
+        if (!checkboxInput.isSelected()) {
+            jsClick(checkboxInput);
+            waitForSeconds(1);
+        }
+    }
+
+    /** Split a '|'-delimited payload field, tolerating null/blank. */
+    private List<String> splitDelimited(String strValue, String strRegex) {
+        List<String> lstParts = new ArrayList<>();
+        if (isBlank(strValue)) {
+            return lstParts;
+        }
+        for (String strPart : strValue.split(strRegex)) {
+            lstParts.add(strPart);
+        }
+        return lstParts;
+    }
+
+    /** Wait (best effort) for the category list to re-render after a delete (f145). */
+    private void waitForCategoryListRendered(int intSeconds) {
+        long lngDeadline = System.currentTimeMillis() + (intSeconds * 1000L);
+        while (System.currentTimeMillis() < lngDeadline) {
+            if (!driver.findElements(By.xpath(XP_CATEGORY_CARDS)).isEmpty()) {
+                return;
+            }
+            waitForSeconds(1);
+        }
     }
 
     /** Mode label to DOM ligature: Visit/In-person -&gt; location_on, Phone -&gt; smartphone, Video -&gt; videocam. */
@@ -1674,19 +2300,5 @@ public class ConfigureServicesPage extends BasePage {
 
     private boolean isBlank(String strValue) {
         return strValue == null || strValue.trim().isEmpty();
-    }
-
-    /** Fail-fast for a control or state that no capture covers. */
-    private UnsupportedOperationException notInDumps(String strAction, String strMissingGroundTruth) {
-        return new UnsupportedOperationException("Cannot " + strAction + ": " + strMissingGroundTruth
-                + " is NOT-IN-DUMPS in diag-cs-final.html, diag-add-cat-dialog.html and "
-                + "diag-service-config.html. Capture the live state before implementing; "
-                + "refusing to guess a locator or a flow.");
-    }
-
-    /** Fail-fast for the step-2 boundary of the service form. */
-    private UnsupportedOperationException stepTwoNotInDumps(String strAction) {
-        return notInDumps(strAction,
-                "the service form step 2 (Locations & Providers tab content and its submit button)");
     }
 }
