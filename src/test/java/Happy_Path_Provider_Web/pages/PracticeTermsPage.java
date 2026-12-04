@@ -178,6 +178,7 @@ public class PracticeTermsPage extends BasePage {
         } catch (Exception e) {
             System.out.println("Failed to navigate to Online Practice T&Cs >>> :: ");
             e.printStackTrace();
+            blResult = false;
         }
         // LIVE-OBSERVED: the SPA menu click flakes under parallel load even on
         // retry. The T&Cs route is live-certified (href=/settings/setup-online),
