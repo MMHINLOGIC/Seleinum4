@@ -3989,6 +3989,188 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.selfRegistrationPage.openSelfRegistrationMenu());
     }
 
+    // DIAGNOSTIC: attempt the Configure Services navigation, swallow any
+    // failure, and always dump the page state for locator certification.
+    @When("I attempt to open the Configure Services page and dump it to {string}")
+    public void iAttemptToOpenTheConfigureServicesPageAndDumpItTo(String fileName) {
+        try {
+            Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+            Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+            Assert.assertTrue(providerPageContainer.providerHomePage.clickAppointmentSetting());
+            Assert.assertTrue(providerPageContainer.configureServicesPage.clickConfigureServices());
+            Assert.assertTrue(providerPageContainer.configureServicesPage.verifyConfigureServicesPage());
+            System.out.println("Configure Services nav succeeded (diagnostic) >>> :: ");
+        } catch (Throwable t) {
+            System.out.println("Configure Services nav failed (captured for diagnostics) >>> :: ");
+            t.printStackTrace();
+        }
+        try {
+            java.io.File file = new java.io.File("target", fileName.trim());
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
+            writer.close();
+            System.out.println("Configure Services diagnostic dumped to >>> :: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // DIAGNOSTIC helper: dump the current page source into target/<file>.
+    private void diagDumpPageSource(String fileName) {
+        try {
+            java.io.File file = new java.io.File("target", fileName.trim());
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
+            writer.close();
+            System.out.println("Stage dump written to >>> :: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // DIAGNOSTIC helper: JS-click an xpath target, then dump the resulting state.
+    // Waits for PRESENCE (not visibility) so accordion items hidden inside a
+    // collapsed sidebar can still be clicked. Returns true when the click landed.
+    private boolean diagClickAndDump(String xpath, String dumpFile) {
+        boolean clicked = false;
+        try {
+            org.openqa.selenium.WebDriver driver = cap.utilities.SharedDriver.getDriver();
+            org.openqa.selenium.WebElement el = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(15))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(org.openqa.selenium.By.xpath(xpath)));
+            org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", el);
+            Thread.sleep(500);
+            js.executeScript("arguments[0].click();", el);
+            Thread.sleep(3000);
+            clicked = true;
+            System.out.println("Stage click OK >>> :: " + xpath);
+        } catch (Throwable t) {
+            System.out.println("Stage click FAILED >>> :: " + xpath + " :: " + t.getMessage());
+        }
+        diagDumpPageSource(dumpFile);
+        return clicked;
+    }
+
+    // DIAGNOSTIC: walk the Configure Services navigation one stage at a
+    // time, dumping the DOM after every stage so each level can be
+    // certified against the real UAT page. Stage failures are swallowed.
+    // LIVE-OBSERVED (DIAG_22 v5 vs DIAG_23): the sidebar menu (Setup Modules
+    // etc.) only renders after the MMH logo (navbar-brand) is clicked, so
+    // the logo click is stage 0; the hamburger toggle is the fallback.
+    @When("I walk the Configure Services path and dump each stage")
+    public void iWalkTheConfigureServicesPathAndDumpEachStage() {
+        diagDumpPageSource("diag-stage1-dashboard.html");
+        diagClickAndDump("//a[@class='navbar-brand']", "diag-stage1b-logo-click.html");
+        if (!diagClickAndDump("//span[contains(text(),'Setup Modules')]", "diag-stage2-setup-modules.html")) {
+            diagClickAndDump("//button[contains(@class,'sidebar-toggle')]", "diag-stage2b-hamburger.html");
+            diagClickAndDump("//span[contains(text(),'Setup Modules')]", "diag-stage2c-setup-modules.html");
+        }
+        diagClickAndDump("//span[text()='Appointments']", "diag-stage3-appointments.html");
+        diagClickAndDump("//span[text()='Appointment Settings']", "diag-stage4-appointment-settings.html");
+        diagClickAndDump("//span[contains(text(),'Configure Services')]", "diag-stage5-configure-services.html");
+    }
+
+    // DIAGNOSTIC: open the healthCentre dropdown on the Appointment Settings
+    // page, select every option in turn, and dump the settings form for each
+    // health centre. Reports whether the Service Based Appointments UI
+    // appears for any health centre.
+    @When("I explore the health centre selector and dump each option state")
+    public void iExploreHealthCentreSelectorAndDump() {
+        org.openqa.selenium.WebDriver driver = cap.utilities.SharedDriver.getDriver();
+        org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+        try {
+            org.openqa.selenium.WebElement sel = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(15))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(org.openqa.selenium.By
+                                    .xpath("//mat-select[@formcontrolname='healthCenter']")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", sel);
+            Thread.sleep(500);
+            js.executeScript("arguments[0].click();", sel);
+            Thread.sleep(2000);
+        } catch (Throwable t) {
+            System.out.println("HC select open FAILED >>> :: " + t.getMessage());
+        }
+        diagDumpPageSource("diag-hc-options.html");
+        for (int i = 1; i <= 8; i++) {
+            try {
+                org.openqa.selenium.WebElement opt = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(5))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .presenceOfElementLocated(org.openqa.selenium.By
+                                        .xpath("//div[contains(@class,'cdk-overlay')]//mat-option[" + i + "]")));
+                String label = opt.getText().trim();
+                js.executeScript("arguments[0].click();", opt);
+                Thread.sleep(4000);
+                System.out.println("HC option " + i + " SELECTED >>> :: " + label);
+                diagDumpPageSource("diag-hc-" + i + ".html");
+                String src = driver.getPageSource();
+                System.out.println("HC " + i + " (" + label + "): ServiceBased=" + src.contains("Service Based")
+                        + " ConfigureServices=" + src.contains("Configure Services")
+                        + " ServiceBasedAppointments=" + src.contains("ServiceBasedAppointments"));
+                org.openqa.selenium.WebElement sel2 = driver.findElement(org.openqa.selenium.By
+                        .xpath("//mat-select[@formcontrolname='healthCenter']"));
+                js.executeScript("arguments[0].click();", sel2);
+                Thread.sleep(1500);
+            } catch (Throwable t) {
+                System.out.println("HC option " + i + " exploration ended >>> :: " + t.getMessage());
+                break;
+            }
+        }
+    }
+
+    // DIAGNOSTIC: on the Appointment Settings page, select the named health
+    // centre, then click the CONFIGURE SERVICES button and dump the real
+    // Configure Services page. LIVE-OBSERVED (DIAG_25): the practice has two
+    // health centres; "Rainbow Medical Centre" is the ALEX service-based one
+    // whose settings form shows the Configure Services tab, the Enable
+    // Service Based Appointments toggle, and the CONFIGURE SERVICES button.
+    @When("I select the {string} health centre and dump the Configure Services routes")
+    public void iSelectHealthCentreAndDumpConfigureServicesRoutes(String hcName) {
+        org.openqa.selenium.WebDriver driver = cap.utilities.SharedDriver.getDriver();
+        org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+        try {
+            org.openqa.selenium.WebElement sel = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(15))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(org.openqa.selenium.By
+                                    .xpath("//mat-select[@formcontrolname='healthCenter']")));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", sel);
+            Thread.sleep(500);
+            js.executeScript("arguments[0].click();", sel);
+            Thread.sleep(1500);
+            org.openqa.selenium.WebElement opt = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(10))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(org.openqa.selenium.By
+                                    .xpath("//div[contains(@class,'cdk-overlay')]//mat-option"
+                                            + "[contains(normalize-space(.),\"" + hcName.trim() + "\")]")));
+            js.executeScript("arguments[0].click();", opt);
+            Thread.sleep(5000);
+            System.out.println("Health centre selected >>> :: " + hcName);
+        } catch (Throwable t) {
+            System.out.println("Health centre select FAILED >>> :: " + t.getMessage());
+        }
+        diagDumpPageSource("diag-rainbow-settings.html");
+        diagClickAndDump("//button[.//span[contains(text(),'CONFIGURE SERVICES')]]",
+                "diag-cs-button.html");
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
+        diagDumpPageSource("diag-cs-final.html");
+        String src = driver.getPageSource();
+        System.out.println("CS-final: title-tabs=" + src.contains("mdc-tab__text-label")
+                + " AddCategory=" + src.contains("Add Category")
+                + " AddService=" + src.contains("Add Service")
+                + " ServiceCategory=" + src.contains("Service Category"));
+    }
+
     @When("I click the practice {string} on the Self Registration page")
     public void iClickThePracticeOnTheSelfRegistrationPage(String strPractice) {
         Assert.assertTrue(providerPageContainer.selfRegistrationPage

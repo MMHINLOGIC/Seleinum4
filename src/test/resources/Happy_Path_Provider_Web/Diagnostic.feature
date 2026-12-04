@@ -137,6 +137,36 @@ Feature: Live DOM diagnostics for locator certification
     When I navigate directly to the T and Cs route
     When I dump the current page source to "diag-direct-route-state.html"
 
+  @DIAG_22
+  Scenario: Alex provider login and Configure Services dump
+    Given As a user Launch the "&URL&"
+    And I enter "&ALEX_PROVIDER_EMAIL&" and "&ALEX_PROVIDER_PASSWORD&"
+    When I attempt the patient login with otp "&ALEX_PROVIDER_OTP&" and dump the page to "diag-alex-login-otp.html"
+    When I attempt to open the Configure Services page and dump it to "diag-configure-services.html"
+
+  @DIAG_23
+  Scenario: Alex provider login and staged Configure Services walk
+    Given As a user Launch the "&URL&"
+    And I enter "&ALEX_PROVIDER_EMAIL&" and "&ALEX_PROVIDER_PASSWORD&"
+    When I attempt the patient login with otp "&ALEX_PROVIDER_OTP&" and dump the page to "diag23-login.html"
+    When I walk the Configure Services path and dump each stage
+
+  @DIAG_25
+  Scenario: Alex provider login and health centre exploration on Appointment Settings
+    Given As a user Launch the "&URL&"
+    And I enter "&ALEX_PROVIDER_EMAIL&" and "&ALEX_PROVIDER_PASSWORD&"
+    When I attempt the patient login with otp "&ALEX_PROVIDER_OTP&" and dump the page to "diag25-login.html"
+    When I walk the Configure Services path and dump each stage
+    When I explore the health centre selector and dump each option state
+
+  @DIAG_26
+  Scenario: Alex provider login, Rainbow health centre, Configure Services page dump
+    Given As a user Launch the "&URL&"
+    And I enter "&ALEX_PROVIDER_EMAIL&" and "&ALEX_PROVIDER_PASSWORD&"
+    When I attempt the patient login with otp "&ALEX_PROVIDER_OTP&" and dump the page to "diag26-login.html"
+    When I walk the Configure Services path and dump each stage
+    When I select the "Rainbow Medical Centre" health centre and dump the Configure Services routes
+
   @DIAG_17
   Scenario: Try the patient login with the alternate OTP key
     Given As a user Launch the "&URL&"

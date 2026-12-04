@@ -84,7 +84,10 @@ public class ProviderHomePage extends BasePage {
     @FindAll({
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome,')]//span[contains(text(),' Timprefer!')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Gp2White')]"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Barry')]")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Barry')]"),
+            // LIVE-OBSERVED: the vm09gp1 (Alex) provider dashboard renders
+            // <h1>Welcome <span> Dr. Gp1</span></h1> on the UAT portal.
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Gp1')]")
     })
     protected WebElement txtProviderPortalWelcomePage;
 
