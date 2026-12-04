@@ -1478,13 +1478,30 @@ public class ConfigureServicesPage extends BasePage {
      */
     private boolean openCreateServiceForm(String strCategoryName) {
         List<String> lstExistingPlaceholders = new ArrayList<>();
-        for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-            List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-            if (!nameCells.isEmpty()) {
-                String strName = textOf(nameCells.get(0));
-                if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
-                    lstExistingPlaceholders.add(strName);
+        // LIVE-OBSERVED (v6 run of PP-SVC-01.04, failure at this loop): the
+        // card list re-renders asynchronously right after the Configure
+        // Services page settles, so iterating the service rows can hit stale
+        // references mid-loop. Collect with a stale-retry.
+        for (int intCollect = 1; intCollect <= 3; intCollect++) {
+            try {
+                lstExistingPlaceholders.clear();
+                for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                    List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                    if (!nameCells.isEmpty()) {
+                        String strName = textOf(nameCells.get(0));
+                        if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
+                            lstExistingPlaceholders.add(strName);
+                        }
+                    }
                 }
+                break;
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                System.out.println("Stale row while collecting placeholders (attempt " + intCollect
+                        + "); the list is still rendering - retrying");
+                if (intCollect == 3) {
+                    throw se;
+                }
+                waitForSeconds(2);
             }
         }
         WebElement categoryCard = waitForCategoryCard(strCategoryName);
