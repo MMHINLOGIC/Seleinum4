@@ -316,11 +316,13 @@ public class PracticeDirectoryPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // LIVE-OBSERVED: the form interactions run through JS clicks outside
             // Angular's zone; the submit's disabled binding can stay stale even
-            // though every control is valid. A native in-zone keystroke on a
-            // form field forces the change detection that re-enables the submit.
+            // though every control is valid. A native VALUE-CHANGING keystroke
+            // (space, then backspace) on a text field recomputes the form state
+            // and enables the submit.
             try {
-                keysInput(elmntRegistrationNumber, org.openqa.selenium.Keys.ARROW_RIGHT);
-                waitForSeconds(2);
+                keysInput(elmntRegistrationNumber, org.openqa.selenium.Keys.SPACE);
+                keysInput(elmntRegistrationNumber, org.openqa.selenium.Keys.BACK_SPACE);
+                waitForSeconds(1);
             } catch (Exception ignored) {
                 // best-effort nudge; the wait below still applies
             }

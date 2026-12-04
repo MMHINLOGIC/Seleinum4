@@ -3961,6 +3961,23 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openPracticeLocationPicker());
     }
 
+    @When("I navigate directly to the T and Cs route")
+    public void iNavigateDirectlyToTheTAndCsRoute() {
+        java.net.URI current = java.net.URI.create(
+                cap.utilities.SharedDriver.getDriver().getCurrentUrl());
+        String scheme = current.getScheme() == null ? "https" : current.getScheme();
+        int port = current.getPort();
+        String directUrl = scheme + "://" + current.getHost()
+                + (port > 0 ? ":" + port : "") + "/settings/setup-online";
+        System.out.println("Navigating directly to >>> :: " + directUrl);
+        cap.utilities.SharedDriver.getDriver().get(directUrl);
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     @When("I select the health centre {string} and click Edit without waiting for the editor")
     public void iSelectTheHealthCentreAndClickEditWithoutWaitingForTheEditor(String strHealthCentre) {
         Assert.assertTrue(providerPageContainer.practiceTermsPage

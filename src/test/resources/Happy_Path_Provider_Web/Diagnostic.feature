@@ -127,6 +127,16 @@ Feature: Live DOM diagnostics for locator certification
     And I select the staff languages "&PRACTICE_DIRECTORY_ADD_STAFF_LANGUAGES&" and locations "&PRACTICE_DIRECTORY_ADD_STAFF_LOCATIONS&"
     When I dump the current page source to "diag-add-staff-before-save.html"
 
+  @DIAG_21
+  Scenario: Dump the direct setup-online route state
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    When I dump the current page source to "diag-before-direct-route.html"
+    When I navigate directly to the T and Cs route
+    When I dump the current page source to "diag-direct-route-state.html"
+
   @DIAG_17
   Scenario: Try the patient login with the alternate OTP key
     Given As a user Launch the "&URL&"
