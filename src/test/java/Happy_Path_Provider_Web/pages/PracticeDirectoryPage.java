@@ -229,6 +229,14 @@ public class PracticeDirectoryPage extends BasePage {
             if (lstDetails.size() > 5 && lstDetails.get(5) != null && !lstDetails.get(5).trim().isEmpty()) {
                 jsEnterValue(elmntRegistrationNumber, lstDetails.get(5));
             }
+            // LIVE-CERTIFIED (diag-add-staff-before-save.html): Gender is a REQUIRED
+            // mat-radio-group; the submit stays disabled while it is ng-invalid.
+            if (lstDetails.size() > 6 && lstDetails.get(6) != null && !lstDetails.get(6).trim().isEmpty()) {
+                WebElement genderOption = waitForElement(By.xpath(
+                        "//mat-radio-button[contains(normalize-space(.),'" + lstDetails.get(6).trim() + "')]"));
+                jsClick(genderOption);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");
             e.printStackTrace();
