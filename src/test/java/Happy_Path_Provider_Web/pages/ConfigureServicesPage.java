@@ -1481,8 +1481,18 @@ public class ConfigureServicesPage extends BasePage {
                     ? nameLinks.get(0)
                     : serviceRow.findElement(By.xpath(XP_SERVICE_EDIT_ICON));
             jsClick(openControl);
-            waitForElement(By.xpath(XP_SERVICE_FORM));
-            return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
+            // LIVE-OBSERVED (v14/v15): the prefilled edit form can need an API
+            // fetch before it renders (the create path's EMPTY form opens
+            // instantly, the edit form does not) and may open inside a
+            // collapsed card - so wait for PRESENCE with a load-tolerant 30s
+            // window instead of a 10s visibility wait.
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(By.xpath(XP_SERVICE_FORM)));
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(By.xpath(XP_SERVICE_NAME_INPUT)));
+            return true;
         } catch (Exception e) {
             System.out.println("Failed to open the service form for " + strServiceName + " >>> :: ");
             e.printStackTrace();
