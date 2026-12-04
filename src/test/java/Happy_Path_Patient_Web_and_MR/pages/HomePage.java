@@ -426,7 +426,7 @@ public class HomePage extends BasePage {
     protected WebElement OTPPage;
 
 
-    @FindBy(how = How.XPATH, using = "//input[@placeholder=\"Enter verification code\"]")
+    @FindBy(how = How.XPATH, using = "//input[contains(@placeholder,'verification code') or contains(@placeholder,'security code')]")
     protected WebElement EnterOTP;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
