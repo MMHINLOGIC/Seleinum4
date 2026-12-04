@@ -3,6 +3,7 @@ package New_Happy_Path.stepDefinitions;
 import New_Happy_Path.NewPageContainer;
 import cap.utilities.TestDataUtil;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -16,9 +17,13 @@ public class NewWebSteps {
 
     private NewPageContainer newPageContainer;
 
-    public NewWebSteps(NewPageContainer newPageContainer) {
+    /* Shared per scenario by PicoContainer with WebSteps; used for the existing Appointments page checks. */
+    private Happy_Path_Patient_Web_and_MR.DemoPageContainer demoPageContainer;
+
+    public NewWebSteps(NewPageContainer newPageContainer, Happy_Path_Patient_Web_and_MR.DemoPageContainer demoPageContainer) {
 
         this.newPageContainer = newPageContainer;
+        this.demoPageContainer = demoPageContainer;
     }
 
 
@@ -120,18 +125,115 @@ public class NewWebSteps {
         inPaymentRecordsBeforeBooking = newPageContainer.appointmentFees.getPaymentRecordCount();
     }
 
-    @When("the patient books the zero fee service appointment {string} up to the Confirm step")
-    public void patientBooksTheZeroFeeServiceAppointmentUpToTheConfirmStep(String strBookingData) {
-        List<String> lstBooking = TestDataUtil.getListOfValue(strBookingData);
+    // The health centre allows 4 bookings per patient per day, so each scenario books its own day (DateUtil token, e.g. PLUS05).
+    @When("the patient books the zero fee service appointment {string} on {string} up to the Confirm step")
+    public void patientBooksTheZeroFeeServiceAppointmentUpToTheConfirmStep(String strBookingData, String strBookingDate) {
+        List<String> lstBooking = new java.util.ArrayList<>(TestDataUtil.getListOfValue(strBookingData));
+        lstBooking.set(8, TestDataUtil.getValue(strBookingDate));
         Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
                 "Details step could not be completed");
         Assert.assertTrue(newPageContainer.appointmentFees.selectService(lstBooking.get(4), lstBooking.get(5)));
-        Assert.assertTrue(newPageContainer.appointmentFees.selectFindOption(lstBooking.get(3)));
+        String strFindOption = lstBooking.get(3);
+        Assert.assertTrue(newPageContainer.appointmentFees.selectFindOption(strFindOption, lstBooking.get(6), lstBooking.get(7)));
+        if (strFindOption.equalsIgnoreCase("By earliest available")) {
+            // Earliest available lists slots across the ticked location; there is no calendar or provider choice.
+            String strContactNumber = lstBooking.size() > 11 ? lstBooking.get(11) : null;
+            Assert.assertTrue(newPageContainer.appointmentFees.selectEarliestAppointment(lstBooking.get(9), lstBooking.get(7), strContactNumber),
+                    "Confirm step not reached");
+            return;
+        }
+        if (strFindOption.equalsIgnoreCase("By location")) {
+            Assert.assertTrue(newPageContainer.appointmentFees.selectProviderForLocation(lstBooking.get(7)));
+        }
         Assert.assertTrue(newPageContainer.appointmentFees.verifyLocation(lstBooking.get(6)),
                 "Expected location not offered: " + lstBooking.get(6));
-        Assert.assertTrue(newPageContainer.appointmentFees.selectAvailableDate(lstBooking.get(8)));
-        Assert.assertTrue(newPageContainer.appointmentFees.selectAppointmentTypeAndFirstSlot(lstBooking.get(9)),
-                "Confirm step not reached");
+        Assert.assertTrue(newPageContainer.appointmentFees.selectDateTypeAndSlotUnderDailyLimit(lstBooking.get(8), lstBooking.get(9), 14),
+                "Confirm step not reached (daily booking limit on every day tried, or no slot)");
+    }
+
+    /* Feature 11 service-based ALEX booking. Same data order as above; the date token is data item 8.
+       UAT allows 4 bookings per patient per day and cannot cancel, so a full day rolls to the next one (up to 14 days).
+       The booked date and time are kept for "the booked appointment is listed under the future tab". */
+    @When("the patient books the service based ALEX appointment {string} up to the Confirm step")
+    public void patientBooksTheServiceBasedAlexAppointmentUpToTheConfirmStep(String strBookingData) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBookingData);
+        Assert.assertTrue(lstBooking.size() >= 11, "Booking data needs 11 items (12 with a contact number): " + lstBooking);
+        Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
+                "Details step could not be completed");
+        Assert.assertTrue(newPageContainer.appointmentFees.selectService(lstBooking.get(4), lstBooking.get(5)));
+        String strFindOption = lstBooking.get(3);
+        Assert.assertTrue(newPageContainer.appointmentFees.selectFindOption(strFindOption, lstBooking.get(6), lstBooking.get(7)));
+        if (strFindOption.equalsIgnoreCase("By earliest available")) {
+            String strContactNumber = lstBooking.size() > 11 ? lstBooking.get(11) : null;
+            Assert.assertTrue(newPageContainer.appointmentFees.selectEarliestAppointment(lstBooking.get(9), lstBooking.get(7), strContactNumber),
+                    "Confirm step not reached");
+            return;
+        }
+        if (strFindOption.equalsIgnoreCase("By location")) {
+            Assert.assertTrue(newPageContainer.appointmentFees.selectProviderForLocation(lstBooking.get(7)));
+        }
+        Assert.assertTrue(newPageContainer.appointmentFees.verifyLocation(lstBooking.get(6)),
+                "Expected location not offered: " + lstBooking.get(6));
+        Assert.assertTrue(newPageContainer.appointmentFees.selectDateTypeAndSlotUnderDailyLimit(lstBooking.get(8), lstBooking.get(9), 14),
+                "Confirm step not reached (daily booking limit on every day tried from " + lstBooking.get(8) + ", or no slot)");
+    }
+
+    /* Summary data (';' separated): status;provider;date token;reason. The date token is replaced by the booked date. */
+    @Then("the booked appointment is listed under the future tab {string}")
+    public void bookedAppointmentIsListedUnderTheFutureTab(String strSummary) {
+        List<String> lstSummary = new ArrayList<>(TestDataUtil.getListOfValue(strSummary));
+        String strBookedDate = newPageContainer.appointmentFees.getBookedDate();
+        Assert.assertNotNull(strBookedDate, "No booking made in this scenario");
+        long lnDays = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(),
+                java.time.LocalDate.parse(strBookedDate, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        lstSummary.set(2, String.format("PLUS%02d", lnDays));
+        Happy_Path_Patient_Web_and_MR.pages.AppointmentsPage.strSlotDate = newPageContainer.appointmentFees.getBookedSlotTime();
+        System.out.println(">>> Future tab check :: " + strBookedDate + " " + Happy_Path_Patient_Web_and_MR.pages.AppointmentsPage.strSlotDate + " " + lstSummary);
+        boolean blListed = demoPageContainer.appointmentsPage.verifyCreatedFlexibleAppointmentInFutureAppointmentTab(lstSummary);
+        if (!blListed) {
+            newPageContainer.appointmentFees.printFutureTabCardsOn(strBookedDate);
+        }
+        Assert.assertTrue(blListed, "Booked appointment not listed under the future tab: " + lstSummary);
+    }
+
+    /* Pay Now on the ALEX booking wizard Confirm step (the old booking page step waits for a payment profile block). */
+    @And("I accept the terms & conditions and confirm my Alex booking using Pay Now")
+    public void acceptTermsAndConfirmAlexBookingUsingPayNow() {
+        Assert.assertTrue(demoPageContainer.appointmentsPage.acceptTermsAndConditionsForAlexAppointment(), "Terms & conditions not accepted");
+        Assert.assertTrue(demoPageContainer.appointmentsPage.clickPayNowButton(), "PAY NOW not clicked");
+    }
+
+    /* Cancel data (';' separated): status;provider;date token. The date token and the time are taken from the last
+       appointment booked in this run, so the cancel works whichever day the daily limit moved the booking to. */
+    private List<String> withBookedDateAndTime(String strData) {
+        List<String> lstData = new ArrayList<>(TestDataUtil.getListOfValue(strData));
+        String strBookedDate = newPageContainer.appointmentFees.getBookedDate();
+        Assert.assertNotNull(strBookedDate, "No appointment booked in this run to cancel");
+        long lnDays = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(),
+                java.time.LocalDate.parse(strBookedDate, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        lstData.set(2, String.format("PLUS%02d", lnDays));
+        Happy_Path_Patient_Web_and_MR.pages.AppointmentsPage.TemporarySlotCheck = newPageContainer.appointmentFees.getBookedSlotTime();
+        System.out.println(">>> Booked appointment :: " + strBookedDate + " " + newPageContainer.appointmentFees.getBookedSlotTime() + " " + lstData);
+        return lstData;
+    }
+
+    @And("I click cancel button for the appointment booked in this run {string}")
+    public void clickCancelForTheAppointmentBookedInThisRun(String strCancelData) {
+        List<String> lstCancel = withBookedDateAndTime(strCancelData);
+        Assert.assertTrue(newPageContainer.appointmentFees.clickCancelOnBookedAppointment(lstCancel.get(0), lstCancel.get(1)),
+                "Cancel button not found for the appointment booked in this run");
+    }
+
+    @Then("I should see the appointment booked in this run cancelled {string}")
+    public void appointmentBookedInThisRunIsCancelled(String strAfterCancelData) {
+        Assert.assertTrue(demoPageContainer.appointmentsPage.verifyCancelAppointmentMessage(withBookedDateAndTime(strAfterCancelData)),
+                "Appointment booked in this run is not shown as cancelled");
+    }
+
+    @Then("the Confirm step shows the appointment details {string}")
+    public void confirmStepShowsTheAppointmentDetails(String strDetails) {
+        Assert.assertTrue(newPageContainer.appointmentFees.verifyConfirmStepShows(TestDataUtil.getListOfValue(strDetails)),
+                "Confirm step does not show all of: " + TestDataUtil.getListOfValue(strDetails));
     }
 
     @Then("the Confirm step shows no fee and no payment option for {string}")
@@ -736,6 +838,92 @@ public class NewWebSteps {
     @Then("Self Check-in shows the Your Details page")
     public void selfCheckInShowsTheYourDetailsPage() {
         Assert.assertTrue(newPageContainer.selfCheckIn.verifyYourDetailsPage());
+    }
+
+    /* ======================= ALEX Health Records (HP-HR-03) ======================= */
+    /* ALEX record data (';' separated): record name (ANY = any record);badge text
+       Info frame data (';' separated): info frame label;max hours since last received */
+
+    @When("the patient clicks Refresh on the Health Records page")
+    public void patientClicksRefreshOnTheHealthRecordsPage() {
+        Assert.assertTrue(newPageContainer.alexHealthRecords.clickRefresh(), "Refresh button not clicked on Health Records page");
+    }
+
+    @Then("the ALEX record in {string} is shown with the New badge")
+    public void alexRecordInIsShownWithTheNewBadge(String strRecord) {
+        List<String> lstRecord = TestDataUtil.getListOfValue(strRecord);
+        Assert.assertTrue(newPageContainer.alexHealthRecords.verifyRecordWithNewBadge(lstRecord.get(0).trim(), lstRecord.get(1).trim()),
+                "ALEX record not shown with the New badge: " + lstRecord);
+    }
+
+    @Then("the Health Centre info frame shows the last received date and time in {string}")
+    public void healthCentreInfoFrameShowsTheLastReceivedDateAndTimeIn(String strInfoFrame) {
+        List<String> lstInfoFrame = TestDataUtil.getListOfValue(strInfoFrame);
+        Assert.assertTrue(newPageContainer.alexHealthRecords.verifyInfoFrameLastReceived(lstInfoFrame.get(0).trim(), Integer.parseInt(lstInfoFrame.get(1).trim())),
+                "Health Centre info frame does not show a recent last received date and time: " + lstInfoFrame);
+    }
+
+    /* ======================= ALEX Provider - Service Based Appointment setting ======================= */
+    /* Settings data (';' separated): health centre;toggle label;success toast message */
+
+    @When("the ALEX provider clicks Sign In and enters the verification code {string}")
+    public void alexProviderClicksSignInAndEntersTheVerificationCode(String strCode) {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.signInWithVerificationCode(TestDataUtil.getValue(strCode)), "ALEX provider sign in failed");
+    }
+
+    @Then("the provider Dashboard page is displayed")
+    public void providerDashboardPageIsDisplayed() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.verifyDashboardPage(), "Provider Dashboard page not displayed");
+    }
+
+    @When("the provider clicks Setup Modules and Appointments")
+    public void providerClicksSetupModulesAndAppointments() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.openSetupModulesAppointments(), "Setup Modules > Appointments not opened");
+    }
+
+    @Then("the Appointment Settings page is displayed")
+    public void appointmentSettingsPageIsDisplayed() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.verifyAppointmentSettingsPage(), "Appointment Settings page not displayed");
+    }
+
+    @When("the provider clicks Edit on Appointment Settings")
+    public void providerClicksEditOnAppointmentSettings() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.clickEdit(), "Edit not clicked on Appointment Settings");
+    }
+
+    @When("the provider selects the health centre in {string}")
+    public void providerSelectsTheHealthCentreIn(String strSettings) {
+        List<String> lstSettings = TestDataUtil.getListOfValue(strSettings);
+        Assert.assertTrue(newPageContainer.alexProviderSettings.selectHealthCentre(lstSettings.get(0).trim()), "Health Centre not selected: " + lstSettings.get(0));
+    }
+
+    /* Already enabled: verify only. Not enabled: enable, Save and verify the success toast. */
+    @Then("the toggle in {string} is enabled, turning it on and saving when it is off")
+    public void toggleInIsEnabledTurningItOnAndSavingWhenItIsOff(String strSettings) {
+        List<String> lstSettings = TestDataUtil.getListOfValue(strSettings);
+        Assert.assertTrue(newPageContainer.alexProviderSettings.ensureToggleEnabled(lstSettings.get(1).trim(), lstSettings.get(2).trim()),
+                "Toggle not enabled: " + lstSettings.get(1));
+    }
+
+    @Then("the provider clicks Dashboard and the Dashboard page is displayed")
+    public void providerClicksDashboardAndTheDashboardPageIsDisplayed() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.clickDashboard(), "Provider Dashboard page not displayed after clicking Dashboard");
+    }
+
+    @And("I accept the Alex payment dialog and see the payment page")
+    public void acceptAlexPaymentDialogAndSeeThePaymentPage() {
+        Assert.assertTrue(newPageContainer.appointmentFees.acceptPaymentDialog(), "Payment dialog not accepted");
+        Assert.assertTrue(demoPageContainer.appointmentsPage.verifyPageNavigatedToPaymentWindow(), "Payment page not shown");
+    }
+
+    @And("I click Next on the approved payment")
+    public void clickNextOnTheApprovedPayment() {
+        Assert.assertTrue(newPageContainer.appointmentFees.continueAfterApprovedPayment(), "Transaction Approved page / Next not shown");
+    }
+
+    @Then("the ALEX provider signs out")
+    public void alexProviderSignsOut() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.signOut(), "Provider session not ended");
     }
 
 }

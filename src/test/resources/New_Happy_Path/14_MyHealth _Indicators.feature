@@ -24,9 +24,9 @@ Feature:MyHealth_Indicators
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     When I Click on Active to view all active indicators in card view
-      | &CARD_DETAILS& |
+      | &HI_CARD_DETAILS& |
     Then I Click on Inactive to view all inactive indicators in card view
-      | &CARD_DETAILS& |
+      | &HI_CARD_DETAILS& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path

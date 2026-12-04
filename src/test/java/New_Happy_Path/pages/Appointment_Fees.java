@@ -10,6 +10,8 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -54,6 +56,10 @@ public class Appointment_Fees extends BasePage {
 
     protected String elmntFindOption = "//*[normalize-space(text())='<<REPLACEMENT>>']";
 
+    /* Right-hand panel of the Find step: provider list (By provider), location list (By location)
+       or location checkboxes (By earliest available). The last match skips the "My usual provider" subtitle. */
+    protected String elmntFindPanelItem = "(//*[normalize-space(text())='<<REPLACEMENT>>'])[last()]";
+
     /* Appointment pre-screening dialog. */
     protected String elmntPreScreeningNoButton = "//button[contains(@class,'cancel-btn')][normalize-space()='No']";
 
@@ -71,6 +77,31 @@ public class Appointment_Fees extends BasePage {
     protected String elmntAppointmentType = "//*[self::button or self::div or self::span][normalize-space()='<<REPLACEMENT>>']";
 
     protected String elmntAvailableSlots = "//div[@class='slot-item']//mat-chip[contains(@class,'time-slot-pill')]";
+
+    /* By location: the Date & Time step filters the calendar by provider. */
+    @FindBy(how = How.XPATH, using = "//mat-select-trigger[contains(text(),'All healthcare providers')]")
+    protected WebElement drpLocationProviders;
+
+    protected String elmntLocationProviderOption = "//mat-option[contains(normalize-space(),'<<REPLACEMENT>>')]";
+
+    /* By earliest available: one card per slot, each with its own type toggle, contact number and Book button. */
+    protected String elmntEarliestCardByProvider =
+            "(//*[normalize-space(text())='<<REPLACEMENT>>']/ancestor::*[.//button[contains(normalize-space(),'Book')]][1])[1]";
+
+    protected String elmntEarliestFirstCard =
+            "(//button[contains(normalize-space(),'Book')])[1]/ancestor::*[.//*[contains(text(),'Today') or contains(text(),'202')]][1]";
+
+    protected String elmntCardAppointmentType = ".//*[normalize-space(text())='<<REPLACEMENT>>']";
+
+    protected String elmntCardContactNumber = ".//input";
+
+    protected String elmntCardBookButton = ".//button[contains(normalize-space(),'Book')]";
+
+    protected String elmntDailyLimitDialog = "//*[contains(text(),'exceeded the maximum number of appointments')]";
+
+    protected String elmntDialogOkButton = "//mat-dialog-container//button[normalize-space()='OK']";
+
+    private static final DateTimeFormatter CALENDAR_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /* ---------- Confirm ---------- */
     protected String elmntConfirmStepSummary = "//div[contains(@class,'mat-horizontal-stepper-content-current')]";
@@ -110,7 +141,10 @@ public class Appointment_Fees extends BasePage {
 
     protected String elmntLeftMenuDashboard = "//span[contains(text(),'Dashboard')]";
 
-    protected String strBookedSlotTime;
+    protected static String strBookedSlotTime;
+
+    /* Static: S5 (payment) checks the booking made in S4, and page objects are created per scenario. */
+    protected static String strBookedDate;
 
     /** Fills the Details step and continues to the Service step. */
     public boolean enterAppointmentDetails(String strAppointmentFor, String strReason, String strAdditionalRequirement) {
@@ -138,11 +172,144 @@ public class Appointment_Fees extends BasePage {
         return true;
     }
 
-    /** Chooses how to find the appointment (e.g. My usual provider) and answers the pre-screening with No. */
-    public boolean selectFindOption(String strFindOption) {
+    /**
+     * Chooses how to find the appointment and completes that option's panel, then answers the pre-screening with No.
+     * My usual provider: no panel. By provider: picks the provider. By location: picks the location.
+     * By earliest available: ticks the location and continues.
+     */
+    public boolean selectFindOption(String strFindOption, String strLocation, String strProvider) {
         clickByText(elmntFindOption, strFindOption);
+        switch (strFindOption.trim().toLowerCase()) {
+            case "by provider":
+                clickByText(elmntFindPanelItem, strProvider);
+                break;
+            case "by location":
+                clickByText(elmntFindPanelItem, strLocation);
+                break;
+            case "by earliest available":
+                clickByText(elmntFindPanelItem, strLocation);
+                clickVisibleContinue();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                break;
+            default:
+                break;
+        }
         declinePreScreeningIfShown();
         return true;
+    }
+
+    /** By location: filters the Date & Time calendar to the given provider. */
+    public boolean selectProviderForLocation(String strProvider) {
+        jsClick(waitForElementClickable(drpLocationProviders));
+        jsClick(waitForElementClickable(By.xpath(elmntLocationProviderOption.replace("<<REPLACEMENT>>", strProvider))));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        return true;
+    }
+
+    /**
+     * By earliest available: on the provider's earliest slot card (or the first card if that provider has none listed)
+     * selects the appointment type, fills the contact number when it is empty, and books to reach Confirm.
+     */
+    public boolean selectEarliestAppointment(String strAppointmentType, String strProvider, String strContactNumber) {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElement(By.xpath(elmntEarliestFirstCard));
+        List<WebElement> lstProviderCards = driver.findElements(By.xpath(elmntEarliestCardByProvider.replace("<<REPLACEMENT>>", strProvider)));
+        WebElement card = lstProviderCards.isEmpty() ? driver.findElement(By.xpath(elmntEarliestFirstCard)) : lstProviderCards.get(0);
+        System.out.println(">>> Earliest slot card :: " + card.getText().replaceAll("\\s+", " "));
+        jsClick(card.findElement(By.xpath(elmntCardAppointmentType.replace("<<REPLACEMENT>>", strAppointmentType))));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        List<WebElement> lstContact = card.findElements(By.xpath(elmntCardContactNumber));
+        if (!lstContact.isEmpty() && lstContact.get(0).isDisplayed() && lstContact.get(0).getAttribute("value").isBlank()
+                && strContactNumber != null) {
+            lstContact.get(0).sendKeys(strContactNumber);
+        }
+        recordEarliestCardSlot(card.getText());
+        jsClick(card.findElement(By.xpath(elmntCardBookButton)));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        // Booking from the earliest list raises the appointment pre-screening here instead of on the Find step.
+        declinePreScreeningIfShown();
+        if (waitForElementToAppear(driver, By.xpath(elmntDailyLimitDialog), 3)) {
+            System.out.println(">>> Health centre daily appointment limit reached for this patient; cancel existing bookings first");
+            return false;
+        }
+        boolean blConfirmShown = isConfirmStepShown();
+        if (blConfirmShown) {
+            recordSlotFromConfirmStep();
+        }
+        return blConfirmShown;
+    }
+
+    /* The Confirm step shows the slot being booked, e.g. "12:20 AM, Thursday 10 December 2026"; that is what is kept as the booking. */
+    private void recordSlotFromConfirmStep() {
+        try {
+            String strText = driver.findElement(By.xpath(elmntConfirmStepSummary)).getText().replaceAll("\\s+", " ");
+            Matcher matcher = Pattern.compile("(\\d{1,2}:\\d{2} ?[AaPp][Mm]),?\\s*[A-Za-z]+,?\\s+(\\d{1,2} [A-Za-z]+ \\d{4})").matcher(strText);
+            if (!matcher.find()) {
+                System.out.println(">>> Booked slot not found in the Confirm step text :: " + strText);
+                return;
+            }
+            String strTime = matcher.group(1).toUpperCase().trim();
+            String strDate = LocalDate.parse(matcher.group(2), DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)).format(CALENDAR_DATE);
+            if (!strDate.equals(strBookedDate) || !strTime.equalsIgnoreCase(String.valueOf(strBookedSlotTime).trim())) {
+                System.out.println(">>> Confirm step slot differs from the selected slot :: selected " + strBookedDate + " " + strBookedSlotTime
+                        + ", Confirm step " + strDate + " " + strTime);
+            }
+            strBookedDate = strDate;
+            strBookedSlotTime = strTime;
+            System.out.println(">>> Confirm step slot :: " + strDate + " " + strTime);
+        } catch (Exception e) {
+            System.out.println(">>> Could not read the slot from the Confirm step :: " + e.getMessage());
+        }
+    }
+
+    /** On the payment gateway 'Transaction Approved' page, clicks Next and returns to the portal page. */
+    public boolean continueAfterApprovedPayment() {
+        By byApproved = By.xpath("//*[contains(normalize-space(text()),'Transaction Approved')]");
+        By byNext = By.xpath("//*[(self::button or self::a or self::input) and (normalize-space(.)='Next' or @value='Next')]");
+        if (!waitForElementToAppear(driver, byApproved, 30)) {
+            driver.switchTo().defaultContent();
+            for (WebElement frame : driver.findElements(By.tagName("iframe"))) {
+                driver.switchTo().frame(frame);
+                if (waitForElementToAppear(driver, byApproved, 5)) {
+                    break;
+                }
+                driver.switchTo().defaultContent();
+            }
+        }
+        List<WebElement> lstNext = driver.findElements(byNext);
+        if (lstNext.isEmpty()) {
+            System.out.println(">>> Transaction Approved page / Next button not found");
+            driver.switchTo().defaultContent();
+            return false;
+        }
+        System.out.println(">>> Transaction Approved, clicking Next");
+        jsClick(lstNext.get(0));
+        driver.switchTo().defaultContent();
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        return true;
+    }
+
+    /* Earliest card text, e.g. "03:00 AM, Today Saturday, 05 December 2026 Rainbow Medical Centre Loc1 ...". */
+    private void recordEarliestCardSlot(String strCardText) {
+        Matcher matcher = Pattern.compile("(\\d{1,2}:\\d{2} ?[AaPp][Mm]).*?(\\d{1,2} [A-Za-z]+ \\d{4})").matcher(strCardText.replaceAll("\\s+", " "));
+        if (matcher.find()) {
+            strBookedSlotTime = matcher.group(1).trim();
+            strBookedDate = LocalDate.parse(matcher.group(2), DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH)).format(CALENDAR_DATE);
+            System.out.println(">>> Selected earliest slot :: " + strBookedDate + " " + strBookedSlotTime);
+        }
+    }
+
+    /* The Confirm step ends with CONFIRM YOUR BOOKING NOW (no fee) or PAY AT HEALTH CENTRE / PAY NOW (fee). */
+    private boolean isConfirmStepShown() {
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30)).until(ExpectedConditions.or(
+                    ExpectedConditions.visibilityOf(btnConfirmYourBookingNow),
+                    ExpectedConditions.visibilityOfElementLocated(By.xpath(elmntPaymentControls))));
+            return true;
+        } catch (org.openqa.selenium.TimeoutException e) {
+            System.out.println(">>> Confirm step not shown");
+            return false;
+        }
     }
 
     /** Returns true when the Date & Time step shows the expected location. */
@@ -150,9 +317,49 @@ public class Appointment_Fees extends BasePage {
         return waitForElement(By.xpath(elmntSelectedLocation.replace("<<REPLACEMENT>>", strLocation))).isDisplayed();
     }
 
-    /** Selects the available date for the given DateUtil token (e.g. AFTER_THREE_DAYS), moving to the next month if needed. */
-    public boolean selectAvailableDate(String strDateToken) {
-        String strDate = DateUtil.getDate(strDateToken, "dd/MM/yyyy");
+    /**
+     * Books on the date of the DateUtil token (e.g. PLUS04) with the given appointment type and the first free slot.
+     * The health centre allows 4 bookings per patient per day and UAT cannot cancel them, so when the
+     * daily-limit dialog appears the dialog is closed and the next day is tried, up to inMaxDays days.
+     */
+    public boolean selectDateTypeAndSlotUnderDailyLimit(String strDateToken, String strAppointmentType, int inMaxDays) {
+        LocalDate startDate = LocalDate.parse(DateUtil.getDate(strDateToken, "dd/MM/yyyy"), CALENDAR_DATE);
+        for (int inDay = 0; inDay < inMaxDays; inDay++) {
+            String strDate = startDate.plusDays(inDay).format(CALENDAR_DATE);
+            selectAvailableDateOn(strDate);
+            boolean blDailyLimit = false;
+            // The Date & Time panel can re-render after the date loads and drop the type/slot choice; pick again if so.
+            for (int inAttempt = 0; inAttempt < 2 && !blDailyLimit && !isContinueEnabled(); inAttempt++) {
+                jsClick(waitForElementClickable(By.xpath(elmntAppointmentType.replace("<<REPLACEMENT>>", strAppointmentType))));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                WebElement firstSlot = waitForElementClickable(By.xpath(elmntAvailableSlots));
+                strBookedSlotTime = firstSlot.getText().trim();
+                jsClick(firstSlot);
+                // The limit check can be slow on the first booking of a session; a short wait missed it and the booking was not stored.
+                blDailyLimit = waitForElementToAppear(driver, By.xpath(elmntDailyLimitDialog), 8);
+            }
+            if (blDailyLimit) {
+                System.out.println(">>> Daily booking limit reached on " + strDate + ", trying the next day");
+                jsClick(waitForElementClickable(By.xpath(elmntDialogOkButton)));
+                waitForElementDisappear(driver, By.xpath(elmntDailyLimitDialog));
+                continue;
+            }
+            strBookedDate = strDate;
+            System.out.println(">>> Selected slot :: " + strDate + " " + strBookedSlotTime);
+            clickVisibleContinue();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            boolean blConfirmShown = isConfirmStepShown();
+            if (blConfirmShown) {
+                recordSlotFromConfirmStep();
+            }
+            return blConfirmShown;
+        }
+        System.out.println(">>> Daily booking limit reached on every day from " + startDate.format(CALENDAR_DATE) + " for " + inMaxDays + " days");
+        return false;
+    }
+
+    /* Clicks the given dd/MM/yyyy date in the calendar, moving to the next month if needed. */
+    private void selectAvailableDateOn(String strDate) {
         By dateLocator = By.xpath(elmntAvailableDate.replace("<<REPLACEMENT>>", strDate));
         // The calendar loads behind a page loader; give it time before deciding the date is in the next month.
         if (!waitForElementToAppear(driver, dateLocator)) {
@@ -160,20 +367,6 @@ public class Appointment_Fees extends BasePage {
         }
         jsClick(waitForElement(dateLocator, 30));
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        return true;
-    }
-
-    /** Selects the appointment type (Video / Phone / In-person) and the first available time slot. */
-    public boolean selectAppointmentTypeAndFirstSlot(String strAppointmentType) {
-        jsClick(waitForElementClickable(By.xpath(elmntAppointmentType.replace("<<REPLACEMENT>>", strAppointmentType))));
-        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        WebElement firstSlot = waitForElementClickable(By.xpath(elmntAvailableSlots));
-        strBookedSlotTime = firstSlot.getText().trim();
-        System.out.println(">>> Selected slot :: " + strBookedSlotTime);
-        jsClick(firstSlot);
-        clickVisibleContinue();
-        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        return waitForElement(btnConfirmYourBookingNow).isDisplayed();
     }
 
     /** Returns true when the Confirm step shows the service and location with no amount and no payment option. */
@@ -185,6 +378,105 @@ public class Appointment_Fees extends BasePage {
         boolean blNoChargeShown = lstAmounts.stream().allMatch(e -> e.getText().replaceAll("[^0-9.]", "").matches("0*\\.?0*"));
         System.out.println(">>> Confirm step - payment option shown :: " + !blNoPaymentOption + ", amounts :: " + lstAmounts.size());
         return blServiceShown && blLocationShown && blNoPaymentOption && blNoChargeShown;
+    }
+
+    /** Returns true when every value is shown on the Confirm step (letter case ignored). Logs each value. */
+    public boolean verifyConfirmStepShows(List<String> lstValues) {
+        if (!isConfirmStepShown()) {
+            return false;
+        }
+        String strConfirmText = driver.findElement(By.xpath(elmntConfirmStepSummary)).getText().replaceAll("\\s+", " ").toLowerCase();
+        boolean blAllShown = true;
+        for (String strValue : lstValues) {
+            String strText = strValue.trim().replaceAll("\\s+", " ").toLowerCase();
+            if (strText.isEmpty()) {
+                continue;
+            }
+            boolean blShown = strConfirmText.contains(strText);
+            System.out.println(">>> Confirm step shows '" + strValue.trim() + "' = " + blShown);
+            blAllShown = blAllShown && blShown;
+        }
+        if (!blAllShown) {
+            System.out.println(">>> Confirm step text :: " + strConfirmText);
+        }
+        return blAllShown;
+    }
+
+    /** Prints the future-tab cards on the dd/MM/yyyy date, to show why an expected card was not matched. */
+    public void printFutureTabCardsOn(String strDate) {
+        try {
+            String strCardDate = LocalDate.parse(strDate, CALENDAR_DATE)
+                    .format(DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.ENGLISH));
+            List<WebElement> lstCards = driver.findElements(By.xpath("//mat-card[.//mat-card-title[contains(text(),'" + strCardDate + "')]]"));
+            System.out.println(">>> Future tab cards on " + strCardDate + " :: " + lstCards.size());
+            for (WebElement card : lstCards) {
+                System.out.println(">>>   " + card.getText().replaceAll("\\s+", " "));
+            }
+        } catch (Exception e) {
+            System.out.println(">>> Could not read future tab cards :: " + e.getMessage());
+        }
+    }
+
+    /**
+     * On the future appointments tab, finds the card of the last booking (date + slot time, status, provider) and clicks its Cancel button.
+     * The time is tried as booked (12:20 AM) and with a leading zero (04:40 AM) since the card shows two-digit hours.
+     */
+    public boolean clickCancelOnBookedAppointment(String strStatus, String strProvider) {
+        String strCardDate = LocalDate.parse(strBookedDate, CALENDAR_DATE).format(DateTimeFormatter.ofPattern("dd MMM yyyy", java.util.Locale.ENGLISH));
+        String strTime = strBookedSlotTime.trim();
+        List<String> lstDateTimes = new java.util.ArrayList<>(List.of(strCardDate + " " + strTime));
+        if (strTime.indexOf(':') == 1) {
+            lstDateTimes.add(strCardDate + " 0" + strTime);
+        }
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        for (String strDateTime : lstDateTimes) {
+            String strCard = "//mat-card[.//mat-card-title[contains(text(),'" + strDateTime + "')]]"
+                    + "[.//p[contains(text(),'" + strStatus + "')]][contains(normalize-space(.),'" + strProvider + "')]";
+            if (!waitForElementToAppear(driver, By.xpath(strCard), 15)) {
+                continue;
+            }
+            WebElement card = driver.findElement(By.xpath(strCard));
+            jsScrollIntoView(card);
+            System.out.println(">>> Booked appointment card :: " + card.getText().replaceAll("\\s+", " "));
+            List<WebElement> lstCancel = card.findElements(By.xpath(".//button[contains(translate(normalize-space(.),'CANEL','canel'),'cancel')]"));
+            if (lstCancel.isEmpty()) {
+                lstCancel = card.findElements(By.xpath("./mat-card-content/div/button"));
+            }
+            if (lstCancel.isEmpty()) {
+                System.out.println(">>> No Cancel button on the booked appointment card");
+                return false;
+            }
+            jsClick(lstCancel.get(0));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            return true;
+        }
+        System.out.println(">>> Booked appointment card not found :: " + lstDateTimes + " " + strStatus + " " + strProvider);
+        printFutureTabCardsOn(strBookedDate);
+        return false;
+    }
+
+    /** After PAY NOW the wizard shows a 'Payment' dialog (who collects the payment); clicks its OK button. */
+    public boolean acceptPaymentDialog() {
+        String strDialog = "(//mat-dialog-container | //*[@role='dialog'])[.//*[normalize-space(text())='Payment']]";
+        if (!waitForElementToAppear(driver, By.xpath(strDialog), 30)) {
+            System.out.println(">>> Payment dialog not shown after PAY NOW");
+            return false;
+        }
+        WebElement dialog = driver.findElement(By.xpath(strDialog));
+        System.out.println(">>> Payment dialog :: " + dialog.getText().replaceAll("\\s+", " "));
+        jsClick(dialog.findElement(By.xpath(".//button[translate(normalize-space(.),'ok','OK')='OK']")));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        return true;
+    }
+
+    /** Slot time of the booking (e.g. 02:40 AM). */
+    public String getBookedSlotTime() {
+        return strBookedSlotTime;
+    }
+
+    /** Date of the booking as dd/MM/yyyy. */
+    public String getBookedDate() {
+        return strBookedDate;
     }
 
     /** Accepts the Terms & Conditions and confirms the booking. */
@@ -240,6 +532,17 @@ public class Appointment_Fees extends BasePage {
     private WebElement waitForElement(WebElement element, int inSeconds) {
         return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(inSeconds))
                 .until(ExpectedConditions.visibilityOf(element));
+    }
+
+    /* True when a visible CONTINUE button becomes enabled within a few seconds (i.e. type and slot are selected). */
+    private boolean isContinueEnabled() {
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(4))
+                    .until(d -> d.findElements(By.xpath(elmntContinueButtons)).stream().anyMatch(e -> e.isDisplayed() && e.isEnabled()));
+            return true;
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return false;
+        }
     }
 
     private void clickVisibleContinue() {

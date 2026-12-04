@@ -23,6 +23,8 @@ import New_Happy_Path.pages.Help_Support;
 import New_Happy_Path.pages.Easy_Booking;
 import New_Happy_Path.pages.Self_Check_In;
 import New_Happy_Path.pages.SimpleMode;
+import New_Happy_Path.pages.Alex_Health_Records;
+import New_Happy_Path.pages.Alex_Provider_Settings;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -43,6 +45,8 @@ public class NewPageContainer {
     public Help_Support helpSupport;
     public Easy_Booking easyBooking;
     public Self_Check_In selfCheckIn;
+    public Alex_Health_Records alexHealthRecords;
+    public Alex_Provider_Settings alexProviderSettings;
 
 
     public NewPageContainer(){
@@ -73,6 +77,8 @@ public class NewPageContainer {
         helpSupport = new Help_Support(driver);
         easyBooking = new Easy_Booking(driver);
         selfCheckIn = new Self_Check_In(driver);
+        alexHealthRecords = new Alex_Health_Records(driver);
+        alexProviderSettings = new Alex_Provider_Settings(driver);
     }
 
     @After("@WEB")
