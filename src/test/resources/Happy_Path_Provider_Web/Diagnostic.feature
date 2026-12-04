@@ -29,3 +29,31 @@ Feature: Live DOM diagnostics for locator certification
     When I dump the current page source to "diag-add-staff-form.html"
     When I open the Online Practice T&Cs menu without verifying the header
     When I dump the current page source to "diag-practice-terms.html"
+
+  @DIAG_05
+  Scenario: Dump the Payment Report page
+    Given As a Provider I am on HomePage and navigate to the Payment Report page
+    When I dump the current page source to "diag-payment-report.html"
+
+  @DIAG_06
+  Scenario: Dump the Practice Location picker popup
+    Given As a Provider I am on HomePage and navigate to My Practice Directory page
+    When I click the Add Edit Staff link in the Practice Directory
+    When I click the Practice Location field in the Add Staff form
+    When I dump the current page source to "diag-location-picker.html"
+
+  @DIAG_07
+  Scenario: Dump the Online Practice T&Cs page
+    When I open the Online Practice T&Cs menu without verifying the header
+    When I dump the current page source to "diag-practice-terms2.html"
+
+  @DIAG_08
+  Scenario: Dump the Online Practice T&Cs page via the anchor
+    Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
+    When I dump the current page source to "diag-practice-terms3.html"
+
+  @DIAG_09
+  Scenario: Dump the T&Cs edit mode
+    Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
+    When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit in the practice terms setup
+    When I dump the current page source to "diag-terms-edit-mode.html"

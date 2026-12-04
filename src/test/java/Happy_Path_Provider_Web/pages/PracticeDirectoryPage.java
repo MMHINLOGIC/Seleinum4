@@ -149,6 +149,47 @@ public class PracticeDirectoryPage extends BasePage {
             .append("//p[contains(normalize-space(.),'Languages Known')]")
             .append("/following::input[1]").toString();
 
+    /** LIVE-CERTIFIED: the Practice control is readonly and opens a picker on click. */
+    public boolean openPracticeLocationPicker() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntPracticeLocation);
+            jsClick(elmntPracticeLocation);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to open the Practice Location picker >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * LIVE-CERTIFIED (target/diag-location-picker.html): the picker renders the
+     * practice locations as mat-checkbox list items whose mdc-label text is the
+     * location name; clicking the label toggles the checkbox.
+     */
+    protected boolean selectPracticeLocationInForm(String strLocationName) {
+        boolean blResult = false;
+        try {
+            openPracticeLocationPicker();
+            String strLabel = "//mat-checkbox//label[contains(normalize-space(.),'"
+                    + strLocationName.trim() + "')]";
+            waitForElement(By.xpath(strLabel));
+            jsClick(driver.findElement(By.xpath(strLabel)));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Close the picker panel by pressing Escape on the readonly input.
+            keysInput(elmntPracticeLocation, org.openqa.selenium.Keys.ESCAPE);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to select the practice location in the Add Staff form >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
     public boolean enterStaffDetails(List<String> lstDetails) {
         boolean blResult = false;
         try {
@@ -162,7 +203,7 @@ public class PracticeDirectoryPage extends BasePage {
             }
             enterValue(elmntLastName, lstDetails.get(2));
             if (lstDetails.size() > 3 && lstDetails.get(3) != null && !lstDetails.get(3).trim().isEmpty()) {
-                enterValue(elmntPracticeLocation, lstDetails.get(3));
+                selectPracticeLocationInForm(lstDetails.get(3));
             }
             if (lstDetails.size() > 4 && lstDetails.get(4) != null && !lstDetails.get(4).trim().isEmpty()) {
                 enterValue(elmntDesignation, lstDetails.get(4));

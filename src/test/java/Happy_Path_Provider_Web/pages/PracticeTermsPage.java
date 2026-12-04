@@ -49,10 +49,10 @@ public class PracticeTermsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Setup Practice')]")
     protected WebElement elmntSetupPracticeButton;
 
-    // LIVE-CERTIFIED: the portal menu label is "Online <br> Practice T&Cs" (a
-    // line-broken two-node text), so contains(text(),...) can never match;
-    // match on the element's whole string value instead.
-    @FindBy(how = How.XPATH, using = "//span[contains(.,'Practice T&Cs')]")
+    // LIVE-CERTIFIED: the menu item is a router-link anchor
+    // <a class="test-anchor" href="/settings/setup-online"> containing the
+    // line-broken label span; clicking the ANCHOR (not the inner span) navigates.
+    @FindBy(how = How.XPATH, using = "//a[contains(@href,'setup-online')]")
     protected WebElement elmntOnlinePracticeTermsButton;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Online Practice T&Cs')]")
@@ -68,18 +68,18 @@ public class PracticeTermsPage extends BasePage {
             .append("<<NAME>>")
             .append("')]").toString();
 
-    @FindBy(how = How.XPATH, using = "//span[normalize-space()='Edit']")
+    @FindBy(how = How.XPATH, using = "//button[normalize-space()='Edit']")
     protected WebElement elmntEditButton;
 
     // ----- Terms editor -----
 
-    @FindBy(how = How.XPATH, using = "//textarea[@formcontrolname='terms']")
+    @FindBy(how = How.XPATH, using = "//textarea[@formcontrolname='practiceTerms']")
     protected WebElement elmntTermsEditor;
 
-    @FindBy(how = How.XPATH, using = "//span[normalize-space()='Save as Final']")
+    @FindBy(how = How.XPATH, using = "//button[contains(normalize-space(.),'Save As Final')] | //span[normalize-space()='Save As Final']")
     protected WebElement elmntSaveAsFinalButton;
 
-    @FindBy(how = How.XPATH, using = "//span[normalize-space()='Save as Draft']")
+    @FindBy(how = How.XPATH, using = "//button[contains(normalize-space(.),'Save As Draft')] | //span[normalize-space()='Save As Draft']")
     protected WebElement elmntSaveAsDraftButton;
 
     protected String strLastUpdatedValue = new StringBuilder()
@@ -97,7 +97,7 @@ public class PracticeTermsPage extends BasePage {
 
     // ----- Publish flow (PP-PRA-02.03) -----
 
-    @FindBy(how = How.XPATH, using = "//span[normalize-space()='Mark as Final']")
+    @FindBy(how = How.XPATH, using = "//button[contains(normalize-space(.),'Mark As Final')] | //span[normalize-space()='Mark as Final']")
     protected WebElement elmntMarkAsFinalButton;
 
     @FindBy(how = How.XPATH, using = "//span[normalize-space()='Next']")
@@ -178,6 +178,21 @@ public class PracticeTermsPage extends BasePage {
         } catch (Exception e) {
             System.out.println("Failed to navigate to Online Practice T&Cs >>> :: ");
             e.printStackTrace();
+        }
+        // The SPA menu hover state can swallow the first click (live-observed
+        // flake); one refresh-and-retry makes the navigation resilient.
+        if (!blResult) {
+            try {
+                System.out.println("Retrying the Online Practice T&Cs navigation once >>> :: ");
+                refreshBrowser();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult = openPracticeTermsMenu();
+                waitForElement(txtPracticeTermsHeader);
+                blResult = blResult && verifyElement(txtPracticeTermsHeader);
+            } catch (Exception e) {
+                System.out.println("Online Practice T&Cs navigation retry failed >>> :: ");
+                e.printStackTrace();
+            }
         }
         return blResult;
     }

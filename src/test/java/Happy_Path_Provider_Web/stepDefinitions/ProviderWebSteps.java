@@ -2081,9 +2081,17 @@ public class ProviderWebSteps {
     public void iSearchThePaymentReportForHealthCentreAndLocationWithStatusFromDateAndToDateAndText(
             String strHealthCentre, String strLocation, String strStatus,
             String strFromDate, String strToDate, String strSearchText) {
+        // LIVE-CERTIFIED: the workbook HEALTH_CENTRE key holds a
+        // "healthCentre;location" pair; the Payment Report's health centre and
+        // location filters each take a single name.
+        List<String> lstHealthCentre = TestDataUtil.getListOfValue(strHealthCentre);
+        String strHealthCentreName = lstHealthCentre.isEmpty() ? "" : lstHealthCentre.get(0);
+        String strLocationName = lstHealthCentre.size() > 1
+                ? lstHealthCentre.get(1)
+                : TestDataUtil.getValue(strLocation);
         Assert.assertTrue(providerPageContainer.paymentReportPage.searchPayments(
-                TestDataUtil.getValue(strHealthCentre),
-                TestDataUtil.getValue(strLocation),
+                strHealthCentreName,
+                strLocationName,
                 TestDataUtil.getValue(strStatus),
                 TestDataUtil.getValue(strFromDate),
                 TestDataUtil.getValue(strToDate),
@@ -3921,5 +3929,10 @@ public class ProviderWebSteps {
     @When("I open the Online Practice T&Cs menu without verifying the header")
     public void iOpenTheOnlinePracticeTCsMenuWithoutVerifyingTheHeader() {
         Assert.assertTrue(providerPageContainer.practiceTermsPage.openPracticeTermsMenu());
+    }
+
+    @When("I click the Practice Location field in the Add Staff form")
+    public void iClickThePracticeLocationFieldInTheAddStaffForm() {
+        Assert.assertTrue(providerPageContainer.practiceDirectoryPage.openPracticeLocationPicker());
     }
 }

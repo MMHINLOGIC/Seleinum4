@@ -73,19 +73,22 @@ public class PaymentReportPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='searchText']")
     protected WebElement elmntSearchText;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Search')]")
+    // LIVE-CERTIFIED: the filter's Search action is a mat-button with a
+    // desktop-view class variant (a mobile-view twin also exists).
+    @FindBy(how = How.XPATH, using = "//button[contains(@class,'desktop-view')][contains(normalize-space(.),'Search')]")
     protected WebElement elmntSearchButton;
 
     // Payment details grid rows (covers both table and mat-table variants).
     protected String elmntGridRow = "//table//tbody//tr | //mat-table//mat-row";
 
-    // Export controls and download-success indicator. Convention mirrors
-    // MyHealthRecordsPage (Export to PDF / Export to Excel /
-    // "File downloaded successfully"); unverified on the provider portal.
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Export to PDF')]")
+    // Export controls. LIVE-CERTIFIED (target/diag-payment-report.html): the
+    // buttons are labeled "Export To PDF" / "Export To Excel" (capital To),
+    // rendered as <button> text; the download-success indicator convention
+    // ("File downloaded successfully") remains to be certified live.
+    @FindBy(how = How.XPATH, using = "//button[contains(normalize-space(.),'Export To PDF')]")
     protected WebElement elmntExportToPDF;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Export to Excel')]")
+    @FindBy(how = How.XPATH, using = "//button[contains(normalize-space(.),'Export To Excel')]")
     protected WebElement elmntExportToExcel;
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'File downloaded successfully')]")
