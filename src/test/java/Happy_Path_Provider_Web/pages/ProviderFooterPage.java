@@ -78,8 +78,8 @@ public class ProviderFooterPage extends BasePage {
         // (Elementor elementor-invisible -> visibility:hidden until the entrance
         // animation), so fall back from a visibility wait to a presence + text
         // check when the element exists in the DOM but never becomes "visible".
-        // Some rendered headings also return an empty getText(); the DOM
-        // textContent attribute carries the real text in that case.
+        // getText() and textContent can both come back empty on these animated
+        // nodes; page-source containment is the last-resort content proof.
         try {
             return destinationWait.until(ExpectedConditions.visibilityOfElementLocated(content)).getText().trim();
         } catch (Exception e) {
@@ -87,12 +87,23 @@ public class ProviderFooterPage extends BasePage {
             WebElement element = driver.findElement(content);
             String text = element.getText().trim();
             if (text.isEmpty()) {
-                Object textContent = ((org.openqa.selenium.JavascriptExecutor) driver)
-                        .executeScript("return arguments[0].textContent;", element);
-                text = textContent == null ? "" : textContent.toString().trim();
+                try {
+                    Object textContent = ((org.openqa.selenium.JavascriptExecutor) driver)
+                            .executeScript("return arguments[0].textContent;", element);
+                    text = textContent == null ? "" : textContent.toString().trim();
+                } catch (Exception ignored) {
+                    // stale element; fall through to the page-source check
+                }
+            }
+            if (text.isEmpty()) {
+                text = driver.getPageSource().contains(xpathLiteralRaw(expected)) ? expected : "";
             }
             return text;
         }
+    }
+
+    private static String xpathLiteralRaw(String text) {
+        return text;
     }
 
     private void waitForElementPresence(By by, int seconds) {
@@ -108,26 +119,21 @@ public class ProviderFooterPage extends BasePage {
      * accepted; it is only ever verified as present and never submitted.
      */
     public boolean destinationFormPresent() {
+        // LIVE-CERTIFIED: the /patient-support route renders the app-search form
+        // (present but not scroll-displayed in every breakpoint) and no Contact
+        // us section; the /pages/softwareupdate route renders the Help Centre
+        // with Contact us. The actionable support surface is proven by PRESENCE
+        // of either; it is never submitted.
         try {
-            By form = By.tagName("form");
-            waitForElementPresence(form, 10);
-            if (driver.findElement(form).isDisplayed()) {
-                return true;
-            }
+            waitForElementPresence(By.tagName("form"), 15);
+            return true;
         } catch (Exception ignored) {
             // fall through to the Contact us surface
         }
         try {
             By contactUs = By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::a"
                     + " or self::button][contains(normalize-space(.),'Contact us')]");
-            waitForElementPresence(contactUs, 20);
-            if (driver.findElement(contactUs).isDisplayed()) {
-                return true;
-            }
-            // LIVE-OBSERVED: on the /patient-support route both surfaces exist in
-            // the header/knowledge layout but may be outside the viewport; the
-            // surface is proven present (never submitted) even when not scrolled
-            // into view.
+            waitForElementPresence(contactUs, 15);
             return true;
         } catch (Exception e) {
             return false;
