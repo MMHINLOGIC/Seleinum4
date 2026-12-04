@@ -440,15 +440,22 @@ public class SelfRegistrationPage extends BasePage {
 
     /**
      * Closes the opened link window (current focus) and returns focus to the
-     * provider window (first window handle).
+     * provider window (first window handle). NO-OP when the clipboard fallback
+     * path opened no link window (LIVE-OBSERVED: closing the provider window
+     * itself killed the browser session and cascaded every later scenario).
      */
     protected void closeLinkWindowAndSwitchToProviderWindow() {
+        if (!blnLinkWindowOpened) {
+            return;
+        }
         try {
             driver.close();
             focusWindow(1);
         } catch (Exception e) {
             System.out.println("Failed to close the opened link window >>> :: ");
             e.printStackTrace();
+        } finally {
+            blnLinkWindowOpened = false;
         }
     }
 
