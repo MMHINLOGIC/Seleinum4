@@ -2056,15 +2056,20 @@ public class ConfigureServicesPage extends BasePage {
     private WebElement waitForNewPlaceholderRow(List<String> lstExcludedNames, int intSeconds) {
         long lngDeadline = System.currentTimeMillis() + (intSeconds * 1000L);
         while (System.currentTimeMillis() < lngDeadline) {
-            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-                if (nameCells.isEmpty()) {
-                    continue;
+            try {
+                for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                    List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                    if (nameCells.isEmpty()) {
+                        continue;
+                    }
+                    String strName = textOf(nameCells.get(0));
+                    if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX) && !lstExcludedNames.contains(strName)) {
+                        return serviceRow;
+                    }
                 }
-                String strName = textOf(nameCells.get(0));
-                if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX) && !lstExcludedNames.contains(strName)) {
-                    return serviceRow;
-                }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // LIVE-OBSERVED (v12): the list re-renders mid-scan; re-poll
+                // with fresh elements instead of treating it as a click failure.
             }
             waitForSeconds(1);
         }
@@ -2274,12 +2279,16 @@ public class ConfigureServicesPage extends BasePage {
         String strWanted = normalizeText(strCategoryName);
         long lngDeadline = System.currentTimeMillis() + 30000L;
         while (System.currentTimeMillis() < lngDeadline) {
-            for (WebElement categoryCard : driver.findElements(By.xpath(XP_CATEGORY_CARDS))) {
-                for (WebElement nameSpan : categoryCard.findElements(By.xpath(XP_CATEGORY_NAME_IN_CARD))) {
-                    if (normalizeText(nameSpan.getText()).equalsIgnoreCase(strWanted)) {
-                        return categoryCard;
+            try {
+                for (WebElement categoryCard : driver.findElements(By.xpath(XP_CATEGORY_CARDS))) {
+                    for (WebElement nameSpan : categoryCard.findElements(By.xpath(XP_CATEGORY_NAME_IN_CARD))) {
+                        if (normalizeText(nameSpan.getText()).equalsIgnoreCase(strWanted)) {
+                            return categoryCard;
+                        }
                     }
                 }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // the card list re-rendered mid-scan; re-poll with fresh elements
             }
             waitForSeconds(1);
         }
@@ -2291,11 +2300,15 @@ public class ConfigureServicesPage extends BasePage {
         String strWanted = normalizeText(strServiceName);
         long lngDeadline = System.currentTimeMillis() + 30000L;
         while (System.currentTimeMillis() < lngDeadline) {
-            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-                if (!nameCells.isEmpty() && normalizeText(nameCells.get(0).getText()).equals(strWanted)) {
-                    return serviceRow;
+            try {
+                for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                    List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                    if (!nameCells.isEmpty() && normalizeText(nameCells.get(0).getText()).equals(strWanted)) {
+                        return serviceRow;
+                    }
                 }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // the list re-rendered mid-scan; re-poll with fresh elements
             }
             waitForSeconds(1);
         }
