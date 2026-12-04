@@ -250,6 +250,16 @@ public class PracticeDirectoryPage extends BasePage {
                             .executeScript("arguments[0].click();", input);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
+                // LIVE-OBSERVED: the raw JS radio click runs outside Angular's
+                // zone, so change detection never re-runs and the form keeps a
+                // stale ng-invalid state with the submit disabled. A NATIVE
+                // keystroke on a form field fires real events inside the zone
+                // and forces the re-validation that enables the submit.
+                if (elmntRegistrationNumber != null) {
+                    keysInput(elmntRegistrationNumber, org.openqa.selenium.Keys.ARROW_RIGHT);
+                } else if (elmntDesignation != null) {
+                    keysInput(elmntDesignation, org.openqa.selenium.Keys.ARROW_RIGHT);
+                }
             }
         } catch (Exception e) {
             System.out.println("Failed to enter staff details >>> :: ");
