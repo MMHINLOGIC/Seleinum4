@@ -314,7 +314,20 @@ public class PracticeDirectoryPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElementClickable(elmntAddStaffSubmitButton);
+            // LIVE-OBSERVED: the form interactions run through JS clicks outside
+            // Angular's zone; the submit's disabled binding can stay stale even
+            // though every control is valid. A native in-zone keystroke on a
+            // form field forces the change detection that re-enables the submit.
+            try {
+                keysInput(elmntRegistrationNumber, org.openqa.selenium.Keys.ARROW_RIGHT);
+                waitForSeconds(2);
+            } catch (Exception ignored) {
+                // best-effort nudge; the wait below still applies
+            }
+            new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .elementToBeClickable(elmntAddStaffSubmitButton));
             jsScrollIntoView(elmntAddStaffSubmitButton);
             jsClick(elmntAddStaffSubmitButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

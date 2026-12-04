@@ -78,10 +78,16 @@ public class SelfRegistrationPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntSetupModulesMenu);
-            waitForElement(elmntSetupModulesMenu);
+            new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .visibilityOf(elmntSetupModulesMenu));
             jsClick(elmntSetupModulesMenu);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntSelfRegistrationModule);
+            new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .visibilityOf(elmntSelfRegistrationModule));
             jsScrollIntoView(elmntSelfRegistrationModule);
             jsClick(elmntSelfRegistrationModule);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -473,7 +479,7 @@ public class SelfRegistrationPage extends BasePage {
 
     // Download-count display next to a Download label (convention-based).
     protected String strQrDownloadCount =
-            "//*[contains(normalize-space(.),'No of downloads')]";
+            "//*[contains(text(),'No of downloads')]";
 
     // Unique Invite Code label and the code value shown next to it
     // (convention-based).
@@ -621,11 +627,25 @@ public class SelfRegistrationPage extends BasePage {
             jsClick(elmntEditButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             String strOption = blEnable ? "Yes" : "No";
-            WebElement radioOption = waitForElement(
-                    By.xpath(strSelfRegistrationRadioOption.replace("<<VALUE>>", strOption)));
-            jsScrollIntoView(radioOption);
-            jsClick(radioOption);
+            // LIVE-CERTIFIED pattern (Add Staff gender): the mat-radio-button
+            // native input is visually hidden; click the visible host, verify
+            // the checked state, JS-click the input as fallback, then nudge a
+            // native key so Angular re-validates and enables Save.
+            By radioHost = By.xpath(strSelfRegistrationRadioOption.replace("<<VALUE>>", strOption));
+            waitForPresenceOfElement(radioHost);
+            WebElement host = driver.findElement(radioHost);
+            jsScrollIntoView(host);
+            jsClick(host);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (!host.getAttribute("class").contains("mat-mdc-radio-checked")) {
+                System.out.println("Self Registration radio host click did not check it; JS-clicking the input >>> :: ");
+                WebElement input = driver.findElement(By.xpath(
+                        strSelfRegistrationRadioOption.replace("<<VALUE>>", strOption)
+                                + "//input[@type='radio']"));
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", input);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
+            keysInput(host, org.openqa.selenium.Keys.ARROW_RIGHT);
             jsScrollIntoView(elmntSaveButton);
             waitForElementClickable(elmntSaveButton);
             jsClick(elmntSaveButton);
