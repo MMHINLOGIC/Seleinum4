@@ -176,6 +176,10 @@ public class DriverUtil {
         chromePrefs.put("download.default_directory", strDownloadLocation);
         chromePrefs.put("profile.default_content_setting_values.automatic_downloads", 1);
         chromePrefs.put("safebrowsing.enabled", "true");
+        // Save downloads (e.g. My Payments receipts) straight to the folder: no 'Save as' prompt, PDFs are not opened in the viewer
+        chromePrefs.put("download.prompt_for_download", false);
+        chromePrefs.put("download.directory_upgrade", true);
+        chromePrefs.put("plugins.always_open_pdf_externally", true);
 
         //Disable infobar in chrome instance
         options.addArguments("disable-infobars");
@@ -218,6 +222,10 @@ public class DriverUtil {
         chromePrefs.put("download.default_directory", strDownloadLocation);
         chromePrefs.put("profile.default_content_setting_values.automatic_downloads", 1);
         chromePrefs.put("safebrowsing.enabled", "true");
+        // Save downloads (e.g. My Payments receipts) straight to the folder: no 'Save as' prompt, PDFs are not opened in the viewer
+        chromePrefs.put("download.prompt_for_download", false);
+        chromePrefs.put("download.directory_upgrade", true);
+        chromePrefs.put("plugins.always_open_pdf_externally", true);
 
         //Disable infobar in chrome instance
         options.addArguments("disable-infobars");
@@ -255,6 +263,10 @@ public class DriverUtil {
         chromePrefs.put("download.default_directory", strDownloadLocation);
         chromePrefs.put("profile.default_content_setting_values.automatic_downloads", 1);
         chromePrefs.put("safebrowsing.enabled", "true");
+        // Save downloads (e.g. My Payments receipts) straight to the folder: no 'Save as' prompt, PDFs are not opened in the viewer
+        chromePrefs.put("download.prompt_for_download", false);
+        chromePrefs.put("download.directory_upgrade", true);
+        chromePrefs.put("plugins.always_open_pdf_externally", true);
         //Disable infobar in chrome instance
         options.addArguments("disable-infobars");
         options.addArguments("--disable-extensions");
@@ -289,6 +301,10 @@ public class DriverUtil {
         chromePrefs.put("download.default_directory", strDownloadLocation);
         chromePrefs.put("profile.default_content_setting_values.automatic_downloads", 1);
         chromePrefs.put("safebrowsing.enabled", "true");
+        // Save downloads (e.g. My Payments receipts) straight to the folder: no 'Save as' prompt, PDFs are not opened in the viewer
+        chromePrefs.put("download.prompt_for_download", false);
+        chromePrefs.put("download.directory_upgrade", true);
+        chromePrefs.put("plugins.always_open_pdf_externally", true);
         //Disable infobar in chrome instance
         options.addArguments("disable-infobars");
         Map<String, Object> deviceMetrics = new HashMap<>();

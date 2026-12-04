@@ -339,4 +339,224 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.patientMessages.verifyMessageListed(strSubject));
     }
 
+
+    // Patient Notifications Testcase Web Steps (HP-NTF-01.01 to HP-NTF-01.06)
+    // Notification data index: 0 Notification title; 1 URL path of the page it opens; 2 Page heading (optional)
+
+
+    @Given("the patient sees the Notifications bell with the count in the header")
+    public void patientSeesTheNotificationsBellWithTheCount() {
+        Assert.assertTrue(newPageContainer.patientNotifications.verifyNotificationBellWithCount());
+    }
+
+    @When("the patient opens the Notifications panel from the header")
+    public void patientOpensTheNotificationsPanelFromTheHeader() {
+        Assert.assertTrue(newPageContainer.patientNotifications.openNotificationsPanel());
+    }
+
+    @Then("the Notifications panel lists the patient's notifications")
+    public void notificationsPanelListsThePatientsNotifications() {
+        Assert.assertTrue(newPageContainer.patientNotifications.verifyNotificationsListed());
+    }
+
+    @Then("the {string} notification is listed in the Notifications panel")
+    public void notificationIsListedInTheNotificationsPanel(String strNotificationDetails) {
+        List<String> lstNotification = TestDataUtil.getListOfValue(strNotificationDetails);
+        Assert.assertTrue(newPageContainer.patientNotifications.verifyNotificationListed(lstNotification.get(0)));
+    }
+
+    @When("the patient opens the {string} notification")
+    public void patientOpensTheNotification(String strNotificationDetails) {
+        List<String> lstNotification = TestDataUtil.getListOfValue(strNotificationDetails);
+        Assert.assertTrue(newPageContainer.patientNotifications.openNotification(lstNotification.get(0)));
+    }
+
+    @Then("the patient is navigated to the page for the {string} notification")
+    public void patientIsNavigatedToThePageForTheNotification(String strNotificationDetails) {
+        List<String> lstNotification = TestDataUtil.getListOfValue(strNotificationDetails);
+        String strPageHeading = lstNotification.size() > 2 ? lstNotification.get(2) : "";
+        Assert.assertTrue(newPageContainer.patientNotifications.verifyNavigatedToPage(lstNotification.get(1), strPageHeading));
+    }
+
+    @Then("the Notifications panel shows the message {string}")
+    public void notificationsPanelShowsTheMessage(String strMessage) {
+        Assert.assertTrue(newPageContainer.patientNotifications.verifyNoNotificationsMessage(TestDataUtil.getValue(strMessage)));
+    }
+
+    @When("the patient closes the Notifications panel")
+    public void patientClosesTheNotificationsPanel() {
+        Assert.assertTrue(newPageContainer.patientNotifications.closeNotificationsPanel());
+    }
+
+
+    // My Payments Testcase Web Steps (HP-PAY-01.01 and HP-PAY-01.02)
+    // Payment filter data index: 0 Health centre; 1 Location; 2 From date (dd/MM/yyyy); 3 To date (dd/MM/yyyy); 4 Payment status for the receipt
+
+
+    @When("the patient opens My Payments from the Profile menu")
+    public void patientOpensMyPaymentsFromTheProfileMenu() {
+        Assert.assertTrue(newPageContainer.myPayments.openMyPaymentsFromProfileMenu());
+    }
+
+    @When("the patient searches My Payments with {string}")
+    public void patientSearchesMyPaymentsWith(String strPaymentFilter) {
+        List<String> lstFilter = TestDataUtil.getListOfValue(strPaymentFilter);
+        Assert.assertTrue(newPageContainer.myPayments.searchPayments(lstFilter.get(0), lstFilter.get(1), lstFilter.get(2), lstFilter.get(3)));
+    }
+
+    @Then("each payment is listed once with amount, MMH Trans Ref, status and card type")
+    public void eachPaymentIsListedOnceWithDetails() {
+        Assert.assertTrue(newPageContainer.myPayments.verifyPaymentsListedOnceWithDetails());
+    }
+
+    @When("the patient downloads the receipt of a payment in {string}")
+    public void patientDownloadsTheReceiptOfAPayment(String strPaymentFilter) {
+        List<String> lstFilter = TestDataUtil.getListOfValue(strPaymentFilter);
+        Assert.assertTrue(newPageContainer.myPayments.downloadReceiptForPayment(lstFilter.get(4)));
+    }
+
+    @Then("the receipt matches the payment amount and reference")
+    public void receiptMatchesThePaymentAmountAndReference() {
+        Assert.assertTrue(newPageContainer.myPayments.verifyReceiptMatchesPayment());
+    }
+
+
+    // Seek My Health Testcase Web Steps (HP-CS-03.01 and HP-CS-03.02)
+    // Seek My Health data index: 0 Left menu item; 1 Site URL part. Article data index: 0 Search text; 1 Article title
+
+
+    @Given("the left menu shows {string} without a New tag")
+    public void leftMenuShowsWithoutANewTag(String strSeekMyHealth) {
+        Assert.assertTrue(newPageContainer.seekMyHealth.verifyMenuItemHasNoNewTag(TestDataUtil.getListOfValue(strSeekMyHealth).get(0)));
+    }
+
+    @When("the patient opens Seek My Health from the left menu {string}")
+    public void patientOpensSeekMyHealthFromTheLeftMenu(String strSeekMyHealth) {
+        List<String> lstSeek = TestDataUtil.getListOfValue(strSeekMyHealth);
+        Assert.assertTrue(newPageContainer.seekMyHealth.openFromLeftMenu(lstSeek.get(0), lstSeek.get(1)));
+    }
+
+    @Then("the patient is signed in to Seek My Health without a second login")
+    public void patientIsSignedInToSeekMyHealthWithoutASecondLogin() {
+        Assert.assertTrue(newPageContainer.seekMyHealth.verifySignedInWithoutSecondLogin());
+    }
+
+    @When("the patient searches and opens the article {string}")
+    public void patientSearchesAndOpensTheArticle(String strArticle) {
+        List<String> lstArticle = TestDataUtil.getListOfValue(strArticle);
+        Assert.assertTrue(newPageContainer.seekMyHealth.searchArticles(lstArticle.get(0)));
+        Assert.assertTrue(newPageContainer.seekMyHealth.openArticle(lstArticle.get(1)));
+    }
+
+    @When("the patient bookmarks the article")
+    public void patientBookmarksTheArticle() {
+        Assert.assertTrue(newPageContainer.seekMyHealth.bookmarkArticle());
+    }
+
+    @When("the patient prints the article")
+    public void patientPrintsTheArticle() {
+        Assert.assertTrue(newPageContainer.seekMyHealth.printArticle());
+    }
+
+    @Then("the patient opens the article {string} from My Bookmarks")
+    public void patientOpensTheArticleFromMyBookmarks(String strArticle) {
+        Assert.assertTrue(newPageContainer.seekMyHealth.openBookmarkedArticle(TestDataUtil.getListOfValue(strArticle).get(1)));
+    }
+
+    @Then("the patient closes the Seek My Health window")
+    public void patientClosesTheSeekMyHealthWindow() {
+        Assert.assertTrue(newPageContainer.seekMyHealth.closeSiteWindow());
+    }
+
+
+    // MedicAlert Testcase Web Steps (HP-CS-04.01)
+    // MedicAlert data index: 0 Page heading; 1 MedicAlert site URL part
+
+
+    @When("the patient opens MedicAlert from the left menu")
+    public void patientOpensMedicAlertFromTheLeftMenu() {
+        Assert.assertTrue(newPageContainer.medicAlert.openMedicAlertFromLeftMenu());
+    }
+
+    @Then("the MedicAlert page shows the information and Enrol Now for {string}")
+    public void medicAlertPageShowsTheInformationAndEnrolNow(String strMedicAlert) {
+        Assert.assertTrue(newPageContainer.medicAlert.verifyMedicAlertPage(TestDataUtil.getListOfValue(strMedicAlert).get(0)));
+    }
+
+    @When("the patient clicks Enrol Now and the MedicAlert site for {string} opens")
+    public void patientClicksEnrolNowAndTheMedicAlertSiteOpens(String strMedicAlert) {
+        Assert.assertTrue(newPageContainer.medicAlert.openEnrolNow(TestDataUtil.getListOfValue(strMedicAlert).get(1)));
+    }
+
+    @Then("the patient closes the MedicAlert site")
+    public void patientClosesTheMedicAlertSite() {
+        Assert.assertTrue(newPageContainer.medicAlert.closeSiteWindow());
+    }
+
+
+    // Language Testcase Web Steps (HP-DSH-05)
+    // Language data index: 0 Language; 1 Dashboard menu text in that language; 2 Original language; 3 Dashboard menu text in the original language
+
+
+    @When("the patient selects the language in {string}")
+    public void patientSelectsTheLanguageIn(String strLanguage) {
+        Assert.assertTrue(newPageContainer.language.selectLanguage(TestDataUtil.getListOfValue(strLanguage).get(0)));
+    }
+
+    @Then("the portal text switches to the language in {string}")
+    public void portalTextSwitchesToTheLanguageIn(String strLanguage) {
+        Assert.assertTrue(newPageContainer.language.verifyMenuTextShown(TestDataUtil.getListOfValue(strLanguage).get(1)));
+    }
+
+    @When("the patient switches back to the original language in {string}")
+    public void patientSwitchesBackToTheOriginalLanguageIn(String strLanguage) {
+        Assert.assertTrue(newPageContainer.language.selectLanguage(TestDataUtil.getListOfValue(strLanguage).get(2)));
+    }
+
+    @Then("the portal text is back in the original language in {string}")
+    public void portalTextIsBackInTheOriginalLanguageIn(String strLanguage) {
+        Assert.assertTrue(newPageContainer.language.verifyMenuTextShown(TestDataUtil.getListOfValue(strLanguage).get(3)));
+    }
+
+
+    // Help & Support Testcase Web Steps (HP-HS-01, HP-HS-03.01, HP-HS-03.09)
+    // Support option data index: 0 Option card title; 1 URL part of the page it opens. Sign In link data index: 0 Link text; 1 URL part; 2 Page text
+
+
+    @Given("the patient opens Help & Support from the left menu")
+    public void patientOpensHelpSupportFromTheLeftMenu() {
+        Assert.assertTrue(newPageContainer.helpSupport.openHelpSupport());
+    }
+
+    @When("the patient selects the support option {string}")
+    public void patientSelectsTheSupportOption(String strSupportOption) {
+        Assert.assertTrue(newPageContainer.helpSupport.selectSupportOption(TestDataUtil.getListOfValue(strSupportOption).get(0)));
+    }
+
+    @Then("the patient lands on the page for the support option {string}")
+    public void patientLandsOnThePageForTheSupportOption(String strSupportOption) {
+        Assert.assertTrue(newPageContainer.helpSupport.verifyLandedOn(TestDataUtil.getListOfValue(strSupportOption).get(1)));
+    }
+
+    @When("the patient clicks Compose Message")
+    public void patientClicksComposeMessage() {
+        Assert.assertTrue(newPageContainer.patientMessages.openCompose());
+    }
+
+    @Given("the patient is signed out and on the Sign In page")
+    public void patientIsSignedOutAndOnTheSignInPage() {
+        Assert.assertTrue(newPageContainer.helpSupport.openSignInPageSignedOut());
+    }
+
+    @When("the patient clicks the Sign In page link in {string}")
+    public void patientClicksTheSignInPageLinkIn(String strSupportLink) {
+        Assert.assertTrue(newPageContainer.helpSupport.clickSignInPageLink(TestDataUtil.getListOfValue(strSupportLink).get(0)));
+    }
+
+    @Then("the support page in {string} opens without sign-in or two-step verification")
+    public void supportPageOpensWithoutSignInOrTwoStepVerification(String strSupportLink) {
+        List<String> lstLink = TestDataUtil.getListOfValue(strSupportLink);
+        Assert.assertTrue(newPageContainer.helpSupport.verifySupportPageWithoutSignIn(lstLink.get(1), lstLink.get(2)));
+    }
+
 }

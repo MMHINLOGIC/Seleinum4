@@ -555,7 +555,7 @@ public class HomePage extends BasePage {
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
                 waitForSeconds(3);
                 if (verifyElement(VerifyTrustThisDevice)) {
                     System.out.println("Trust Device Page");
@@ -567,7 +567,7 @@ public class HomePage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(5);
                 if (verifyElement(txtProviderPortalWelcomePage)) {
@@ -611,7 +611,7 @@ public class HomePage extends BasePage {
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
                 waitForSeconds(5);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
                 if (verifyElement(txtProviderPortalWelcomePage)) {
