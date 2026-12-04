@@ -1477,54 +1477,80 @@ public class ConfigureServicesPage extends BasePage {
      * form then opens by clicking that placeholder row's .service-name link.
      */
     private boolean openCreateServiceForm(String strCategoryName) {
-        try {
-            List<String> lstExistingPlaceholders = new ArrayList<>();
-            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-                if (!nameCells.isEmpty()) {
-                    String strName = textOf(nameCells.get(0));
-                    if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
-                        lstExistingPlaceholders.add(strName);
-                    }
+        List<String> lstExistingPlaceholders = new ArrayList<>();
+        for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+            List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+            if (!nameCells.isEmpty()) {
+                String strName = textOf(nameCells.get(0));
+                if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
+                    lstExistingPlaceholders.add(strName);
                 }
             }
-            WebElement categoryCard = waitForCategoryCard(strCategoryName);
-            if (categoryCard == null) {
-                // LIVE-OBSERVED (v4 run of PP-SVC-01.04): a service can only be
-                // created under an existing category, and the scenario data names
-                // a per-scenario category that does not exist yet. Create it with
-                // the live-proven add-category dialog (PP-SVC-01.02) before
-                // continuing - never guess a different parent.
-                System.out.println("Category card not found for '" + strCategoryName
-                        + "'; creating the category first");
-                if (!addServiceCategory(strCategoryName)) {
-                    System.out.println("Failed to create the missing category '" + strCategoryName + "'");
-                    return false;
-                }
-                categoryCard = waitForCategoryCard(strCategoryName);
-                if (categoryCard == null) {
-                    System.out.println("Category card still not found after creating '" + strCategoryName + "'");
-                    return false;
-                }
-            }
-            WebElement addServices = categoryCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
-            jsScrollIntoView(addServices);
-            jsClick(addServices);
-            WebElement placeholderRow = waitForNewPlaceholderRow(lstExistingPlaceholders, 20);
-            if (placeholderRow == null) {
-                System.out.println("The '+ Add New Services' placeholder row did not render");
+        }
+        WebElement categoryCard = waitForCategoryCard(strCategoryName);
+        if (categoryCard == null) {
+            // LIVE-OBSERVED (v4 run of PP-SVC-01.04): a service can only be
+            // created under an existing category, and the scenario data names
+            // a per-scenario category that does not exist yet. Create it with
+            // the live-proven add-category dialog (PP-SVC-01.02) before
+            // continuing - never guess a different parent.
+            System.out.println("Category card not found for '" + strCategoryName
+                    + "'; creating the category first");
+            if (!addServiceCategory(strCategoryName)) {
+                System.out.println("Failed to create the missing category '" + strCategoryName + "'");
                 return false;
             }
-            WebElement nameLink = placeholderRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
-            jsScrollIntoView(nameLink);
-            jsClick(nameLink);
-            waitForElement(By.xpath(XP_SERVICE_FORM));
-            return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
-        } catch (Exception e) {
-            System.out.println("Failed to open the create service form for '" + strCategoryName + "' >>> :: ");
-            e.printStackTrace();
-            return false;
+            categoryCard = waitForCategoryCard(strCategoryName);
+            if (categoryCard == null) {
+                System.out.println("Category card still not found after creating '" + strCategoryName + "'");
+                return false;
+            }
         }
+        // LIVE-OBSERVED (v5 run of PP-SVC-01.04): after a category is created
+        // the Angular card list re-fetches and re-renders, so a cached card
+        // reference goes stale between finding it and clicking inside it.
+        // Re-find the card fresh on every attempt and retry on stale.
+        for (int intAttempt = 1; intAttempt <= 3; intAttempt++) {
+            try {
+                WebElement freshCard = intAttempt == 1
+                        ? categoryCard
+                        : waitForCategoryCard(strCategoryName);
+                if (freshCard == null) {
+                    System.out.println("Category card vanished (attempt " + intAttempt + ")");
+                    return false;
+                }
+                WebElement addServices = freshCard.findElement(By.xpath(XP_ADD_NEW_SERVICES_BUTTON));
+                jsScrollIntoView(addServices);
+                jsClick(addServices);
+                WebElement placeholderRow = waitForNewPlaceholderRow(lstExistingPlaceholders, 20);
+                if (placeholderRow == null) {
+                    System.out.println("The '+ Add New Services' placeholder row did not render (attempt "
+                            + intAttempt + ")");
+                    if (intAttempt < 3) {
+                        waitForSeconds(2);
+                        continue;
+                    }
+                    return false;
+                }
+                WebElement nameLink = placeholderRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                jsScrollIntoView(nameLink);
+                jsClick(nameLink);
+                waitForElement(By.xpath(XP_SERVICE_FORM));
+                return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                System.out.println("Stale card reference while opening the create form (attempt "
+                        + intAttempt + "); the list re-rendered - retrying: " + se.getMessage());
+                if (intAttempt == 3) {
+                    return false;
+                }
+                waitForSeconds(2);
+            } catch (Exception e) {
+                System.out.println("Failed to open the create service form for '" + strCategoryName + "' >>> :: ");
+                e.printStackTrace();
+                return false;
+            }
+        }
+        return false;
     }
 
     /**
