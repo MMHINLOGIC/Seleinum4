@@ -19,7 +19,7 @@ Feature: Configure Services - Service Based Appointments
 
   Background: Provider login
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "&ALEX_PROVIDER_EMAIL&" and "&ALEX_PROVIDER_PASSWORD&" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
 
