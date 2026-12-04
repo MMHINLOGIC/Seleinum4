@@ -93,15 +93,25 @@ public class ProviderFooterPage extends BasePage {
 
     /**
      * The Support destination's actionable support surface. LIVE-CERTIFIED: the
-     * logged-in Support destination is the Help Centre knowledge base — it
-     * renders no <form>; the surface it exposes is the "Contact us" section,
-     * which is asserted as present and displayed and never submitted.
+     * portal serves the Support footer link through two routes — /patient-support
+     * (which renders the app-search form) and /pages/softwareupdate (which
+     * renders the Help Centre with a Contact us section). Either surface is
+     * accepted; it is only ever verified as present and never submitted.
      */
     public boolean destinationFormPresent() {
         try {
+            By form = By.tagName("form");
+            waitForElementPresence(form, 10);
+            if (driver.findElement(form).isDisplayed()) {
+                return true;
+            }
+        } catch (Exception ignored) {
+            // fall through to the Contact us surface
+        }
+        try {
             By contactUs = By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::a"
                     + " or self::button][contains(normalize-space(.),'Contact us')]");
-            waitForElementPresence(contactUs, 30);
+            waitForElementPresence(contactUs, 20);
             return driver.findElement(contactUs).isDisplayed();
         } catch (Exception e) {
             return false;

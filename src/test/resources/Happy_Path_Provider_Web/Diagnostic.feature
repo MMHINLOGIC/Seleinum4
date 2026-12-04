@@ -120,6 +120,13 @@ Feature: Live DOM diagnostics for locator certification
     When I open the provider portal footer link "&HLP03_FAQ_LINK_LABEL&"
     When I dump the current page source to "diag-faq-destination.html"
 
+  @DIAG_20
+  Scenario: Dump the Add Staff form state right before Save
+    Given As a Provider I am on HomePage and navigate to My Practice Directory page
+    When I click Add Staff and enter the staff details "&PRACTICE_DIRECTORY_ADD_STAFF_DETAILS&"
+    And I select the staff languages "&PRACTICE_DIRECTORY_ADD_STAFF_LANGUAGES&" and locations "&PRACTICE_DIRECTORY_ADD_STAFF_LOCATIONS&"
+    When I dump the current page source to "diag-add-staff-before-save.html"
+
   @DIAG_17
   Scenario: Try the patient login with the alternate OTP key
     Given As a user Launch the "&URL&"
