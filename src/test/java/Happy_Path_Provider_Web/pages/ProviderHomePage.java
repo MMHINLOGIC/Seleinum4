@@ -1094,10 +1094,17 @@ public class ProviderHomePage extends BasePage {
                 System.out.println("Failed to open Setup Modules before clicking Appointments");
                 return false;
             }
-            WebElement appointmentsLink = findVisibleOrFail(By.xpath("//a[@href='/settings/appointment-settings']"),
-                    10, strDumpSetupModules, "sidebar 'Appointments' link (href=/settings/appointment-settings)");
-            jsScrollIntoView(appointmentsLink);
-            jsClick(appointmentsLink);
+            // LIVE-PROVEN (DIAG_24-27 walks + the Playwright walk): clicking the
+            // 'Appointments' sidebar span routes to /settings/appointment-settings.
+            // The href anchor can remain hidden in the collapsed DOM, so the span
+            // is the reliable click target, waited by PRESENCE (load-tolerant 30s).
+            WebElement appointmentsItem = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                    java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions
+                            .presenceOfElementLocated(org.openqa.selenium.By
+                                    .xpath("//span[text()='Appointments']")));
+            jsScrollIntoView(appointmentsItem);
+            jsClick(appointmentsItem);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // DUMP: diag-stage3-appointments.html - <h1 class="view-info">Appointment Settings</h1>
             WebElement appointmentSettingsHeading = findVisibleOrFail(
@@ -1129,16 +1136,23 @@ public class ProviderHomePage extends BasePage {
                 10, strDumpProviderDashboard, "MMH logo (a.navbar-brand) - the provider sidebar only renders after this click");
         jsClick(navbarBrand);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        if (!verifyElement(elmntAppointmentsSettingsLink)) {
-            WebElement setupModules = findVisibleOrFail(By.xpath("//span[normalize-space()='Setup Modules']"),
-                    10, strDumpSetupModules, "sidebar 'Setup Modules' header");
-            jsScrollIntoView(setupModules);
-            jsClick(setupModules);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        }
-        findVisibleOrFail(By.xpath("//a[@href='/settings/appointment-settings']"),
-                10, strDumpSetupModules, "sidebar 'Appointments' link (href=/settings/appointment-settings)");
-        System.out.println("Setup Modules is expanded; the Appointments link is visible");
+        // LIVE-PROVEN (DIAG_24-27 staged walks): on a fresh login the Setup
+        // Modules accordion starts collapsed while the hidden href anchor is
+        // ALREADY in the DOM, so that anchor's presence must NOT gate this
+        // click. The walks clicked the header unconditionally every time.
+        WebElement setupModules = findVisibleOrFail(By.xpath("//span[normalize-space()='Setup Modules']"),
+                10, strDumpSetupModules, "sidebar 'Setup Modules' header");
+        jsScrollIntoView(setupModules);
+        jsClick(setupModules);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        // The expanded accordion renders the Appointments item; wait by
+        // PRESENCE with a load-tolerant 30s window (the href anchor can stay
+        // hidden, so never require its visibility here).
+        new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions
+                        .presenceOfElementLocated(org.openqa.selenium.By
+                                .xpath("//span[text()='Appointments']")));
+        System.out.println("Setup Modules is expanded; the Appointments item is present");
         return true;
     }
 
