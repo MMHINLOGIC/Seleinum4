@@ -1985,7 +1985,11 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to My Manage Providers page")
     public void asAProviderIAmOnHomePageAndNavigateToMyManageProvidersPage() {
-        Assert.assertTrue(providerPageContainer.myAppointmentPage.navigateToProviderHomepage());
+        // LIVE-PROVEN nav: the legacy myAppointmentPage.navigateToProviderHomepage()
+        // performs a brittle Beta-login window dance (focusWindow(1) + logout popup)
+        // that fails under the per-scenario runners; the providerHomePage nav is the
+        // one every other provider module uses and passes live.
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.manageProviderspage.clickSetupPracticeButton());
 
     }
@@ -3940,5 +3944,10 @@ public class ProviderWebSteps {
     public void iSelectTheHealthCentreAndClickEditWithoutWaitingForTheEditor(String strHealthCentre) {
         Assert.assertTrue(providerPageContainer.practiceTermsPage
                 .selectHealthCentreAndClickEditOnly(TestDataUtil.getValue(strHealthCentre)));
+    }
+
+    @When("I open the Self Registration menu without verifying the header")
+    public void iOpenTheSelfRegistrationMenuWithoutVerifyingTheHeader() {
+        Assert.assertTrue(providerPageContainer.selfRegistrationPage.openSelfRegistrationMenu());
     }
 }

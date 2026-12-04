@@ -69,3 +69,8 @@ Feature: Live DOM diagnostics for locator certification
     Given As a Provider I am on HomePage and navigate to My Practice Directory page
     When I click Add Staff and enter the staff details "&PRACTICE_DIRECTORY_ADD_STAFF_DETAILS&"
     When I dump the current page source to "diag-add-staff-after-details.html"
+
+  @DIAG_12
+  Scenario: Dump the Self Registration page raw
+    When I open the Self Registration menu without verifying the header
+    When I dump the current page source to "diag-self-registration.html"

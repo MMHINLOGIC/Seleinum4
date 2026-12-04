@@ -68,9 +68,10 @@ public class SelfRegistrationPage extends BasePage {
     protected String txtSelfRegistrationHeader = "//h1[contains(text(),'Self Registration')]";
 
     /**
-     * Opens Setup Modules -> Self Registration and verifies the page header.
+     * Opens Setup Modules -> Self Registration WITHOUT verifying the page header
+     * (diagnostic-friendly; the live header text remains to be certified).
      */
-    public boolean navigateToSelfRegistration() {
+    public boolean openSelfRegistrationMenu() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -82,8 +83,24 @@ public class SelfRegistrationPage extends BasePage {
             jsScrollIntoView(elmntSelfRegistrationModule);
             jsClick(elmntSelfRegistrationModule);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to open the Self Registration menu >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * Opens Setup Modules -> Self Registration and verifies the page header.
+     */
+    public boolean navigateToSelfRegistration() {
+        boolean blResult = false;
+        try {
+            blResult = openSelfRegistrationMenu();
             WebElement header = waitForElement(By.xpath(txtSelfRegistrationHeader));
-            blResult = verifyElement(header);
+            blResult = blResult && verifyElement(header);
         } catch (Exception e) {
             System.out.println("Failed to navigate to Self Registration >>> :: ");
             e.printStackTrace();

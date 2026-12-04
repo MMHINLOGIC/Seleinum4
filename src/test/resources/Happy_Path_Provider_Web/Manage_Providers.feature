@@ -37,7 +37,7 @@ Feature: Manage Providers
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PROVIDER_SINGLE_SCREEN @PP_PRA_03_02
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PROVIDER_SINGLE_SCREEN
   Scenario Template:S1-Manage Providers
 
     Given As a Provider I am on HomePage and navigate to My Manage Providers page
@@ -60,7 +60,7 @@ Feature: Manage Providers
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PROVIDER_SINGLE_SCREEN @PP_PRA_03_02
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PROVIDER_SINGLE_SCREEN
   Scenario Template:S1-Manage Providers
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -94,3 +94,24 @@ Feature: Manage Providers
     Then I should see user successfully logs in to the MMH portal
     And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     And I select the Patient to collect Script Medication details"&DATA FOR PATIENT TO COLLECT TO PRESCRIPTION NURSE&" Verify patient should able to view the Doctor "&ENABLED_PROVIDER_DATA&"
+
+  # PP-PRA-03.02 (Nurse): the tagged legacy S1 pair proved fragile under the
+  # per-scenario runners (Beta-login window dance); this scenario re-expresses
+  # the same manual row with the live-proven parameterized machinery and the
+  # patient-side nurse-absence assertion (sequencing: run BEFORE 03.01).
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @MANAGE_PROVIDERS_03 @PP_PRA_03_02
+  Scenario: PP-PRA-03.02 - Set provider type Nurse and verify the nurse is not offered in patient Repeat Prescription
+    Given As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to My Manage Providers page
+    And I search the staff "&MANAGE_PROVIDERS_PP_PRA_03_01_STAFF_DETAILS&" in Manage Providers grid and open the Edit provider type editor
+    And I select the provider type "Nurse" and click Update to verify provider type updated successfully
+    Then the Manage Providers grid must show the staff "&MANAGE_PROVIDERS_PP_PRA_03_01_STAFF_DETAILS&" with provider type "Nurse"
+    And As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
+    And I select the Patient to collect Script Medication details"&DATA FOR PATIENT TO COLLECT TO PRESCRIPTION NURSE&" Verify patient should not able to view the Nurse "&ENABLED_PROVIDER_DATA&"
