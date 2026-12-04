@@ -612,7 +612,12 @@ public class RepeatPrescription extends BasePage {
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
 //            waitForSeconds(3);
-                waitForElementClickable(elmntRepeatPrescriptions);
+                // LIVE-OBSERVED: under parallel-lane UAT load the patient portal
+                // menu renders past the default 10s wait; use a 30s window.
+                new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(30))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .elementToBeClickable(elmntRepeatPrescriptions));
                 jsClick(elmntRepeatPrescriptions);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(2);
