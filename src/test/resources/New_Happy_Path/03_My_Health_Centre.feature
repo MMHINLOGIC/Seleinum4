@@ -1,6 +1,6 @@
 Feature: My_Health_Centre
 
-  @WEB @GLOBAL_SEARCH @New_Happy_Path
+  @WEB @MY_HEALTH_CENTRE @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page

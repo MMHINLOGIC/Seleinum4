@@ -35,7 +35,7 @@ public class MyHealthIndicators extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//span[text()='ALL']")
     protected WebElement elmtAlltab;
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'My Health Indicators')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Health Indicators')]")
     protected WebElement elmtmyhealthindicators;
 
     @FindBy(how = How.XPATH, using = "//mat-icon[text()='menu']")
@@ -567,7 +567,7 @@ public class MyHealthIndicators extends BasePage {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForSeconds(3);
             waitForElementClickable(elmtmyhealthindicators);
-            click(elmtmyhealthindicators);
+            jsClick(elmtmyhealthindicators);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmtAlltab);
             blResult = verifyElement(elmtAlltab);

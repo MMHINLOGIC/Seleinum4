@@ -1,6 +1,6 @@
 Feature: Dashboard
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -10,7 +10,7 @@ Feature: Dashboard
       | New Zealand Standard Time |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -22,7 +22,7 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario: Dashboard
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -42,7 +42,7 @@ Feature: Dashboard
     #  15	Dashboard	View patient connected Health Centre list in My Health Centre card
 #  16	Dashboard	Navigate to Connect health centre page by clicking Connect Health Centre option(text) in My Health Centres card
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Outline: View patient connected Health Centre
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -57,7 +57,7 @@ Feature: Dashboard
 
 #    =========================================================================================
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -69,7 +69,7 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD @New_Happy_Path
   Scenario Outline: S2- Patient to collect the Prescription
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -82,7 +82,7 @@ Feature: Dashboard
       | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &MORE INFO VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Outline: S3- Patient Collect the medication by Sent Script by Post
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -93,7 +93,7 @@ Feature: Dashboard
       | Medication Details             | Verification Medication Details             | More info details                                     |
       | &DATA FOR SENT SCRIPT BY POST& | &VERIFICATION DATA FOR SENT SCRIPT BY POST& | &MORE INFO VERIFICATION DATA FOR SENT SCRIPT BY POST& |
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Outline: S4- Patient Collect the medication by Sent Script by Pharmacy
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -110,7 +110,7 @@ Feature: Dashboard
 #  18	Dashboard	Navigate to Request Medication page by Clicking on New Repeat Prescription option(Text) in Repeat Prescription card
 #  19	Dashboard	Navigate to view history page and View Specified Requested RRP Details by clicking any Request From Repeat Prescription card
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario: View My Repeat Prescription in Repeat Prescription card
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -128,7 +128,7 @@ Feature: Dashboard
 
 
 
-  @WEB @SANITY_PATH @DASHBOARD @New_Happy_Path
+  @WEB  @DASHBOARD @New_Happy_Path
   Scenario Template: S3- User successfully login into Doctor Portal
 
     Given As a user Launch the "<V1 Portal>"
@@ -140,7 +140,7 @@ Feature: Dashboard
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario: S3- Preparation for Received Message
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
@@ -155,7 +155,7 @@ Feature: Dashboard
       | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_3& |
     And I log out from Doctor Portal
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -173,7 +173,7 @@ Feature: Dashboard
 #  14	Dashboard	Check Unread message count in New Messages Card
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario: View latest three New messages received in new message card
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -232,7 +232,7 @@ Feature: Dashboard
 #  21	Dashboard	View latest 3 updated Health records in Health records card
 #  23	Dashboard	View Specific health Record details
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -241,7 +241,7 @@ Feature: Dashboard
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page
@@ -252,7 +252,7 @@ Feature: Dashboard
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Prep- Canceling all the appointments
 
     Given As a user I am on HomePage
@@ -264,7 +264,7 @@ Feature: Dashboard
       | Upcoming Appointments |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S3 - Patient Booking Appointment - Visit in video slot Appointment
 
     Given As a user I am on HomePage
@@ -280,7 +280,7 @@ Feature: Dashboard
       | Book Appointment | &BOOK_VISIT_IN_VIDEO_APPOINTMENT& | &VISIT_IN_VIDEO_APPOINTMENT_DETAILS& | &VISIT_IN_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment
 
     Given As a user I am on HomePage
@@ -330,7 +330,7 @@ Feature: Dashboard
 #      | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
 #      | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment
 
     Given As a user I am on HomePage
@@ -347,27 +347,8 @@ Feature: Dashboard
       | Book Appointment | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: Changing machines timezone
-#    Given I change Windows "<TimeZone>"
-#    Examples:
-#      | TimeZone                  |
-#      | New Zealand Standard Time |
-#
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
-#    Given As a user I am on beta MMH login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL&       | &PASSWORD& |
 
-
-
-
-  @WEB @DASHBOARD @SANITY_PATH @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario: View patient Appointments Records
 
     Given As a Existing user I am on HomePage and I click Dashboard

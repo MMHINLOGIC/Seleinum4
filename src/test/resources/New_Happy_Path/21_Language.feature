@@ -1,6 +1,6 @@
 Feature: Language
 
-  @WEB @Mobile @LANGUAGE @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @PATIENT_LANGUAGE @New_Happy_Path
+  @WEB @PATIENT_LANGUAGE  @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -15,7 +15,7 @@ Feature: Language
 
   # HP-DSH-05 | Language | Change portal language | Single path
   # Precondition (Excel): Logged in. The language is switched back at the end so later scenarios run in English.
-  @WEB @PATIENT_LANGUAGE @HP_DSH_05 @New_Happy_Path
+  @WEB @PATIENT_LANGUAGE  @New_Happy_Path
   Scenario Template: HP-DSH-05 - Change the portal language
 
     When the patient selects the language in "<Language>"

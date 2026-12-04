@@ -1,6 +1,6 @@
 Feature: MedicAlert
 
-  @WEB @Mobile @MEDICALERT @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @PATIENT_MEDICALERT @New_Happy_Path
+  @WEB @PATIENT_MEDICALERT  @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -17,7 +17,7 @@ Feature: MedicAlert
   # Precondition (Excel): Logged in
   # Automated up to the MedicAlert enrolment site opening. Step 2 (complete details on MedicAlert.co.nz) is a real
   # third-party enrolment and is not submitted by automation.
-  @WEB @PATIENT_MEDICALERT @HP_CS_04_01 @New_Happy_Path
+  @WEB @PATIENT_MEDICALERT  @New_Happy_Path
   Scenario Template: HP-CS-04.01 - Enrol Now opens the MedicAlert enrolment site
 
     Given the patient opens MedicAlert from the left menu

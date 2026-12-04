@@ -611,7 +611,6 @@ public class RepeatPrescription extends BasePage {
         boolean blResult = false;
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-//            waitForSeconds(3);
                 waitForElementClickable(elmntRepeatPrescriptions);
                 jsClick(elmntRepeatPrescriptions);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));

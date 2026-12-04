@@ -12,7 +12,7 @@ Feature: Global Search
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @GLOBAL_SEARCH @GLOBAL_SEARCH_NAVIGATION @New_Happy_Path
+  @WEB @GLOBAL_SEARCH @New_Happy_Path
   Scenario Template: <Test Case ID> - Search for a page from the header by <Variant>
 
     Given the logged-in patient has the header Global Search available
@@ -26,7 +26,7 @@ Feature: Global Search
       | HP-DSH-04.02 | profile-menu name | &GLOBAL_SEARCH_PROFILE_TEXT& | &GLOBAL_SEARCH_PROFILE_RESULT& | &GLOBAL_SEARCH_PROFILE_URL& |
 
 
-  @WEB @GLOBAL_SEARCH @GLOBAL_SEARCH_CLEAR @New_Happy_Path
+  @WEB @GLOBAL_SEARCH  @New_Happy_Path
   Scenario Template: <Test Case ID> - Clear the header search
 
     Given the logged-in patient has the header Global Search available

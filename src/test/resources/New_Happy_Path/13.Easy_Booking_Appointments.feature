@@ -1,6 +1,6 @@
 Feature: Easy_Booking_Appointments
 
-  @WEB @GLOBAL_SEARCH @New_Happy_Path
+  @WEB @EASY_BOOKING_APPOINTMENTS @New_Happy_Path
   Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
 
     Given As a user I am on beta MMH login Page

@@ -1,6 +1,6 @@
 Feature: Patient Messages
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages @PATIENT_MESSAGES @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -15,7 +15,7 @@ Feature: Patient Messages
 
   # HP-MSG-01.01 | Compose | Compose and send a message with attachment | Free message, default location enabled
   # Precondition (Excel): Messaging enabled
-  @WEB @PATIENT_MESSAGES @HP_MSG_01_01 @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-01.01 - Compose and send a message with attachment
 
     Given the patient opens Compose from the Messages Inbox
@@ -34,7 +34,7 @@ Feature: Patient Messages
 
   # HP-MSG-02 | Inbox | Receive, read and download an attachment | Single path
   # Precondition (Excel): Provider sent a message
-  @WEB @PATIENT_MESSAGES @HP_MSG_02 @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-02 - Receive, read and download an attachment
 
     Given the patient opens the Messages Inbox
@@ -48,7 +48,7 @@ Feature: Patient Messages
 
   # HP-MSG-04 | Draft | Save and manage drafts | Single path
   # Precondition (Excel): Messaging enabled
-  @WEB @PATIENT_MESSAGES @HP_MSG_04 @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-04 - Save and manage drafts
 
     Given the patient opens Compose from the Messages Inbox
@@ -66,7 +66,7 @@ Feature: Patient Messages
   # HP-MSG-05 | Reply | Message reply, Time limit | Reply time limit
   # Precondition (Excel): Reply time limit exceeded
   # Pending setup: no reply time limit is configured for the test practice on UAT (Reply is enabled on messages 3+ months old).
-  @WEB @PATIENT_MESSAGES @HP_MSG_05 @PATIENT_MESSAGES_PENDING_SETUP @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-05 - Reply is disabled after the reply time limit
 
     Given the patient opens the Messages Inbox
@@ -81,7 +81,7 @@ Feature: Patient Messages
   # HP-MSG-06 | Compose | Out of office | Out of office - warn but allow submit
   # Precondition (Excel): Provider is out of office with 'Display an out-of-office warning but allow to submit'
   # Pending setup: no provider is out of office for the test practice on UAT.
-  @WEB @PATIENT_MESSAGES @HP_MSG_06 @PATIENT_MESSAGES_PENDING_SETUP @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-06 - Out of office warning shown and message can still be sent
 
     Given the patient opens Compose from the Messages Inbox
@@ -99,7 +99,7 @@ Feature: Patient Messages
   # HP-MSG-08.01 | Compose | Message a provider who is out of office | Restrict submit - compose
   # Precondition (Excel): Provider out of office with 'Display warning and restrict submitting the secure message'
   # Pending setup: no provider is out of office for the test practice on UAT.
-  @WEB @PATIENT_MESSAGES @HP_MSG_08_01 @PATIENT_MESSAGES_PENDING_SETUP @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-08.01 - Out of office restrict submit on compose
 
     Given the patient opens Compose from the Messages Inbox
@@ -116,7 +116,7 @@ Feature: Patient Messages
   # HP-MSG-08.02 | Reply | Message a provider who is out of office | Restrict submit - reply to an older message
   # Precondition (Excel): Provider out of office with the restrict rule; an older message from that provider in the Inbox
   # Pending setup: no provider is out of office for the test practice on UAT.
-  @WEB @PATIENT_MESSAGES @HP_MSG_08_02 @PATIENT_MESSAGES_PENDING_SETUP @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-08.02 - Out of office restrict submit on reply
 
     Given the patient opens the Messages Inbox
@@ -134,7 +134,7 @@ Feature: Patient Messages
   # HP-MSG-08.03 | Compose | Message a provider who is out of office | Warn and schedule delivery in working hours
   # Precondition (Excel): Provider out of office with 'warn and schedule delivery during working hours'; test outside working hours
   # Pending setup: no provider is out of office for the test practice on UAT.
-  @WEB @PATIENT_MESSAGES @HP_MSG_08_03 @PATIENT_MESSAGES_PENDING_SETUP @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-08.03 - Out of office warning and delivery scheduled in working hours
 
     Given the patient opens Compose from the Messages Inbox
@@ -151,7 +151,7 @@ Feature: Patient Messages
 
   # HP-MSG-05.02 | Group / Sent / Archive | Group messages, sent items and archive | Sent
   # Precondition (Excel): Messages in each folder. Uses the message sent in HP-MSG-01.01.
-  @WEB @PATIENT_MESSAGES @HP_MSG_05_02 @New_Happy_Path
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path
   Scenario Template: HP-MSG-05.02 - Move a sent message to Archive
 
     Given the patient opens the "Sent" folder in Messages

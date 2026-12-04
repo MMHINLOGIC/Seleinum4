@@ -1,6 +1,6 @@
 Feature:MyHealth_Indicators
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,7 +9,7 @@ Feature:MyHealth_Indicators
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template:Pref- User Successfully logs in to the beta v2 Portal.
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -18,13 +18,8 @@ Feature:MyHealth_Indicators
     Examples:
       | Email Address | Password   |
       | &EMAIL&   | &PASSWORD& |
-      #Note:{#142:Login as Existing patient & view/click on My Health Indicators
-  #143:By default All tab is selected to view Active & Inactive indicators in card
-  #144:Click on Active to view all active indicators in card view
-  #145:Click on Inactive to view all inactive indicators in card view
-   # These tests Case Covered The Scenario NO: S1
-  #}
-  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1
   Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view.
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -33,17 +28,8 @@ Feature:MyHealth_Indicators
     Then I Click on Inactive to view all inactive indicators in card view
       | &CARD_DETAILS& |
 
-      #Note:{ #150:Navigate to Alcohol indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 167:Click on menu in Alcohol card & add new value & added value must be displayed in My entries
-           #168:Click on menu in Alcohol card & set reminder
-           #169: Click on menu in Alcohol card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #170:Click on menu in Alcohol card & change status - Active/Inactive
-           #172:Click on All tab to view both values added by patient & provider in grid
-           #173:Click on My entries to view entries added by patient in grid
-           #174:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S2
-      #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Alcohol Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -65,27 +51,9 @@ Feature:MyHealth_Indicators
       | Edit Icon                      | Records                |
       | &EDIT_ALCOHOL_MY_ENTRIES_DATA& | &EDIT_ALCOHOL_DETAILS& |
 
-#  @WEB @MY_HEALTH_INDICATORS @SANITY_PATH
-#  Scenario Template: Changing machines timezone
-#
-#    Given I change Windows "<TimeZone>"
-#
-#    Examples:
-#      | TimeZone                  |
-#      | New Zealand Standard Time |
 
-      #Note:{ #151:Navigate to Anxiety Severity indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 176:Click on menu in Anxiety Severity card & add new value & added value must be displayed in My entries
-           #177:Click on menu in Anxiety Severity card & set reminder
-           #178: Click on menu in Anxiety Severity card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #179:Click on menu in Anxiety Severity card & change status - Active/Inactive
-           #181:Click on All tab to view both values added by patient & provider in grid
-           #182:Click on My entries to view entries added by patient in grid
-           #183:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S3
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -107,31 +75,7 @@ Feature:MyHealth_Indicators
       | Edit Icon                      | Records                |
       | &EDIT_ANXIETY_MY_ENTRIES_DATA& | &EDIT_ANXIETY_DETAILS& |
 
-    #Note:{#149:Navigate to all indicators from the summary tab to view individual indicator details
-           #150:Navigate to Blood Pressure indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           #193:Click on Health Centre to view entries added by provider in grid
-           # These tests Case Covered The Scenario NO: S4
-        #}
-#  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS11
-#  Scenario: S4-Verify the Blood Pressure Health Centre Medicine Details in Existing Patient
-#
-#    Given As a Existing user I am on HomePage and I click the My Health Indicators
-#    When I Navigate to all My Health indicators from the summary tab
-#    And I Navigate to My Health indicators from the Blood Pressure
-#    Then I should see all the Blood Pressure Entries From Health center Medicine Details in a grid view
-#      | &BLOOD_PRESSURE_TABLE_DATA& |
-
-   #Note:{ #150:Navigate to Blood Pressure indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 185:Click on menu in Blood Pressure card & add new value & added value must be displayed in My entries
-           #186:Click on menu in Blood Pressure card & set reminder
-           #187: Click on menu in Blood Pressure card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #188:Click on menu in Blood Pressure card & change status - Active/Inactive
-           #190:Click on All tab to view both values added by patient & provider in grid
-           # 191:Click on My entries to view entries added by patient in grid
-           #192:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S5
-      #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -155,19 +99,7 @@ Feature:MyHealth_Indicators
 
 
 
-      #Note:{ #153:Navigate to Blood Sugar indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 194:Click on menu in Blood Sugar card & add new value & added value must be displayed in My entries
-           #195:Click on menu in Blood Sugar card & set reminder
-           #196:Click on menu in Blood Sugar card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #197:Click on menu in Blood Sugar card & change status - Active/Inactive
-           #199:Click on All tab to view both values added by patient & provider in grid
-           # 200:Click on My entries to view entries added by patient in grid
-           #201:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S6
-      #}
-
-
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S6-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Sugar Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -190,33 +122,7 @@ Feature:MyHealth_Indicators
       | &EDIT_BLOOD_SUGAR_MY_ENTRIES_DATA& | &EDIT_BLOOD_SUGAR_DETAILS& |
 
 
-#Note:{#154:Navigate to BMI indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           #211:Click on Health Centre to view entries added by provider in grid
-           # These tests Case Covered The Scenario NO: S7
-        #}
-#  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS
-#  Scenario: S7-Verify the BMI Health Centre Medicine Details in Existing Patient
-#
-#    Given As a Existing user I am on HomePage and I click the My Health Indicators
-#    When I Navigate to all My Health indicators from the summary tab
-#    And I Navigate to My Health indicators from the BMI
-#    Then I should see all the BMI Entries From Health center Medicine Details in a grid view
-#      | &BMI_TABLE_DATA& |
-
-
-      #Note:{ #155:Navigate to  Depression indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 212:Click on menu in  Depression card & add new value & added value must be displayed in My entries
-           #213:Click on menu in Depression card & set reminder
-           #214:Click on menu in Depression Severity card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #215:Click on menu in  Depression card & change status - Active/Inactive
-           #217:Click on All tab to view both values added by patient & provider in grid
-           # 218:Click on My entries to view entries added by patient in grid
-           #219:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S8
-      #}
-
-
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -239,18 +145,8 @@ Feature:MyHealth_Indicators
       | &EDIT_DEPRESSION_MY_ENTRIES_DATA& | &EDIT_DEPRESSION_DETAILS& |
 
 
- #Note:{ #156:Navigate to Drinking Survey & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 221:Click on menu in  Drinking Survey & add new value & added value must be displayed in My entries
-           #222:Click on menu in Drinking Survey & set reminder
-           #223:Click on menu in Drinking Survey card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #224:Click on menu in  Drinking Survey & change status - Active/Inactive
-           #226:Click on All tab to view both values added by patient & provider in grid
-           # 227:Click on My entries to view entries added by patient in grid
-           #228:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S9
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S9-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Drinking Survey Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -272,31 +168,8 @@ Feature:MyHealth_Indicators
       | Edit Icon                              | Records                        |
       | &EDIT_DRINKING_SURVEY_MY_ENTRIES_DATA& | &EDIT_DRINKING_SURVEY_DETAILS& |
 
-    #Note:{#157:Navigate to HBA1C indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           #238:Click on Health Centre to view entries added by provider in grid
-           # These tests Case Covered The Scenario NO: S10
-        #}
-#  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS
-#  Scenario: S10-Verify the HBA1C Health Centre Medicine Details in Existing Patient
-#
-#    Given As a Existing user I am on HomePage and I click the My Health Indicators
-#    When I Navigate to all My Health indicators from the summary tab
-#    And I Navigate to My Health indicators from the HBAC
-#    Then I should see all the HBAC Entries From Health center Medicine Details in a grid view
-#      | &HBA1C_TABLE_DATA& |
 
-
-      #Note:{ #157:Navigate to HBA1C indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 230:Click on menu in HBA1C card & add new value & added value must be displayed in My entries
-           #231:Click on menu in HBA1C card & set reminder
-           #232:Click on menu in HBA1C card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #233:Click on menu in HBA1C card & change status - Active/Inactive
-           #235:Click on All tab to view both values added by patient & provider in grid
-           # 236:Click on My entries to view entries added by patient in grid
-           #237:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S11
-      #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S11-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HBA1C Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -317,18 +190,9 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                    | Records              |
       | &EDIT_HBA1C_MY_ENTRIES_DATA& | &EDIT_HBA1C_DETAILS& |
- #Note:{ #158:Navigate to HDL indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 239:Click on menu in HDL card & add new value & added value must be displayed in My entries
-           #240:Click on menu in HDL card & set reminder
-           #241:Click on menu in HDL card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #242:Click on menu in HDL card & change status - Active/Inactive
-           #243:Click on All tab to view both values added by patient & provider in grid
-           # 244:Click on My entries to view entries added by patient in grid
-           #245:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S12
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S12-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HDL Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -351,30 +215,7 @@ Feature:MyHealth_Indicators
       | &EDIT_HDL_MY_ENTRIES_DATA& | &EDIT_HDL_DETAILS& |
 
 
-    #Note:{#160:Navigate to LDL indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           #265:Click on Health Centre to view entries added by provider in grid
-           # These tests Case Covered The Scenario NO: S13
-        #}
-#  @WEB  @SANITY_PATH1  @MY_HEALTH_INDICATORS
-#  Scenario: S13-Verify the LDL Health Centre Medicine Details in Existing Patient
-#
-#    Given As a Existing user I am on HomePage and I click the My Health Indicators
-#    When I Navigate to all My Health indicators from the summary tab
-#    And I Navigate to My Health indicators from the LDL
-#    Then I should see all the LDL Entries From Health center Medicine Details in a grid view
-#      | &LDL_TABLE_DATA& |
-
-         #Note:{ #160:Navigate to LDL indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 257:Click on menu in LDL card & add new value & added value must be displayed in My entries
-           #258:Click on menu in LDL card & set reminder
-           #259:Click on menu in LDL card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #260:Click on menu in LDL card & change status - Active/Inactive
-           #262:Click on All tab to view both values added by patient & provider in grid
-           #263:Click on My entries to view entries added by patient in grid
-           #264:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S14
-      #}
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S14-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries LDL Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -397,28 +238,7 @@ Feature:MyHealth_Indicators
       | &EDIT_LDL_MY_ENTRIES_DATA& | &EDIT_LDL_DETAILS& |
 
 
-       #Note:{ #161:Navigate to Peak Flow indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 266:Click on menu in Peak Flow card & add new value & added value must be displayed in My entries
-           #267:Click on menu in Peak Flow card & set reminder
-           #268:Click on menu in Peak Flow card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #269:Click on menu in Peak Flow card & change status - Active/Inactive
-           #271:Click on All tab to view both values added by patient & provider in grid
-           #272:Click on My entries to view entries added by patient in grid
-           #273:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S15
-      #}
-
-#  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS
-#  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal.
-#    Given As a user I am on beta MMH login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL_MMH&   | &PASSWORD& |
-
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S15-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Peak Flow Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -441,18 +261,9 @@ Feature:MyHealth_Indicators
       | &EDIT_PEAK_FLOW_MY_ENTRIES_DATA& | &EDIT_PEAK_FLOW_DETAILS& |
 
 
-      #Note:{ #162:Navigate to Smoking  indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 275:Click on menu in Smoking  card & add new value & added value must be displayed in My entries
-           #276:Click on menu in Smoking  card & set reminder
-           #277:Click on menu in Smoking card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #278:Click on menu in Smoking  card & change status - Active/Inactive
-           #280:Click on All tab to view both values added by patient & provider in grid
-           #281:Click on My entries to view entries added by patient in grid
-           #282:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S16
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S16-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Smoking Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -474,19 +285,10 @@ Feature:MyHealth_Indicators
       | Edit Icon                      | Records                |
       | &EDIT_SMOKING_MY_ENTRIES_DATA& | &EDIT_SMOKING_DETAILS& |
 
-        #Note:{ #163:Navigate to Total Cholesterol  indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 284:Click on menu in Total Cholesterol  card & add new value & added value must be displayed in My entries
-           #285:Click on menu in Total Cholesterol  card & set reminder
-           #286:Click on menu in Total Cholesterol card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #287:Click on menu in Total Cholesterol  card & change status - Active/Inactive
-           #289:Click on All tab to view both values added by patient & provider in grid
-           #290:Click on My entries to view entries added by patient in grid
-           #291:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S17
-      #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S17-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Total Cholesterol Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -508,19 +310,10 @@ Feature:MyHealth_Indicators
       | Edit Icon                                | Records                          |
       | &EDIT_TOTAL_CHOLESTEROL_MY_ENTRIES_DATA& | &EDIT_TOTAL_CHOLESTEROL_DETAILS& |
 
-      #Note:{ #164:Navigate to Triglycerides   indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 293:Click on menu in Triglycerides   card & add new value & added value must be displayed in My entries
-           #294:Click on menu in Triglycerides  card & set reminder
-           #295:Click on menu in Triglycerides card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #296:Click on menu in Triglycerides   card & change status - Active/Inactive
-           #298:Click on All tab to view both values added by patient & provider in grid
-           #299:Click on My entries to view entries added by patient in grid
-           #300:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S18
-      #}
 
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S18-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Triglycerides Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -543,18 +336,8 @@ Feature:MyHealth_Indicators
       | &EDIT_TRIGLYCERIDES_MY_ENTRIES_DATA& | &EDIT_TRIGLYCERIDES_DETAILS& |
 
 
-         #Note:{ #165:Navigate to Waist Size indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 302:Click on menu inWaist Size card & add new value & added value must be displayed in My entries
-           #303:Click on menu in Waist Size card & set reminder
-           #304:Click on menu in Waist Size card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #305:Click on menu in Waist Size card & change status - Active/Inactive
-           #307:Click on All tab to view both values added by patient & provider in grid
-           #308:Click on My entries to view entries added by patient in grid
-           #309:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S19
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S19-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Waist Size Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -576,18 +359,9 @@ Feature:MyHealth_Indicators
       | Edit Icon                         | Records                   |
       | &EDIT_WAIST_SIZE_MY_ENTRIES_DATA& | &EDIT_WAIST_SIZE_DETAILS& |
 
-      #Note:{ #154:Navigate to  BMI indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 203:Click on menu in  BMI card & add new value & added value must be displayed in My entries
-           #204:Click on menu in  BMI card & set reminder
-           #205:Click on menu in BMI card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #206:Click on menu in BMI card & change status - Active/Inactive
-           #208:Click on All tab to view both values added by patient & provider in grid
-           # 209:Click on My entries to view entries added by patient in grid
-           #210:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S20
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S20-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries BMI Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -609,18 +383,9 @@ Feature:MyHealth_Indicators
       | Edit Icon                  | Records                   |
       | &EDIT_BMI_MY_ENTRIES_DATA& | &EDIT_BMI_HEIGHT_DETAILS& |
 
-      #Note:{ #159:Navigate to Height indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           # 248:Click on menu in Height card & add new value & added value must be displayed in My entries
-           #249:Click on menu in Height card & set reminder
-           # 250:Click on menu in Height card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #351:Click on menu in Height card & change status - Active/Inactive
-           #353:Click on All tab to view both values added by patient & provider in grid
-           #354:Click on My entries to view entries added by patient in grid
-           #355:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S21
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S21-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Height card Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -640,18 +405,9 @@ Feature:MyHealth_Indicators
       | Edit Icon                          | Records                    |
       | &EDIT_HEIGHT_CARD_MY_ENTRIES_DATA& | &EDIT_HEIGHT_CARD_DETAILS& |
 
-      #Note:{ #166:Navigate to Height indicator & view graph based on time period & All/My entries/Health Centre values in grid & click on Add value
-           #311:Click on menu in Height card & add new value & added value must be displayed in My entries
-           #312:Click on menu in Height card & set reminder
-           #313:Click on menu in Weight card & change privacy settings - Keep this private(No data shared)/show this entry to my provider(shared to provider)
-           #314:Click on menu in Height card & change status - Active/Inactive
-           #316:Click on All tab to view both values added by patient & provider in grid
-           #317:Click on My entries to view entries added by patient in grid
-           #318:Click Edit/Delete in All/My Entries Records
-           # These tests Case Covered The Scenario NO: S22
-      #}
 
-  @WEB  @SANITY_PATH  @MY_HEALTH_INDICATORS @New_Happy_Path
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S22-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Weight card Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators

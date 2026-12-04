@@ -1,6 +1,6 @@
 Feature: My Payments
 
-  @WEB @Mobile @MY_PAYMENTS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @PATIENT_MY_PAYMENTS @New_Happy_Path
+  @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -15,7 +15,7 @@ Feature: My Payments
 
   # HP-PAY-01.01 | My Payments | Payment history and receipt | Payment history
   # Precondition (Excel): Paid appointment and paid RRP
-  @WEB @PATIENT_MY_PAYMENTS @HP_PAY_01_01 @New_Happy_Path
+  @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
   Scenario Template: HP-PAY-01.01 - Payment history lists each payment once with its details
 
     Given the patient opens My Payments from the Profile menu
@@ -29,7 +29,7 @@ Feature: My Payments
 
   # HP-PAY-01.02 | My Payments | Payment history and receipt | Receipt
   # Precondition (Excel): Paid appointment and paid RRP
-  @WEB @PATIENT_MY_PAYMENTS @HP_PAY_01_02 @New_Happy_Path
+  @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
   Scenario Template: HP-PAY-01.02 - Receipt of a paid payment matches the amount and reference
 
     Given the patient opens My Payments from the Profile menu

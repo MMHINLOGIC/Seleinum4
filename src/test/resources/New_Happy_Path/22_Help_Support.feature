@@ -1,6 +1,6 @@
 Feature: Help & Support
 
-  @WEB @Mobile @HELP_SUPPORT @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @PATIENT_HELP_SUPPORT @New_Happy_Path
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page
@@ -15,7 +15,7 @@ Feature: Help & Support
 
   # HP-HS-01 | Help & Support | Ask the health centre a question | Single path
   # Precondition (Excel): Logged in
-  @WEB @PATIENT_HELP_SUPPORT @HP_HS_01 @New_Happy_Path
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
   Scenario Template: HP-HS-01 - Ask the health centre a question from Help & Support
 
     Given the patient opens Help & Support from the left menu
@@ -36,7 +36,7 @@ Feature: Help & Support
   # Precondition (Excel): Logged in
   # Pending UAT: clicking 'Access frequently asked questions' shows a loading spinner and never opens the FAQs (checked for 60 s).
   # The category, search and video steps are to be added once the FAQ page opens.
-  @WEB @PATIENT_HELP_SUPPORT @HP_HS_03_01 @HELP_SUPPORT_PENDING_UAT @New_Happy_Path
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
   Scenario Template: HP-HS-03.01 - Access frequently asked questions
 
     Given the patient opens Help & Support from the left menu
