@@ -262,7 +262,9 @@ public class PracticeDirectoryPage extends BasePage {
                 }
                 String strLabel = "//mat-checkbox//label[contains(normalize-space(.),'"
                         + strLanguage.trim() + "')]";
-                waitForElement(By.xpath(strLabel));
+                // Load-tolerant wait: the Languages section renders slowly under
+                // parallel browser load (live-observed >10s with 4 lanes).
+                waitForElement(By.xpath(strLabel), 30);
                 jsClick(driver.findElement(By.xpath(strLabel)));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
