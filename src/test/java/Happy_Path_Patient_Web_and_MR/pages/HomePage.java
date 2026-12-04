@@ -585,6 +585,19 @@ public class HomePage extends BasePage {
     }
 
     public void clickProviderSignInButton() {
+        // LIVE-CERTIFIED (diag-patient-login-alt-otp.html): the patient account's
+        // static OTP is the OTP key; the legacy PROVIDER_OTP value is rejected by
+        // the live portal ("The code you entered is incorrect").
+        clickProviderSignInButton("&OTP&");
+    }
+
+    /**
+     * Same as clickProviderSignInButton but with an explicit OTP data key —
+     * diagnostic: the live patient account rejects the PROVIDER_OTP value
+     * ("The code you entered is incorrect"), so the alternate OTP key can be
+     * tried without changing the committed default.
+     */
+    public void clickProviderSignInButton(String strOtpKey) {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
@@ -595,7 +608,7 @@ public class HomePage extends BasePage {
             if (verifyElement(OTPPage)) {
                 System.out.println("Verify OTP Page");
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+                enterValue(EnterOTP, TestDataUtil.getValue(strOtpKey));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);

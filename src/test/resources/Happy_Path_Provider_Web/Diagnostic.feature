@@ -95,3 +95,15 @@ Feature: Live DOM diagnostics for locator certification
     Then I should see user successfully logs in to the MMH portal
     And As a Provider I am on HomePage and navigate to My Manage Providers page
     When I dump the current page source to "diag-manage-providers.html"
+
+  @DIAG_16
+  Scenario: Capture the patient login stall point
+    Given As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    When I attempt the patient login and dump the page to "diag-patient-login-stall.html"
+
+  @DIAG_17
+  Scenario: Try the patient login with the alternate OTP key
+    Given As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    When I attempt the patient login with otp "&OTP&" and dump the page to "diag-patient-login-alt-otp.html"

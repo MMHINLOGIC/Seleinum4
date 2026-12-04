@@ -58,6 +58,51 @@ public class WebSteps {
         demoPageContainer.homePage.clickProviderSignInButton();
     }
 
+    // DIAGNOSTIC (temporary): attempt the patient OTP login with an EXPLICIT otp
+    // key (e.g. "&OTP&" to try the alternate hard-configured value), swallow any
+    // failure, and dump the page state at the stall point to target/<fileName>.
+    @When("I attempt the patient login with otp {string} and dump the page to {string}")
+    public void iAttemptThePatientLoginWithOtpAndDumpThePageTo(String strOtpKey, String fileName) {
+        try {
+            demoPageContainer.homePage.clickProviderSignInButton(strOtpKey);
+        } catch (Exception e) {
+            System.out.println("Patient login attempt failed (captured for diagnostics) >>> :: ");
+            e.printStackTrace();
+        }
+        try {
+            java.io.File file = new java.io.File("target", fileName.trim());
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
+            writer.close();
+            System.out.println("Patient login diagnostic dumped to >>> :: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // DIAGNOSTIC (temporary): attempt the patient OTP login, swallow any failure,
+    // and dump the page state at the stall point to target/<fileName>.
+    @When("I attempt the patient login and dump the page to {string}")
+    public void iAttemptThePatientLoginAndDumpThePageTo(String fileName) {
+        try {
+            demoPageContainer.homePage.clickProviderSignInButton();
+        } catch (Exception e) {
+            System.out.println("Patient login attempt failed (captured for diagnostics) >>> :: ");
+            e.printStackTrace();
+        }
+        try {
+            java.io.File file = new java.io.File("target", fileName.trim());
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
+            writer.close();
+            System.out.println("Patient login diagnostic dumped to >>> :: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 
     @When("I navigate to the Future Appointments page")
     public void iNavigateToTheFutureAppointmentsPage() {
