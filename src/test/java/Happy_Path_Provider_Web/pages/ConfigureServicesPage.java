@@ -1547,7 +1547,7 @@ public class ConfigureServicesPage extends BasePage {
                 "//div[contains(@class,'category-list')]/mat-card[.//span[contains(@class,'category-name')]"
                         + "[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
                         + " 'abcdefghijklmnopqrstuvwxyz'))='" + strCardNameLower + "']]"
-                        + "/button[contains(@class,'add-service-btn')]";
+                        + "//button[contains(@class,'add-service-btn')]";
         for (int intAttempt = 1; intAttempt <= 6; intAttempt++) {
             try {
                 WebElement addServices = new org.openqa.selenium.support.ui.WebDriverWait(driver,
