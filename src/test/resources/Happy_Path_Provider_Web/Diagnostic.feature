@@ -74,3 +74,15 @@ Feature: Live DOM diagnostics for locator certification
   Scenario: Dump the Self Registration page raw
     When I open the Self Registration menu without verifying the header
     When I dump the current page source to "diag-self-registration.html"
+
+  @DIAG_13
+  Scenario: Dump the Self Registration practice details
+    When I open the Self Registration menu without verifying the header
+    When I click the practice "&PRACTICE_TERMS_HEALTH_CENTRE&" on the Self Registration page
+    When I dump the current page source to "diag-self-registration-practice.html"
+
+  @DIAG_14
+  Scenario: Dump the Self Registration location details
+    When I open the Self Registration menu without verifying the header
+    When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
+    When I dump the current page source to "diag-self-registration-location.html"
