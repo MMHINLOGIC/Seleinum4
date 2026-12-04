@@ -1472,10 +1472,14 @@ public class ConfigureServicesPage extends BasePage {
                 return false;
             }
             jsScrollIntoView(serviceRow);
-            List<WebElement> editIcons = serviceRow.findElements(By.xpath(XP_SERVICE_EDIT_ICON));
-            WebElement openControl = !editIcons.isEmpty()
-                    ? editIcons.get(0)
-                    : serviceRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
+            // RECON-CONFIRMED (f143): the .service-name u link opens the
+            // prefilled form. The mat-icon[mattooltip='Edit'] is dump-known
+            // but the v14 run showed its click did not open the form live,
+            // so the link is the primary control and the icon the fallback.
+            List<WebElement> nameLinks = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+            WebElement openControl = !nameLinks.isEmpty()
+                    ? nameLinks.get(0)
+                    : serviceRow.findElement(By.xpath(XP_SERVICE_EDIT_ICON));
             jsClick(openControl);
             waitForElement(By.xpath(XP_SERVICE_FORM));
             return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
