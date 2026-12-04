@@ -14,14 +14,14 @@ import java.util.Set;
 /**
  * Logged-in provider portal footer (PP-HLP-03.01-.04, .06, .07).
  * Mirrors the live-certified {@link LoginPage} footer pattern
- * (footer.mainContent-footer, exact-label link matching, new-window handling,
+ * (LIVE-CERTIFIED footer element, exact-label link matching, new-window handling,
  * content-text wait); the logged-in portal surface itself is not yet
  * live-certified, so every locator here is convention-based and
  * execution-pending. No support form is ever submitted through this page.
  */
 public class ProviderFooterPage extends BasePage {
-    private static final By FOOTER = By.cssSelector("footer.mainContent-footer");
-    private static final By COPYRIGHT = By.cssSelector("footer.mainContent-footer p");
+    private static final By FOOTER = By.cssSelector("footer");
+    private static final By COPYRIGHT = By.cssSelector("footer p");
     private static final By SUPPORT_FORM = By.tagName("form");
     private final WebDriverWait destinationWait;
     private final Set<String> portalWindows = new HashSet<String>();
@@ -40,8 +40,7 @@ public class ProviderFooterPage extends BasePage {
     public void openFooterLink(String label) {
         WebElement footer = waitForElement(FOOTER);
         jsScrollIntoView(footer);
-        By link = By.xpath("//footer[contains(concat(' ', normalize-space(@class), ' '),"
-                + " ' mainContent-footer ')]//a[normalize-space(.)=" + xpathLiteral(label) + "]");
+        By link = By.xpath("//footer//a[normalize-space(.)=" + xpathLiteral(label) + "]");
         WebElement element = waitForElementClickable(link);
         String href = element.getAttribute("href");
         if (href == null || !(href.startsWith("https://") || href.startsWith("http://"))) {
