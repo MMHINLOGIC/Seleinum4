@@ -6297,6 +6297,11 @@ public class WebSteps {
         System.out.println("[AuthenticatorApp] Secret configuration source: " + source);
         cap.utilities.AuthenticatorApp.validateSecret(secret);
     }
+
+    @And("Email OTP is configured")
+    public void emailOtpIsConfigured() {
+        cap.utilities.EmailOtp.validateConfiguration();
+    }
 }
 
 
