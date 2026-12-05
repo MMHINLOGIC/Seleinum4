@@ -1,13 +1,4 @@
-@WEB @SEARCH_PATIENT_MESSAGE
-# Source: config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx,
-# sheet 'Happy Path Checklist', row 331, ID PP-PAT-06.20, stage 13. Patient Records,
-# module 'Search Patient - Send a Message', variant 'Send message to patient',
-# preconditions 'Patient record open', integration 'Patient Portal, Provider Portal',
-# priority P2, channel Web, baseline 'Verified - Team'.
-# Steps (verbatim): 1. Click 'Send a Message' --> Select Location, Service Name,
-# Subject, Body, Attach file --> Click Send Message
-# Expected: Provider must see the message in sent items
-#           Patient must receive the message in inbox
+
 Feature: Search_Patient_Message
   Provider searches for a patient, opens the patient record, sends a message from the
   record's Send a Message action, and the sent message is verified in the provider

@@ -1,21 +1,6 @@
 @WEB @CONFIGURE_SERVICES
 Feature: Configure Services - Service Based Appointments
-  # Source: MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet
-  # "Happy Path Checklist", rows 150-162, testcase IDs PP-SVC-01.01 to
-  # PP-SVC-01.13. Stage: 8. Service-Based Appointments. Module: Configure
-  # Services. Batch: svc01a (docs/migration/batches/svc01a/assignment.json).
-  # Preconditions: Admin provider signed in to the automation ALEX
-  # service-based practice.
-  # Integration: ALEX, PMS, Patient Portal. Patient link: HP-APT-06 - the
-  # patient-side "Book Appointment -> Services tab" verification of every
-  # configured option is the linked HP-APT-06 flow owned by batch svc02
-  # (Service_Booking_E2E); these scenarios assert the provider-side
-  # persisted configuration on the Configure Services page.
-  # Live boundary: the toggle, category, service and save steps below
-  # mutate live practice configuration. Authored only; execute solely
-  # against the automation practice in an authorized run.
-  # Locators: convention-based (Angular Material), pending live
-  # certification (see docs/migration/batches/svc01a/REPORT.md).
+
 
   Background: Provider login
     Given As a user I am on MMH login Page

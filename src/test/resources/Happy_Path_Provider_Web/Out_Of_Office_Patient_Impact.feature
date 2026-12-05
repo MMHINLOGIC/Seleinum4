@@ -1,19 +1,6 @@
 @WEB @OUT_OF_OFFICE_PATIENT_IMPACT
 Feature: Provider Out Of Office patient impact
 
-#  Migration batch msg04 — checklist rows 272-276, IDs PP-MSG-04.01-.05, module
-#  "Provider Out of Office – patient impact" (stage 12. Secure Messaging & Inbox),
-#  channel Web, baseline "Verified – Team". Source rows are embedded verbatim in
-#  docs/migration/batches/msg04/assignment.json.
-#  The provider-side step bindings and the patient-side step bindings marked NEW in
-#  docs/migration/batches/msg04/integrations.md are proposals (this batch did not edit
-#  the shared step files); the new data keys are proposed (append-only) in
-#  docs/migration/batches/msg04/testdata-append.json.
-
-  # PP-MSG-04.01 (checklist row 272) — variant "Allow patient to send message".
-  # Steps: Provider: Settings -> Out of Office -> enable; Set: Allow patient to send
-  # message -> Save; Patient: compose message to that provider.
-  # Expected: "Patient can send; OOO notice shown".
   @PP_MSG_04_01
   Scenario Template: PP-MSG-04.01 Allow patient to send a message while the provider is out of office
 

@@ -1,36 +1,6 @@
 @WEB @MMH_REPORT_ADMIN
 Feature: MMH Report Admin & Access Permission
-  Source: MMH Provider Portal Happy Path Checklist V9.3.2 FINAL, rows 428-441,
-  parent PP-RPT-04, Stage "17. Reporting", Module "MMH Report Admin & Access
-  Permission", Scenario "National / DHB / PHO reports and access", baseline
-  "Verified - Team", integration Reporting, priority P3.
-  Preconditions (exact from the checklist rows): Helpdesk user; report access
-  permission. Provided by the Background provider login.
-  Variants and expected results (exact from the checklist rows, embedded in
-  docs/migration/batches/rpt04/assignment.json):
-    PP-RPT-04.01 (row 428) Grant report access role: Patient Portal Reports ->
-      Access Permission -> Report Access Role -> email -> Add; log in as that
-      provider. Expected: 'Role added to the user'; MMH Usage Report menu shown.
-    PP-RPT-04.02 (row 429) Authorise user for a report: Access Permission ->
-      select report -> select user -> add; log in as that user -> open report.
-      Expected: User sees only authorised reports; others hidden.
-    PP-RPT-04.03-.14 (rows 430-441) Report Admin -> select '<report name>' ->
-      move user -> select DHB/PHO where required; MMH Usage Reports -> open
-      report; Download Excel; download PDF. Expected: Summary grid, username
-      and time zone shown; Excel and PDF download.
-  LIVE BOUNDARY: granting a report access role (04.01), authorising a user for
-  a report (04.02) and moving a user onto a report's access list (04.03-.14)
-  are live access-permission mutations - they change who can access which
-  report. They are authored only; execution requires the explicit approved
-  helpdesk/report-admin scope and must target automation-owned provider/user
-  fixtures, never a production account.
-  EXPORT BOUNDARY: the Excel and PDF downloads (04.03-.14) are asserted via the
-  suite's download-success indicator ("File downloaded successfully"); no
-  file-content assertion is fabricated because the UI does not expose one.
-  LOCATOR BOUNDARY: no live DOM session was available during authoring; all
-  locators are convention-based (Angular Material patterns of the sibling
-  provider pages PaymentReportPage / SehrAuditPage / PracticeDirectoryPage)
-  and remain execution-pending live-DOM certification.
+
 
   Background: Helpdesk user with report access permission.
     Given As a user I am on MMH login Page

@@ -1,14 +1,5 @@
-@WEB @ONLINE_PRACTICE_TERMS
+
 Feature: Online Practice T&Cs - Edit, publish and audit practice terms
-  Source: MMH Provider Portal Happy Path Checklist V9.3.2 FINAL, rows 70-73,
-  parent PP-PRA-02, Stage "6. Practice Setup", Module "Online Practice T&Cs",
-  Scenario "Edit, publish and audit practice terms".
-  Preconditions: Admin provider signed in (Background).
-  Integration points: Patient Portal (activation, My Health Centre).
-  LIVE BOUNDARY: PP-PRA-02.03 publishes the automation practice terms so
-  patients see them. This is a live mutation authored only; it is intended to
-  run solely against the automation practice health centre in an authorized
-  execution, never against a production practice.
 
   Background:
     Given As a user I am on MMH login Page

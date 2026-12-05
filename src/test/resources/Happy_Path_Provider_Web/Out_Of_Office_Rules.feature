@@ -1,24 +1,6 @@
 @WEB @OUT_OF_OFFICE_RULES
 Feature: Practice out of office hours rules
 
-#  Migration batch msg07 — checklist rows 293-297, IDs PP-MSG-07.01-.05, module
-#  "Out-of-office Rules" (stage 12. Secure Messaging & Inbox), channel Web,
-#  priority P2, baseline "Verified – Team", patient_link HP-MSG-01, HP-RRP-01.
-#  Source rows are embedded verbatim in docs/migration/batches/msg07/assignment.json.
-#  Rule setting is PRACTICE LEVEL (Setup Modules -> Out of Office Rules -> Edit),
-#  distinct from the provider-level Out of Office reply settings of batch msg04.
-#  RUN-TIME PRECONDITION (source step 3 "Patient: act outside configured hours"):
-#  every scenario must be executed INSIDE the practice's configured out-of-office
-#  window (the automation cannot control the clock); see REPORT.md.
-#  The provider-side step bindings and the patient-side binding marked NEW in
-#  docs/migration/batches/msg07/integrations.md are proposals (this batch did not
-#  edit the shared step files); the new data keys are proposed (append-only) in
-#  docs/migration/batches/msg07/testdata-append.json.
-
-  # PP-MSG-07.01 (checklist row 293) — variant "Secure messages outside hours – allow".
-  # Steps: Setup Modules -> Out of Office Rules -> Edit; Set: Secure messages outside
-  # hours – allow -> Save; Patient: act outside configured hours.
-  # Expected: "Patient can send".
   @PP_MSG_07_01
   Scenario Template: PP-MSG-07.01 Practice out of office hours rules allow secure messages sent outside hours
 

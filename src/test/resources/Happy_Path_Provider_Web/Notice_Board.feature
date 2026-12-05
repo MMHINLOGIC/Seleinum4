@@ -1,35 +1,6 @@
 @WEB @NOTICE_BOARD
 Feature: Post to Notice Board
-  Source: PP-COM-01.01 / PP-COM-01.02 / PP-COM-01.03 / PP-COM-01.04 (Parent
-  PP-COM-01, Stage "15. Communications", Module "Post to Notice Board",
-  Scenario "Publish practice notices", sheet "Happy Path Checklist" of
-  config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx,
-  rows 357-360). Preconditions: provider with communication permission.
-  Steps 01.01: Communication -> Post to Notice Board -> health centre; New
-  Post -> content type, header, start and end dates, formatted text ->
-  Preview -> Publish. Expected 01.01: post shown to patient with format
-  (asserted on the patient Notice Board: post card title and message body).
-  Steps 01.02: New Post -> add content type, add header -> dates, text ->
-  Publish. Expected 01.02: post saved and visible (asserted on the provider
-  Notice Board and, per the row's Patient Portal integration and HP-HC-02
-  patient link, on the patient Notice Board).
-  Steps 01.03: select post -> edit type, header, dates, message -> Save.
-  Expected 01.03: changes shown (provider Notice Board and patient Notice
-  Board).
-  Steps 01.04: delete icon on post. Expected 01.04: post removed (provider
-  Notice Board; the row's expected result names no patient-side check).
-  LIVE BOUNDARY: notice board posts are live content mutations. Every
-  scenario only ever edits or deletes the automation-owned post it creates
-  in the same scenario, identified by a unique header suffix generated once
-  per scenario; the page refuses to act when the target post is missing or
-  ambiguous and never touches a pre-existing post. The new content types
-  and content headers added by PP-COM-01.02/.03/.04 persist in the
-  environment after the run; no cleanup is asserted because no source row
-  specifies one.
-  LOCATOR BOUNDARY: no live DOM session was available during authoring. The
-  Post to Notice Board form locators mirror the verified Angular Material
-  conventions of the existing pages (documented in the com01 batch report);
-  they remain execution-pending until certified against the live DOM.
+
 
   Background:
     Given As a user I am on MMH login Page

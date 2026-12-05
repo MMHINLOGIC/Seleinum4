@@ -1,48 +1,5 @@
-@WEB @MEDICALERT
+
 Feature: MedicAlert - Member lookup and administration (Provider)
-  Source: MMH Provider Portal Happy Path Checklist V9.3.2 FINAL, rows 442-450,
-  parent PP-MDA-01, Stage "18. MedicAlert (Provider)", Module "MedicAlert
-  (Provider)", Scenario "MedicAlert member lookup and administration",
-  baseline "Verified - Team", integration MedicAlert, priority P3, channel
-  Web, patient link "-". Exact steps/expected embedded in
-  docs/migration/batches/mda01/assignment.json:
-    PP-MDA-01.01 (row 442) Search by MedicAlert number: MedicAlert ->
-      Search Members -> MedicAlert number -> Search; Select reason to view.
-      Expected: member record opens.
-    PP-MDA-01.02 (row 443) Search by NHI: Search Members -> NHI -> Search.
-      Expected: member found.
-    PP-MDA-01.03 (row 444) Advanced search: name, age, DOB, gender, city,
-      suburb. Expected: matching members.
-    PP-MDA-01.04 (row 445) View member tabs: Allergies, Conditions,
-      Transactions, Doctors, Emergency, Audit Trail, Incident Report ->
-      sort and paginate. Expected: each tab's data shown.
-    PP-MDA-01.05 (row 446) Add incident and view map: Incident Report ->
-      Add Incident; View Map. Expected: incident saved; map shown.
-    PP-MDA-01.06 (row 447) MT32 e-Referrals: MT32 e-Referrals -> grid ->
-      Download Referral; PMS: send new referral -> check MMH.
-      Expected: referral downloads; new PMS referral appears.
-    PP-MDA-01.07 (row 448) CSV exports and reports: CSV exports & Reports ->
-      dates -> New Enrolment (personal, emergency contacts, doctors,
-      conditions, allergies, medications), New Sale, Donations ->
-      Export to CSV. Expected: grids shown; CSVs download.
-    PP-MDA-01.08 (row 449) MMH Activations and Audit Reports: MMH
-      Activations; Audit Reports. Expected: activated members and login
-      audit shown.
-    PP-MDA-01.09 (row 450) Update member email: Update Email -> Member ID,
-      email, new email -> Check -> Update.
-      Expected: username/email updated.
-  LIVE BOUNDARY: PP-MDA-01.05 (Add Incident) and PP-MDA-01.09 (Update member
-  email) are live mutations against a real MedicAlert member record. They are
-  authored only; execution requires an authorized automation-owned MedicAlert
-  member fixture and never targets a pre-existing real member. The proposed
-  data keys are left blank (NOT_VERIFIED) so the flows cannot run against
-  fabricated member data.
-  EXPORT BOUNDARY: PP-MDA-01.06 and PP-MDA-01.07 assert the suite's
-  download-success indicator convention ("File downloaded successfully");
-  no file-content assertion is fabricated because the UI does not expose one.
-  LOCATOR BOUNDARY: no live DOM session was available during authoring; all
-  locators are convention-based (Angular Material patterns of the sibling
-  provider pages) and remain execution-pending live-DOM certification.
 
   Background: Provider login
     Given As a user I am on MMH login Page

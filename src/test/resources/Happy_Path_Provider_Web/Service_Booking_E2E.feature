@@ -1,32 +1,6 @@
-@WEB @SERVICE_BOOKING_E2E
+
 Feature: Service Booking End to End
-  Source: PP-SVC-02.01 / PP-SVC-02.02 / PP-SVC-02.03 (Parent PP-SVC-02,
-  Stage "8. Service-Based Appointments", Module "Configure Services",
-  Scenario "Service booking end to end", sheet "Happy Path Checklist" of
-  config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx,
-  rows 176-178). Preconditions: configured and enabled services.
-  Steps per source row: 1. Patient: Book Appointment -> Services tab;
-  2. Select <variant> service -> route -> slot -> Confirm; 3. Provider:
-  My Appointments -> search. Expected: booking created and visible in
-  MMH and PMS. Variants: 02.01 favourite service, 02.02 categorised
-  service, 02.03 service without category.
-  Integration: ALEX, PMS, Patient Portal. Patient link: HP-APT-06 - these
-  scenarios ARE the patient-side "Book Appointment -> Services tab"
-  verification deferred to batch svc02 by the committed svc01a/svc01b
-  scenarios (see Configure_Services.feature header and
-  docs/migration/batches/svc01a/REPORT.md).
-  LIVE BOUNDARY: every scenario configures live practice services
-  (category, service, favourite/enable toggles) and then creates a REAL
-  appointment booking for the automation patient - both are live
-  mutations. Authored only; execute solely against the automation ALEX
-  service-based practice in an authorized run. No cleanup/disable step is
-  authored (no destructive action in the source rows); the booked
-  appointments persist in the environment after the run.
-  LOCATOR BOUNDARY: no live DOM session was available during authoring.
-  The new patient-side Services-tab selections and the provider-side
-  category-less creation mirror the verified conventions of the existing
-  pages (documented in docs/migration/batches/svc02/REPORT.md); they
-  remain execution-pending until certified against the live DOM.
+
 
   Background: Provider login
     Given As a user I am on MMH login Page

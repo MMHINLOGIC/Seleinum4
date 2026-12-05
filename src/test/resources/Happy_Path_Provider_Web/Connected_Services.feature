@@ -1,31 +1,5 @@
 @WEB @CONNECTED_SERVICES
 Feature: Connected Services and Seek My Health
-  # Source: MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet
-  # "Happy Path Checklist", rows 454-455 (PP-CON-01.01, PP-CON-01.02) and rows
-  # 459-463 (PP-CON-02.01 to PP-CON-02.05). Parent scenarios PP-CON-01 "Open
-  # connected services" and PP-CON-02 "Seek My Health for providers", stage
-  # "20. Connected Services & Seek My Health". Batch assignments:
-  # docs/migration/batches/con01/assignment.json and
-  # docs/migration/batches/con02/assignment.json (steps, preconditions and
-  # expected results transcribed from the source rows; nothing invented).
-  # Preconditions: provider signed in (Background login).
-  # PP-CON-01.02: the source row enumerates 20 "Visit Website" connected
-  # service providers. The behavior is identical for every row (Visit
-  # Website -> navigates to the respective clicked website), so the case is a
-  # Scenario Outline with one Examples row per provider, each row tracing to
-  # one source list item. NOTE: the batch brief said "a list of 10 providers",
-  # but the authoritative source row lists 20 (the brief named exactly the
-  # first 10); all 20 source items are covered.
-  # PP-CON-02.01-.05: Seek My Health opens in a new window without a second
-  # login (asserted by the destination URL and the absence of a login form on
-  # the landed page). The PP-CON-02.05 share cases navigate only to the public
-  # share destinations of Facebook, Whatsapp and LinkedIn, per the source
-  # expected result; they do not interact with those external sites. Copy
-  # Link is asserted through the copied-link indicator and by opening the
-  # copied article link in another window.
-  # LOCATOR BOUNDARY: no live DOM session was available during authoring; all
-  # locators are convention-based pending live certification (see
-  # docs/migration/batches/con01/REPORT.md and con02/REPORT.md).
 
   Background: Provider login
     Given As a user I am on MMH login Page

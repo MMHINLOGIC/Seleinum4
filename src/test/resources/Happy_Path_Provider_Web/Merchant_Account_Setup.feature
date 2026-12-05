@@ -1,18 +1,5 @@
 @WEB @MERCHANT_ACCOUNT_SETUP
 Feature: Merchant Account Setup
-  # Migration metadata (batch pay01, authored 2026-12-03):
-  # Source: config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx,
-  #         sheet 'Happy Path Checklist', rows 237-240, parent scenario PP-PAY-01,
-  #         stage 11. Online Payments, module Merchant Account Setup, channel Web, priority P1.
-  # Cases: PP-PAY-01.01 Activate - Location X   (@PP_PAY_01_01, Examples row 1 of the activate outline)
-  #        PP-PAY-01.02 Activate - Location Y   (@PP_PAY_01_02, Examples row 2 of the activate outline)
-  #        PP-PAY-01.03 Deactivate - Location X (@PP_PAY_01_03, Examples row 1 of the deactivate outline)
-  #        PP-PAY-01.04 Deactivate - Location Y (@PP_PAY_01_04, Examples row 2 of the deactivate outline)
-  # Owning page: Happy_Path_Provider_Web/pages/MerchantAccountSetupPage.java
-  # Runner: Happy_Path_Provider_Web/cukes/MerchantAccountSetupCukes.java (tags @MERCHANT_ACCOUNT_SETUP)
-  # Preconditions (source): Admin provider; valid Windcave credentials.
-  # NOTE: merchant account activation/deactivation mutates live payment configuration
-  #       (Windcave PxPay/PxPost) for the selected health centre/location.
 
   Background: Provider admin login
     Given As a user I am on MMH login Page

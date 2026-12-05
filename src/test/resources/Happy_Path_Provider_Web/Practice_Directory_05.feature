@@ -1,12 +1,6 @@
 @WEB @PRACTICE_DIRECTORY
 Feature: Practice Directory - Opening hours
-  Source: PP-PRA-01.05 (Parent PP-PRA-01, Stage "6. Practice Setup",
-  Module "Setup Practice Directory", Scenario "Maintain the practice directory",
-  Variant "Opening hours").
-  Precondition: Admin provider signed in.
-  Steps: Opening Hours tab -> Edit -> set times -> Save.
-  Expected result: Hours saved.
-  Integration points: Patient Portal (connect / Easy Booking pages) -> HP-HC-01, HP-HC-02, HP-EB-01.
+
 
   Background:
     Given As a user I am on MMH login Page

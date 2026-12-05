@@ -1,13 +1,6 @@
 @WEB @PRACTICE_DIRECTORY
 Feature: Practice Directory - Delete Staff
-  Source: Provider Portal Happy Path V9.3.2, Happy Path Checklist row PP-PRA-01.03.
-  Module: 6. Practice Setup / Setup Practice Directory / Maintain the practice directory.
-  Precondition: Admin provider signed in.
-  Live boundary: the destructive deletion below is authored only and remains
-  execution-pending. It must target a dedicated automation-owned staff fixture
-  and is never run against a pre-existing person. The page implementation fails
-  before confirmation when the target is missing or is not an exact-match
-  automation-owned record.
+
 
   Background:
     Given As a user I am on MMH login Page
