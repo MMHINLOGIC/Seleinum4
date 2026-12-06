@@ -35,7 +35,8 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[@class='navbar-header']")
     protected WebElement elmntLogo;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Repeat Prescriptions')]")
+    /* Left menu entry: "Prescriptions" since app 9.4.0, "Repeat Prescriptions" before. */
+    @FindBy(how = How.XPATH, using = "(//a[contains(@class,'menu-header')]//span[normalize-space()='Prescriptions'] | //span[contains(text(),'Repeat Prescriptions')])[1]")
     protected WebElement elmntRepeatPrescriptions;
 
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Request New Script')])[1]")
@@ -526,9 +527,9 @@ public class RepeatPrescription extends BasePage {
 
     //span[contains(text(),'Chemist Warehouse Auckland')]
     protected String ddlSelectFileds = new StringBuilder()
-            .append(" //span[contains(text(),'")
+            .append("(//b[contains(text(),'")
             .append("<<REPLACEMENT>>")
-            .append("')]").toString();
+            .append("')])[1]").toString();
 
 
     protected String drpDownExpiryDate = new StringBuilder()

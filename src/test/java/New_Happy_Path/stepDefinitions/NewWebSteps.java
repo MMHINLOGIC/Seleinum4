@@ -96,6 +96,18 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.simpleMode.verifyStandardDashboard());
     }
 
+    @Then("the Simple Mode action cards are no longer displayed")
+    public void simpleModeActionCardsAreNoLongerDisplayed() {
+        Assert.assertTrue(newPageContainer.simpleMode.verifySimpleModeActionsHidden(),
+                "Simple Mode action cards are still shown after Simple Mode was turned off");
+    }
+
+    @Then("the Simple Mode switch in Profile is off")
+    public void simpleModeSwitchInProfileIsOff() {
+        Assert.assertTrue(newPageContainer.simpleMode.verifyProfileSimpleModeSwitch(false),
+                "The Profile menu Simple Mode switch is still on after turning it off from the Dashboard");
+    }
+
     @When("the patient opens the {string} card in Recent activity and lands on a page with URL containing {string}")
     public void patientOpensTheRecentActivityCard(String strActivity, String strUrlPath) {
         Assert.assertTrue(newPageContainer.simpleMode.openRecentActivityCard(

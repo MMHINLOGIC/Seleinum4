@@ -10,7 +10,7 @@ Feature: Service_Based_Alex_Appointments
       | New Zealand Standard Time |
 
   @WEB @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @Provider
-  Scenario Template: Alex Provider Login
+  Scenario Template: Alex Provider Login - Service_Based_Alex_Appointments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -29,7 +29,7 @@ Feature: Service_Based_Alex_Appointments
       | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& | &ALEX_SERVICE_BASED_APPOINTMENT_SETTINGS& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Service_Based_Alex_Appointments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -51,7 +51,7 @@ Feature: Service_Based_Alex_Appointments
       | Upcoming Appointments |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -66,7 +66,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S2 - Patient Booking Appointment - Video Appointment
+  Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -81,7 +81,7 @@ Feature: Service_Based_Alex_Appointments
 
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S3 - Patient Booking Appointment - Phone Appointment
+  Scenario Template: S3 - Patient Booking Appointment - Phone Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -97,7 +97,7 @@ Feature: Service_Based_Alex_Appointments
 
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S4 - Patient Booking Appointment - Using Card Payment
+  Scenario Template: S4 - Patient Booking Appointment - Using Card Payment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -112,7 +112,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment
+  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Service_Based_Alex_Appointments Module
 
     And I accept the Alex payment dialog and see the payment page
     When I enter the card details and confirm payment "<Payment_Details>"
@@ -125,7 +125,7 @@ Feature: Service_Based_Alex_Appointments
       | &CARD_DETAILS&  | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - CSC Card
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - CSC Card - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -141,7 +141,7 @@ Feature: Service_Based_Alex_Appointments
 
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S6 - Patient Cancel Appointment
+  Scenario Template: S6 - Patient Cancel Appointment - Service_Based_Alex_Appointments Module
 
     And I navigate to the "<Appointment>" Future Appointments page
     And I click cancel button for the appointment booked in this run "<Appointment_Cancel_Button>"
@@ -156,7 +156,7 @@ Feature: Service_Based_Alex_Appointments
   # HUSC Card: taken out of @New_Happy_Path until an ALEX (Rainbow Medical Centre) patient with a HUSC card is set in EMAIL_HUHC_CARD.
   # The current HUSC patient is registered at Automation1_HC1 (old booking page), not the service-based ALEX flow.
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Service_Based_Alex_Appointments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -167,7 +167,7 @@ Feature: Service_Based_Alex_Appointments
       | &EMAIL_HUHC_CARD& | &PASSWORD& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - HUSC Card
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - HUSC Card - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page

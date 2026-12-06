@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Patient Simple Mode dashboard.
- * Covers checklist cases HP-DSH-03.01, 03.02, 03.03, 03.05, 03.06 and 03.07.
+ * Covers checklist cases HP-DSH-03.01, 03.02, 03.03, 03.05, 03.06, 03.07 and 03.08 (disable from Dashboard).
  */
 public class SimpleMode extends BasePage {
 
@@ -157,6 +157,20 @@ public class SimpleMode extends BasePage {
     public boolean verifyStandardDashboard() {
         return verifyURLContains(strStandardDashboardUrl)
                 && !isSwitchOn(waitForElement(By.xpath(elmntDashboardSimpleModeSwitch)));
+    }
+
+    /** Returns true when no Simple Mode action card is visible (Simple Mode switched off). */
+    public boolean verifySimpleModeActionsHidden() {
+        return waitForElementDisappear(driver, By.xpath(elmntActionCards));
+    }
+
+    /** Opens the header Profile menu, checks the Simple Mode switch state, then closes the menu. */
+    public boolean verifyProfileSimpleModeSwitch(boolean blExpectedOn) {
+        waitForElementClickable(btnHeaderProfile).click();
+        boolean blActualOn = isSwitchOn(waitForElement(By.xpath(elmntProfileSimpleModeSwitch)));
+        System.out.println(">>> Profile Simple Mode switch on :: " + blActualOn);
+        closeOpenMenus();
+        return blActualOn == blExpectedOn;
     }
 
     /** Opens the first recent activity card whose title contains the given text. */

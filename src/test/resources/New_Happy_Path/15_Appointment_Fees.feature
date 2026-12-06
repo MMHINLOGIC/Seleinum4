@@ -1,8 +1,8 @@
 Feature: Appointment Fees
 
 
-  @WEB @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @Provider
-  Scenario Template: Alex Provider Login
+  @WEB @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: Alex Provider Login - Appointment Fees Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -21,7 +21,7 @@ Feature: Appointment Fees
       | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& | &ALEX_SERVICE_BASED_APPOINTMENT_SETTINGS& |
 
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Appointment Fees Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -34,7 +34,7 @@ Feature: Appointment Fees
 
 
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO @New_Happy_Path
-  Scenario Template: Prep- Canceling all the appointments
+  Scenario Template: Prep- Canceling all the appointments - Appointment Fees Module
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" Future Appointments page
@@ -48,7 +48,7 @@ Feature: Appointment Fees
   # HP-APT-04.01 | Fees | Appointment fee rules | Fee rule: STD fee
   # Precondition (Excel): patient matching No CSC/HUHC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.01 - Appointment fee rule STD fee on the zero fee service
+  Scenario Template: HP-APT-04.01 - Appointment fee rule STD fee on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -65,7 +65,7 @@ Feature: Appointment Fees
   # HP-APT-04.02 | Fees | Appointment fee rules | Fee rule: ACC fee
   # Precondition (Excel): patient matching ACC = Yes. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.02 - Appointment fee rule ACC fee on the zero fee service
+  Scenario Template: HP-APT-04.02 - Appointment fee rule ACC fee on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -82,7 +82,7 @@ Feature: Appointment Fees
   # HP-APT-04.03 | Fees | Appointment fee rules | Fee rule: Nurse - ACC No
   # Precondition (Excel): patient matching Nurse provider; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.03 - Appointment fee rule Nurse - ACC No on the zero fee service
+  Scenario Template: HP-APT-04.03 - Appointment fee rule Nurse - ACC No on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -99,7 +99,7 @@ Feature: Appointment Fees
   # HP-APT-04.04 | Fees | Appointment fee rules | Fee rule: Nurse - ACC Yes
   # Precondition (Excel): patient matching Nurse provider; ACC = Yes. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.04 - Appointment fee rule Nurse - ACC Yes on the zero fee service
+  Scenario Template: HP-APT-04.04 - Appointment fee rule Nurse - ACC Yes on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -116,7 +116,7 @@ Feature: Appointment Fees
   # HP-APT-04.05 | Fees | Appointment fee rules | Fee rule: CSC fee
   # Precondition (Excel): patient matching Valid CSC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.05 - Appointment fee rule CSC fee on the zero fee service
+  Scenario Template: HP-APT-04.05 - Appointment fee rule CSC fee on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -133,7 +133,7 @@ Feature: Appointment Fees
   # HP-APT-04.06 | Fees | Appointment fee rules | Fee rule: HUHC fee
   # Precondition (Excel): patient matching Valid HUHC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.06 - Appointment fee rule HUHC fee on the zero fee service
+  Scenario Template: HP-APT-04.06 - Appointment fee rule HUHC fee on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -150,7 +150,7 @@ Feature: Appointment Fees
   # HP-APT-04.07 | Fees | Appointment fee rules | Fee rule: ACC + CSC
   # Precondition (Excel): patient matching Valid CSC card; ACC = Yes. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.07 - Appointment fee rule ACC + CSC on the zero fee service
+  Scenario Template: HP-APT-04.07 - Appointment fee rule ACC + CSC on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -167,7 +167,7 @@ Feature: Appointment Fees
   # HP-APT-04.08 | Fees | Appointment fee rules | Fee rule: ACC + HUHC
   # Precondition (Excel): patient matching Valid HUHC card; ACC = Yes. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.08 - Appointment fee rule ACC + HUHC on the zero fee service
+  Scenario Template: HP-APT-04.08 - Appointment fee rule ACC + HUHC on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -184,7 +184,7 @@ Feature: Appointment Fees
   # HP-APT-04.09 | Fees | Appointment fee rules | Fee rule: Expired CSC to STD
   # Precondition (Excel): patient matching Expired CSC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.09 - Appointment fee rule Expired CSC to STD on the zero fee service
+  Scenario Template: HP-APT-04.09 - Appointment fee rule Expired CSC to STD on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage
@@ -201,7 +201,7 @@ Feature: Appointment Fees
   # HP-APT-04.10 | Fees | Appointment fee rules | Fee rule: Expired HUHC to STD
   # Precondition (Excel): patient matching Expired HUHC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
   @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
-  Scenario Template: HP-APT-04.10 - Appointment fee rule Expired HUHC to STD on the zero fee service
+  Scenario Template: HP-APT-04.10 - Appointment fee rule Expired HUHC to STD on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments
     And As a user I am on Patient HomePage

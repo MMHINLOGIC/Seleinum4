@@ -1,7 +1,7 @@
 Feature: MedicAlert
 
   @WEB @PATIENT_MEDICALERT  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - MedicAlert Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -18,7 +18,7 @@ Feature: MedicAlert
   # Automated up to the MedicAlert enrolment site opening. Step 2 (complete details on MedicAlert.co.nz) is a real
   # third-party enrolment and is not submitted by automation.
   @WEB @PATIENT_MEDICALERT  @New_Happy_Path
-  Scenario Template: HP-CS-04.01 - Enrol Now opens the MedicAlert enrolment site
+  Scenario Template: HP-CS-04.01 - Enrol Now opens the MedicAlert enrolment site - MedicAlert Module
 
     Given the patient opens MedicAlert from the left menu
     Then the MedicAlert page shows the information and Enrol Now for "<MedicAlert>"

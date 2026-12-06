@@ -353,8 +353,15 @@ public class AppointmentsPage extends BasePage {
     protected String elmntPhoneBookingType = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[2]").toString();
 
-    protected String elmntSelectProvider = new StringBuilder().append("//div[contains(text(),'")
-            .append("<<REPLACEMENT>>").append("')]").toString();
+    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback. */
+    protected String elmntSelectProvider = new StringBuilder()
+            .append("(//div[contains(@class,'profile')]//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
+            .append(" | //div[contains(text(),'<<REPLACEMENT>>')])[1]").toString();
+
+
+    protected String elmntSelectNonAlexProvider = new StringBuilder()
+            .append("(//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
+            .append(")[1]").toString();
 
     protected String selectLocationNames = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[1]").toString();
@@ -2940,6 +2947,25 @@ public class AppointmentsPage extends BasePage {
             waitForSeconds(4);
             waitForElementClickable(elmntProviderList);
             WebElement elmntProvider = waitForElement(By.xpath(elmntSelectProvider.replace("<<REPLACEMENT>>", strProvider)));
+            waitForSeconds(4);
+            waitForElement(elmntProvider);
+            jsClick(elmntProvider);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            takeScreenshot(driver);
+            waitForElement(elmntDateIcon);
+            blResult = verifyElement(elmntDateIcon);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean selectNotAlexProvider(String strProvider) {
+        boolean blResult = false;
+        try {
+            waitForSeconds(4);
+            waitForElementClickable(elmntProviderList);
+            WebElement elmntProvider = waitForElement(By.xpath(elmntSelectNonAlexProvider.replace("<<REPLACEMENT>>", strProvider)));
             waitForSeconds(4);
             waitForElement(elmntProvider);
             jsClick(elmntProvider);

@@ -7,8 +7,8 @@ Feature: Self Check-in
 
 
   # Scenario 1 | Referral Yes -> 'Please proceed to reception and they will load your details'
-  @WEB @SELF_CHECK_IN @HAPPY_PATH @PATIENT_SELF_CHECK_IN @SCI_SCENARIO_01 @New_Happy_Path
-  Scenario Template: Self Check-in Scenario 1 - Referral Yes sends the patient to reception
+  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  Scenario Template: Self Check-in Scenario 1 - Referral Yes sends the patient to reception - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
     When the patient clicks "Next" on Self Check-in
@@ -22,8 +22,8 @@ Feature: Self Check-in
 
 
   # Scenario 2 | Referral No -> Your Details page
-  @WEB @SELF_CHECK_IN @HAPPY_PATH @PATIENT_SELF_CHECK_IN @SCI_SCENARIO_02 @New_Happy_Path
-  Scenario Template: Self Check-in Scenario 2 - Referral No opens Your Details
+  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  Scenario Template: Self Check-in Scenario 2 - Referral No opens Your Details - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
     When the patient clicks "Next" on Self Check-in

@@ -1,7 +1,7 @@
 Feature: OTP
 
-  @WEB @Mobile @APPOINTMENTS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @CodeCheck
-  Scenario Template: Existing user Log in with Email OTP (forced 2FA default) (Ask for a code every time (Authenticator App))
+  @WEB @Mobile @OTP
+  Scenario Template: Existing user Log in with Email OTP (forced 2FA default) (Ask for a code every time (Authenticator App)) - OTP Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -13,8 +13,8 @@ Feature: OTP
       | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& |  |
 
 
-  @WEB @Mobile @APPOINTMENTS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @CodeCheck
-  Scenario Template: New user Log in with Email OTP (forced 2FA default) (Trust a device Authenticator App)
+  @WEB @Mobile @OTP
+  Scenario Template: New user Log in with Email OTP (forced 2FA default) (Trust a device Authenticator App) - OTP Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -26,8 +26,8 @@ Feature: OTP
       | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& |  |
 
 
-  @WEB @Mobile @APPOINTMENTS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @CodeCheck
-  Scenario Template: Existing user Log in with Email OTP Switch to Authenticator App
+  @WEB @Mobile @OTP
+  Scenario Template: Existing user Log in with Email OTP Switch to Authenticator App - OTP Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -39,8 +39,8 @@ Feature: OTP
       | &EMAIL&       | &PASSWORD& |  |
 
 
-  @WEB @Mobile @APPOINTMENTS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @CodeCheck
-  Scenario Template: Existing user Log in with Email OTP Switch to Switch to Email
+  @WEB @Mobile @OTP
+  Scenario Template: Existing user Log in with Email OTP Switch to Switch to Email - OTP Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta

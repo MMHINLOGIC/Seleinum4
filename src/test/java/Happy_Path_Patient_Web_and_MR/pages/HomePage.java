@@ -48,6 +48,9 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[text()='Sign in']")
     protected WebElement elmntLoginBtn;
 
+    /* Same locator as txtBoxEmail, for explicit waits. */
+    protected String strEmailBoxXpath = "//input[@placeholder='Email Address' or @placeholder='Email address']";
+
     @FindBy(how = How.XPATH, using = "//button[contains(@class,'btn-primary-pill')]")
     protected WebElement elmntLoginUIUX;
 
@@ -1347,6 +1350,10 @@ public class HomePage extends BasePage {
 //        waitForElementToAppear(driver,By.xpath(elmntSpinner));
         waitForSeconds(5);
         System.out.println(">>>  Email :: " + TestDataUtil.getValue(strEmail));
+        // Give a slow login page up to 30 s to show the email box before treating the user as logged in.
+        if (driver.getCurrentUrl().contains("authentication/login")) {
+            waitForElementToAppear(driver, By.xpath(strEmailBoxXpath));
+        }
         if (verifyElement(txtBoxEmail)) {
             waitForSeconds(3);
             waitForElementClickable(txtBoxEmail);
@@ -1604,9 +1611,17 @@ public class HomePage extends BasePage {
 //                }
             if (WindowsCount == 1) {
                 driver.manage().deleteAllCookies();
-                waitForSeconds(8);
-                waitForElement(elmntLoginBtn);
-                jsClick(elmntLoginBtn);
+                // UAT's landing page can take well over 10 s to render; wait for its Sign in button
+                // (or the login form itself, if the site went straight there) instead of a fixed sleep.
+                By byLandingSignIn = By.xpath("//span[normalize-space()='Sign in']");
+                By byEmailBox = By.xpath(strEmailBoxXpath);
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(45))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.or(
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(byLandingSignIn),
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(byEmailBox)));
+                if (driver.findElements(byEmailBox).isEmpty()) {
+                    jsClick(driver.findElement(byLandingSignIn));
+                }
                 driver.manage().deleteAllCookies();
                 blResult = true;
             }

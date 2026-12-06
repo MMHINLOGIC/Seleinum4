@@ -1,7 +1,7 @@
 Feature: Help & Support
 
   @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Help Support Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -16,7 +16,7 @@ Feature: Help & Support
   # HP-HS-01 | Help & Support | Ask the health centre a question | Single path
   # Precondition (Excel): Logged in
   @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
-  Scenario Template: HP-HS-01 - Ask the health centre a question from Help & Support
+  Scenario Template: HP-HS-01 - Ask the health centre a question from Help & Support - Help Support Module
 
     Given the patient opens Help & Support from the left menu
     When the patient selects the support option "<Support Option>"
@@ -37,7 +37,7 @@ Feature: Help & Support
   # Pending UAT: clicking 'Access frequently asked questions' shows a loading spinner and never opens the FAQs (checked for 60 s).
   # The category, search and video steps are to be added once the FAQ page opens.
   @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
-  Scenario Template: HP-HS-03.01 - Access frequently asked questions
+  Scenario Template: HP-HS-03.01 - Access frequently asked questions - Help Support Module
 
     Given the patient opens Help & Support from the left menu
     When the patient selects the support option "<Support Option>"
@@ -51,7 +51,7 @@ Feature: Help & Support
   # HP-HS-03.09 | Help & Support | FAQs, help videos and footer links | Support link before sign-in
   # Precondition (Excel): Logged in. The scenario signs out first; the next feature file logs in again.
   @WEB @PATIENT_HELP_SUPPORT @HP_HS_03_09 @New_Happy_Path
-  Scenario Template: HP-HS-03.09 - Technical Support on the Sign In page opens without sign-in
+  Scenario Template: HP-HS-03.09 - Technical Support on the Sign In page opens without sign-in - Help Support Module
 
     Given the patient is signed out and on the Sign In page
     When the patient clicks the Sign In page link in "<Support Link>"
