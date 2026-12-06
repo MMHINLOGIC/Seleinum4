@@ -453,6 +453,8 @@ public class HomePage extends BasePage {
     protected WebElement ClickFAQText;
 
 
+
+
     @FindBy(how = How.XPATH, using = "//a[contains(text(),'Terms of Use')]")
     protected WebElement ClickTermsofUseText;
 
@@ -3407,6 +3409,20 @@ public class HomePage extends BasePage {
         }
         return blResult;
     }
+
+    public void EasyBookingVisit() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+        if (WindowsCount == 1) {
+            focusWindow(1);
+            driver.manage().deleteAllCookies();
+            visit(TestDataUtil.getValue("&EASY_BOOKING_URL&"));
+            System.out.println("User here in Easy Booking home page");
+
+        }
+
+    }
+
 }
 
 

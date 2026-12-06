@@ -6297,6 +6297,11 @@ public class WebSteps {
         System.out.println("[AuthenticatorApp] Secret configuration source: " + source);
         cap.utilities.AuthenticatorApp.validateSecret(secret);
     }
+
+    @Given("As a user I am on MMH Easy login Page")
+    public void asAUserIAmOnMMHEasyLoginPage() {
+        demoPageContainer.homePage.EasyBookingVisit();
+    }
 }
 
 
