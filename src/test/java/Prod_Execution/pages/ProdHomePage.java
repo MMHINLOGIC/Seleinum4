@@ -3,6 +3,7 @@ package Prod_Execution.pages;
 import cap.common.BasePage;
 import cap.helpers.Constants;
 import cap.utilities.TestDataUtil;
+import cap.utilities.EmailOtp;
 import cap.utilities.WindowsProcessUtil;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -15,6 +16,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -326,11 +328,20 @@ public class ProdHomePage extends BasePage {
 
     }
 
+    private String resolveOtpForLogin(Instant otpRequestedAfter, String excelKey) {
+        if (EmailOtp.isConfigured()) {
+            return EmailOtp.fetchLatestCode(otpRequestedAfter);
+        }
+        System.out.println("[EmailOtp] Mailbox not configured; using the fixed test-data value " + excelKey);
+        return TestDataUtil.getValue(excelKey);
+    }
+
     public boolean clickSignInButton() {
         boolean isverified = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntProviderLogin);
+            Instant otpRequestedAfter = Instant.now();
             click(elmntProviderLogin);
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -339,7 +350,7 @@ public class ProdHomePage extends BasePage {
                 System.out.println("OTP Page Reached");
                 waitForElement(elmntProviderEnterOTP);
                 click(elmntProviderEnterOTP);
-                enterValue(elmntProviderEnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+                enterValue(elmntProviderEnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PROVIDER_OTP&"));
             waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElement(elmntProviderOTPContinueButton);

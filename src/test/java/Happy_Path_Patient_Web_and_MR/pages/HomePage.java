@@ -3,6 +3,7 @@ package Happy_Path_Patient_Web_and_MR.pages;
 import cap.common.BasePage;
 import cap.helpers.Constants;
 import cap.utilities.TestDataUtil;
+import cap.utilities.EmailOtp;
 import cap.utilities.WindowsProcessUtil;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
@@ -13,6 +14,7 @@ import org.testng.Assert;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.time.Instant;
 import java.util.List;
 
 import static cap.utilities.DateUtil.getCurrentDate;
@@ -540,18 +542,30 @@ public class HomePage extends BasePage {
     protected WebElement elmntAccesscommunityhealthHeader;
 
 
+    /**
+     * Uses a freshly delivered email code when the mailbox is configured (.env / env vars / JVM properties),
+     * otherwise keeps the historical behaviour of reading the fixed code from the Excel test data.
+     */
+    private String resolveOtpForLogin(Instant otpRequestedAfter, String excelKey) {
+        if (EmailOtp.isConfigured()) {
+            return EmailOtp.fetchLatestCode(otpRequestedAfter);
+        }
+        System.out.println("[EmailOtp] Mailbox not configured; using the fixed test-data value " + excelKey);
+        return TestDataUtil.getValue(excelKey);
+    }
+
     public void clickSignInButton() {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
+            Instant otpRequestedAfter = Instant.now();
             jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(5);
             if (verifyElement(OTPPage)) {
                 System.out.println("Verify OTP Page");
-                System.out.println(TestDataUtil.getValue("&OTP&"));
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, TestDataUtil.getValue("&OTP&"));
+                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&OTP&"));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
@@ -588,6 +602,7 @@ public class HomePage extends BasePage {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
+            Instant otpRequestedAfter = Instant.now();
             jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(10);
@@ -595,7 +610,7 @@ public class HomePage extends BasePage {
             if (verifyElement(OTPPage)) {
                 System.out.println("Verify OTP Page");
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
+                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PROVIDER_OTP&"));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);

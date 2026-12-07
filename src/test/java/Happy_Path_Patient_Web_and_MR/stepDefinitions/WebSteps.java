@@ -6500,6 +6500,11 @@ public class WebSteps {
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
         }
     }
+
+    @And("Email OTP is configured")
+    public void emailOtpIsConfigured() {
+        cap.utilities.EmailOtp.validateConfiguration();
+    }
 }
 
 

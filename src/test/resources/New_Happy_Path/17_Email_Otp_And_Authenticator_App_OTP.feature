@@ -50,3 +50,16 @@ Feature: OTP
     Examples:
       | Email Address | Password   |  |
       | &EMAIL&       | &PASSWORD& |  |
+
+
+  @WEB @EmailOTP @APPOINTMENTS @HAPPY_PATH @CodeCheck
+  Scenario Template: User Successfully logs in using an OTP delivered by email.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    And Email OTP is configured
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address       | Password               |  |
+      | &EMAIL_OTP_LOGIN&   | &EMAIL_OTP_PASSWORD&   |  |
