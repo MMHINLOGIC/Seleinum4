@@ -42,8 +42,16 @@ public class ConnectedServicesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Connected Services')]")
     protected WebElement elmntConnectedServicesMenu;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Connected Services')]")
+    // LIVE-CERTIFIED (UAT, 2026-12-07): the page header is now an h5 inside div.page-header
+    // (route /pages/resources); the h1 form is kept for older builds.
+    @FindBy(how = How.XPATH, using = "//div[contains(@class,'page-header')]//*[self::h1 or self::h5][normalize-space(.)='Connected Services']")
     protected WebElement txtConnectedServicesHeader;
+
+    // LIVE-CERTIFIED: one mat-card per service; the name is the card-content div.font-20 and
+    // the website action is the card-footer anchor (target=_blank) labelled "VISIT WEBSITE".
+    protected String elmntServiceCards = "//mat-card[.//mat-card-footer//a[@href]]";
+    protected String elmntServiceCardName = ".//mat-card-content//div[contains(@class,'font-20')]";
+    protected String elmntServiceCardWebsiteLink = ".//mat-card-footer//a[@href]";
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Seek My Health')]")
     protected WebElement elmntLeftMenuSeekMyHealth;
@@ -130,16 +138,58 @@ public class ConnectedServicesPage extends BasePage {
      * Health, "Visit Website" for a connected service provider) and reach the
      * external destination, which opens in a new window.
      */
+    /**
+     * Finds the website link of the service card whose name matches strProvider.
+     * Names are compared ignoring case, spacing and punctuation, because the live
+     * cards use "Care HQ", "Health Point" and a typographic apostrophe in
+     * "Women’s Refuge". The checklist's action label ("Go to website" / "Visit
+     * Website") is only logged: every card's action now reads "VISIT WEBSITE".
+     */
+    private WebElement findServiceWebsiteLink(String strProvider, String strActionLabel) {
+        String wanted = normalizeServiceName(strProvider);
+        List<String> available = new ArrayList<String>();
+        List<WebElement> cards = new WebDriverWait(driver, Duration.ofSeconds(20))
+                .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.xpath(elmntServiceCards)));
+        for (WebElement card : cards) {
+            List<WebElement> name = card.findElements(By.xpath(elmntServiceCardName));
+            if (name.isEmpty()) {
+                continue;
+            }
+            String cardName = name.get(0).getAttribute("textContent").trim();
+            available.add(cardName);
+            if (normalizeServiceName(cardName).equals(wanted)) {
+                WebElement link = card.findElement(By.xpath(elmntServiceCardWebsiteLink));
+                System.out.println("Connected service '" + cardName + "' action '" + link.getText().trim()
+                        + "' (checklist label '" + strActionLabel + "') -> " + link.getAttribute("href"));
+                return link;
+            }
+        }
+        System.out.println("No connected service card named '" + strProvider + "'; cards: " + available);
+        return null;
+    }
+
+    private static String normalizeServiceName(String name) {
+        return name == null ? "" : name.toLowerCase().replace("&amp;", "&").replaceAll("[^a-z0-9&]", "");
+    }
+
     public boolean openConnectedServiceWebsite(String strProvider, String strActionLabel) {
         boolean blResult = false;
         try {
             waitForElement(txtConnectedServicesHeader);
-            By lnkWebsite = By.xpath("(//span[contains(text()," + xpathLiteral(strProvider)
-                    + ")]/following::span[normalize-space()=" + xpathLiteral(strActionLabel) + "])[1]");
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement element = waitForElementClickable(lnkWebsite);
+            WebElement element = findServiceWebsiteLink(strProvider, strActionLabel);
+            if (element == null) {
+                return false;
+            }
+            // Centre the card footer link: aligned to the top it sits under
+            // the sticky page header and the native click is intercepted.
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
             final Set<String> beforeWindows = new HashSet<String>(driver.getWindowHandles());
-            click(element);
+            try {
+                element.click();
+            } catch (ElementClickInterceptedException e) {
+                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
+            }
             // The external website opens in a new window (patient-side
             // connected services convention); wait for exactly one new
             // window and switch to it once it settled on a real URL.

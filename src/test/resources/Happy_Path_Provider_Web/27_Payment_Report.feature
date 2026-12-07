@@ -1,11 +1,17 @@
 @WEB @PAYMENT_REPORT
 Feature: Payment Report
 
-  Background:
+  @WEB @PROVIDER_HAPPY_PATH @PAYMENT_REPORT
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
 
   @PP_PAY_03_01
   Scenario: PP-PAY-03.01 - Search payments

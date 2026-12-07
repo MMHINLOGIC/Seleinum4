@@ -1,7 +1,10 @@
 @WEB @OUT_OF_OFFICE_PATIENT_IMPACT
 Feature: Provider Out Of Office patient impact
 
-  @PP_MSG_04_01
+
+
+
+  @WEB @OUT_OF_OFFICE_PATIENT_IMPACT @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-04.01 Allow patient to send a message while the provider is out of office
 
     Given As a user I am on MMH login Page
@@ -28,14 +31,8 @@ Feature: Provider Out Of Office patient impact
       | Email Address      | Password   | OOO Message Option               | Out Of Office Message      | V1 Portal | Patient Email        | Patient Password       | Compose Details  |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG04_OOO_MESSAGE_OPTION_ALLOW& | &PROVIDER_OUT OF MESSAGE& | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &COMPOSE_MESSAGE& |
 
-  # PP-MSG-04.02 (checklist row 273) — variant "Do not allow patient to send message".
-  # Steps: Provider: Settings -> Out of Office -> enable; Set: Do not allow patient to
-  # send message -> Save; Patient: compose a message to that provider; Patient: open an
-  # older message from that provider -> Reply.
-  # Expected: "Patient sees the out-of-office warning pop-up as soon as the provider is
-  # selected (compose) or the reply view opens; message body is read-only and Send Message
-  # is greyed out; no message is sent".
-  @PP_MSG_04_02
+
+  @WEB @OUT_OF_OFFICE_PATIENT_IMPACT @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-04.02 Do not allow patient to send a message while the provider is out of office
 
     Given As a user I am on MMH login Page
@@ -60,11 +57,8 @@ Feature: Provider Out Of Office patient impact
       | Email Address      | Password   | OOO Message Option                | Out Of Office Message      | V1 Portal | Patient Email        | Patient Password       | Compose Details  |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG04_OOO_MESSAGE_OPTION_BLOCK&  | &PROVIDER_OUT OF MESSAGE& | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& |
 
-  # PP-MSG-04.03 (checklist row 274) — variant "Do not allow; deliver in regular work hours".
-  # Steps: Provider: Settings -> Out of Office -> enable; Set: Do not allow; deliver in
-  # regular work hours -> Save; Patient: compose message to that provider.
-  # Expected: "Patient informed message is delivered in work hours".
-  @PP_MSG_04_03
+
+  @WEB @OUT_OF_OFFICE_PATIENT_IMPACT @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-04.03 Provider out of office informs the patient the message is delivered in regular work hours
 
     Given As a user I am on MMH login Page
@@ -88,11 +82,7 @@ Feature: Provider Out Of Office patient impact
       | Email Address      | Password   | OOO Message Option               | Out Of Office Message      | Work Hours Notice               | V1 Portal | Patient Email        | Patient Password       | Compose Details  |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG04_OOO_MESSAGE_OPTION_DEFER& | &PROVIDER_OUT OF MESSAGE& | &MSG04_OOO_WORK_HOURS_NOTICE&  | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& |
 
-  # PP-MSG-04.04 (checklist row 275) — variant "Allow patient to request RRP".
-  # Steps: Provider: Settings -> Out of Office -> enable; Set: Allow patient to request
-  # RRP -> Save; Patient: request RRP to that provider.
-  # Expected: "RRP allowed".
-  @PP_MSG_04_04
+  @WEB @OUT_OF_OFFICE_PATIENT_IMPACT @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-04.04 Allow patient to request RRP while the provider is out of office
 
     Given As a user I am on MMH login Page
@@ -117,11 +107,8 @@ Feature: Provider Out Of Office patient impact
       | Email Address      | Password   | OOO RRP Option                  | Out Of Office Message      | V1 Portal | Patient Email        | Patient Password       | Medication Details                                  | Verification Medication Details                    |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG04_OOO_RRP_OPTION_ALLOW&    | &PROVIDER_OUT OF MESSAGE& | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION&      | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
-  # PP-MSG-04.05 (checklist row 276) — variant "Do not allow patient to request RRP".
-  # Steps: Provider: Settings -> Out of Office -> enable; Set: Do not allow patient to
-  # request RRP -> Save; Patient: request RRP to that provider.
-  # Expected: "RRP blocked with notice".
-  @PP_MSG_04_05
+
+  @WEB @OUT_OF_OFFICE_PATIENT_IMPACT @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-04.05 Do not allow patient to request RRP while the provider is out of office
 
     Given As a user I am on MMH login Page

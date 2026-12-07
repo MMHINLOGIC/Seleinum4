@@ -1,7 +1,7 @@
 Feature: Setup_Services
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -12,7 +12,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S1- Provider Add New Service (Initiated by Clinical and applies to Staff)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services all details "<Setup_Service>"
@@ -23,7 +23,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        | Message Details            |
       | Secure Messaging | &SETUP_SERVICE_DATA& | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -36,7 +36,7 @@ Feature: Setup_Services
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S1- Provider Add New Service (Initiated by Clinical and applies to Staff)
 
     And As a Existing user I am on HomePage and navigate to Compose Message
@@ -47,7 +47,7 @@ Feature: Setup_Services
       | Message           |
       | &MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -59,7 +59,7 @@ Feature: Setup_Services
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Patient radio button "<Setup_Service>"
@@ -68,7 +68,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        |
       | Secure Messaging | &SETUP_SERVICE_DATA& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -80,7 +80,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -91,7 +91,7 @@ Feature: Setup_Services
       | Message Details           |
       | &COMPOSE_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -102,7 +102,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
 
     Given I navigate to provider portal and verify the Patient message "<Message>"
@@ -110,7 +110,7 @@ Feature: Setup_Services
       | Message                   |
       | &PATIENT_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -121,7 +121,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     Then I click the Add new Button then select the setup services Non Clinical "<Setup_Service>"
@@ -130,7 +130,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        |
       | Secure Messaging | &SETUP_SERVICE_DATA& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -142,7 +142,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -155,7 +155,7 @@ Feature: Setup_Services
       | Message Details           |
       | &COMPOSE_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -166,7 +166,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
 
     Given I navigate to provider portal and verify the Patient message "<Message>"
@@ -176,7 +176,7 @@ Feature: Setup_Services
       | Message                   |
       | &PATIENT_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -187,7 +187,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S4- Provider Add New Service (Initiated by Non-Clinical and applies to Staff)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     When I click the Add new Button then select the setup services Non Clinical to Patient Staff "<Setup_Service>"
@@ -197,7 +197,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        | Message Details                |
       | Secure Messaging | &SETUP_SERVICE_DATA& | &NON_CLINICAL_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -209,7 +209,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S4- Provider Add New Service (Initiated by Non-Clinical and applies to Staff)
 
     And As a Existing user I am on HomePage and navigate to Compose Message
@@ -220,7 +220,7 @@ Feature: Setup_Services
       | &NONCLINICAL_MESSAGE_DETAILS& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -231,7 +231,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S5- Provider  Allow Patient to Reply
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services all details "<Setup_Service>"
@@ -242,7 +242,7 @@ Feature: Setup_Services
       | Secure Messaging | &SETUP_SERVICE_DATA& | &ALLOW_PATIENT_MESSAGE_DETAILS& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -254,7 +254,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S5- Provider  Allow Patient to Reply
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -266,7 +266,7 @@ Feature: Setup_Services
       | Message                        | Reply Message              |
       | &ALLOWPATIENT_MESSAGE_DETAILS& | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -278,7 +278,7 @@ Feature: Setup_Services
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S5- Provider  Allow Patient to Reply
 
     Given As a user I am on Doctor portal homepage and Navigate to Provider inbox "<Reply Message>"
@@ -286,7 +286,7 @@ Feature: Setup_Services
       | Reply Message              |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -297,7 +297,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S6- Provider Do Not Allow Patient to Reply
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Do Not Allow to patient to Reply  "<Setup_Service>"
@@ -308,7 +308,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        | Message Details                          |
       | Secure Messaging | &SETUP_SERVICE_DATA& | &SETUP_SERVICE_RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -321,7 +321,7 @@ Feature: Setup_Services
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S6- Provider Do Not Allow Patient to Reply
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -333,7 +333,7 @@ Feature: Setup_Services
       | Message           |
       | &MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -345,7 +345,7 @@ Feature: Setup_Services
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S7 -Provider Restrict to patient default location
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Restrict to patient default location "<Setup_Service>"
@@ -356,7 +356,7 @@ Feature: Setup_Services
       | Setup_Modules    | Setup_Service        | Message Details            |
       | Secure Messaging | &SETUP_SERVICE_DATA& | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -368,7 +368,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S7 -Provider Restrict to patient default location
 
     When As a Existing user I am on HomePage and navigate to Patient Compose Message

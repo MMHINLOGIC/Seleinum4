@@ -29,13 +29,8 @@ public class WebSteps {
 
     @Given("As a user I am on MMH login Page")
     public void asAUserIAmOnMMHLoginPage() {
-        // SESSION-LOGIN CACHE: skip the login-page navigation when the cached
-        // user is still signed in (whole-module single-browser runs).
-        if (HomePage.strLastBetaLoginEmail != null
-                && demoPageContainer.homePage.isPortalHomeDisplayed()) {
-            System.out.println("Provider session active (cached login); skipping login-page navigation >>> :: ");
-            return;
-        }
+
+
         demoPageContainer.homePage.visit();
         Assert.assertTrue(demoPageContainer.homePage.clickBetaLoginButton());
     }
@@ -49,23 +44,8 @@ public class WebSteps {
 
     @Then("I should see user successfully logs in to the MMH portal")
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHPortal() {
-//        Assert.assertTrue(demoPageContainer.homePage.veriflyTeamscondition());
-        // SESSION-LOGIN CACHE: after a cached skip the browser legitimately sits
-        // on whichever portal page the previous scenario ended on, so the home
-        // headline may not be present; in that state the authenticated provider
-        // portal is verified by the provider-menu marker instead.
-        if (HomePage.strLastBetaLoginEmail != null) {
-            try {
-                Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
-                return;
-            } catch (AssertionError | Exception e) {
-                System.out.println("Home headline not displayed; verifying the cached "
-                        + "provider portal state by its menu marker >>> :: ");
-                Assert.assertTrue(demoPageContainer.homePage.isPortalHomeDisplayed(),
-                        "The cached provider session must still display the provider portal");
-                return;
-            }
-        }
+
+
         Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
     }
 
@@ -74,31 +54,7 @@ public class WebSteps {
         demoPageContainer.homePage.clickProviderSignInButton();
     }
 
-    // DIAGNOSTIC (temporary): attempt the patient OTP login with an EXPLICIT otp
-    // key (e.g. "&OTP&" to try the alternate hard-configured value), swallow any
-    // failure, and dump the page state at the stall point to target/<fileName>.
-    @When("I attempt the patient login with otp {string} and dump the page to {string}")
-    public void iAttemptThePatientLoginWithOtpAndDumpThePageTo(String strOtpKey, String fileName) {
-        try {
-            demoPageContainer.homePage.clickProviderSignInButton(strOtpKey);
-        } catch (Exception e) {
-            System.out.println("Patient login attempt failed (captured for diagnostics) >>> :: ");
-            e.printStackTrace();
-        }
-        try {
-            java.io.File file = new java.io.File("target", fileName.trim());
-            java.io.Writer writer = new java.io.OutputStreamWriter(
-                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
-            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
-            writer.close();
-            System.out.println("Patient login diagnostic dumped to >>> :: " + file.getAbsolutePath());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
-    // DIAGNOSTIC (temporary): attempt the patient OTP login, swallow any failure,
-    // and dump the page state at the stall point to target/<fileName>.
     @When("I attempt the patient login and dump the page to {string}")
     public void iAttemptThePatientLoginAndDumpThePageTo(String fileName) {
         try {
@@ -763,19 +719,11 @@ public class WebSteps {
         String strEmailValue = TestDataUtil.getValue(strEmail);
         // SESSION-LOGIN CACHE: when the requested user is already signed in,
         // make the credential entry and the following sign-in no-ops.
-        if (HomePage.strLastBetaLoginEmail != null
-                && strEmailValue != null
-                && strEmailValue.trim().equalsIgnoreCase(HomePage.strLastBetaLoginEmail.trim())
-                && demoPageContainer.homePage.isPortalHomeDisplayed()) {
-            System.out.println("Provider session active for the requested user; skipping credential entry >>> :: ");
-            HomePage.blSkipNextSignIn = true;
-            return;
-        }
-        HomePage.blSkipNextSignIn = false;
+
         demoPageContainer.homePage.enterEmailForBeta(strEmailValue);
         demoPageContainer.homePage.enterPasswordForBeta(TestDataUtil.getValue(strPassword));
         // Cache the user this chain is signing in as; consumed by the sign-in step.
-        HomePage.strLastBetaLoginEmail = strEmailValue == null ? null : strEmailValue.trim();
+
     }
 
 //    @Then("I should see user successfully logs in to the MMH portal")
@@ -792,11 +740,7 @@ public class WebSteps {
     public void iClickSignInButton() {
         // SESSION-LOGIN CACHE: consume the skip flag when the same user is
         // already signed in (no OTP re-entry).
-        if (HomePage.blSkipNextSignIn) {
-            HomePage.blSkipNextSignIn = false;
-            System.out.println("Provider session active; skipping SignIn/OTP >>> :: ");
-            return;
-        }
+
         demoPageContainer.homePage.clickSignInButton();
     }
 

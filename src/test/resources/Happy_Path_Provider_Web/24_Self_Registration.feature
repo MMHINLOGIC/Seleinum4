@@ -2,27 +2,33 @@
 Feature: Self Registration
 
 
-  Background:
+
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_SSR_01_01
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
   Scenario: PP-SSR-01.01 - Copy Registration Link
     Given As a Provider I am on HomePage and navigate to the Self Registration page
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
     And I copy the Registration Link and open it in the browser
     Then the Express Registration page must be displayed
 
-  @PP_SSR_01_02
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
   Scenario: PP-SSR-01.02 - Copy Appointment Link
     Given As a Provider I am on HomePage and navigate to the Self Registration page
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
     And I copy the Appointment Link and open it in the browser
     Then the Easy Booking page of the location must be displayed
 
-  @PP_SSR_01_03
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
   Scenario: PP-SSR-01.03 - Download QR Code & Unique Invite Code
     Given As a Provider I am on HomePage and navigate to the Self Registration page
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
@@ -30,7 +36,7 @@ Feature: Self Registration
     Then the QR Code download must succeed and the download count must increase
     And the Unique Invite Code must be displayed
 
-  @PP_SSR_01_04
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
   Scenario: PP-SSR-01.04 - Enable self registration
     Given As a Provider I am on HomePage and navigate to the Self Registration page
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
@@ -40,7 +46,7 @@ Feature: Self Registration
     When I open the patient Sign Up and search for the location "&PP_SSR_01_SIGNUP_LOCATION&"
     Then the location must be offered at the patient sign-up
 
-  @PP_SSR_01_05
+  @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION
   Scenario: PP-SSR-01.05 - Disable self registration
     Given As a Provider I am on HomePage and navigate to the Self Registration page
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration

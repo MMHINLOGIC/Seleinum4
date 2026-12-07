@@ -4611,4 +4611,498 @@ public class ProviderWebSteps {
         }
         return values;
     }
+
+    // ------------------------------------------------------------------
+    // Provider Reporting (38_Provider_Reporting.feature):
+    // PP-RPT-01, PP-RPT-02, PP-RPT-02.01 - 02.21, PP-RPT-03
+    // ------------------------------------------------------------------
+
+    private List<String> reportActiveServiceTypes;
+
+    private static String reportData(String strKey) {
+        String value = TestDataUtil.getValue(strKey);
+        if (value == null || value.trim().isEmpty() || value.equals(strKey) || value.equals(strKey.replace("&", ""))) {
+            throw new IllegalArgumentException("Missing provider reporting test data for " + strKey);
+        }
+        return value.trim();
+    }
+
+    private static List<String> reportDataList(String strKey) {
+        reportData(strKey);
+        List<String> values = new java.util.ArrayList<String>();
+        for (String value : TestDataUtil.getListOfValue(strKey)) {
+            if (!value.trim().isEmpty()) {
+                values.add(value.trim());
+            }
+        }
+        return values;
+    }
+
+    @Given("As a Provider I open {string} under Reporting")
+    public void asAProviderIOpenUnderReporting(String strItem) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.openReportingItem(strItem),
+                providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    @When("I select the health centre {string} on the report page")
+    public void iSelectTheHealthCentreOnTheReportPage(String strHealthCentreKey) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.selectHealthCentre(reportData(strHealthCentreKey)),
+                providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    @And("I enter the Usage Query filters {string} and click Search")
+    public void iEnterTheUsageQueryFiltersAndClickSearch(String strFiltersKey) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.applyFilters(reportDataList(strFiltersKey))
+                        && providerPageContainer.providerReportingPages.clickSearch(),
+                providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    @And("I select the Usage Query service type status {string} and click Search")
+    public void iSelectTheUsageQueryServiceTypeStatusAndClickSearch(String strStatus) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.selectServiceTypeStatus(strStatus)
+                        && providerPageContainer.providerReportingPages.clickSearch(),
+                providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    @Then("the Service Type list and the report grid must show only the {string} services")
+    public void theServiceTypeListAndTheReportGridMustShowOnlyTheServices(String strStatus) {
+        List<String> services = providerPageContainer.providerReportingPages.getDropdownOptions("serviceType");
+        System.out.println(strStatus + " service types >>> :: " + services.size() + " " + services);
+        Assert.assertFalse(services.isEmpty(), "The Service Type list must show the " + strStatus + " services. "
+                + providerPageContainer.providerReportingPages.getLastFailure());
+        if (strStatus.equalsIgnoreCase("Active")) {
+            reportActiveServiceTypes = services;
+        } else if (reportActiveServiceTypes != null) {
+            Assert.assertNotEquals(new java.util.HashSet<String>(services), new java.util.HashSet<String>(reportActiveServiceTypes),
+                    "The " + strStatus + " Service Type list must differ from the Active list");
+        }
+        Assert.assertTrue(providerPageContainer.providerReportingPages.waitForGrid(),
+                providerPageContainer.providerReportingPages.getLastFailure());
+        for (String service : providerPageContainer.providerReportingPages.getGridColumnValues("Service")) {
+            Assert.assertTrue(services.contains(service),
+                    "Grid service '" + service + "' must be one of the " + strStatus + " services");
+        }
+    }
+
+    @And("I select the usage report {string} and click Search when required")
+    public void iSelectTheUsageReportAndClickSearchWhenRequired(String strReport) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.selectUsageReport(strReport),
+                providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    /**
+     * Columns are checked against the test data; rows belonging to another health
+     * centre fail the check. Reports without data in the environment show the
+     * grid's "No records available" row, which is logged.
+     */
+    @Then("the report grid must show the columns {string}")
+    public void theReportGridMustShowTheColumns(String strColumnsKey) {
+        Assert.assertTrue(providerPageContainer.providerReportingPages.waitForGrid(),
+                providerPageContainer.providerReportingPages.getLastFailure());
+        List<String> missing = providerPageContainer.providerReportingPages.missingGridHeaders(reportDataList(strColumnsKey));
+        Assert.assertTrue(missing.isEmpty(), providerPageContainer.providerReportingPages.getLastFailure());
+        List<String> rows = providerPageContainer.providerReportingPages.getGridDataRows();
+        System.out.println("Report grid data rows on this page >>> :: " + rows.size()
+                + (rows.isEmpty() ? " (No records available)" : " first: " + rows.get(0)));
+        String centre = reportData("&RPT_HEALTH_CENTRE&");
+        for (String column : new String[]{"Health centre", "Health Centre Name"}) {
+            for (String value : providerPageContainer.providerReportingPages.getGridColumnValues(column)) {
+                Assert.assertEquals(value, centre, "Every '" + column + "' value must be the selected health centre");
+            }
+        }
+    }
+
+    @Then("the report grid must show the columns {string} with data rows")
+    public void theReportGridMustShowTheColumnsWithDataRows(String strColumnsKey) {
+        theReportGridMustShowTheColumns(strColumnsKey);
+        Assert.assertFalse(providerPageContainer.providerReportingPages.getGridDataRows().isEmpty(),
+                "The report grid must show data rows");
+    }
+
+    @Then("the report grid must show the columns {string} with data rows containing {string}")
+    public void theReportGridMustShowTheColumnsWithDataRowsContaining(String strColumnsKey, String strTextKey) {
+        theReportGridMustShowTheColumnsWithDataRows(strColumnsKey);
+        String text = reportData(strTextKey);
+        for (String row : providerPageContainer.providerReportingPages.getGridDataRows()) {
+            Assert.assertTrue(row.contains(text), "Every search result row must contain '" + text + "': " + row);
+        }
+    }
+
+    @And("I export the report to {string} and should see the message {string}")
+    public void iExportTheReportToAndShouldSeeTheMessage(String strFormat, String strMessageKey) {
+        String message = providerPageContainer.providerReportingPages.exportAndGetMessage(strFormat);
+        String expected = reportData(strMessageKey);
+        Assert.assertTrue(message.contains(expected), "Export to " + strFormat + " must show '" + expected
+                + "' but showed '" + message + "'. " + providerPageContainer.providerReportingPages.getLastFailure());
+    }
+
+    // ------------------------------------------------------------------
+    // Provider Patient Records (39_Provider_Patient_Records.feature):
+    // PP-PAT-01.01 - 01.03, PP-PAT-02.01 - 02.03, PP-PAT-03.01 - 03.07,
+    // PP-PAT-05.01, PP-PAT-06.01 - 06.19
+    // ------------------------------------------------------------------
+
+    private final java.util.Map<String, String> patientRecordsCharts = new java.util.HashMap<String, String>();
+
+    private static String patData(String strKey) {
+        String value = TestDataUtil.getValue(strKey);
+        if (value == null || value.trim().isEmpty() || value.equals(strKey) || value.equals(strKey.replace("&", ""))) {
+            throw new IllegalArgumentException("Missing provider patient records test data for " + strKey);
+        }
+        return value.trim();
+    }
+
+    /** Semicolon list that keeps the positions; "-" stands for "any value". */
+    private static List<String> patDataList(String strKey) {
+        patData(strKey);
+        List<String> values = new java.util.ArrayList<String>();
+        for (String value : TestDataUtil.getListOfValue(strKey)) {
+            values.add(value.trim().equals("-") ? "" : value.trim());
+        }
+        return values;
+    }
+
+    private static List<String> patCommaList(String strValue) {
+        List<String> values = new java.util.ArrayList<String>();
+        for (String value : strValue.split(",")) {
+            if (!value.trim().isEmpty()) {
+                values.add(value.trim());
+            }
+        }
+        return values;
+    }
+
+    /** Indicator data: Tab;Type;Add values;Edit value;Add row text;Edit row text;Patient category;Patient tab. */
+    private static List<String> patIndicator(String strKey) {
+        List<String> values = patDataList(strKey);
+        if (values.size() < 8) {
+            throw new IllegalArgumentException(strKey + " must have 8 values: Tab;Type;Add values;Edit value;"
+                    + "Add row text;Edit row text;Patient category;Patient tab");
+        }
+        return values;
+    }
+
+    private void patAssert(boolean blResult) {
+        Assert.assertTrue(blResult, providerPageContainer.providerPatientRecordsPages.getLastFailure());
+    }
+
+    @Given("As a Provider I open Search Patients")
+    public void asAProviderIOpenSearchPatients() {
+        patAssert(providerPageContainer.providerPatientRecordsPages.openSearchPatients());
+    }
+
+    @When("I search the patient by name {string} with Auto Suggest off")
+    public void iSearchThePatientByNameWithAutoSuggestOff(String strSearchKey) {
+        List<String> search = patDataList(strSearchKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.selectHealthCentre(search.get(0))
+                && providerPageContainer.providerPatientRecordsPages.selectSearchOrder(search.get(1))
+                && providerPageContainer.providerPatientRecordsPages.setToggle("Auto Suggest", false)
+                && providerPageContainer.providerPatientRecordsPages.typePatientName(search.get(2))
+                && providerPageContainer.providerPatientRecordsPages.clickSearch());
+    }
+
+    @When("I search the patient {string} with Auto Suggest and select the suggestion")
+    public void iSearchThePatientWithAutoSuggestAndSelectTheSuggestion(String strSearchKey) {
+        List<String> search = patDataList(strSearchKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.selectHealthCentre(search.get(0))
+                && providerPageContainer.providerPatientRecordsPages.selectSearchOrder(search.get(1))
+                && providerPageContainer.providerPatientRecordsPages.setToggle("Auto Suggest", true)
+                && providerPageContainer.providerPatientRecordsPages.typePatientName(search.get(2))
+                && providerPageContainer.providerPatientRecordsPages.selectSuggestion(search.get(3))
+                && providerPageContainer.providerPatientRecordsPages.clickSearch());
+    }
+
+    @When("I enable Advanced Search and search with {string}")
+    public void iEnableAdvancedSearchAndSearchWith(String strFieldsKey) {
+        List<String> search = patDataList("&PAT_SEARCH_PATIENT&");
+        patAssert(providerPageContainer.providerPatientRecordsPages.selectHealthCentre(search.get(0))
+                && providerPageContainer.providerPatientRecordsPages.setToggle("Advanced Search", true)
+                && providerPageContainer.providerPatientRecordsPages.fillAdvancedSearch(patDataList(strFieldsKey))
+                && providerPageContainer.providerPatientRecordsPages.clickSearch());
+    }
+
+    @Then("the advanced search results must show {string}")
+    public void theAdvancedSearchResultsMustShow(String strExpectedKey) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.verifySearchResultsContain(patDataList(strExpectedKey)));
+    }
+
+    @Then("the patient details card of {string} must open")
+    public void thePatientDetailsCardOfMustOpen(String strPatientKey) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForPatientCard(patData(strPatientKey)));
+    }
+
+    /** Search Patients, auto-suggest selection and Search; the patient card must open. */
+    @Given("As a Provider I open the patient record {string}")
+    public void asAProviderIOpenThePatientRecord(String strSearchKey) {
+        asAProviderIOpenSearchPatients();
+        iSearchThePatientWithAutoSuggestAndSelectTheSuggestion(strSearchKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForPatientCard(patDataList(strSearchKey).get(4)));
+    }
+
+    @When("I open {string} from the patient record")
+    public void iOpenFromThePatientRecord(String strAction) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.openCardLink(strAction));
+    }
+
+    @Then("the Health Summary must open with the tabs {string}")
+    public void theHealthSummaryMustOpenWithTheTabs(String strTabsKey) {
+        List<String> tabs = providerPageContainer.providerPatientRecordsPages.getVisibleTabNames();
+        System.out.println("Health Summary tabs >>> :: " + tabs);
+        for (String expected : patDataList(strTabsKey)) {
+            boolean found = false;
+            for (String tab : tabs) {
+                found |= tab.toUpperCase().startsWith(expected.toUpperCase());
+            }
+            Assert.assertTrue(found, "The Health Summary must show the tab '" + expected + "'; it shows " + tabs);
+        }
+    }
+
+    @When("I open the {string} tab")
+    public void iOpenTheTab(String strTab) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.openTab(strTab));
+    }
+
+    /**
+     * Health Centre entries: the grid must show the columns (Location Name included)
+     * and records; the first record's Location Name must also be in its More Info.
+     */
+    @Then("the Health Centre entries must show the columns {string} and the Location Name in the grid and in More Info")
+    public void theHealthCentreEntriesMustShowTheColumnsAndTheLocationNameInTheGridAndInMoreInfo(String strColumnsKey) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.selectEntriesSource(true)
+                && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        List<String> rows = providerPageContainer.providerPatientRecordsPages.getGridDataRows();
+        System.out.println("Health Centre entries >>> :: " + rows.size() + (rows.isEmpty() ? "" : " first: " + rows.get(0)));
+        List<String> missing = providerPageContainer.providerPatientRecordsPages.missingGridHeaders(patDataList(strColumnsKey));
+        Assert.assertFalse(rows.isEmpty(), "The Health Centre entries must show the PMS records (the grid shows 'No records available')"
+                + (missing.isEmpty() ? "" : ". " + providerPageContainer.providerPatientRecordsPages.getLastFailure()));
+        Assert.assertTrue(missing.isEmpty(), providerPageContainer.providerPatientRecordsPages.getLastFailure());
+        List<String> locations = providerPageContainer.providerPatientRecordsPages.getGridColumnValues("Location Name");
+        Assert.assertFalse(locations.get(0).isEmpty(), "The first Health Centre record must show its Location Name: " + rows.get(0));
+        String moreInfo = providerPageContainer.providerPatientRecordsPages.openFirstMoreInfo();
+        Assert.assertFalse(moreInfo.isEmpty(), providerPageContainer.providerPatientRecordsPages.getLastFailure());
+        Assert.assertTrue(moreInfo.contains("Location Name") && moreInfo.contains(locations.get(0)),
+                "More Info must show the Location Name '" + locations.get(0) + "': " + moreInfo);
+    }
+
+    /** Patient entries are logged; Lab Results and Recalls offer no patient entries. */
+    @And("the patient entries must be displayed when the tab offers them")
+    public void thePatientEntriesMustBeDisplayedWhenTheTabOffersThem() {
+        if (!providerPageContainer.providerPatientRecordsPages.hasPatientEntriesOption()) {
+            System.out.println("This Health Summary tab has no patient entries option >>> :: ");
+            return;
+        }
+        patAssert(providerPageContainer.providerPatientRecordsPages.selectEntriesSource(false)
+                && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        List<String> rows = providerPageContainer.providerPatientRecordsPages.getGridDataRows();
+        System.out.println("Patient entries >>> :: " + rows.size() + (rows.isEmpty() ? " (No records available)" : " first: " + rows.get(0)));
+    }
+
+    @Then("the goals must be shown for each filter {string}")
+    public void theGoalsMustBeShownForEachFilter(String strFiltersKey) {
+        java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<String, Integer>();
+        for (String filter : patDataList(strFiltersKey)) {
+            patAssert(providerPageContainer.providerPatientRecordsPages.selectGoalFilter(filter)
+                    && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+            counts.put(filter, providerPageContainer.providerPatientRecordsPages.getGridDataRows().size());
+        }
+        System.out.println("Goals per filter >>> :: " + counts);
+        Integer all = counts.get("Show All");
+        if (all != null) {
+            for (java.util.Map.Entry<String, Integer> entry : counts.entrySet()) {
+                Assert.assertTrue(entry.getValue() <= all, "'" + entry.getKey() + "' must not show more goals than 'Show All': " + counts);
+            }
+        }
+    }
+
+    @Then("the address map icon must open the Google map of the patient location")
+    public void theAddressMapIconMustOpenTheGoogleMapOfThePatientLocation() {
+        patAssert(providerPageContainer.providerPatientRecordsPages.openAddressMap());
+    }
+
+    @Then("the journal must show the shared entries with More Info")
+    public void theJournalMustShowTheSharedEntriesWithMoreInfo() {
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        List<String> rows = providerPageContainer.providerPatientRecordsPages.getGridDataRows();
+        System.out.println("Journal entries >>> :: " + rows.size());
+        Assert.assertFalse(rows.isEmpty(), "The patient Journal must show the shared journal records; it shows 'No records available'");
+        Assert.assertFalse(providerPageContainer.providerPatientRecordsPages.openFirstMoreInfo().isEmpty(),
+                providerPageContainer.providerPatientRecordsPages.getLastFailure());
+    }
+
+    @Then("the Health Indicators must show the indicator tabs {string} each with the grid columns {string}")
+    public void theHealthIndicatorsMustShowTheIndicatorTabsEachWithTheGridColumns(String strTabsKey, String strColumnsKey) {
+        List<String> tabs = providerPageContainer.providerPatientRecordsPages.getIndicatorTabNames();
+        List<String> expected = patDataList(strTabsKey);
+        System.out.println("Health Indicator tabs >>> :: " + tabs.size() + " " + tabs);
+        for (String name : expected) {
+            boolean found = false;
+            for (String tab : tabs) {
+                found |= tab.equalsIgnoreCase(name);
+            }
+            Assert.assertTrue(found, "The Health Indicators must show the '" + name + "' tab; they show " + tabs);
+        }
+        Assert.assertEquals(tabs.size(), expected.size(), "Number of health indicator tabs " + tabs);
+        for (String name : expected) {
+            patAssert(providerPageContainer.providerPatientRecordsPages.openExactTab(name)
+                    && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+            Assert.assertTrue(providerPageContainer.providerPatientRecordsPages.missingGridHeaders(patDataList(strColumnsKey)).isEmpty(),
+                    name + ": " + providerPageContainer.providerPatientRecordsPages.getLastFailure());
+            System.out.println(name + " entries >>> :: " + providerPageContainer.providerPatientRecordsPages.getGridDataRows().size());
+        }
+    }
+
+    @When("I open the health indicator tab {string}")
+    public void iOpenTheHealthIndicatorTab(String strIndicatorKey) {
+        String tab = strIndicatorKey.startsWith("&") ? patIndicator(strIndicatorKey).get(0) : strIndicatorKey;
+        patAssert(providerPageContainer.providerPatientRecordsPages.openExactTab(tab)
+                && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+    }
+
+    @Then("the indicator grid must show the columns {string}")
+    public void theIndicatorGridMustShowTheColumns(String strColumnsKey) {
+        Assert.assertTrue(providerPageContainer.providerPatientRecordsPages.missingGridHeaders(patDataList(strColumnsKey)).isEmpty(),
+                providerPageContainer.providerPatientRecordsPages.getLastFailure());
+    }
+
+    @When("I click Add New for the health indicator {string}")
+    public void iClickAddNewForTheHealthIndicator(String strIndicatorKey) {
+        String tab = patIndicator(strIndicatorKey).get(0);
+        patAssert(providerPageContainer.providerPatientRecordsPages.clickAddNew());
+        String selected = providerPageContainer.providerPatientRecordsPages.getTrayIndicator();
+        Assert.assertTrue(selected.equalsIgnoreCase(tab), "Add New must preselect the '" + tab + "' indicator; it shows '" + selected + "'");
+    }
+
+    @And("the Add New form must show the measurement unit {string}")
+    public void theAddNewFormMustShowTheMeasurementUnit(String strUnitKey) {
+        String unit = providerPageContainer.providerPatientRecordsPages.getTrayUnit("measurement");
+        Assert.assertEquals(unit, patData(strUnitKey), "Add New measurement unit");
+    }
+
+    @And("I enter the health indicator values {string} and Confirm & Save")
+    public void iEnterTheHealthIndicatorValuesAndConfirmSave(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.enterIndicatorValuesAndSave(indicator.get(1), patCommaList(indicator.get(2))));
+    }
+
+    @Then("today's provider entry for {string} must be listed")
+    public void todaySProviderEntryForMustBeListed(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        Assert.assertNotNull(providerPageContainer.providerPatientRecordsPages.findTodayProviderRow(patData("&PAT_PROVIDER_NAME&"), indicator.get(4)),
+                "The grid must list today's entry by " + patData("&PAT_PROVIDER_NAME&") + " showing '" + indicator.get(4) + "': "
+                        + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+        System.out.println(indicator.get(0) + " added >>> :: " + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+    }
+
+    @And("today's entry for {string} must show the unit {string}")
+    public void todaySEntryForMustShowTheUnit(String strIndicatorKey, String strUnitKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        Assert.assertNotNull(providerPageContainer.providerPatientRecordsPages.findTodayProviderRow(patData("&PAT_PROVIDER_NAME&"),
+                        indicator.get(4) + " " + patData(strUnitKey)),
+                "Today's " + indicator.get(0) + " entry must show the unit '" + patData(strUnitKey) + "': "
+                        + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+    }
+
+    @When("I edit today's provider entry for {string}")
+    public void iEditTodaySProviderEntryFor(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.editTodayEntry(patData("&PAT_PROVIDER_NAME&"), indicator.get(4), indicator.get(3)));
+    }
+
+    @Then("the edited entry for {string} must be listed")
+    public void theEditedEntryForMustBeListed(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        Assert.assertNotNull(providerPageContainer.providerPatientRecordsPages.findTodayProviderRow(patData("&PAT_PROVIDER_NAME&"), indicator.get(5)),
+                "The grid must list the edited " + indicator.get(0) + " entry showing '" + indicator.get(5) + "': "
+                        + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+        System.out.println(indicator.get(0) + " edited >>> :: " + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+    }
+
+    @When("I delete today's provider entries for {string}")
+    public void iDeleteTodaySProviderEntriesFor(String strIndicatorKey) {
+        iOpenTheHealthIndicatorTab(strIndicatorKey);
+        int deleted = providerPageContainer.providerPatientRecordsPages.deleteTodayProviderEntries(patData("&PAT_PROVIDER_NAME&"));
+        System.out.println(patIndicator(strIndicatorKey).get(0) + " entries deleted >>> :: " + deleted);
+        Assert.assertTrue(deleted >= 1, "Today's provider entry must be deleted. "
+                + (deleted < 0 ? providerPageContainer.providerPatientRecordsPages.getLastFailure() : "No entry of today was found"));
+    }
+
+    @Then("no provider entry of today must remain for {string}")
+    public void noProviderEntryOfTodayMustRemainFor(String strIndicatorKey) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.waitForGrid());
+        Assert.assertNull(providerPageContainer.providerPatientRecordsPages.findTodayProviderRow(patData("&PAT_PROVIDER_NAME&"), ""),
+                "Today's provider entries must be deleted: " + providerPageContainer.providerPatientRecordsPages.describeTodayRows());
+    }
+
+    /** Health Centre entries created by BMI (Height and Weight) are deleted with the BMI entry. */
+    @And("I delete today's provider entries created by BMI on the tabs {string}")
+    public void iDeleteTodaySProviderEntriesCreatedByBmiOnTheTabs(String strTabsKey) {
+        for (String tab : patDataList(strTabsKey)) {
+            patAssert(providerPageContainer.providerPatientRecordsPages.openExactTab(tab)
+                    && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+            int deleted = providerPageContainer.providerPatientRecordsPages.deleteTodayProviderEntries(patData("&PAT_PROVIDER_NAME&"));
+            System.out.println(tab + " entries deleted >>> :: " + deleted);
+            Assert.assertTrue(deleted >= 0, providerPageContainer.providerPatientRecordsPages.getLastFailure());
+        }
+    }
+
+    /** Filter data: Source;Time period;Chart type;Indicators (comma separated). */
+    @When("I apply the health indicator graph filter {string}")
+    public void iApplyTheHealthIndicatorGraphFilter(String strFilterKey) {
+        List<String> filter = patDataList(strFilterKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.applyGraphFilter(filter.get(0), filter.get(1), filter.get(2), patCommaList(filter.get(3))));
+        String chart = providerPageContainer.providerPatientRecordsPages.getChartState();
+        System.out.println("Graph " + filter + " >>> :: " + chart);
+        patientRecordsCharts.put(filter.get(0) + "|" + filter.get(2), chart);
+    }
+
+    @Then("the graph must plot {string} as a {string}")
+    public void theGraphMustPlotAsA(String strFilterKey, String strChartType) {
+        List<String> filter = patDataList(strFilterKey);
+        String chart = patientRecordsCharts.get(filter.get(0) + "|" + filter.get(2));
+        Assert.assertNotNull(chart, "Apply the graph filter " + strFilterKey + " first");
+        Assert.assertFalse(chart.contains("No data available"), "The graph must show data for " + filter + ": " + chart);
+        for (String indicator : patCommaList(filter.get(3))) {
+            Assert.assertTrue(chart.contains(indicator), "The graph legend must show '" + indicator + "': " + chart);
+        }
+        int markers = Integer.parseInt(chart.replaceAll("^markers=(\\d+);.*$", "$1"));
+        if (strChartType.equalsIgnoreCase("Line Chart")) {
+            Assert.assertTrue(markers > 0, "A line chart must show point markers: " + chart);
+        } else {
+            Assert.assertEquals(markers, 0, "A bar chart must show bars, not line markers: " + chart);
+        }
+    }
+
+    @Then("the graphs for {string} and {string} must differ")
+    public void theGraphsForAndMustDiffer(String strFirstKey, String strSecondKey) {
+        List<String> first = patDataList(strFirstKey);
+        List<String> second = patDataList(strSecondKey);
+        String chartOne = patientRecordsCharts.get(first.get(0) + "|" + first.get(2));
+        String chartTwo = patientRecordsCharts.get(second.get(0) + "|" + second.get(2));
+        Assert.assertNotNull(chartOne, "Apply the graph filter " + strFirstKey + " first");
+        Assert.assertNotNull(chartTwo, "Apply the graph filter " + strSecondKey + " first");
+        Assert.assertNotEquals(chartOne, chartTwo, "The '" + first.get(0) + "' and '" + second.get(0) + "' graphs must differ");
+    }
+
+    @Given("As a Patient I open the Health Centre entries of the health indicator {string}")
+    public void asAPatientIOpenTheHealthCentreEntriesOfTheHealthIndicator(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        patAssert(providerPageContainer.providerPatientRecordsPages.openPatientIndicator(indicator.get(6), indicator.get(7)));
+    }
+
+    @Then("the patient must see the provider entry for {string}")
+    public void thePatientMustSeeTheProviderEntryFor(String strIndicatorKey) {
+        List<String> indicator = patIndicator(strIndicatorKey);
+        String provider = patData("&PAT_PROVIDER_NAME&");
+        List<String> rows = providerPageContainer.providerPatientRecordsPages.getAllVisibleGridRows();
+        boolean found = false;
+        for (String row : rows) {
+            found |= row.startsWith(Happy_Path_Provider_Web.pages.ProviderPatientRecordsPages.today()) && row.contains(provider)
+                    && (" " + row + " ").contains(" " + indicator.get(5));
+        }
+        System.out.println("Patient " + indicator.get(7) + " Health Centre entries >>> :: " + rows);
+        Assert.assertTrue(found, "The patient must see today's " + indicator.get(0) + " entry by " + provider
+                + " showing '" + indicator.get(5) + "' in the Health Centre entries: " + rows);
+    }
 }

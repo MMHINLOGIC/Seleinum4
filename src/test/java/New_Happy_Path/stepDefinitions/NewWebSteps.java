@@ -140,7 +140,7 @@ public class NewWebSteps {
     // The health centre allows 4 bookings per patient per day, so each scenario books its own day (DateUtil token, e.g. PLUS05).
     @When("the patient books the zero fee service appointment {string} on {string} up to the Confirm step")
     public void patientBooksTheZeroFeeServiceAppointmentUpToTheConfirmStep(String strBookingData, String strBookingDate) {
-        List<String> lstBooking = new java.util.ArrayList<>(TestDataUtil.getListOfValue(strBookingData));
+        List<String> lstBooking = new ArrayList<>(TestDataUtil.getListOfValue(strBookingData));
         lstBooking.set(8, TestDataUtil.getValue(strBookingDate));
         Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
                 "Details step could not be completed");

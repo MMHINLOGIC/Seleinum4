@@ -1,7 +1,7 @@
 Feature: Appointment Message
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -12,7 +12,7 @@ Feature: Appointment Message
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S1-As a User I have to enable Easy Booking Banner Message to Yes in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page
@@ -26,7 +26,7 @@ Feature: Appointment Message
       | Health_Centre                 | Banner_Heading   | Banner_Message   |
       | &PRE_SCREENING_HEALTH_CENTRE& | &BANNER_HEADING& | &BANNER_MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN1
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -38,7 +38,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN1
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S1-As a User I have to enable Easy Booking Banner Message to Yes in Appointment Message page
 
     Given As a user I am on Patient HomePage and I logout from the Patient login
@@ -50,7 +50,7 @@ Feature: Appointment Message
       | Banner_Heading   | Banner_Message   | Location                 |
       | &BANNER_HEADING& | &BANNER_MESSAGE& | &PRE_SCREENING_LOCATION& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -62,7 +62,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S1-As a User I have to enable Patient Portal(Web) Banner Message to yes in Appointment Message page
 
     Given As a user I am on HomePage and navigate to Book Appointment Page in Appointments
@@ -73,7 +73,7 @@ Feature: Appointment Message
       | Banner_Heading   | Banner_Message   |
       | &BANNER_HEADING& | &BANNER_MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -84,7 +84,7 @@ Feature: Appointment Message
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S2-As a User I have to enable Easy Booking Banner Message to No in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page

@@ -1,7 +1,7 @@
 Feature: Provider_Messages
 
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -12,7 +12,7 @@ Feature: Provider_Messages
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S1-Provider Sending Message
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
@@ -24,7 +24,7 @@ Feature: Provider_Messages
       | Compose Details            |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S2-Provider Save Message as Draft
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
@@ -36,7 +36,7 @@ Feature: Provider_Messages
       | Compose Details            |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -48,7 +48,7 @@ Feature: Provider_Messages
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S3- Provider Received Message & Provider Reply Message
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -61,7 +61,7 @@ Feature: Provider_Messages
       | Compose Details            |
       | &PROVIDER_COMPOSE_MESSAGE& |
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -72,7 +72,7 @@ Feature: Provider_Messages
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S3- Provider Received Message & Provider Reply Message
 
     Given I navigate to provider portal and verify the Reply message "<Message Details>"
@@ -83,7 +83,7 @@ Feature: Provider_Messages
       | Message Details                     |
       | &PROVIDER_RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S4- Preparation for Group Message, Sending a Group of E-Mail's to the Patient from provider login
 
     Given As a user I am on Doctor portal homepage and Navigate to GroupMessage
@@ -94,7 +94,7 @@ Feature: Provider_Messages
       | Message Details              |
       | &SENT_GROUP_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -106,7 +106,7 @@ Feature: Provider_Messages
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Template: S4- Preparation for Group Message, Sending a Group of E-Mail's to the Patient from provider login
 
     Given As a user I am on HomePage and navigate to GroupMessage
@@ -115,7 +115,7 @@ Feature: Provider_Messages
       | Group Message Details        |
       | &SENT_GROUP_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -126,7 +126,7 @@ Feature: Provider_Messages
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Outline: S5- Provider Alert Settings
     Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
     And I click the Alert Setting and select the "<Alert Type>"
@@ -136,7 +136,7 @@ Feature: Provider_Messages
       | Alert Type            |
       | &PROVIDER_ALERT TYPE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Outline: S6- Provider Signature Settings
     Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
     And I click the Signature Setting and Enter the "<Signature Message>"
@@ -147,7 +147,7 @@ Feature: Provider_Messages
       | Signature Message            |
       | &PROVIDER_SIGNATURE MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Outline: S7- Provider Out Of Office Settings
 
     Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
@@ -160,7 +160,7 @@ Feature: Provider_Messages
       | Start Date   | End Date   | Message                   |
       | &START DATE& | &END DATE& | &PROVIDER_OUT OF MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Outline: S8- Provider Automatic Reply Settings
 
     Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
@@ -173,7 +173,7 @@ Feature: Provider_Messages
       | Message                   |
       | &AUTOMATIC REPLY MESSAGE& |
 
-  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -185,7 +185,7 @@ Feature: Provider_Messages
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES
   Scenario Outline: S8- Provider Automatic Reply Settings
 
 

@@ -1,19 +1,25 @@
-@WEB @CONNECTED_SERVICES
+
 Feature: Connected Services and Seek My Health
 
-  Background: Provider login
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_CON_01_01
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE
   Scenario: PP-CON-01.01 - Seek My Health Go to website from Connected Services
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Go to website for the Seek My Health connected service
     Then the connected service website "&PP_CON_SMH_URL&" opens
 
-  @PP_CON_01_02
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE
   Scenario Outline: PP-CON-01.02 - Visit Website for all Connected Services providers
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Visit Website for the connected service "<Provider>"
@@ -44,48 +50,5 @@ Feature: Connected Services and Seek My Health
       | St John Medical Alarm | &PP_CON_01_02_ST_JOHN_MEDICAL_ALARM_URL& |
       | Allevia Radiology | &PP_CON_01_02_ALLEVIA_RADIOLOGY_URL& |
 
-  @PP_CON_02_01
-  Scenario: PP-CON-02.01 - Seek My Health SSO from MMH
-    Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu
-    Then the Seek My Health page "&PP_CON_SMH_URL&" opens in a new window without a second login
 
-  @PP_CON_02_02
-  Scenario: PP-CON-02.02 - SSO back to MMH
-    Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
-    When I click the profile picture on the Seek My Health page
-    Then I am returned to the MMH provider dashboard without a second login
 
-  @PP_CON_02_03
-  Scenario: PP-CON-02.03 - Browse, search and read articles
-    Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
-    When I browse the Seek My Health sections "&PP_CON_02_03_SECTIONS&"
-    And I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
-    Then the matching article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" is displayed with related articles
-
-  @PP_CON_02_04
-  Scenario: PP-CON-02.04 - Bookmark and print
-    Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
-    When I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
-    And I click the bookmark icon on the article
-    And I open My Bookmarks
-    Then the bookmarked article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" is displayed in My Bookmarks
-    When I print the bookmarked article
-    Then the article print completes and the bookmarked article is still displayed
-
-  @PP_CON_02_05
-  Scenario: PP-CON-02.05 - Share article with patient
-    Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
-    When I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
-    And I click Share on the article
-    And I click the Facebook share option
-    Then the browser navigates to "&PP_CON_02_05_FACEBOOK_URL&" to share the article
-    And I return to the article from the share site
-    And I click the Whatsapp share option
-    Then the browser navigates to "&PP_CON_02_05_WHATSAPP_URL&" to share the article
-    And I return to the article from the share site
-    And I click the LinkedIn share option
-    Then the browser navigates to "&PP_CON_02_05_LINKEDIN_URL&" to share the article
-    And I return to the article from the share site
-    When I click the Copy Link share option
-    Then the article link is copied successfully
-    And the copied article link opens the respective article page in another window

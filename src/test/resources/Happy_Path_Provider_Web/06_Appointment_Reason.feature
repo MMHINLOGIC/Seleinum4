@@ -1,7 +1,7 @@
 Feature: Appointment Reason
 
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -13,7 +13,7 @@ Feature: Appointment Reason
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template: Prep- Canceling all the appointments
 
     Given As a user I am on HomePage
@@ -24,7 +24,7 @@ Feature: Appointment Reason
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -35,7 +35,7 @@ Feature: Appointment Reason
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S1- Add Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -48,7 +48,7 @@ Feature: Appointment Reason
       | Location   | Data          |
       | &LOCATION& | &REASON_DATA& |
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -61,7 +61,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S1- Add Appointment Reason
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -73,7 +73,7 @@ Feature: Appointment Reason
       | Appointment_Details      | Data          | Appointment      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
       | &BOOK_VISIT_APPOINTMENT& | &REASON_DATA& | Book Appointment | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& |
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -85,7 +85,7 @@ Feature: Appointment Reason
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S2- Edit Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -98,7 +98,7 @@ Feature: Appointment Reason
       | Location   | Upadte_Data          | Data          |
       | &LOCATION& | &UPADTE_REASON_DATA& | &REASON_DATA& |
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -111,7 +111,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S2- Edit Appointment Reason
 
 
@@ -124,7 +124,7 @@ Feature: Appointment Reason
       | Appointment_Details      | Appointment      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Data          |
       | &BOOK_VISIT_APPOINTMENT& | Book Appointment | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | &REASON_DATA& |
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -135,7 +135,7 @@ Feature: Appointment Reason
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S3- Delete Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -150,7 +150,7 @@ Feature: Appointment Reason
       | &LOCATION& | &REASON_DATA& |
 
 
-  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN
+  @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -163,7 +163,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S3- Delete Appointment Reason
 
 

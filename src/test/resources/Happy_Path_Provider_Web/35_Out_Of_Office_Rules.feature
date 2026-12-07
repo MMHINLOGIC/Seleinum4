@@ -1,7 +1,7 @@
-@WEB @OUT_OF_OFFICE_RULES
+
 Feature: Practice out of office hours rules
 
-  @PP_MSG_07_01
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-07.01 Practice out of office hours rules allow secure messages sent outside hours
 
     Given As a user I am on MMH login Page
@@ -25,11 +25,8 @@ Feature: Practice out of office hours rules
       | Email Address      | Password   | Secure Message Rule                    | V1 Portal | Patient Email        | Patient Password       | Compose Details  |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_ALLOW&     | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& |
 
-  # PP-MSG-07.02 (checklist row 294) — variant "Secure messages outside hours – restrict".
-  # Steps: Setup Modules -> Out of Office Rules -> Edit; Set: Secure messages outside
-  # hours – restrict -> Save; Patient: act outside configured hours.
-  # Expected: "Patient blocked with notice".
-  @PP_MSG_07_02
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-07.02 Practice out of office hours rules restrict secure messages sent outside hours
 
     Given As a user I am on MMH login Page
@@ -51,15 +48,8 @@ Feature: Practice out of office hours rules
       | Email Address      | Password   | Secure Message Rule                       | V1 Portal | Patient Email        | Patient Password       | Compose Details  | Blocked Notice                      |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_RESTRICT&     | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& | &MSG07_SECURE_MESSAGE_BLOCKED_NOTICE& |
 
-  # PP-MSG-07.03 (checklist row 295) — variant "Schedule message for regular work hours".
-  # Steps: Setup Modules -> Out of Office Rules -> Edit; Set: Schedule message for
-  # regular work hours -> Save; Patient: act outside configured hours.
-  # Expected: "Warning shown; delivered in work hours". The patient composes outside
-  # hours, is warned, and the message is accepted and scheduled for delivery in the
-  # regular work hours (delivery itself happens later in work hours — outside this
-  # run's window; the scheduling is asserted through the warning plus the successful
-  # send and Sent items verification).
-  @PP_MSG_07_03
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-07.03 Practice out of office hours rules schedule messages sent outside hours for regular work hours
 
     Given As a user I am on MMH login Page
@@ -84,13 +74,8 @@ Feature: Practice out of office hours rules
       | Email Address      | Password   | Secure Message Rule                      | V1 Portal | Patient Email        | Patient Password       | Compose Details  | Schedule Notice                    |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_SCHEDULE&    | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& | &MSG07_SCHEDULE_WORK_HOURS_NOTICE& |
 
-  # PP-MSG-07.04 (checklist row 296) — variant "RRP while out of office – allow".
-  # Steps: Setup Modules -> Out of Office Rules -> Edit; Set: RRP while out of office
-  # – allow -> Save; Patient: act outside configured hours.
-  # Expected: "RRP allowed". Behaviorally identical to the committed PP-MSG-04.04
-  # patient half (row 275, expected "RRP allowed") — the committed scenario chain is
-  # reused; only the rule-setting steps differ (practice hours rule vs provider OOO).
-  @PP_MSG_07_04
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-07.04 Practice out of office hours rules allow RRP requests while out of office
 
     Given As a user I am on MMH login Page
@@ -113,14 +98,8 @@ Feature: Practice out of office hours rules
       | Email Address      | Password   | RRP Rule                            | V1 Portal | Patient Email        | Patient Password       | Medication Details                                  | Verification Medication Details                    |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_RRP_RULE_ALLOW&              | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION&       | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
-  # PP-MSG-07.05 (checklist row 297) — variant "RRP while out of office – restrict".
-  # Steps: Setup Modules -> Out of Office Rules -> Edit; Set: RRP while out of office
-  # – restrict -> Save; Patient: act outside configured hours.
-  # Expected: "RRP blocked". Matches the committed PP-MSG-04.05 patient half (row 276,
-  # expected "RRP blocked with notice") — the committed scenario chain is reused with
-  # a msg07 notice key; only the rule-setting steps differ (practice hours rule vs
-  # provider OOO).
-  @PP_MSG_07_05
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
   Scenario Template: PP-MSG-07.05 Practice out of office hours rules restrict RRP requests while out of office
 
     Given As a user I am on MMH login Page

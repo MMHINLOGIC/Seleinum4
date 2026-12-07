@@ -1,16 +1,20 @@
 
 Feature: Search_Patient_Message
-  Provider searches for a patient, opens the patient record, sends a message from the
-  record's Send a Message action, and the sent message is verified in the provider
-  Sent items and in the patient Inbox.
 
-  Background: Provider logs in to the MMH Provider Portal
+
+
+  @WEB @PROVIDER_HAPPY_PATH @SEARCH_PATIENT_MESSAGE
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_PAT_06_20
+  @WEB @PROVIDER_HAPPY_PATH @SEARCH_PATIENT_MESSAGE
   Scenario: PP-PAT-06.20 Search Patient - Send a Message - Send message to patient
     Given As a user I am on Provider Portal homepage and Navigate to Search Patient
     And As I enter the Search Patient details "&PAT06_SEARCH_PATIENT&"

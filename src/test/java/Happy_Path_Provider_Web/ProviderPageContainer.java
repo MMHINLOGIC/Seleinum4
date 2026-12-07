@@ -24,6 +24,8 @@ public class ProviderPageContainer {
     public LoginPage loginPage;
     public ProviderFooterLinkVerificationPages providerFooterPage;
     public ProviderProfileFlowsPages providerProfileFlowsPages;
+    public ProviderReportingPages providerReportingPages;
+    public ProviderPatientRecordsPages providerPatientRecordsPages;
     public ProviderDashboardNavigationPages providerDashboardNavigationPages;
     public RepeatScriptSettingPage repeatScriptSettingPage;
     public RRPScriptFeeSettingsPage rrpScriptFeeSettingsPage;
@@ -115,6 +117,8 @@ public class ProviderPageContainer {
         loginPage = new LoginPage(driver);
         providerFooterPage = new ProviderFooterLinkVerificationPages(driver);
         providerProfileFlowsPages = new ProviderProfileFlowsPages(driver);
+        providerReportingPages = new ProviderReportingPages(driver);
+        providerPatientRecordsPages = new ProviderPatientRecordsPages(driver);
         providerDashboardNavigationPages = new ProviderDashboardNavigationPages(driver);
         providerHomePage = new ProviderHomePage(driver);
         repeatScriptSettingPage = new RepeatScriptSettingPage(driver);

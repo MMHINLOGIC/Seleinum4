@@ -10,7 +10,7 @@ import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
 
 @CucumberOptions(features = {"src/test/resources/Happy_Path_Provider_Web"},
         monochrome = true,
-        tags = "@PROVIDER_FOOTER_LINK",
+        tags = "@PROVIDER_CONNECTED_SERVICE",
         glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",

@@ -2,7 +2,7 @@ Feature: Recall Setting
 
 
 
-  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -14,7 +14,7 @@ Feature: Recall Setting
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template:S1-Provider Enable Recall Remainder
 
     Given As a Provider I am on HomePage and navigate to Recall Setting page
@@ -25,7 +25,7 @@ Feature: Recall Setting
       | Location   | Recall_Reminder_Details |
       | &LOCATION& | 1                       |
 
-  @WEB @PROVIDER_HAPPY_PATH @RECALL_SETTING  @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @RECALL_SETTING
   Scenario Template:S2-Provider Disable Recall Remainder
 
     Given As a Provider I am on HomePage and navigate to Recall Setting page

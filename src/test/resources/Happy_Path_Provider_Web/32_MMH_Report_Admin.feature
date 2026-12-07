@@ -1,14 +1,20 @@
-@WEB @MMH_REPORT_ADMIN
+
 Feature: MMH Report Admin & Access Permission
 
 
-  Background: Helpdesk user with report access permission.
+
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_RPT_04_01
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
   Scenario: PP-RPT-04.01 - Grant report access role
     Given As a Provider I am on HomePage and navigate to Access Permission
     When I open the Report Access Role section and grant the report access role to the user with email "&RPT_04_ROLE_USER_EMAIL&"
@@ -20,7 +26,7 @@ Feature: MMH Report Admin & Access Permission
     Then I should see user successfully logs in to the MMH portal
     Then the MMH Usage Reports menu is displayed
 
-  @PP_RPT_04_02
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
   Scenario: PP-RPT-04.02 - Authorise user for a report
     Given As a Provider I am on HomePage and navigate to Access Permission
     When I select the report "&RPT_04_AUTHORISED_REPORT&" and the user "&RPT_04_AUTHORISED_USER_EMAIL&" and add the report access
@@ -35,7 +41,7 @@ Feature: MMH Report Admin & Access Permission
     And the unauthorised report "&RPT_04_UNAUTHORISED_REPORT&" is hidden from MMH Usage Reports
     And I open the report "&RPT_04_AUTHORISED_REPORT&" in MMH Usage Reports
 
-  @MMH_REPORT_ADMIN_REPORTS
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
   Scenario Outline: PP-RPT-04.03 - PP-RPT-04.14 - Generate and verify an MMH usage report
     Given As a Provider I am on HomePage and navigate to Report Admin
     When I select the report "<REPORT_NAME>" in Report Admin and move the user "&RPT_04_REPORT_USER_EMAIL&" selecting DHB "&RPT_04_REPORT_DHB&" and PHO "&RPT_04_REPORT_PHO&" where required

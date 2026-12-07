@@ -1,27 +1,33 @@
 
 Feature: Online Practice T&Cs - Edit, publish and audit practice terms
 
-  Background:
+
+  @WEB @PROVIDER_HAPPY_PATH @ONLINE_PRACTICE_TERAMS
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
     Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_PRA_02_01
+  @WEB @PROVIDER_HAPPY_PATH @ONLINE_PRACTICE_TERAMS
   Scenario: PP-PRA-02.01 - Save as Final
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit in the practice terms setup
     And I change the practice terms text to "&PRACTICE_TERMS_FINAL_TEXT&" and click Save as Final
     Then the practice terms Last Updated date and time is updated
 
-  @PP_PRA_02_02
+  @WEB @PROVIDER_HAPPY_PATH @ONLINE_PRACTICE_TERAMS
   Scenario: PP-PRA-02.02 - Save as Draft
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit in the practice terms setup
     And I change the practice terms text to "&PRACTICE_TERMS_DRAFT_TEXT&" and click Save as Draft
     Then the practice terms are saved as draft only and not published
 
-  @PP_PRA_02_03
+  @WEB @PROVIDER_HAPPY_PATH @ONLINE_PRACTICE_TERAMS
   Scenario: PP-PRA-02.03 - Mark as final and publish
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" and click Edit in the practice terms setup
@@ -31,7 +37,7 @@ Feature: Online Practice T&Cs - Edit, publish and audit practice terms
     And As a user I am on Patient Portal login Page and I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD&" For Beta I should see user successfully logs in to the MMH portal
     Then the patient sees the published practice terms "&PRACTICE_TERMS_PUBLISH_TEXT&" in the My Health Centre terms
 
-  @PP_PRA_02_04
+  @WEB @PROVIDER_HAPPY_PATH @ONLINE_PRACTICE_TERAMS
   Scenario: PP-PRA-02.04 - View Audit
     Given As a Provider I am on HomePage and navigate to Online Practice T&Cs
     When I click View Audit and select the health centre "&PRACTICE_TERMS_HEALTH_CENTRE&" in the practice terms setup

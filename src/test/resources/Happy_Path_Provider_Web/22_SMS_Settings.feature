@@ -2,7 +2,7 @@ Feature: SMS Setting
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -15,7 +15,7 @@ Feature: SMS Setting
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING
   Scenario Template:S1 - Enable -SMS Settings in secure Message
 
     Given As a Provider I am on HomePage and navigate to SMS Setting page
@@ -29,7 +29,7 @@ Feature: SMS Setting
       | &SMS_LOCATION& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -42,7 +42,7 @@ Feature: SMS Setting
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING @PROVIDER_SINGLE_SCREEN @Jenkins
+  @WEB @PROVIDER_HAPPY_PATH @SMS_SETTING
   Scenario Template:S2 - Disable -SMS Settings in secure Message
 
     Given As a Provider I am on HomePage and navigate to SMS Setting page

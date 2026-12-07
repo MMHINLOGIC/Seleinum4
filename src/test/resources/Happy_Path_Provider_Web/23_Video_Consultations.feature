@@ -1,7 +1,7 @@
 Feature: Video Consultations
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -13,7 +13,7 @@ Feature: Video Consultations
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template: Prep- Canceling all the appointments
 
     Given As a user I am on HomePage
@@ -24,7 +24,7 @@ Feature: Video Consultations
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -37,7 +37,7 @@ Feature: Video Consultations
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template:S1-Provider Video Consultations & Provider Search Booked Appointments
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -51,7 +51,7 @@ Feature: Video Consultations
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Patient_User_Login | Password   |
       | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VIDEO_APPOINTMENT_SUMMARY& | &EMAIL&            | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -62,7 +62,7 @@ Feature: Video Consultations
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
   Scenario Template:S1-Provider Video Consultations & Provider Search Booked Appointments
 
 

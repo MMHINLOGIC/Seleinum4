@@ -2,7 +2,7 @@
 Feature: Care Kiosk setup
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @CARE_KIOSK_SETUP
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
@@ -13,7 +13,7 @@ Feature: Care Kiosk setup
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @PP_SSR_06_01
+  @WEB @PROVIDER_HAPPY_PATH @CARE_KIOSK_SETUP
   Scenario: PP-SSR-06.01 - Enable Care Kiosk
     Given As a Provider I am on HomePage and navigate to the Care Kiosk setup page
     And I verify the Care Kiosk Facility ID is mapped with the health centre "&HEALTH_CENTRE&"
@@ -24,7 +24,7 @@ Feature: Care Kiosk setup
     Then I should see user successfully logs in to the MMH portal
     Then I should see the Care Kiosk menu displayed with the QR code generated in the Patient portal
 
-  @PP_SSR_06_02
+  @WEB @PROVIDER_HAPPY_PATH @CARE_KIOSK_SETUP
   Scenario: PP-SSR-06.02 - Disable Care Kiosk
     Given As a Provider I am on HomePage and navigate to the Care Kiosk setup page
     And I verify the Care Kiosk Facility ID is mapped with the health centre "&HEALTH_CENTRE&"
