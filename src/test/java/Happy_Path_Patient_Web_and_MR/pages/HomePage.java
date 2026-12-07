@@ -426,7 +426,7 @@ public class HomePage extends BasePage {
     protected WebElement OTPPage;
 
 
-    @FindBy(how = How.XPATH, using = "//input[contains(@placeholder,'verification code') or contains(@placeholder,'security code')]")
+    @FindBy(how = How.XPATH, using = "//input[@placeholder=\"Enter verification code\"]")
     protected WebElement EnterOTP;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
@@ -585,19 +585,6 @@ public class HomePage extends BasePage {
     }
 
     public void clickProviderSignInButton() {
-        // LIVE-CERTIFIED (diag-patient-login-alt-otp.html): the patient account's
-        // static OTP is the OTP key; the legacy PROVIDER_OTP value is rejected by
-        // the live portal ("The code you entered is incorrect").
-        clickProviderSignInButton("&OTP&");
-    }
-
-    /**
-     * Same as clickProviderSignInButton but with an explicit OTP data key —
-     * diagnostic: the live patient account rejects the PROVIDER_OTP value
-     * ("The code you entered is incorrect"), so the alternate OTP key can be
-     * tried without changing the committed default.
-     */
-    public void clickProviderSignInButton(String strOtpKey) {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
@@ -608,7 +595,7 @@ public class HomePage extends BasePage {
             if (verifyElement(OTPPage)) {
                 System.out.println("Verify OTP Page");
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, TestDataUtil.getValue(strOtpKey));
+                enterValue(EnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
@@ -1762,29 +1749,6 @@ public class HomePage extends BasePage {
 //        takeScreenshot(driver);
         waitForElement(elmntVerifyHomePage);
         return verifyElement(elmntVerifyHomePage);
-    }
-
-    // ------------------------------------------------------------------
-    // SESSION-LOGIN CACHE (idempotent provider Beta login): lets a whole
-    // module runner log in ONCE per browser; every following scenario's
-    // Background login becomes a no-op while the same user stays signed in.
-    // ------------------------------------------------------------------
-
-    /** The email of the last completed Beta login in this JVM. */
-    public static String strLastBetaLoginEmail;
-
-    /** Set when the current Beta chain should skip (that user is already signed in). */
-    public static boolean blSkipNextSignIn;
-
-    /** Lightweight check: the authenticated PROVIDER portal home is displayed
-     *  (LIVE-CERTIFIED: 'Setup Practice' is a provider-menu-only marker, so a
-     *  patient-portal home after a patient login never satisfies the cache). */
-    public boolean isPortalHomeDisplayed() {
-        try {
-            return verifyElement(By.xpath("//span[contains(text(),'Setup Practice')]"));
-        } catch (Exception e) {
-            return false;
-        }
     }
 
     public boolean clickPatientDashBoard() {
@@ -3425,106 +3389,6 @@ public class HomePage extends BasePage {
             System.out.println("Failed verified healthify Navigator >>>>> :: ");
             e.printStackTrace();
 
-        }
-        return blResult;
-    }
-
-    // ------------------------------------------------------------------
-    // PP-SSR-01.04/.05 patient Sign Up -> search location (ssr01 batch).
-    // Convention-based locators; execution-pending live DOM certification.
-    // The Sign Up entry is on the patient login page this page already
-    // owns; the Express Registration surface is verified by the existing
-    // elmntVerifySelfRegistrationPage locator of this page.
-    // ------------------------------------------------------------------
-
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
-    protected WebElement elmntPatientSignUp;
-
-    @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")
-    protected WebElement elmntSignUpLocationSearch;
-
-    protected String strSignUpLocationResult = new StringBuilder()
-            .append("//span[contains(text(),\"")
-            .append("<<LOCATION>>")
-            .append("\")] | //div[contains(normalize-space(),\"")
-            .append("<<LOCATION>>")
-            .append("\")]").toString();
-
-    /** Location searched in the patient Sign Up flow; drives the verify methods. */
-    protected String lastSearchedSignUpLocation;
-
-    /** Opens the patient Sign Up from the patient login page. */
-    public boolean openPatientSignUp() {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntPatientSignUp);
-            jsClick(elmntPatientSignUp);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntVerifySelfRegistrationPage);
-            blResult = verifyElement(elmntVerifySelfRegistrationPage);
-        } catch (Exception e) {
-            System.out.println("Failed to open the patient Sign Up >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
-    }
-
-    /** Searches the location in the patient Sign Up (Express Registration) form. */
-    public boolean searchSignUpLocation(String strLocation) {
-        boolean blResult = false;
-        try {
-            if (strLocation == null || strLocation.trim().isEmpty()) {
-                throw new IllegalArgumentException("Missing Sign Up location for the search");
-            }
-            lastSearchedSignUpLocation = strLocation.trim();
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntSignUpLocationSearch);
-            enterValue(elmntSignUpLocationSearch, lastSearchedSignUpLocation);
-            Keys strSearchKey = Keys.ENTER;
-            elmntSignUpLocationSearch.sendKeys(strSearchKey);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = true;
-        } catch (Exception e) {
-            System.out.println("Failed to search the Sign Up location >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
-    }
-
-    /** Verifies the searched location is offered at the patient Sign Up. */
-    public boolean verifyLocationOfferedAtSignUp() {
-        boolean blResult = false;
-        try {
-            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
-                throw new IllegalStateException("No Sign Up location was searched before verification");
-            }
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement locationResult = waitForElement(By.xpath(
-                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
-            blResult = verifyElement(locationResult);
-            takeScreenshot(driver);
-        } catch (Exception e) {
-            System.out.println("Failed to verify the location offered at Sign Up >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
-    }
-
-    /** Verifies the searched location is NOT offered at the patient Sign Up. */
-    public boolean verifyLocationNotOfferedAtSignUp() {
-        boolean blResult = false;
-        try {
-            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
-                throw new IllegalStateException("No Sign Up location was searched before verification");
-            }
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = notVerifyElement(By.xpath(
-                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
-            takeScreenshot(driver);
-        } catch (Exception e) {
-            System.out.println("Failed to verify the location not offered at Sign Up >>> :: ");
-            e.printStackTrace();
         }
         return blResult;
     }

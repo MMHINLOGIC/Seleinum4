@@ -1,6 +1,6 @@
 Feature: Messages
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,8 +9,8 @@ Feature: Messages
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -23,8 +23,8 @@ Feature: Messages
 
 
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: S2- Patient Save Message as Draft
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S2- Patient Save Message as Draft - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
     And I enter the "<Details>" to compose an email
@@ -36,8 +36,8 @@ Feature: Messages
       | Details         |
       | &DRAFT_MESSAGE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Template: S3- Preparation for Received Message, Login as a Provider user
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S3- Preparation for Received Message, Login as a Provider user - Messages Module
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -48,8 +48,8 @@ Feature: Messages
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Template: S3- Preparation for Received Message, Sending a EMail to the Patient from provider login
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S3- Preparation for Received Message, Sending a EMail to the Patient from provider login - Messages Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     And As I enter the Compose "<Message Details>"
@@ -61,8 +61,8 @@ Feature: Messages
       | Message Details            |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH v2 Portal as patient user.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH v2 Portal as patient user - Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -73,8 +73,8 @@ Feature: Messages
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Outline: S3- User verify the Received Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S3- User verify the Received Message - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     When I verify received "<Message>" in the Patient Inbox
     Then I download the attachment file and delete the downloaded attachment file
@@ -83,8 +83,8 @@ Feature: Messages
       | Message                    |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Template: S4- User Verifies the Patient Reply Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S4- User Verifies the Patient Reply Message - Messages Module
 
     Given As a user I am on HomePage and navigate to Inbox
     And I click the Received message and I "<Reply>" to the received message
@@ -95,8 +95,8 @@ Feature: Messages
       | Reply           |
       | &REPLY MESSAGE& |
 
-  @WEB @Mobile @MESSAGES1 @HAPPY_PATH
-  Scenario Template: S5-  Preparation for Group Message, Login as a Provider user
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S5-  Preparation for Group Message, Login as a Provider user - Messages Module
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -107,8 +107,8 @@ Feature: Messages
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @Mobile @MESSAGES1 @HAPPY_PATH
-  Scenario Template: S5- Preparation for Group Message, Sending a Group of E-Mail's to the Patient from provider login
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S5- Preparation for Group Message, Sending a Group of E-Mail's to the Patient from provider login- Messages Module
 
     Given As a user I am on Doctor portal homepage and Navigate to GroupMessage
     When I enter the Compose GroupMessage "<Message Details>"
@@ -119,8 +119,8 @@ Feature: Messages
       | Message Details              |
       | &SENT_GROUP_MESSAGE_DETAILS& |
 
-  @WEB @MESSAGES1 @HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH v2 Portal as Patient.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH v2 Portal as Patient. - Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -131,8 +131,8 @@ Feature: Messages
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH
-  Scenario Template: S5-  User verifies the Patient Group Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S5-  User verifies the Patient Group Message - Messages Module
 
     Given As a user I am on HomePage and navigate to GroupMessage
     And I verify the provider sent "<Group Message Details>"
@@ -141,22 +141,10 @@ Feature: Messages
       | Group Message Details        |
       | &SENT_GROUP_MESSAGE_DETAILS& |
 
-#  @WEB @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @MESSAGES_MOBILE
-#  Scenario Outline: S6- Patient Session Settings
-#
-#    Given As a user I am on HomePage and navigate to Messages Setting
-#    And I click the Session Setting and select the Customise Session "<Time Out Setting>"
-#    When I click the Save Button
-##   Then Browser session gets timed out Based on selected Customise session Timeout
-#
-#    Examples:
-#      | Time Out Setting   |
-#      | &TIME_OUT_SETTING& |
 
 
-
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Outline: S8- Patient Signature Settings
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S8- Patient Signature Settings - Messages Module
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Signature Setting and Enter the "<Signature Message>"
     When I click the Save Button
@@ -166,8 +154,8 @@ Feature: Messages
       | Signature Message   |
       | &SIGNATURE MESSAGE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Outline: S10- Patient Automatic Reply Settings
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S10- Patient Automatic Reply Settings - Messages Module
 
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Automatic Replies Settings and Enable Replies Settings option
@@ -179,8 +167,8 @@ Feature: Messages
       | Message                   |
       | &AUTOMATIC REPLY MESSAGE& |
 
-  @WEB @Mobile @HAPPY_PATH @MESSAGES
-  Scenario Template: S10- Preparation for Patient Automatic Reply Settings, Login as a Provider user
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S10- Preparation for Patient Automatic Reply Settings, Login as a Provider user - Messages Module
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -191,8 +179,8 @@ Feature: Messages
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @Mobile @HAPPY_PATH @MESSAGES
-  Scenario Template: S10- Patient verifies the Automatic Reply Messages.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S10- Patient verifies the Automatic Reply Messages - Messages Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     And I enter the Compose Mail"<Message Details>"
@@ -204,8 +192,8 @@ Feature: Messages
       | Message Details             | Automatic Reply Message   |
       | &AUTOMATIC_MESSAGE_DETAILS& | &AUTOMATIC REPLY MESSAGE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: User Successfully logs in to the MMH v2 Portal as Patient.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH v2 Portal as Patient.- Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -216,8 +204,8 @@ Feature: Messages
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Outline: S9- Patient Out Of Office Settings
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S9- Patient Out Of Office Settings - Messages Module
 
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Out of Office Settings and Enable Out Of Office Reply option
@@ -229,8 +217,8 @@ Feature: Messages
       | Start Date   | End Date   | Message          |
       | &START DATE& | &END DATE& | &OUT OF MESSAGE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -242,8 +230,8 @@ Feature: Messages
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Outline: S7- Patient Alert Settings
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S7- Patient Alert Settings - Messages Module
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Alert Setting and select the "<Alert Type>"
     Then I click the Save Button
@@ -252,8 +240,8 @@ Feature: Messages
       | Alert Type   |
       | &ALERT TYPE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: S1- Patient Sending Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S1- Patient Sending Message - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
     And I enter the "<Compose Details>" to compose an email
@@ -265,43 +253,11 @@ Feature: Messages
       | Compose Details   |
       | &COMPOSE_MESSAGE& |
 
-  @WEB @Mobile @MESSAGES @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: Changing machines timezone
-
-    Given I change Windows "<TimeZone>"
-
-    Examples:
-      | TimeZone            |
-      | India Standard Time |
-
-#  @MESSAGES @LAST
-#  Scenario Template: S9- Patient Out Of Office Settings
-#
-#    Given As a user Launch the "<V1 Portal>"
-#    And I enter "<Email Address>" and "<Password>"
-#    When I click login button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | V1 Portal | Email Address      | Password              |
-#      | &V1 URL&  | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
-#
-#  @MESSAGES @LAST
-#  Scenario Template: S9- Patient verifies the out of office Reply Messages.
-#
-#    Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
-#    And As I enter the Compose "<Message Details>"
-#    When I Click the send message
-#    Then I Should verify the Patient "<Out of Office Reply Message>" in the Inbox
-#
-#    Examples:
-#      | Message Details                 | Out of Office Reply Message |
-#      | &OUT_OF_OFFICE_MESSAGE_DETAILS& | &&                          |
-
 
   #============================================================================
 
-  @WEB @Mobile @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal. - Messages Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -313,8 +269,8 @@ Feature: Messages
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Outline: S3- User verify the Received Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S3- User verify the Received Message  - Messages Module
 
     Given As a user I am on HomePage and navigate to Inbox
     When I verify received "<Message>" in the Patient Inbox
@@ -324,8 +280,8 @@ Feature: Messages
       | Message                            |
       | &MOBILE_RESPONSE_RECEIVED_MESSAGE& |
 
-  @WEB @Mobile @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: S4- User Verifies the Patient Reply Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S4- User Verifies the Patient Reply Message - Messages Module
 
     Given As a user I am on HomePage and navigate to Inbox
     And I click the Received message and I "<Reply>" to the received message
@@ -336,8 +292,8 @@ Feature: Messages
       | Reply                           |
       | &MOBILE_RESPONSE_REPLY_MESSAGE& |
 
-  @WEB @Mobile @HAPPY_PATH_MOBILE_RESPONSE @Mobile_Messages
-  Scenario Template: S5-  User verifies the Patient Group Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S5-  User verifies the Patient Group Message - Messages Module
 
     Given As a user I am on HomePage and navigate to GroupMessage
     And I verify the provider sent "<Group Message Details>"
@@ -351,8 +307,8 @@ Feature: Messages
 #    Preparation for the patient received message
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario Template: S3- User successfully login into Doctor Portal
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S3- User successfully login into Doctor Portal - Messages Module
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -364,8 +320,8 @@ Feature: Messages
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario Template: S3- Preparation for Received Message
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S3- Preparation for Received Message - Messages Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     And As I enter the Compose "<Message Details>"
@@ -377,8 +333,8 @@ Feature: Messages
       | Message Details        |
       | &SENT_MESSAGE_DETAILS& |
 
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario Template: S3- User Successfully logs in to the V2UAT Portal.
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S3- User Successfully logs in to the V2UAT Portal. - Messages Module
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -393,8 +349,8 @@ Feature: Messages
 #    50:Move messages in inbox to archive by clicking on move to archive for specific message
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario Outline: S3- User verify the Received Message and move the Received Message into Archive
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Outline: S3- User verify the Received Message and move the Received Message into Archive - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     When I verify received "<Message>" in the Patient Inbox
     Then I download the attachment file and delete the downloaded attachment file
@@ -409,8 +365,8 @@ Feature: Messages
 #    These test Case Covered The Scenario NO: S4
 #  }
 
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario: S4- User Select Multiple message in Inbox and Click Mark as Unread
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario: S4- User Select Multiple message in Inbox and Click Mark as Unread - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
     When I Click Mark as UnRead
@@ -420,8 +376,8 @@ Feature: Messages
 #    52:Select multiple messages in inbox & click mark as unread
 #    These test Case Covered The Scenario NO: S5
 #  }
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario: S5- User Select Multiple message in Inbox and Click Mark as Read
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario: S5- User Select Multiple message in Inbox and Click Mark as Read - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
     When I Click Mark as Read
@@ -432,8 +388,8 @@ Feature: Messages
 #    52:Select Multiple message in Inbox and Click Move into Archive
 #    These test Case Covered The Scenario NO: S6
 #  }
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario: S6- User Select Multiple message in Inbox and Click Move into Archive
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario: S6- User Select Multiple message in Inbox and Click Move into Archive - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
     When I Click Archive
@@ -444,8 +400,8 @@ Feature: Messages
 #    55:Click Delete All under draft
 #    These test Case Covered The Scenario NO: S7
 #  }
-  @WEB @MESSAGES @SANITY_PATH
-  Scenario Template: S7- Patient Save Message as Draft
+  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  Scenario Template: S7- Patient Save Message as Draft - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
     And I enter the "<Details>" to compose an email
@@ -458,3 +414,6 @@ Feature: Messages
     Examples:
       | Details         |
       | &DRAFT_MESSAGE& |
+
+
+   

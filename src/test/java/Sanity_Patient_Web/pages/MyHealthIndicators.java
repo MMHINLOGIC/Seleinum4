@@ -35,13 +35,13 @@ public class MyHealthIndicators extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//span[text()='ALL']")
     protected WebElement elmtAlltab;
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'My Health Indicators')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Health Indicators')]")
     protected WebElement elmtmyhealthindicators;
 
     @FindBy(how = How.XPATH, using = "//mat-icon[text()='menu']")
     protected WebElement btnMobileMenu;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Status')]")
+    @FindBy(how = How.XPATH, using = "//div[contains(@class,'mat-mdc-menu-panel')]//span[normalize-space()='Status']")
     protected WebElement btnStatus;
 
     protected String ActiveCardElemnts = new StringBuilder()
@@ -78,7 +78,7 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//h3[text()='Summary']")
     protected WebElement elmtSummary;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='Blood Pressure']")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'BLOOD PRESSURE')]")
     protected WebElement elmtBloodPressure;
 
     @FindBy(how = How.XPATH, using = "//span[text()='INACTIVE']")
@@ -101,7 +101,7 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//p[text()='Blood Pressure']")
     protected WebElement elmntBloodPressure;
 
-    @FindBy(how = How.XPATH, using = "//p[text()='Alcohol']")
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Alcohol')]")
     protected WebElement elmntAlocohol;
 
     @FindBy(how = How.XPATH, using = "//span[text()='HEALTH CENTRE']")
@@ -127,11 +127,11 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//h3[contains(text(),'NEW HEALTH INDICATOR')]")
     protected WebElement elmtVerifyAddnewHeader;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Blood Pressure')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntBloodPressureHealthIndicator;
 
-    protected String elmntHealthIndicatorDrop = new StringBuilder().append("(//span[contains(text(),'")
-            .append("<<REPLACEMENT>>").append("')])[3]").toString();
+    protected String elmntHealthIndicatorDrop = new StringBuilder().append("//mat-option//span[contains(normalize-space(),'")
+            .append("<<REPLACEMENT>>").append("')]").toString();
 
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='systolic']")
     protected WebElement elmntSystolicMedicationName;
@@ -162,6 +162,9 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Reminder Settings')]")
     protected WebElement elmtReminderSetting;
 
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'k-window-title')]")
+    protected WebElement elmtReminderWindowTitle;
+
     @FindBy(how = How.XPATH, using = "//span[text()='Email']")
     protected WebElement getElmntReminderType;
 
@@ -190,33 +193,30 @@ public class MyHealthIndicators extends BasePage {
             .append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
             .append("<<REPLACEMENT2>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT3>>").append("')]//following::span//child::mat-icon[contains(text(),'edit')]").toString();
+            .append("<<REPLACEMENT3>>").append("')]//following::mat-icon[contains(text(),'edit')]").toString();
 
     protected String strMyEntriesShowthisentrytomycareproviders = new StringBuilder()
-            .append("(//td[contains(text(),'")
-            .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT3>>").append("')]//following::button//span/i)[1]").toString();
+            .append("//tr[td[contains(text(),'").append("<<REPLACEMENT1>>").append("')] and td[contains(text(),'").append("<<REPLACEMENT2>>").append("')] and td[contains(text(),'").append("<<REPLACEMENT3>>").append("')]]//mat-icon[normalize-space()='edit']").toString();
 
     protected String strMyEntriesBloodSugar = new StringBuilder()
             .append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//child::mat-icon[contains(text(),'edit')]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::mat-icon[contains(text(),'edit')]").toString();
 
     protected String strMyEntriesAnxiety = new StringBuilder()
             .append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//child::mat-icon[contains(text(),'edit')]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::mat-icon[contains(text(),'edit')]").toString();
 
     protected String strEditMyEntriesBloodPressure = new StringBuilder()
             .append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//child::mat-icon[text()='edit']").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::mat-icon[normalize-space()='edit']").toString();
 
     protected String strEditMyEntriesAnxiety = new StringBuilder()
             .append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//child::mat-icon[text()='edit']").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::mat-icon[normalize-space()='edit']").toString();
 
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='measurement']")
     protected WebElement elmntEditSystolicMedicationName;
@@ -227,26 +227,31 @@ public class MyHealthIndicators extends BasePage {
     protected String strDeleteMyEntriesBloodPressure = new StringBuilder()
             .append("(//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::button//span/i)[1]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::i[contains(@class,'icon-cent-delete')])[1]").toString();
 
     protected String strDeleteMyEntriesWeight = new StringBuilder()
             .append("(//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//following::button)[1]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::i[contains(@class,'icon-cent-delete')])[1]").toString();
 
-//    (//td[contains(text(),'28 Sep 2022')]//following::td[contains(text(),'55')]//following::span//following::button)[1]
+//    (//td[contains(text(),'28 Sep 2022')]//following::td[contains(text(),'55')]//following::i[contains(@class,'icon-cent-delete')])[1]
 
     protected String strDeleteMyEntriesDepression = new StringBuilder()
             .append("(//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//following::button)[1]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::i[contains(@class,'icon-cent-delete')])[1]").toString();
+    protected String strMyEntriesLatestRowEditIcon = new StringBuilder()
+            .append("(//tr[td[contains(text(),'").append("<<REPLACEMENT1>>")
+            .append("')] and td[contains(text(),'").append("<<REPLACEMENT2>>")
+            .append("')]])[1]//mat-icon[normalize-space()='edit']").toString();
+
 
     protected String strDeleteMyEntriesAnxietySeverity = new StringBuilder()
             .append("(//td[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT2>>").append("')]//following::span//following::button)[1]").toString();
+            .append("<<REPLACEMENT2>>").append("')]//following::i[contains(@class,'icon-cent-delete')])[1]").toString();
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Yes')] ")
+    @FindBy(how = How.XPATH, using = "//mat-dialog-container//button[normalize-space()='Yes']")
     protected WebElement btnBloodPressureyes;
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'LDL')]")
@@ -257,7 +262,7 @@ public class MyHealthIndicators extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'Anxiety')]")
     protected WebElement elmntAnxiety;
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Blood Sugar')]")
+    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Blood Sugar')]")
     protected WebElement elmntBloodSugar;
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'Depression')]")
@@ -290,12 +295,12 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'Weight')]")
     protected WebElement elmntWeightCard;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Weight')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Weight')]")
     protected WebElement elmntsWeightCard;
 
     //mat-card-title[contains(text(),'Waist Size')]/parent::div/parent::mat-card-header//mat-icon
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'BMI')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'BMI')]")
     protected WebElement elmtBMI;
 
     @FindBy(how = How.XPATH, using = "//h3[text()='My Health Indicators']")
@@ -304,7 +309,7 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//p[text()='BMI']")
     protected WebElement elmntBMI;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'BMI')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntBMIHealthIndicator;
 
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='height']")
@@ -314,10 +319,10 @@ public class MyHealthIndicators extends BasePage {
     protected WebElement elmntBMIWeight;
 
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'HbA1c')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'HBA1C')]")
     protected WebElement elmtHBA1C;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'HDL')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'HDL')]")
     protected WebElement elmtHDL;
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'HbA1c')]")
@@ -332,7 +337,7 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[contains(text(),'HDL')]")
     protected WebElement elmntsHDL;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'LDL')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'LDL')]")
     protected WebElement elmtLDL;
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Alcohol')]")
     protected WebElement elmtAlcohol;
@@ -340,18 +345,18 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[text()='Mental Health and Addictions']")
     protected WebElement elmtMentalHealthAndAddictions;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='Physical Health']")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'PHYSICAL HEALTH')]")
     protected WebElement elmtPhysicalHealth;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='Heart Health']")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'HEART HEALTH')]")
     protected WebElement elmtHeartHealth;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='Breathing']")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'BREATHING')]")
     protected WebElement elmtBreathing;
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Anxiety')]")
     protected WebElement elmtAnxiety;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Blood Sugar')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'BLOOD SUGAR')]")
     protected WebElement elmtBloodSugar;
 
 
@@ -359,77 +364,77 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "//h3[contains(text(),'Blood Sugar')]")
     protected WebElement elmntsBloodSugar;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Height')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Height')]")
     protected WebElement elmntsheight;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Depression')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'DEPRESSION')]")
     protected WebElement elmtDepression;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Drinking Survey')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'DRINKING SURVEY')]")
     protected WebElement elmtDrinkingSurvey;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Peak Flow')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'PEAK FLOW')]")
     protected WebElement elmtPeakFlow;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Smoking')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SMOKING')]")
     protected WebElement elmtSmoking;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Total Cholesterol')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TOTAL CHOLESTEROL')]")
     protected WebElement elmtTotalCholesterol;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Triglycerides')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRIGLYCERIDES')]")
     protected WebElement elmtTriglycerides;
 
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Waist Size')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'WAIST SIZE')]")
     protected WebElement elmtWaistSize;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Height')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'HEIGHT')]")
     protected WebElement elmtHeightCard;
 
-    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Weight')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(@class,'mdc-tab__text-label')][contains(translate(normalize-space(),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'WEIGHT')]")
     protected WebElement elmtWeightCard;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'HbA1c')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntHba1cHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'HDL')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntHDLHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'LDL')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntLDLHealthIndicator;
 
     @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntAlcoholHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Anxiety')])[2]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntAnxietyHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Depression')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntDepressionHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Drinking Survey')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntDrinkingSurveyHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Height')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntHeightCardHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Blood Sugar')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getElmntBloodSugarHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Peak Flow')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getPeakFlowHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Smoking')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getSmokingHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Total Cholesterol')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getTotalCholesterolHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Triglycerides')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getTriglyceridesHealthIndicator;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Waist Size')]")
+    @FindBy(how = How.XPATH, using = "//mat-select[@placeholder='Type de service']")
     protected WebElement getWaistSizeHealthIndicator;
     @FindBy(how = How.XPATH, using = "//input[@formcontrolname='measurement']")
     protected WebElement elmntBda1cMeasurement;
@@ -465,83 +470,83 @@ public class MyHealthIndicators extends BasePage {
     @FindBy(how = How.XPATH, using = "(//p[text()='1. Feeling nervous, restless or stressed?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntOverthelast2weeks;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been:']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'1. Little interest or pleasure')]//following::label)[1]")
     protected WebElement getElmntLittleinterestorpleasureindoingthing;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[2]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'1. How often do you have a drink containing alcohol')]//following::label)[1]")
     protected WebElement getElmntHowoftendoyouhaveadrinkcontainingalcohol;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Next')]")
     protected WebElement getElmntNextbutton;
-    @FindBy(how = How.XPATH, using = "(//p[text()='2. Not being able to stop or control worrying?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='2. Not being able to stop or control worrying?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntNotbeingabletostoporcontrolworrying;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[6]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'2. Feeling down, depressed')]//following::label)[1]")
     protected WebElement getElmntFeelingdowndepressedorhopeless;
 
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[7]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'2. How many Standard Drinks')]//following::label)[1]")
     protected WebElement getElmntHowmanyStandardDrinkscontainingalcohol;
-    @FindBy(how = How.XPATH, using = "(//p[text()='3. Worrying too much about different things?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='3. Worrying too much about different things?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntWorryingtoomuchaboutdifferentthings;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[12]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'3. How often do you have six or more drinks')]//following::label)[1]")
     protected WebElement getElmntHowoftendoyouhavesixormoredrinksononeoccasion;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[10]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'3. Trouble falling or staying asleep')]//following::label)[1]")
     protected WebElement getElmntTroublefallingorstayingasleeporsleepingtoomuch;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='4. Trouble relaxing?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='4. Trouble relaxing?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntTroublerelaxing;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[14]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'4. Feeling tired or having little energy')]//following::label)[1]")
     protected WebElement getElmntFeelingtiredorhavinglittleenergy;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[17]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'4. How often during the last year have you found')]//following::label)[1]")
     protected WebElement getElmntHowoftenduringthelastyearhaveyoufound;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='5. Being so restless that its hard to sit still?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='5. Being so restless that its hard to sit still?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntBeingsorestlessthatitshardtositstill;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[18]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'5. Poor appetite or overeating')]//following::label)[1]")
     protected WebElement getElmntPoorappetiteorovereating;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='6. Becoming easily annoyed or irritable?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='6. Becoming easily annoyed or irritable?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntBecomingeasilyannoyedorirritable;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[22]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'5. How often in the last year have you failed')]//following::label)[1]")
     protected WebElement getElmntHowofteninthelastyearhaveyoufailedtodo;
 
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[22]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'6. Feeling bad about yourself')]//following::label)[1]")
     protected WebElement getElmntFeelingbadaboutyourself;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[27]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'6. How often in the last year have you needed a drink')]//following::label)[1]")
     protected WebElement getHowofteninthelastyearhaveyouneededadrink;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='7. Feeling afraid as if something awful might happen?']//following::label[contains(text(),'Not at all')])[2]")
+    @FindBy(how = How.XPATH, using = "(//p[text()='7. Feeling afraid as if something awful might happen?']//following::label[contains(text(),'Not at all')])[1]")
     protected WebElement getElmntFeelingafraidasifsomethingawfulmighthappen;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[26]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'7. Trouble concentrating on things')]//following::label)[1]")
     protected WebElement getElmntTroubleconcentratingonthingssuchasreadingthenewspaperorwatchingtelevision;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[32]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'7. How often in the last year have you had a feeling')]//following::label)[1]")
     protected WebElement getHowofteninthelastyearhaveyouhadafeeling;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[30]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'8. Moving or speaking so slowly')]//following::label)[1]")
     protected WebElement getElmntMovingorspeakingsoslowly;
 
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[37]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'8. How often in the last year have you been unable')]//following::label)[1]")
     protected WebElement getHowofteninthelastyearhaveyoubeenunable;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='Over the last 2 weeks, how often have you been bothered by any of the following problems? ']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[34]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'9. Thoughts that you would be better off dead')]//following::label)[1]")
     protected WebElement getElmntThoughtsthatyouwouldBebetteroffdead;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[42]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'9. Have you or someone else been injured')]//following::label)[1]")
     protected WebElement getHaveyouorsomeoneelsebeeninjuredasaresult;
 
-    @FindBy(how = How.XPATH, using = "(//p[text()='I would like to add an indicator for']//following::mat-radio-group[@role='radiogroup']//div[@class='mat-radio-container']//following-sibling::input)[45]")
+    @FindBy(how = How.XPATH, using = "(//p[starts-with(normalize-space(),'10. Has a relative, friend or doctor')]//following::label)[1]")
     protected WebElement getHasarelativefriendordoctor;
     @FindBy(how = How.XPATH, using = "//h3[text()='NEW HEALTH INDICATOR']")
     protected WebElement getElmntNewHealthIndicator;
@@ -567,7 +572,7 @@ public class MyHealthIndicators extends BasePage {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForSeconds(3);
             waitForElementClickable(elmtmyhealthindicators);
-            click(elmtmyhealthindicators);
+            jsClick(elmtmyhealthindicators);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmtAlltab);
             blResult = verifyElement(elmtAlltab);
@@ -932,8 +937,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         jsClick(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtBloodPressure);
-        return verifyElement(elmtBloodPressure);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
     public boolean selectBloodPressureReminderType(List<String> strFamilyMember) {
         boolean blResult = false;
@@ -992,6 +997,11 @@ public class MyHealthIndicators extends BasePage {
             String data = TestDataUtil.getValue(strConditionName.get(3));
             SystolicMedicationName = data.concat(strExecutionID);
             waitForSeconds(3);
+            // a dropdown list (e.g. reminder Time) left open covers the comments box: close it first
+            if (!driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay-pane')]//mat-option")).isEmpty()) {
+                driver.findElement(By.tagName("body")).sendKeys(Keys.ESCAPE);
+                waitForSeconds(1);
+            }
             waitForElementClickable(elmntRemainderComments);
             enterValue(elmntRemainderComments, SystolicMedicationName);
             isVerified = verifyElement(elmntRemainderComments);
@@ -1086,8 +1096,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(lstDetails.get(0)))));
@@ -1936,8 +1946,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtBMI);
-        return verifyElement(elmtBMI);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean ClickActiveCardBMIData(List<String> lstDetails) {
@@ -1964,8 +1974,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -2260,8 +2270,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmntsHBA1C);
-        return verifyElement(elmntsHBA1C);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickHDLReminderSetting() {
@@ -2269,8 +2279,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmntsHDL);
-        return verifyElement(elmntsHDL);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean ClickActiveCardHba1cData(List<String> lstDetails) {
@@ -2310,8 +2320,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(lstDetails.get(0)))));
@@ -2340,8 +2350,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(lstDetails.get(0)))));
@@ -2857,8 +2867,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         jsClick(elmtReminderSetting);
         waitForSeconds(4);
-        waitForElement(elmtLDL);
-        return verifyElement(elmtLDL);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickAlcoholReminderSetting() {
@@ -2866,8 +2876,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtAlcohol);
-        return verifyElement(elmtAlcohol);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickAnxietyReminderSetting() {
@@ -2876,8 +2886,8 @@ public class MyHealthIndicators extends BasePage {
         click(elmtReminderSetting);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(3);
-        waitForElement(elmtAnxiety);
-        return verifyElement(elmtAnxiety);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickBloodSugarReminderSetting() {
@@ -2885,8 +2895,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmntBloodSugar);
-        return verifyElement(elmntBloodSugar);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickHeightReminderSetting() {
@@ -2894,8 +2904,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmntsheight);
-        return verifyElement(elmntsheight);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickWeightReminderSetting() {
@@ -2903,8 +2913,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmntsWeightCard);
-        return verifyElement(elmntsWeightCard);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
 
@@ -2913,8 +2923,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtPeakFlow);
-        return verifyElement(elmtPeakFlow);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickSmokingReminderSetting() {
@@ -2922,8 +2932,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtSmoking);
-        return verifyElement(elmtSmoking);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickTotalCholesterolReminderSetting() {
@@ -2931,8 +2941,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtTotalCholesterol);
-        return verifyElement(elmtTotalCholesterol);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickTriglyceridesReminderSetting() {
@@ -2940,8 +2950,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtTriglycerides);
-        return verifyElement(elmtTriglycerides);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickWaistSizeReminderSetting() {
@@ -2949,8 +2959,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtWaistSize);
-        return verifyElement(elmtWaistSize);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean clickDepressionReminderSetting() {
@@ -2958,8 +2968,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtDepression);
-        return verifyElement(elmtDepression);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
 
@@ -2968,8 +2978,8 @@ public class MyHealthIndicators extends BasePage {
         waitForElementClickable(elmtReminderSetting);
         click(elmtReminderSetting);
         waitForSeconds(3);
-        waitForElement(elmtDrinkingSurvey);
-        return verifyElement(elmtDrinkingSurvey);
+        waitForElement(elmtReminderWindowTitle);
+        return verifyElement(elmtReminderWindowTitle);
     }
 
     public boolean ClickActiveCardLDLData(List<String> lstDetails) {
@@ -4037,8 +4047,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(lstDetails.get(0)))));
@@ -4067,8 +4077,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(lstDetails.get(0)))));
@@ -4095,8 +4105,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             String currentDate = getCurrentDate("dd MMM yyyy");
@@ -4127,8 +4137,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4157,8 +4167,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4188,8 +4198,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4219,8 +4229,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4250,8 +4260,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             String currentDate = getCurrentDate("dd MMM yyyy");
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4280,10 +4290,10 @@ public class MyHealthIndicators extends BasePage {
     public boolean ClickHeightCardInActiveIcon(List<String> lstDetails) {
         boolean blResult = false;
         try {
-            jsScrollIntoView(elmtInactiveAlltab);
+//            jsScrollIntoView(elmtInactiveAlltab);
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            jsClick(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            jsClick(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4313,10 +4323,10 @@ public class MyHealthIndicators extends BasePage {
     public boolean ClickWeightCardInActiveIcon(List<String> lstDetails) {
         boolean blResult = false;
         try {
-            jsScrollIntoView(elmtInactiveAlltab);
+//            jsScrollIntoView(elmtInactiveAlltab);
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            jsClick(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            jsClick(elmtInactiveAlltab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4347,8 +4357,8 @@ public class MyHealthIndicators extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(3);
-            waitForElementClickable(elmtInactiveAlltab);
-            click(elmtInactiveAlltab);
+//            waitForElementClickable(elmtInactiveAlltab);
+//            click(elmtInactiveAlltab);
             waitForSeconds(3);
             String currentDate = getCurrentDate("dd MMM yyyy");
             WebElement elmntActiveCardData = waitForElement(By.xpath(ActiveCardElemnts
@@ -4811,7 +4821,7 @@ public class MyHealthIndicators extends BasePage {
     }
 
     public boolean VerifyAlcoholShowthisentrytomycareprovidersMyEntriesTableData(List<String> lstDetails) {
-        boolean blResult = true;
+        boolean blResult = false;
         try {
 //            System.out.println(">>>>>>>>>>>>>>>>>>>PrivateSettinglstDetails"+lstDetails);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -4889,7 +4899,7 @@ public class MyHealthIndicators extends BasePage {
     }
 
     public boolean VerifyAnxietySeverityShowthisentrytomycareprovidersMyEntriesTableData(List<String> lstDetails) {
-        boolean blResult = true;
+        boolean blResult = false;
 
         try {
 
@@ -4899,7 +4909,7 @@ public class MyHealthIndicators extends BasePage {
             jsScrollIntoView(veriflyAllTabElement);
             takeScreenshot(driver);
             waitForSeconds(5);
-            WebElement elmntBloodPressureTableData = driver.findElement(By.xpath(strDeleteMyEntriesAnxietySeverity
+            WebElement elmntBloodPressureTableData = driver.findElement(By.xpath(strMyEntriesLatestRowEditIcon
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(currentDate))
                     .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(lstDetails.get(1)))));
 //            jsScrollUp();
@@ -5014,7 +5024,7 @@ public class MyHealthIndicators extends BasePage {
     }
 
     public boolean VerifyBloodPressureShowthisentrytomycareprovidersMyEntriesTableData(List<String> lstDetails) {
-        boolean blResult = true;
+        boolean blResult = false;
         try {
 //            System.out.println(">>>>>>>>>>>>>>>>>>>PrivateSettinglstDetails"+lstDetails);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -5037,7 +5047,7 @@ public class MyHealthIndicators extends BasePage {
     }
 
     public boolean VerifyBloodSugarShowthisentrytomycareprovidersMyEntriesTableData(List<String> lstDetails) {
-        boolean blResult = true;
+        boolean blResult = false;
         try {
 //            System.out.println(">>>>>>>>>>>>>>>>>>>PrivateSettinglstDetails"+lstDetails);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

@@ -88,6 +88,9 @@ public class DashboardPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Request New Script')]")
     protected WebElement txtRequestNewScript;
 
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'New Repeat Prescription')]")
+    protected WebElement elmntNewRepeatPrescriptionIcon;
+
     @FindBy(how = How.XPATH, using = "//h3[contains(text(),'My Health Indicators')]")
     protected WebElement txtMyHealthIndicator;
 
@@ -97,11 +100,27 @@ public class DashboardPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[contains(@class,'page-content')]")
     protected WebElement elmntAppointmentPanel;
 
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Book an Appointment')]")
+    protected WebElement elmntBookAppointmentanAppointmentIcon;
+
+    @FindBy(how = How.XPATH, using = "//div[contains(text(),'Appts')]")
+    protected WebElement elmntHeaderBookAppointmentanAppointmentIcon;
+
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]")
     protected WebElement elmntWelcomeMessage;
 
+    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Link to health centre')]")
+    protected WebElement elmntLinkToHealthCentre;
+
+    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'My Health Centres')]")
+    protected WebElement elmntMyHealthCentresHeader;
+
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Inbox')]")
     protected WebElement txtInboxPatient;
+
+
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Messages')])[3]")
+    protected WebElement elmntMessageicon;
 
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Link to health centre')]")
     protected WebElement txtConnectAHealthCentre;
@@ -124,6 +143,9 @@ public class DashboardPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//h3[contains(text(),' Previous Repeat Prescriptions')]")
     protected WebElement txtViewPreviousRequests;
+
+    @FindBy(how = How.XPATH, using = "(//mat-icon[contains(text(),'close')])[3]")
+    protected WebElement txtClose;
 
     @FindBy(how = How.XPATH, using = "(//mat-icon[contains(text(),'close')])[2]")
     protected WebElement btnMoreInfoClose;
@@ -422,51 +444,99 @@ click(elmntMyHealthCentre);
 //        return verifyElement(elmntVerifyHomePage);
 //    }
 
-    public boolean navigateToDashboard() {
+
+
+    public boolean ClickBookanAppoinmentHeaderIconfromDashboard() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForSeconds(3);
-//            waitForElement(txtConnectAHealthCentre);
-            jsScrollIntoView(elmntDashboard);
-            waitForElement(elmntDashboard);
-            waitForElementClickable(elmntDashboard);
-            jsClick(elmntDashboard);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntWelcomeMessage);
-            blResult = verifyElement(elmntWelcomeMessage);
 
+            waitForElement(elmntWelcomeMessage);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntHeaderBookAppointmentanAppointmentIcon);
+            jsClick(elmntHeaderBookAppointmentanAppointmentIcon);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String CurrentUrl = driver.getCurrentUrl();
+            System.out.println("CurrentUrl >>> : " + CurrentUrl);
+//            CurrentUrl.equalsIgnoreCase("https://www.fertilityassociates.co.nz/");
+            waitForElement(elmntAppointmentPanel);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(elmntAppointmentPanel);
+            takeScreenshotSanity(driver);
 
         } catch (Exception e) {
-            System.out.println("Failed to navigate To Dashboard Page >>> :: ");
+            System.out.println("Failed to navigate To Book Appointment Page >>> :: ");
             e.printStackTrace();
         }
         return blResult;
     }
 
-    public boolean verifyMyHealthIndicatorEntriesInDashboard(List<String> lstValue) {
-
-        System.out.println(lstValue);
-        boolean isVerified = false;
+    public boolean ClickToMessagesIcon() {
+        boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntMyHealthIndicators);
-            waitForElement(elmntMyHealthIndicators);
-            System.out.println(verifyMyHealthIndicator.replace("<<REPLACEMENT>>", lstValue.get(0)).replace("<<REPLACEMENT1>>", lstValue.get(1)));
-            WebElement data = waitForElement(By.xpath(verifyMyHealthIndicator.replace("<<REPLACEMENT>>", lstValue.get(0)).replace("<<REPLACEMENT1>>", lstValue.get(1))));
 
-            waitForElement(data);
+            waitForElement(elmntWelcomeMessage);
+            jsScrollIntoView(elmntMessageicon);
+            waitForElement(elmntMessageicon);
+            jsClick(elmntMessageicon);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(txtInboxPatient);
+            blResult = verifyElement(txtInboxPatient);
+            takeScreenshotSanity(driver);
 
-            isVerified = verifyElement(data);
+        } catch (Exception e) {
+            System.out.println("Failed to navigate To Messages Page >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+
+    public boolean ClickNewRepeatPrescriptionIcon() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntWelcomeMessage);
+            waitForSeconds(2);
+            jsScrollIntoView(elmntNewRepeatPrescriptionIcon);
+            waitForElement(elmntNewRepeatPrescriptionIcon);
+            jsClick(elmntNewRepeatPrescriptionIcon);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(txtRequestNewScript);
+            blResult = verifyElement(txtRequestNewScript);
+            takeScreenshotSanity(driver);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            System.out.println("Navigated To Request Medication >>>>");
+
+        } catch (Exception e) {
+            System.out.println("Failed to navigate To New Repeat Prescription Page >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean navigateToMyHealthCentres() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntWelcomeMessage);
+            jsScrollIntoView(elmntLinkToHealthCentre);
+            waitForElement(elmntLinkToHealthCentre);
+            jsClick(elmntLinkToHealthCentre);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElement(elmntMyHealthCentresHeader);
+            blResult = verifyElement(elmntMyHealthCentresHeader);
+            takeScreenshotSanity(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
         } catch (Exception e) {
-            System.out.println("Failed to verify My Health Indicators data >>> :: ");
+            System.out.println("Failed to navigate To My Health Records Page >>> :: ");
             e.printStackTrace();
         }
-        return isVerified;
-
+        return blResult;
     }
 
     public boolean verifyMyHealthCentreInDashboard(String strValue) {
@@ -614,33 +684,7 @@ click(elmntMyHealthCentre);
 
     }
 
-    public boolean selectRRP(List<String> lstDetails) {
-        boolean isVerified = false;
-        System.out.println("lstDetails >>> :: " + lstDetails);
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            String strCurrentDate = getCurrentDateByTimeZone("dd MMM YYY", "GMT+12");
-            System.out.println("Xpath for RRP 1 >>> :: " + verifyDashboardRRP.replace("<<LOCATION>>", TestDataUtil.getValue(lstDetails.get(0))).replace("<<DATE>>", strCurrentDate).replace("<<STATUS>>", TestDataUtil.getValue(lstDetails.get(1))));
-            WebElement data = waitForElement(By.xpath(verifyDashboardRRP.replace("<<LOCATION>>", TestDataUtil.getValue(lstDetails.get(0))).replace("<<DATE>>", strCurrentDate).replace("<<STATUS>>", TestDataUtil.getValue(lstDetails.get(1)))));
-            waitForElement(data);
-            waitForElementClickable(data);
-            jsClick(data);
-            waitForSeconds(3);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(btnMoreInfoClose);
-            waitForElementClickable(btnMoreInfoClose);
-            waitAndClick(btnMoreInfoClose);
-            waitForSeconds(3);
-            waitForElement(txtViewPreviousRequests);
-            isVerified = verifyElement(txtViewPreviousRequests);
 
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return isVerified;
-
-    }
 
     public boolean selectHealthRecords(List<String> lstDetails) {
         boolean isVerified = false;
@@ -688,6 +732,113 @@ click(elmntMyHealthCentre);
         System.out.println("UnRead Message Count >>> :: " + unReadMessageCount);
 
     }
+
+
+    public boolean navigateToDashboard() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            jsScrollIntoView(elmntDashboard);
+            waitForElement(elmntDashboard);
+            waitForElementClickable(elmntDashboard);
+            jsClick(elmntDashboard);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntWelcomeMessage);
+            blResult = verifyElement(elmntWelcomeMessage);
+            takeScreenshotSanity(driver);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+        } catch (Exception e) {
+            System.out.println("Failed to navigate To Dashboard Page >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyMyHealthIndicatorEntriesInDashboard(List<String> lstValue) {
+
+        System.out.println(lstValue);
+        boolean isVerified = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntMyHealthIndicators);
+            waitForElement(elmntMyHealthIndicators);
+            System.out.println(verifyMyHealthIndicator.replace("<<REPLACEMENT>>", lstValue.get(0)).replace("<<REPLACEMENT1>>", lstValue.get(1)));
+            WebElement data = waitForElement(By.xpath(verifyMyHealthIndicator.replace("<<REPLACEMENT>>", lstValue.get(0)).replace("<<REPLACEMENT1>>", lstValue.get(1))));
+
+            waitForElement(data);
+
+            isVerified = verifyElement(data);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+        } catch (Exception e) {
+            System.out.println("Failed to verify My Health Indicators data >>> :: ");
+            e.printStackTrace();
+        }
+        return isVerified;
+
+    }
+
+
+
+
+
+
+    public boolean ClickBookanAppoinmentIconfromDashboard() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+            waitForElement(elmntWelcomeMessage);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntBookAppointmentanAppointmentIcon);
+            jsClick(elmntBookAppointmentanAppointmentIcon);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String CurrentUrl = driver.getCurrentUrl();
+            System.out.println("CurrentUrl >>> : " + CurrentUrl);
+//            CurrentUrl.equalsIgnoreCase("https://www.fertilityassociates.co.nz/");
+            waitForElement(elmntAppointmentPanel);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(elmntAppointmentPanel);
+            takeScreenshotSanity(driver);
+
+        } catch (Exception e) {
+            System.out.println("Failed to navigate To Book Appointment Page >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+
+    public boolean selectRRP(List<String> lstDetails) {
+        boolean isVerified = false;
+        System.out.println("lstDetails >>> :: " + lstDetails);
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strCurrentDate = getCurrentDateByTimeZone("dd MMM YYY", "GMT+12");
+            System.out.println("Xpath for RRP 1 >>> :: " + verifyDashboardRRP.replace("<<LOCATION>>", TestDataUtil.getValue(lstDetails.get(0))).replace("<<DATE>>", strCurrentDate).replace("<<STATUS>>", TestDataUtil.getValue(lstDetails.get(1))));
+            WebElement data = waitForElement(By.xpath(verifyDashboardRRP.replace("<<LOCATION>>", TestDataUtil.getValue(lstDetails.get(0))).replace("<<DATE>>", strCurrentDate).replace("<<STATUS>>", TestDataUtil.getValue(lstDetails.get(1)))));
+            waitForElement(data);
+            waitForElementClickable(data);
+            jsClick(data);
+            waitForSeconds(5);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(txtClose);
+            waitForElementClickable(txtClose);
+            mouseClick(txtClose);
+            waitForSeconds(3);
+            waitForElement(txtViewPreviousRequests);
+            isVerified = verifyElement(txtViewPreviousRequests);
+
+            takeScreenshotSanity(driver);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return isVerified;
+
+    }
+
 
 
 }

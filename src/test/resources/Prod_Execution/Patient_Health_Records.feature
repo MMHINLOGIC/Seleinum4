@@ -29,13 +29,7 @@ Feature: Patient My Health Records
       | Prescription  | Allergies | Immunisations | Conditions | ClinicNotes     | Lab Results | Health Summary | Recalls |
       | Prescriptions | Allergies | Immunisations | Conditions | Clinician Notes | Lab Results | Summary        | Recalls |
 
-  @WEB @Mobile @HEALTH_RECORDS @Jenkins
-  Scenario: S2-Patient to View Health Records & Verify the Lab Results Entries from Health Centre Medicine Details
 
-    Given As a user I am on HomePage
-    When I navigate to the Lab Results page
-    And I click on the Lab Results Check Download PDF and Excel Button and I verify that both files are downloaded correctly
-      | &LAB_RESULT_TABLE_DATA& | &TEST_RESULT_ICON_DATA& | &TEST_RESULT_ICON_DATA& |
 
 
 

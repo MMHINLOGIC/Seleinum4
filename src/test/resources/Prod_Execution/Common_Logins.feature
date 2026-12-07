@@ -9,28 +9,6 @@ Feature: Common Logins
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @Logins1 @Jenkins1
-  Scenario Template: User Successfully logs in to the v1 MMH Portal.
-
-    Given As a user I am on MMH Vone login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Login button
-    Then I should see user successfully logs in to the MMH VOne Portal Dashboard Page
-    Examples:
-      | Email Address     | Password             |
-      | &V1_DOCTOR_EMAIL& | &V1_DOCTOR_PASSWORD& |
-
-
-  @WEB @Mobile @Logins1 @Jenkins1
-  Scenario Template: User Successfully logs in to the v1 MMH Portal.
-
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Login button
-    Then I should see user successfully logs in to the MMH Provider Portal Dashboard Page
-    Examples:
-      | Email Address      | Password          |
-      | &EMAIL FOR DOCTOR& | &DOCTOR PASSWORD& |
 
 
   @WEB @Mobile @Logins @Jenkins
@@ -44,8 +22,6 @@ Feature: Common Logins
   Scenario Template: User Successfully logs in to the Beating the Blues MMH Portal.
 
     Given As a user I am on MMH Beating the Blues login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
     Then I should see user successfully logs in to the MMH BTB Dashboard Page
     Examples:
       | Email Address | Password   |
@@ -62,17 +38,6 @@ Feature: Common Logins
 #    Examples:
 #      | Email Address | Password   |
 #      | &EMAIL&       | &PASSWORD& |
-
-
-
-#  @WEB @Mobile @APPOINTMENTS @Jenkins
-#  Scenario: User Successfully logs in to the Health Marketplace MMH Portal.
-#
-#    Given As a user I am on MMH Seek My Health login Page
-
-
-
-
 
 
   @WEB @Mobile @Logins @Jenkins

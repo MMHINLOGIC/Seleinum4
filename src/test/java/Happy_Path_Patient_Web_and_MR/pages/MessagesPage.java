@@ -1156,6 +1156,9 @@ public class MessagesPage extends BasePage {
             jsClick(elmntMessages);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
+            waitForElement(elmntInboxPatient);
+            click(elmntInboxPatient);
+
             waitForElementClickable(elmntComposePatient);
             click(elmntComposePatient);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

@@ -1,7 +1,7 @@
 Feature: Patient Profile
 
-  @WEB  @PROFILE @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB  @PROFILE  @New_Happy_Path1
+  Scenario Template: S1- User Successfully logs in to the beta v2 Portal See the Profile
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -16,8 +16,8 @@ Feature: Patient Profile
 #    389:Navigate to profile & click on Change password - Enter current password, new password & confirm new password & click on change
 #    These test Case Covered The Scenario NO: S1
 #  }
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S1- Existing Patient change the password.
+  @WEB @PROFILE  @New_Happy_Path1
+  Scenario Template: S1- Existing Patient change the password Profile Page
 
     Given As a Existing user I am on HomePage and I navigate to change password in the My Profile
     And I enter the "<Current Password>" and New "<Password>"
@@ -29,24 +29,37 @@ Feature: Patient Profile
       | Current Password       | Password                   |
       | &PASSWORD_FOR_PROFILE& | &NEW_PASSWORD_FOR_PROFILE& |
 
-#  @WEB  @PROFILE12 @SANITY_PATH12
-#  Scenario Template: S1- Existing Patient Login with new password.
-#
-#    Given As a user I am on beta MMH login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | Email Address       | Password               |
-#      | &EMAIL_FOR_PROFILE& | &PASSWORD_FOR_PROFILE& |
+  @WEB @PROFILE  @New_Happy_Path1
+  Scenario Template: S1- Existing Patient Login with new password Profile Page
+
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address       | Password               |
+      | &EMAIL_FOR_PROFILE& | &PASSWORD_FOR_PROFILE& |
+
+
+
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See Profile Page
+
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&       | &PASSWORD& |
 
 
 #    Note: {
 #    391:Navigate to profile & click on Change address - Enter New address details accordingly & click on update
 #    These test Case Covered The Scenario NO: S2
 #  }
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S2- Existing Patient change the Address.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S2- Existing Patient change the Address - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change address in the My Profile
     And I enter the New "<Address>"
@@ -66,8 +79,8 @@ Feature: Patient Profile
 #    400:Navigate to profile & click on View Profile - & click on Access Information
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S3- Existing Patient change the Phone Number.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S3- Existing Patient change the Phone Number - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change Phone number in the My Profile
     And I enter the New Phone "<Number>"
@@ -89,8 +102,8 @@ Feature: Patient Profile
 #  These test Case Covered The Scenario NO: S4
 #  }
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S4- Existing Patient Add the New Emergency Contacts.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S4- Existing Patient Add the New Emergency Contacts - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Emergency Contacts in the My Profile
     And I click Add New Contact Button
@@ -111,8 +124,8 @@ Feature: Patient Profile
 #  409:Add Category in calendar settings- update Category /Cancel
 #  These test Case Covered The Scenario NO: S5
 #  }
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S5- Existing Patient view the Calendar and calendar setting.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S5- Existing Patient view the Calendar and calendar setting - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
     And I view the calendar in the Day,Week and Month view format
@@ -125,8 +138,8 @@ Feature: Patient Profile
       | Details                     |
       | &CALENDAR_GENERAL_SETTINGS& |
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S5- Existing Patient Add Category in calendar settings- update Category /Cancel.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S5- Existing Patient Add Category in calendar settings- update Category /Cancel - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
     And I navigate to Calendar settings
@@ -144,8 +157,8 @@ Feature: Patient Profile
 #  411:Delete Event in Calendar
 #  These test Case Covered The Scenario NO: S6
 #  }
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S6- Existing Patient Add Event in calendar and Delete the Event.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S6- Existing Patient Add Event in calendar and Delete the Event - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
     And I open the event page in the calendar
@@ -170,8 +183,8 @@ Feature: Patient Profile
 
 
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S10- Preparation for Patient Automatic Reply Settings, Login as a Provider user
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S10- Preparation for Patient Automatic Reply Settings, Login as a Provider user - Profile Module
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -182,8 +195,8 @@ Feature: Patient Profile
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S3- Preparation for Profile Access
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S3- Preparation for Profile Access- Profile Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Search Patient
     And As I enter the Search Patient "<Details>"
@@ -195,8 +208,8 @@ Feature: Patient Profile
       | &PROFILE_ACCESS_INFORMATION& |
 
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S1- User Successfully logs in to the beta v2 Portal - Profile Module
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -207,8 +220,8 @@ Feature: Patient Profile
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @PROFILE @SANITY_PATH
-  Scenario Template: S3- Verify for Profile Access
+  @WEB @PROFILE  @New_Happy_Path
+  Scenario Template: S3- Verify for Profile Access - Profile Module
 
     Given I navigate to View Profile and I see Access Information
     And I verify the provider Access Information of patient "<Details>"
@@ -216,9 +229,3 @@ Feature: Patient Profile
       | Details                     |
       | &VERIFY_ACCESS_INFORMATION& |
 
-
-#  Navigate to profile & click on My Payment - Enter Health centre, location, from date, to date, or text to search
-#  & click on search - All payments details must be displayed in grid
-#
-#  Click on update profile under view profile tab & update personal details, contact details, additional details
-#  & click on save

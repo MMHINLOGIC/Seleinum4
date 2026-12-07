@@ -1,6 +1,6 @@
 Feature: Alex_Appointments
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,8 +9,8 @@ Feature: Alex_Appointments
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS1 @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Alex Appointments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -20,8 +20,8 @@ Feature: Alex_Appointments
       | Email Address        | Password        |
       | &ALEX_PATIENT_EMAIL& | &ALEX_PASSWORD& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @REVAMP
-  Scenario Template: Prep- Canceling all the appointments
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: Prep- Canceling all the appointments - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" Future Appointments page
@@ -31,8 +31,8 @@ Feature: Alex_Appointments
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -47,8 +47,8 @@ Feature: Alex_Appointments
       | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_APPOINTMENT& | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1
-  Scenario Template: S2 - Patient Booking Appointment - Video Appointment - 0 Payment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S2 - Patient Booking Appointment - Video Appointment - 0 Payment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -63,8 +63,8 @@ Feature: Alex_Appointments
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &ALEX_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH
-  Scenario Template: S3 - Patient Booking Appointment - Phone Appointment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S3 - Patient Booking Appointment - Phone Appointment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -80,8 +80,8 @@ Feature: Alex_Appointments
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_PHONE_APPOINTMENT& | &ALEX_PHONE_APPOINTMENT_DETAILS& | &ALEX_PHONE_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @ALEX_APPOINTMENTS1 @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S4 - Patient Booking Appointment - Using Card Payment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S4 - Patient Booking Appointment - Using Card Payment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -94,8 +94,8 @@ Feature: Alex_Appointments
       | Appointment      | Appointment_Details                                | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_APPOINTMENT_BY_LOCATION& | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @APP @ALEX_APPOINTMENTS1 @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @REVAMP
-  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Alex Appointments Module
 
     And I see page navigated to the payment option
     When I enter the card details and confirm payment "<Payment_Details>"
@@ -106,8 +106,8 @@ Feature: Alex_Appointments
       | Payment_Details | Appointment_Summary              |
       | &CARD_DETAILS&  | &ALEX_VISIT_APPOINTMENT_SUMMARY& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - CSC Card
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - CSC Card - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -123,8 +123,8 @@ Feature: Alex_Appointments
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_APPOINTMENT& | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE @REVAMP
-  Scenario Template: S6 - Patient Cancel Appointment
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S6 - Patient Cancel Appointment - Alex Appointments Module
 
     And I navigate to the "<Appointment>" Future Appointments page
     And I click cancel button for the created appointment "<Appointment_Cancel_Button>"
@@ -136,8 +136,8 @@ Feature: Alex_Appointments
       | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
       | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Alex Appointments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -147,8 +147,8 @@ Feature: Alex_Appointments
       | Email Address     | Password   |
       | &EMAIL_HUHC_CARD& | &PASSWORD& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1 @REVAMP
-  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - HUSC Card
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path
+  Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - HUSC Card - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
@@ -157,39 +157,8 @@ Feature: Alex_Appointments
     Then I should see details of created Alex appointment "<Details_For_Appointment>" "<Future_Date>"
     And I accept the terms & conditions and confirm my Alex Appointment booking
     And I should see booked Flexible Slot appointment displayed under the future tab "<Appointment_Summary>"
-#    And I logout from the application
+
 
     Examples:
       | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_APPOINTMENT& | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
-#
-#  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1
-#  Scenario Template: S3 - Patient Booking Appointment - Visit in video slot Appointment
-#
-#    Given As a user I am on HomePage
-#    And I navigate to the "<Appointment>" page
-#    And I enter the Flexible Slot video appointment details "<Appointment_Details>"
-#    When I click confirm button "<Appointment_Details>"
-#    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
-#    And I accept the terms & conditions and confirm my booking
-#    And I should see booked Flexible Slot appointment displayed under the future tab "<Appointment_Summary>"
-#
-#    Examples:
-#      | Appointment      | Appointment_Details                             | Details_For_Appointment              | Appointment_Summary                  | Future_Date   |
-#      | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_IN_VIDEO_APPOINTMENT& | &VISIT_IN_VIDEO_APPOINTMENT_DETAILS& | &VISIT_IN_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
-#
-#
-#  @WEB @Mobile @ALEX_APPOINTMENTS @ALEX_HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1
-#  Scenario Template: S4 - Patient Booking Appointment - Phone Appointment
-#
-#    Given As a user I am on HomePage
-#    And I navigate to the "<Appointment>" page
-#    And I enter the Flexible Slot phone appointment details "<Appointment_Details>"
-#    When I click confirm button
-#    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
-#    And I accept the terms & conditions and confirm my booking
-#    And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
-#
-#    Examples:
-#      | Appointment      | Appointment_Details      | Details_For_Appointment     | Appointment_Summary         | Future_Date   |
-#      | Book Appointment | &BOOK_PHONE_APPOINTMENT& | &PHONE_APPOINTMENT_DETAILS& | &PHONE_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |

@@ -1,6 +1,6 @@
 Feature: My Health Records
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,8 +9,8 @@ Feature: My Health Records
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Nox Alex Health Records
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -20,8 +20,8 @@ Feature: My Health Records
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS1  @New_Happy_Path1
+  Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the Prescription "<Prescription>" page
@@ -36,8 +36,8 @@ Feature: My Health Records
       | Prescription  |
       | Prescriptions |
 
-  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S2 -Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Prescriptions Details
+  @WEB @Mobile @HEALTH_RECORDS1  @New_Happy_Path1
+  Scenario Template: S2 -Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Prescriptions Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Prescriptions "<Header>"
@@ -58,8 +58,8 @@ Feature: My Health Records
       | Header        |
       | Prescriptions |
 
-  @WEB @Mobile @HEALTH_RECORDS1 @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S2 -Patient validate edit and delete in My entries Prescriptions Details
+  @WEB @Mobile @HEALTH_RECORDS1  @New_Happy_Path1
+  Scenario Template: S2 -Patient validate edit and delete in My entries Prescriptions Details - Nox Alex Health Records
 
     Given I am on "<Tab>" Prescriptions page
     And I edit Created "<Record>" in Prescription page
@@ -73,8 +73,8 @@ Feature: My Health Records
       | Tab           | Record         | FrequencyDrop |
       | Prescriptions | &VISITED_NAME& | 3 time        |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S3-Patient to View Health Records & Verify the Allergies Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S3-Patient to View Health Records & Verify the Allergies Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the "<Allergies>"Allergies page dropdown
@@ -90,8 +90,8 @@ Feature: My Health Records
       | Allergies |
       | Allergies |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S4-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Allergies Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S4-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Allergies Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Allergies "<Header>"
@@ -109,8 +109,8 @@ Feature: My Health Records
       | Header    |
       | Allergies |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S4-Patient validate edit and delete in My entries Allergies Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S4-Patient validate edit and delete in My entries Allergies Details - Nox Alex Health Records
 
     Given I am on "<Tab>" Allergies page
     And I edit Created "<Record>" in Allergies page
@@ -123,8 +123,8 @@ Feature: My Health Records
       | Tab       | Record           | SeverityDrop |
       | Allergies | &ALLERGIES_NAME& | Low          |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S5-Patient to View Health Records & Verify the Immunisations Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S5-Patient to View Health Records & Verify the Immunisations Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the "<Immunisations>"Immunisations page dropdown
@@ -139,8 +139,8 @@ Feature: My Health Records
       | Immunisations |
       | Immunisations |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S6-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Immunisations Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S6-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Immunisations Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Immunisations "<Header>"
@@ -156,8 +156,8 @@ Feature: My Health Records
       | Header        |
       | Immunisations |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S6-Patient validate edit and delete in My entries Immunisation Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S6-Patient validate edit and delete in My entries Immunisation Details - Nox Alex Health Records
 
     Given I am on "<Tab>" Immunisation page
     And I edit Created "<Record>" in Immunisations page
@@ -169,8 +169,8 @@ Feature: My Health Records
       | Tab           | Record                      | AdditionalName    |
       | Immunisations | &IMMUNISATION_VACCINE_NAME& | &EDIT_ADDITIONAL& |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S6-Patient validate edit and delete in My entries COVID Immunisation Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S6-Patient validate edit and delete in My entries COVID Immunisation Details - Nox Alex Health Records
 
     Given I am on "<Tab>" CovidImmunisation page
     And I Create New Record in COVIDImmunisations page
@@ -185,13 +185,13 @@ Feature: My Health Records
     And I should see all the COVIDImmunisations Edit My Entries Medicine details in more info
       | &MY_ENTRIES_COVID_IMMUNISATIONS_DATA& | &EDIT_COVID_IMMUNISATIONS_INFO_ICON_DATA& | &EDIT_MOBILE_DATA_MY_ENTRIES_INSIDE_COVID_IMMUNISATIONS& |
     And I delete Created "<Record>" in CovidImmunisations page
-#    And I navigate to the Homepage
+
     Examples:
       | Tab           | Record                                     | AdditionalName    |
       | Immunisations | Comirnaty, COVID-19 mRNA (Pfizer-BioNTech) | &EDIT_ADDITIONAL& |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Nox Alex Health Records
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -201,8 +201,8 @@ Feature: My Health Records
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S7-Patient to View Health Records & Verify the Conditions Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S7-Patient to View Health Records & Verify the Conditions Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the "<Conditions>" Conditions page Dropdown
@@ -219,8 +219,8 @@ Feature: My Health Records
 
 
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S8-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Classifications Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S8-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Classifications Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Conditions "<Header>"
@@ -237,8 +237,8 @@ Feature: My Health Records
       | Header     |
       | Conditions |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S8-Patient validate edit and delete in My entries Classifications Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S8-Patient validate edit and delete in My entries Classifications Details - Nox Alex Health Records
 
     Given I am on "<Tab>" Conditions page
     And I edit Created "<Record>" in Conditions page
@@ -253,8 +253,8 @@ Feature: My Health Records
       | Conditions | &CONDITIONS_NAME& | Long Term  |
 
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario: S9-Patient to View Health Records & Verify the Lab Results Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario: S9-Patient to View Health Records & Verify the Lab Results Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the Lab Results page
@@ -268,8 +268,8 @@ Feature: My Health Records
       | &LAB_RESULT_TABLE_DATA& | &TEST_RESULT_ICON_DATA& | &TEST_RESULT_ICON_DATA& |
     And I navigate to the Homepage
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S10-Patient to View Health Records & Verify the Clinic Notes Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S10-Patient to View Health Records & Verify the Clinic Notes Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     When I navigate to the "<ClinicNotes>"Clinic Notes page dropdown
@@ -285,8 +285,8 @@ Feature: My Health Records
       | ClinicNotes     |
       | Clinician Notes |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S11-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Clinic Notes Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S11-Verify Entries from Health Centre Medicine details and validate Add health Records in My entries Clinic Notes Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Clinic Notes "<Header>"
@@ -304,8 +304,8 @@ Feature: My Health Records
       | Header          |
       | Clinician Notes |
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: S11-Patient validate edit and delete in My entries Clinic Notes Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario Template: S11-Patient validate edit and delete in My entries Clinic Notes Details - Nox Alex Health Records
 
     Given I am on "<Tab>" Clinic Notes page
     And I edit Created "<Record>" in My Health Records
@@ -319,8 +319,8 @@ Feature: My Health Records
       | Clinician Notes | &CLINIC_NAME& | &CLINIC_LOCATION& |
 
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH1 @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario: S12-Patient to View Health Records & Verify the Recalls Entries from Health Centre Medicine Details
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario: S12-Patient to View Health Records & Verify the Recalls Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Recalls page
@@ -336,8 +336,8 @@ Feature: My Health Records
       | &RECALLS_REMAINDER_TABLE_DATA& | &RECALLS_REMAINDER_ICON_DATA& | &RECALLS_REMAINDER_ICON_DATA& |
     And I navigate to the Homepage
 
-  @WEB @Mobile @HEALTH_RECORDS @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE1
-  Scenario: S13-Patient to View Summary
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  Scenario: S13-Patient to View Summary - Nox Alex Health Records
 
     Given As a user I am on HomePage
     And I navigate to the Health Summary

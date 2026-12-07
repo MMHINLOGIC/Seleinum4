@@ -1,6 +1,6 @@
 Feature: Logins_Page_External_Links_Verification
 
-  @WEB @Mobile @Logins @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
+  @WEB @Mobile @Logins  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -9,8 +9,8 @@ Feature: Logins_Page_External_Links_Verification
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @Logins @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @Logins  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Logins_Page_External_Links_Verification Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -22,8 +22,8 @@ Feature: Logins_Page_External_Links_Verification
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @Logins @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario: S1- Navigate to Logins Page Verify the Support,FAQ,Terms of Use,Privacy Policy,Security and Copyright
+  @WEB @Mobile @Logins  @New_Happy_Path
+  Scenario: S1- Navigate to Logins Page Verify the Support,FAQ,Terms of Use,Privacy Policy,Security and Copyright - Logins_Page_External_Links_Verification Module
 
     Given As a Existing user I am on HomePage and navigate to Dashboard Page
     And Click on the support text and verify that it redirects to the correct page
@@ -34,8 +34,8 @@ Feature: Logins_Page_External_Links_Verification
     Then Click on the CopyRight text and verify that it redirects to the correct page
 
 
-  @WEB @Mobile @Logins @HAPPY_PATH @HAPPY_PATH_MOBILE_RESPONSE
-  Scenario: S2- Navigate to Connected Service and view All displayed Connected Service.
+  @WEB @Mobile @Logins  @New_Happy_Path
+  Scenario: S2- Navigate to Connected Service and view All displayed Connected Service - Logins_Page_External_Links_Verification Module
 
     Given As a Existing user I am on HomePage and navigate to Connected Service Page
     And Navigate to Women's Refuge and verify that it redirects to the correct page

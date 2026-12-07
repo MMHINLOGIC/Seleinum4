@@ -353,8 +353,15 @@ public class AppointmentsPage extends BasePage {
     protected String elmntPhoneBookingType = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[2]").toString();
 
-    protected String elmntSelectProvider = new StringBuilder().append("//div[contains(text(),'")
-            .append("<<REPLACEMENT>>").append("')]").toString();
+    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback. */
+    protected String elmntSelectProvider = new StringBuilder()
+            .append("(//div[contains(@class,'profile')]//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
+            .append(" | //div[contains(text(),'<<REPLACEMENT>>')])[1]").toString();
+
+
+    protected String elmntSelectNonAlexProvider = new StringBuilder()
+            .append("(//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
+            .append(")[1]").toString();
 
     protected String selectLocationNames = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[1]").toString();
@@ -796,7 +803,7 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[@class='interstitial-close-button']")
     protected WebElement elmntMobileUpComingAppointmentAdd;
 
-    @FindBy(how = How.XPATH, using = "(//button[@class='mdc-button mat-mdc-button-base mat-mdc-tooltip-trigger btn btn-primary btn-block m-t-20 p-cancelBtn mat-mdc-button mat-unthemed mat-mdc-tooltip-disabled']//span[text()=' Cancel Appointment'])[1]")
+    @FindBy(how = How.XPATH, using = "(//button[contains(@class,'p-cancelBtn')][contains(@class,'mat-mdc-tooltip-disabled')]//span[text()=' Cancel Appointment'])[1]")
     protected WebElement elmntCancelAppointments;
 
     @FindBy(how = How.XPATH, using = "//a[contains(text(),'Next')]")
@@ -2953,6 +2960,25 @@ public class AppointmentsPage extends BasePage {
         return blResult;
     }
 
+    public boolean selectNotAlexProvider(String strProvider) {
+        boolean blResult = false;
+        try {
+            waitForSeconds(4);
+            waitForElementClickable(elmntProviderList);
+            WebElement elmntProvider = waitForElement(By.xpath(elmntSelectNonAlexProvider.replace("<<REPLACEMENT>>", strProvider)));
+            waitForSeconds(4);
+            waitForElement(elmntProvider);
+            jsClick(elmntProvider);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            takeScreenshot(driver);
+            waitForElement(elmntDateIcon);
+            blResult = verifyElement(elmntDateIcon);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
     public boolean selectProviderForMobileView(String strProvider) {
         boolean blResult = false;
         try {
@@ -4621,7 +4647,7 @@ public class AppointmentsPage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(5);    //wait until 'loader'  loading
                 if (verifyElement(elmntCancelAppointments)) {
-                    List<WebElement> btnCancel = driver.findElements(By.xpath("//button[@class='mdc-button mat-mdc-button-base mat-mdc-tooltip-trigger btn btn-primary btn-block m-t-20 p-cancelBtn mat-mdc-button mat-unthemed mat-mdc-tooltip-disabled']//span[text()=' Cancel Appointment']"));
+                    List<WebElement> btnCancel = driver.findElements(By.xpath("//button[contains(@class,'p-cancelBtn')][contains(@class,'mat-mdc-tooltip-disabled')]//span[text()=' Cancel Appointment']"));
                     if (btnCancel.size() > 0) {
                         System.out.println("btnCancel exists and size=>" + btnCancel.size());
                         int page_no = btnCancel.size();
@@ -4635,7 +4661,7 @@ public class AppointmentsPage extends BasePage {
                             System.out.println("TEST");
                             waitForSeconds(5); //wait until 'loader'  loading
                             waitForElement(elmntFutureAppointment);
-                            WebElement cancelButton = driver.findElement(By.xpath("(//button[@class='mdc-button mat-mdc-button-base mat-mdc-tooltip-trigger btn btn-primary btn-block m-t-20 p-cancelBtn mat-mdc-button mat-unthemed mat-mdc-tooltip-disabled']//span[text()=' Cancel Appointment'])[1]"));
+                            WebElement cancelButton = driver.findElement(By.xpath("(//button[contains(@class,'p-cancelBtn')][contains(@class,'mat-mdc-tooltip-disabled')]//span[text()=' Cancel Appointment'])[1]"));
                             waitForElement(cancelButton);
                             jsScrollIntoView(cancelButton);
                             waitForElement(cancelButton);

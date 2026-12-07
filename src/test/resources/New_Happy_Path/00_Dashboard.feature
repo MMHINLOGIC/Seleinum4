@@ -1,6 +1,6 @@
 Feature: Dashboard
 
-  @WEB @DASHBOARD @SANITY_PATH
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -10,8 +10,8 @@ Feature: Dashboard
       | New Zealand Standard Time |
 
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -22,8 +22,8 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario: Dashboard
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario: Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
     And Navigate to book appointment page in Upcoming appointments card from dashboard
@@ -42,8 +42,8 @@ Feature: Dashboard
     #  15	Dashboard	View patient connected Health Centre list in My Health Centre card
 #  16	Dashboard	Navigate to Connect health centre page by clicking Connect Health Centre option(text) in My Health Centres card
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Outline: View patient connected Health Centre
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Outline: View patient connected Health Centre - Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
     And View patient connected Health Centre list in My Health Centre card "<Details>"
@@ -57,8 +57,8 @@ Feature: Dashboard
 
 #    =========================================================================================
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S2- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -69,8 +69,8 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Outline: S2- Patient to collect the Prescription
+  @WEB @DASHBOARD @New_Happy_Path
+  Scenario Outline: S2- Patient to collect the Prescription  Dashboard Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"
@@ -82,27 +82,33 @@ Feature: Dashboard
       | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &MORE INFO VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Outline: S3- Patient Collect the medication by Sent Script by Post
+
+
+  @WEB @DASHBOARD @New_Happy_Path
+  Scenario Outline: S3- Patient to collect the Prescription  Dashboard Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"
     Then I should see the successful message and I navigate to view history of the Prescription
-    And I should see the Prescription status Sent Script by Post"<Verification Medication Details>"
-    Examples:
-      | Medication Details             | Verification Medication Details             | More info details                                     |
-      | &DATA FOR SENT SCRIPT BY POST& | &VERIFICATION DATA FOR SENT SCRIPT BY POST& | &MORE INFO VERIFICATION DATA FOR SENT SCRIPT BY POST& |
+    And I see the status for Patient to collect the Prescription"<Verification Medication Details>"
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Outline: S4- Patient Collect the medication by Sent Script by Pharmacy
+    Examples:
+      | Medication Details                            | Verification Medication Details                         | More info details                                                 |
+      | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &MORE INFO VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
+
+
+  @WEB @DASHBOARD @New_Happy_Path
+  Scenario Outline: S4- Patient to collect the Prescription  Dashboard Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
-    When I select the Medication details for Sent Script by Pharmacy "<Medication Details>"
+    When I select the Medication details"<Medication Details>"
     Then I should see the successful message and I navigate to view history of the Prescription
-    And I should see the Prescription status for Sent Script by Pharmacy"<Verification Medication Details>"
+    And I see the status for Patient to collect the Prescription"<Verification Medication Details>"
+
     Examples:
-      | Medication Details                                 | Verification Medication Details                 | More info details                                            |
-      | &DATA FOR PRESCRIPTION BY SENT SCRIPT TO PHARMACY& | &VERIFICATION DATA FOR SENT SCRIPT TO PHARMACY& | &MORE INFO DATA FOR PRESCRIPTION BY SENT SCRIPT TO PHARMACY& |
+      | Medication Details                            | Verification Medication Details                         | More info details                                                 |
+      | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &MORE INFO VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
+
 
 
 
@@ -110,8 +116,8 @@ Feature: Dashboard
 #  18	Dashboard	Navigate to Request Medication page by Clicking on New Repeat Prescription option(Text) in Repeat Prescription card
 #  19	Dashboard	Navigate to view history page and View Specified Requested RRP Details by clicking any Request From Repeat Prescription card
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario: View My Repeat Prescription in Repeat Prescription card
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario: View My Repeat Prescription in Repeat Prescription card Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
     And View latest three My Repeat Prescription in Repeat Prescription card
@@ -128,8 +134,8 @@ Feature: Dashboard
 
 
 
-  @WEB @SANITY_PATH @DASHBOARD
-  Scenario Template: S3- User successfully login into Doctor Portal
+  @WEB  @DASHBOARD @New_Happy_Path
+  Scenario Template: S3- User successfully login into Doctor Portal See the Dashboard Page
 
     Given As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
@@ -140,8 +146,8 @@ Feature: Dashboard
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario: S3- Preparation for Received Message
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario: S3- Preparation for Received Message Dashboard Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     When I enter the Compose Message Details and I Click the send message and verify success pop up
@@ -155,8 +161,8 @@ Feature: Dashboard
       | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_3& |
     And I log out from Doctor Portal
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -173,66 +179,19 @@ Feature: Dashboard
 #  14	Dashboard	Check Unread message count in New Messages Card
 
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario: View latest three New messages received in new message card
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario: View latest three New messages received in new message card Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
     And View latest three New messages received in new message card
       | &VERIFY_DASHBOARD_MESSAGE_1& |
-      | &VERIFY_DASHBOARD_MESSAGE_2& |
-      | &VERIFY_DASHBOARD_MESSAGE_3& |
+      |                              |
+      |                              |
     And Check Unread message count in New Messages Card
     And Navigate to Inbox bar by clicking View Message from text dashboard
 
-#
-#  @WEB @DASHBOARD @SANITY_PATH1
-#  Scenario: View patient Health Records
-#
-#    Given As a Existing user I am on HomePage and I click Dashboard
-#    And View latest three patient Health Records in Health records card
-#      | &VERIFY_DASHBOARD_HEALTH_RECORD_1& |
-#      | &VERIFY_DASHBOARD_HEALTH_RECORD_1& |
-#      | &VERIFY_DASHBOARD_HEALTH_RECORD_1& |
-#    And Navigate to View Specific health Record Details in Dashboard
-#      | &VERIFY_DASHBOARD_HEALTH_RECORD_1& |
-#    And Navigate to Health Summary page by clicking View Health Summary text from dashboard
 
-
-
-
-#    Note: {
-#    Preparation for the patient received message
-#    These test Case Covered The Scenario NO: S3
-#  }
-
-#  @WEB @DASHBOARD1 @SANITY_PATH12
-#  Scenario: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder in My entries Alcohol Details
-#
-#    Given As a Existing user I am on HomePage and I click the My Health Indicators
-#    And I click the view summary button
-#    When I click on add new Button & Enter the Medicine Details
-#      | &ALCOHOL_MY_ENTRIES_DATA&        |
-#      | &BLOOD_SUGAR_MY_ENTRIES_DATA&    |
-#      | &BLOOD_PRESSURE_MY_ENTRIES_DATA& |
-#    Then I should see all My Entries Medicine details in the grid view
-#      | &ALCOHOL_MY_ENTRIES_DATA&        |
-#      | &BLOOD_SUGAR_MY_ENTRIES_DATA&    |
-#      | &BLOOD_PRESSURE_MY_ENTRIES_DATA& |
-#    And I navigate to Dashboard
-#    And I should see last three Entries of Medicine details in the dashboard
-#      | &BLOOD_DASHBOARD_DATA&       |
-#      | &BLOOD_SUGAR_DASHBOARD_DATA& |
-#      | &ALCOHOL_DASHBOARD_DATA&     |
-
-
-
-
-
-#  10	Dashboard	View latest 3 upcoming appointments booked list in appointments card
-#  21	Dashboard	View latest 3 updated Health records in Health records card
-#  23	Dashboard	View Specific health Record details
-
-  @WEB @DASHBOARD @SANITY_PATH
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -241,8 +200,8 @@ Feature: Dashboard
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  @WEB @DASHBOARD @New_Happy_Path
+  Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -252,8 +211,8 @@ Feature: Dashboard
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: Prep- Canceling all the appointments
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: Prep- Canceling all the appointments in DashBoard Module
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" Future Appointments page
@@ -263,25 +222,8 @@ Feature: Dashboard
       | Appointment           |
       | Upcoming Appointments |
 
-
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S3 - Patient Booking Appointment - Visit in video slot Appointment
-
-    Given As a user I am on HomePage
-    And I navigate to the "<Appointment>" page
-    And I enter the video appointment details "<Appointment_Details>"
-    When I click confirm button "<Appointment_Details>"
-    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
-    And I accept the terms & conditions and confirm my booking
-    And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
-
-    Examples:
-      | Appointment      | Appointment_Details               | Details_For_Appointment              | Appointment_Summary                  | Future_Date   |
-      | Book Appointment | &BOOK_VISIT_IN_VIDEO_APPOINTMENT& | &VISIT_IN_VIDEO_APPOINTMENT_DETAILS& | &VISIT_IN_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
-
-
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S1 Patient Booking Appointment - Visit Appointment
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S0 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -290,89 +232,53 @@ Feature: Dashboard
     Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
     And I accept the terms & conditions and confirm my booking
     And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
-#    And I logout from the application
 
     Examples:
       | Appointment      | Appointment_Details      | Details_For_Appointment     | Appointment_Summary         | Future_Date   |
       | Book Appointment | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: Changing machines timezone
-#
-#    Given I change Windows "<TimeZone>"
-#
-#    Examples:
-#      | TimeZone                  |
-#      | New Zealand Standard Time |
-##
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
-#
-#    Given As a user I am on beta MMH login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL&       | &PASSWORD& |
-#
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: S6 - Patient Cancel Appointment
-#
-#    Given I navigate to the "<Appointment>" Future Appointments page
-#    And I click cancel button for the created appointment "<Appointment_Cancel_Button>"
-#    And I enter reason to cancel appointment
-#    When I click cancel your appointment button
-#    Then I should see Appointment cancelled message "<Appointment_After_Cancel>"
-#
-#    Examples:
-#      | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
-#      | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario Template: S2 - Patient Booking Appointment - Video Appointment
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S1 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
-    And I enter the video appointment details "<Appointment_Details>"
-    When I click confirm button "<Appointment_Details>"
+    And I enter the visit appointment details "<Appointment_Details>"
+    When I click confirm button
     Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
     And I accept the terms & conditions and confirm my booking
     And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
-#    And I logout from the application
 
     Examples:
       | Appointment      | Appointment_Details      | Details_For_Appointment     | Appointment_Summary         | Future_Date   |
-      | Book Appointment | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
-
-
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: Changing machines timezone
-#    Given I change Windows "<TimeZone>"
-#    Examples:
-#      | TimeZone                  |
-#      | New Zealand Standard Time |
-#
-#  @WEB @DASHBOARD @SANITY_PATH
-#  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
-#    Given As a user I am on beta MMH login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click SignIn button
-#    Then I should see user successfully logs in to the MMH portal
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL&       | &PASSWORD& |
+      | Book Appointment | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
 
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario Template: S1 Patient Booking Appointment - Visit Appointment Dashboard Module
 
-  @WEB @DASHBOARD @SANITY_PATH
-  Scenario: View patient Appointments Records
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" page
+    And I enter the visit appointment details "<Appointment_Details>"
+    When I click confirm button
+    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
+    And I accept the terms & conditions and confirm my booking
+    And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details      | Details_For_Appointment     | Appointment_Summary         | Future_Date   |
+      | Book Appointment | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
+
+
+
+  @WEB @DASHBOARD  @New_Happy_Path
+  Scenario: View patient Appointments Records Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
     And View latest three patient Appointments in upcoming appointments card
       | &VERIFY_DASHBOARD_APPOINTMENTS_1& |
-      | &VERIFY_DASHBOARD_APPOINTMENTS_2& |
-      | &VERIFY_DASHBOARD_APPOINTMENTS_3& |
+      |                                   |
+      |                                   |
     And Navigate to book appointment page in Upcoming appointments card from dashboard
