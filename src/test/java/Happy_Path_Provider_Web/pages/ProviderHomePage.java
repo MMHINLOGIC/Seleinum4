@@ -989,9 +989,24 @@ public class ProviderHomePage extends BasePage {
             waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsClick(btnExitApp);
-            waitForElement(txtProviderPortal);
-            isVerified = verifyElement(txtProviderPortal);
+            // Current UI renders "Sign out" as a div; older builds used a "SIGN OUT" span.
+            if (verifyElement(btnExitApp)) {
+                jsClick(btnExitApp);
+            } else {
+                waitForElement(elmntLogOut);
+                jsClick(elmntLogOut);
+            }
+            // Signed out once the provider Dashboard menu is gone and a login entry point shows.
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20)).until(
+                        org.openqa.selenium.support.ui.ExpectedConditions.or(
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOf(txtProviderPortal),
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                        By.xpath("//span[text()='Sign in']"))));
+                isVerified = true;
+            } catch (TimeoutException e) {
+                System.out.println("Provider sign-out did not reach a login page >>> :: " + driver.getCurrentUrl());
+            }
             // SESSION-LOGIN CACHE: the signed-in session ended; clear it so the
             // next Beta login runs the full OTP flow again.
             Happy_Path_Patient_Web_and_MR.pages.HomePage.strLastBetaLoginEmail = null;
@@ -1101,7 +1116,7 @@ public class ProviderHomePage extends BasePage {
             WebElement appointmentsItem = new org.openqa.selenium.support.ui.WebDriverWait(driver,
                     java.time.Duration.ofSeconds(30))
                     .until(org.openqa.selenium.support.ui.ExpectedConditions
-                            .presenceOfElementLocated(org.openqa.selenium.By
+                            .presenceOfElementLocated(By
                                     .xpath("//span[text()='Appointments']")));
             jsScrollIntoView(appointmentsItem);
             jsClick(appointmentsItem);
@@ -1116,7 +1131,7 @@ public class ProviderHomePage extends BasePage {
             // default (Evo_3_46_Dev_HC) is rule-based and shows neither, so
             // every SVC scenario must land on the Rainbow settings form.
             // Fail fast if the workbook key does not resolve - never guess.
-            String strSvcHealthCentre = cap.utilities.TestDataUtil.getValue("&SVC01_HEALTH_CENTRE&");
+            String strSvcHealthCentre = TestDataUtil.getValue("&SVC01_HEALTH_CENTRE&");
             if (strSvcHealthCentre == null || strSvcHealthCentre.trim().isEmpty()
                     || strSvcHealthCentre.trim().startsWith("&")) {
                 throw new IllegalStateException(
@@ -1165,7 +1180,7 @@ public class ProviderHomePage extends BasePage {
         // hidden, so never require its visibility here).
         new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
                 .until(org.openqa.selenium.support.ui.ExpectedConditions
-                        .presenceOfElementLocated(org.openqa.selenium.By
+                        .presenceOfElementLocated(By
                                 .xpath("//span[text()='Appointments']")));
         System.out.println("Setup Modules is expanded; the Appointments item is present");
         return true;

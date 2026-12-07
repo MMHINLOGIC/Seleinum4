@@ -265,7 +265,7 @@ public class SelfRegistrationPage extends BasePage {
      */
     protected String readClipboardText() {
         try {
-            Object value = ((org.openqa.selenium.JavascriptExecutor) driver).executeAsyncScript(
+            Object value = ((JavascriptExecutor) driver).executeAsyncScript(
                     "var cb = arguments[arguments.length - 1];"
                             + " if (navigator.clipboard && navigator.clipboard.readText) {"
                             + " navigator.clipboard.readText().then(function(t){ cb(t); })"
@@ -642,7 +642,7 @@ public class SelfRegistrationPage extends BasePage {
                 WebElement input = driver.findElement(By.xpath(
                         strSelfRegistrationRadioOption.replace("<<VALUE>>", strOption)
                                 + "//input[@type='radio']"));
-                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", input);
+                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", input);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
             keysInput(host, org.openqa.selenium.Keys.ARROW_RIGHT);

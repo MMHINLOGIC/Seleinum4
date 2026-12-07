@@ -19,7 +19,7 @@ import java.util.Set;
  * live-certified, so every locator here is convention-based and
  * execution-pending. No support form is ever submitted through this page.
  */
-public class ProviderFooterPage extends BasePage {
+public class ProviderFooterLinkVerificationPages extends BasePage {
     private static final By FOOTER = By.cssSelector("footer");
     private static final By COPYRIGHT = By.cssSelector("footer p");
     private static final By SUPPORT_FORM = By.tagName("form");
@@ -28,7 +28,7 @@ public class ProviderFooterPage extends BasePage {
     private String portalWindow;
     private String portalWindowUrl;
 
-    public ProviderFooterPage(WebDriver driver) {
+    public ProviderFooterLinkVerificationPages(WebDriver driver) {
         super(driver);
         destinationWait = new WebDriverWait(driver, Duration.ofSeconds(30));
     }

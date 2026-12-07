@@ -4176,4 +4176,439 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.selfRegistrationPage
                 .clickPracticeOnSelfRegistration(TestDataUtil.getValue(strPractice)));
     }
+
+    // ------------------------------------------------------------------
+    // Provider Profile & Account flows (03_Provider_Profile_Flows.feature):
+    // PP-PRF-01.03 / 01.04 / 01.05 / 02.01 / 03.01 / 03.02 / 03.03 / 03.04 / 03.05
+    // ------------------------------------------------------------------
+
+    private static List<String> profileDataList(String strKey) {
+        List<String> values = TestDataUtil.getListOfValue(strKey);
+        if (values.isEmpty() || values.contains("No Data Found") || values.get(0).trim().isEmpty()) {
+            throw new IllegalArgumentException("Missing provider profile test data for " + strKey);
+        }
+        return values;
+    }
+
+    private static String profileData(String strKey) {
+        String value = TestDataUtil.getValue(strKey);
+        if (value == null || value.trim().isEmpty() || value.equals(strKey) || value.equals(strKey.replace("&", ""))) {
+            throw new IllegalArgumentException("Missing provider profile test data for " + strKey);
+        }
+        return value.trim();
+    }
+
+    @Given("As a Provider I open {string} under My Account")
+    public void asAProviderIOpenUnderMyAccount(String strItem) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.openMyAccountItem(strItem),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @When("I switch the address to manual entry when the suggested address list is shown")
+    public void iSwitchTheAddressToManualEntryWhenTheSuggestedAddressListIsShown() {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.useManualAddressEntry(),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @When("I change the profile field {string} to the next value from {string}")
+    public void iChangeTheProfileFieldToTheNextValueFrom(String strLabel, String strValuesKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages
+                        .changeFieldToNextValue(strLabel, profileDataList(strValuesKey)),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @And("I save the profile form and should see the success message {string}")
+    public void iSaveTheProfileFormAndShouldSeeTheSuccessMessage(String strMessageKey) {
+        String actual = providerPageContainer.providerProfileFlowsPages.saveProfileFormAndGetMessage();
+        Assert.assertEquals(actual, profileData(strMessageKey),
+                "Saving the profile form must show the success message. "
+                        + providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("the changed profile fields must keep their new values when I reopen {string}")
+    public void theChangedProfileFieldsMustKeepTheirNewValuesWhenIReopen(String strItem) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.verifyChangedFieldsPersisted(strItem),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @When("I open the {string} tab of the provider profile")
+    public void iOpenTheTabOfTheProviderProfile(String strTab) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.openProfileTab(strTab),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("the provider must be connected to the health centre {string} and at least one other")
+    public void theProviderMustBeConnectedToTheHealthCentreAndAtLeastOneOther(String strCentreKey) {
+        List<String> connected = providerPageContainer.providerProfileFlowsPages.getConnectedHealthCentres();
+        String centre = TestDataUtil.getValue(strCentreKey);
+        Assert.assertTrue(centre != null && !centre.trim().isEmpty() && !centre.contains("&"),
+                "PRECONDITION: " + strCentreKey + " is not set. Set it to a health centre this provider may remove"
+                        + " (the provider must stay connected to at least one other); connected now: " + connected);
+        centre = centre.trim();
+        Assert.assertTrue(connected.contains(centre) && connected.size() >= 2,
+                "PRECONDITION: the provider must be connected to '" + centre
+                        + "' and at least one other health centre before one is removed; connected now: " + connected);
+    }
+
+    @When("I remove the connected health centre {string}")
+    public void iRemoveTheConnectedHealthCentre(String strCentreKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.removeConnectedHealthCentre(profileData(strCentreKey)),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("the health centre {string} must no longer be listed as connected")
+    public void theHealthCentreMustNoLongerBeListedAsConnected(String strCentreKey) {
+        String centre = profileData(strCentreKey);
+        List<String> connected = providerPageContainer.providerProfileFlowsPages.getConnectedHealthCentres();
+        Assert.assertFalse(connected.contains(centre),
+                "The removed health centre must not be listed as connected; connected now: " + connected);
+    }
+
+    @Then("the My Subscriptions list or the empty message {string} must be displayed")
+    public void theMySubscriptionsListOrTheEmptyMessageMustBeDisplayed(String strEmptyKey) {
+        String panel = providerPageContainer.providerProfileFlowsPages.getActiveTabPanelText();
+        String empty = profileData(strEmptyKey);
+        String afterInfo = panel.replaceFirst("(?s)^My Subscriptions\\s*Information\\s*This will allow you to login with the same account and access multiple services", "").trim();
+        Assert.assertTrue(panel.startsWith("My Subscriptions") && (panel.contains(empty) || !afterInfo.isEmpty()),
+                "My Subscriptions must list the subscriptions or show '" + empty + "'; panel was: " + panel);
+        System.out.println("My Subscriptions shows >>> :: " + (panel.contains(empty) ? empty : afterInfo));
+    }
+
+    @When("I select the Log-In History option {string}")
+    public void iSelectTheLogInHistoryOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.selectLoginHistoryOption(strOption),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("the Log-In History grid must show the columns {string}")
+    public void theLogInHistoryGridMustShowTheColumns(String strHeadersKey) {
+        List<String> missing = providerPageContainer.providerProfileFlowsPages.missingGridHeaders(profileDataList(strHeadersKey));
+        Assert.assertTrue(missing.isEmpty(), "The Log-In History grid is missing the columns " + missing);
+    }
+
+    @And("the Log-In History grid must list between 1 and {int} logins")
+    public void theLogInHistoryGridMustListBetweenOneAndLogins(int intMaximum) {
+        int rows = providerPageContainer.providerProfileFlowsPages.getGridRowCount();
+        Assert.assertTrue(rows >= 1 && rows <= intMaximum,
+                "My last logins must list between 1 and " + intMaximum + " rows; found " + rows);
+    }
+
+    @Given("As a Provider I open {string} from the Navigation Search")
+    public void asAProviderIOpenFromTheNavigationSearch(String strTitle) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.openFromNavigationSearch(strTitle),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("the provider calendar must switch between the views {string}")
+    public void theProviderCalendarMustSwitchBetweenTheViews(String strViewsKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.isCalendarDisplayed(),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+        for (String view : profileDataList(strViewsKey)) {
+            Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.selectCalendarView(view.trim()),
+                    providerPageContainer.providerProfileFlowsPages.getLastFailure());
+        }
+    }
+
+    @When("I set the calendar setting {string} to {string} and save the calendar settings")
+    public void iSetTheCalendarSettingToAndSaveTheCalendarSettings(String strLabelKey, String strValueKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages
+                        .enterFieldByLabel(profileData(strLabelKey), profileData(strValueKey))
+                        && providerPageContainer.providerProfileFlowsPages.clickButton("Save"),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @When("I add the calendar category {string}")
+    public void iAddTheCalendarCategory(String strCategoryKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.clickButton("Add Category")
+                        && providerPageContainer.providerProfileFlowsPages.enterFieldByLabel("Category Name", profileData(strCategoryKey))
+                        && providerPageContainer.providerProfileFlowsPages.clickButton("Save"),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @And("I add the calendar event {string}")
+    public void iAddTheCalendarEvent(String strEventKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.clickButton("Add Event")
+                        && providerPageContainer.providerProfileFlowsPages.enterFieldByLabel("Title", profileData(strEventKey))
+                        && providerPageContainer.providerProfileFlowsPages.clickButton("Save"),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @And("I edit the calendar event {string} to {string}")
+    public void iEditTheCalendarEventTo(String strEventKey, String strEditedKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.isTextDisplayed(profileData(strEventKey)),
+                "The calendar event '" + profileData(strEventKey) + "' must be displayed before it is edited");
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.enterFieldByLabel("Title", profileData(strEditedKey))
+                        && providerPageContainer.providerProfileFlowsPages.clickButton("Save"),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    @Then("I delete the calendar event {string} and it must no longer be displayed")
+    public void iDeleteTheCalendarEventAndItMustNoLongerBeDisplayed(String strEventKey) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.clickButton("Delete"),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+        Assert.assertFalse(providerPageContainer.providerProfileFlowsPages.isTextDisplayed(profileData(strEventKey)),
+                "The deleted calendar event must no longer be displayed");
+    }
+
+    // ================= Provider Dashboard & Navigation: PP-DSH-01.01-.09, PP-DSH-02.01-.07 =================
+
+    private int dashboardUnreadBefore;
+
+    @When("the provider opens the Dashboard")
+    public void theProviderOpensTheDashboard() {
+        providerPageContainer.providerDashboardNavigationPages.closeOpenMenus();
+        providerPageContainer.providerDashboardNavigationPages.openDashboard();
+    }
+
+    @Then("the provider dashboard welcome message shows {string}")
+    public void theProviderDashboardWelcomeMessageShows(String nameKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.welcomeText(),
+                "Welcome " + dashboardData(nameKey),
+                "The dashboard must welcome the signed-in provider by first name");
+    }
+
+    @And("the provider dashboard left menu shows {string} in order")
+    public void theProviderDashboardLeftMenuShowsInOrder(String menuKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.topMenuLabels(),
+                dashboardList(menuKey),
+                "The left menu must show the role's menus in the expected order");
+    }
+
+    @And("each provider dashboard group menu in {string} expands")
+    public void eachProviderDashboardGroupMenuExpands(String groupsKey) {
+        for (String group : dashboardList(groupsKey)) {
+            List<String> children = providerPageContainer.providerDashboardNavigationPages.expandGroupMenu(group);
+            System.out.println("Group menu '" + group + "' expanded >>> :: " + children);
+            Assert.assertFalse(children.isEmpty(), "The group menu '" + group + "' must expand to show its sub-menus");
+        }
+    }
+
+    @Then("the provider dashboard does not display {string}")
+    public void theProviderDashboardDoesNotDisplay(String textKey) {
+        Assert.assertFalse(providerPageContainer.providerDashboardNavigationPages.isTextVisibleOnPage(dashboardData(textKey)),
+                "The dashboard must not display '" + dashboardData(textKey) + "'");
+    }
+
+    @And("the provider Profile menu does not display {string}")
+    public void theProviderProfileMenuDoesNotDisplay(String textKey) {
+        String menuText = providerPageContainer.providerDashboardNavigationPages.openProfileSubMenu();
+        providerPageContainer.providerDashboardNavigationPages.closeOpenMenus();
+        Assert.assertFalse(menuText.toLowerCase().contains(dashboardData(textKey).toLowerCase()),
+                "The Profile menu must not display '" + dashboardData(textKey) + "': " + menuText);
+    }
+
+    @Then("the provider left menu shows the version label {string}")
+    public void theProviderLeftMenuShowsTheVersionLabel(String versionKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.versionLabel(), dashboardData(versionKey),
+                "The bottom of the left menu must show the release under test");
+    }
+
+    @When("the provider opens the first message in the dashboard New Messages card")
+    public void theProviderOpensTheFirstMessageInTheDashboardNewMessagesCard() {
+        lastDashboardMessageSubject = providerPageContainer.providerDashboardNavigationPages.openFirstNewMessage();
+        System.out.println("Opened dashboard message >>> :: " + lastDashboardMessageSubject);
+    }
+
+    private String lastDashboardMessageSubject;
+
+    @Then("the opened dashboard message is displayed on the provider page {string}")
+    public void theOpenedDashboardMessageIsDisplayedOnTheProviderPage(String headingKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.pageHeading(), dashboardData(headingKey),
+                "Opening a New Messages item must leave the dashboard for the message view");
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isTextVisibleOnPage(lastDashboardMessageSubject),
+                "The opened message '" + lastDashboardMessageSubject + "' must be displayed");
+    }
+
+    @When("the provider clicks View Messages on the dashboard New Messages card")
+    public void theProviderClicksViewMessagesOnTheDashboardNewMessagesCard() {
+        providerPageContainer.providerDashboardNavigationPages.clickViewMessages();
+    }
+
+    @Then("the provider page {string} is displayed")
+    public void theProviderPageIsDisplayed(String headingKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.pageHeading(), dashboardData(headingKey),
+                "The expected provider page must open");
+    }
+
+    @Then("the provider dashboard Task tab shows the columns {string}")
+    public void theProviderDashboardTaskTabShowsTheColumns(String columnsKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.taskGridHeaders(), dashboardList(columnsKey),
+                "The dashboard Task tab must show its task grid columns");
+    }
+
+    @And("the provider dashboard Task tab displays its task records or {string}")
+    public void theProviderDashboardTaskTabDisplaysItsTaskRecordsOr(String emptyKey) {
+        int records = providerPageContainer.providerDashboardNavigationPages.taskRecordCount();
+        System.out.println("Dashboard task records >>> :: " + records);
+        if (records == 0) {
+            // DATA BOUNDARY: with no task assigned the grid shows its empty state;
+            // 'Edit & update' needs a task record to exist for this provider.
+            Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isTextVisibleOnPage(dashboardData(emptyKey)),
+                    "The Task tab must display its records or the empty-state message");
+        }
+    }
+
+    @Then("the provider dashboard shows the {string} card")
+    public void theProviderDashboardShowsTheCard(String titleKey) {
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isDashboardCardShown(dashboardData(titleKey)),
+                "The dashboard must show the '" + dashboardData(titleKey) + "' card");
+    }
+
+    @When("the provider opens the first patient in the {string} card")
+    public void theProviderOpensTheFirstPatientInTheCard(String titleKey) {
+        providerPageContainer.providerDashboardNavigationPages.openFirstPatientInCard(dashboardData(titleKey));
+    }
+
+    @Then("the patient record opens in Search Patients")
+    public void thePatientRecordOpensInSearchPatients() {
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.currentUrl().contains("search-patients"),
+                "The patient record must open in Search Patients");
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isPatientRecordOpen(),
+                "The patient record must be open");
+    }
+
+    @Then("the provider dashboard Data Breach Report button shows the NEW badge")
+    public void theProviderDashboardDataBreachReportButtonShowsTheNewBadge() {
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isDataBreachNewBadgeShown(),
+                "The DATA BREACH REPORT button must show the NEW badge");
+    }
+
+    @When("the provider opens the Data Breach Report")
+    public void theProviderOpensTheDataBreachReport() {
+        providerPageContainer.providerDashboardNavigationPages.openDataBreachReport();
+    }
+
+    @And("the selected usage report is {string}")
+    public void theSelectedUsageReportIs(String reportKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.selectedUsageReport(), dashboardData(reportKey),
+                "The Data Breach Report must open Usage Reports with its report preselected");
+    }
+
+    @And("searching the usage report {string} shows report data")
+    public void searchingTheUsageReportShowsReportData(String reportKey) {
+        int rows = providerPageContainer.providerDashboardNavigationPages.searchUsageReport(dashboardData(reportKey));
+        System.out.println("Usage report rows >>> :: " + rows);
+        Assert.assertTrue(rows > 0, "The usage report search must show data rows");
+    }
+
+    @When("the provider searches the header navigation for {string}")
+    public void theProviderSearchesTheHeaderNavigationFor(String termKey) {
+        providerPageContainer.providerDashboardNavigationPages.typeGlobalSearch(dashboardData(termKey));
+    }
+
+    @And("the provider selects the header navigation result {string}")
+    public void theProviderSelectsTheHeaderNavigationResult(String menuKey) {
+        providerPageContainer.providerDashboardNavigationPages.selectGlobalSearchOption(dashboardData(menuKey));
+    }
+
+    @Then("no header navigation search results are returned")
+    public void noHeaderNavigationSearchResultsAreReturned() {
+        List<String> options = providerPageContainer.providerDashboardNavigationPages.globalSearchOptions();
+        providerPageContainer.providerDashboardNavigationPages.clearGlobalSearch();
+        Assert.assertTrue(options.isEmpty(), "A menu outside the provider's role must not be returned: " + options);
+    }
+
+    @And("the provider clears the header navigation search")
+    public void theProviderClearsTheHeaderNavigationSearch() {
+        providerPageContainer.providerDashboardNavigationPages.clearGlobalSearch();
+    }
+
+    @Then("the header navigation search box is empty")
+    public void theHeaderNavigationSearchBoxIsEmpty() {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.globalSearchValue(), "",
+                "Clicking X must clear the header navigation search text");
+    }
+
+    @When("the provider clicks the header Messages icon")
+    public void theProviderClicksTheHeaderMessagesIcon() {
+        providerPageContainer.providerDashboardNavigationPages.clickHeaderMessages();
+    }
+
+    @And("the provider clicks the header ManageMyHealth icon")
+    public void theProviderClicksTheHeaderManageMyHealthIcon() {
+        providerPageContainer.providerDashboardNavigationPages.clickHeaderLogo();
+    }
+
+    @Then("the provider dashboard is displayed at {string}")
+    public void theProviderDashboardIsDisplayedAt(String pathKey) {
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.welcomeText().startsWith("Welcome"),
+                "The dashboard welcome must be displayed");
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.currentUrl().contains(dashboardData(pathKey)),
+                "The ManageMyHealth icon must open the dashboard");
+    }
+
+    @When("the provider selects the header language {string}")
+    public void theProviderSelectsTheHeaderLanguage(String languageKey) {
+        providerPageContainer.providerDashboardNavigationPages.selectLanguage(dashboardData(languageKey));
+    }
+
+    @Then("the provider portal first menu reads {string}")
+    public void theProviderPortalFirstMenuReads(String labelKey) {
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.waitForFirstMenuLabel(dashboardData(labelKey)),
+                dashboardData(labelKey), "The portal text must change to the selected language");
+    }
+
+    @Given("the provider notes the header Messages unread count")
+    public void theProviderNotesTheHeaderMessagesUnreadCount() {
+        dashboardUnreadBefore = providerPageContainer.providerDashboardNavigationPages.headerUnreadCount();
+        System.out.println("Header unread before >>> :: " + dashboardUnreadBefore);
+        Assert.assertTrue(dashboardUnreadBefore > 0, "The header Messages badge must show an unread count");
+    }
+
+    @And("the provider Inbox shows unread messages")
+    public void theProviderInboxShowsUnreadMessages() {
+        // DATA BOUNDARY: the badge counts every unread message (thousands on UAT);
+        // the paged Inbox is verified to show unread (bold) messages.
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.inboxUnreadVisibleCount() > 0,
+                "The Inbox must show unread (bold) messages");
+    }
+
+    @When("the provider reads the first unread Inbox message and returns to the Dashboard")
+    public void theProviderReadsTheFirstUnreadInboxMessageAndReturnsToTheDashboard() {
+        providerPageContainer.providerDashboardNavigationPages.openFirstUnreadInboxMessage();
+        providerPageContainer.providerDashboardNavigationPages.openDashboard();
+    }
+
+    @Then("the header Messages unread count decreases by one")
+    public void theHeaderMessagesUnreadCountDecreasesByOne() {
+        int after = providerPageContainer.providerDashboardNavigationPages.waitForHeaderUnreadCount(dashboardUnreadBefore - 1);
+        Assert.assertEquals(after, dashboardUnreadBefore - 1, "Reading one message must decrease the unread badge by 1");
+    }
+
+    @When("the provider opens the header Profile menu")
+    public void theProviderOpensTheHeaderProfileMenu() {
+        lastProfileMenuText = providerPageContainer.providerDashboardNavigationPages.openProfileMenu();
+        System.out.println("Profile menu >>> :: " + lastProfileMenuText);
+    }
+
+    private String lastProfileMenuText;
+
+    @Then("the provider Profile menu shows {string} for {string}")
+    public void theProviderProfileMenuShowsFor(String itemsKey, String emailKey) {
+        providerPageContainer.providerDashboardNavigationPages.closeOpenMenus();
+        Assert.assertTrue(lastProfileMenuText.contains(dashboardData(emailKey)),
+                "The Profile menu must show the signed-in provider's email");
+        for (String item : dashboardList(itemsKey)) {
+            Assert.assertTrue(lastProfileMenuText.contains(item), "The Profile menu must show '" + item + "'");
+        }
+    }
+
+    private static String dashboardData(String expression) {
+        String value = TestDataUtil.getValue(expression);
+        String unresolved = expression.replace("&", "");
+        if (value == null || value.trim().isEmpty() || value.equals(expression) || value.equals(unresolved)) {
+            throw new IllegalArgumentException("Missing dashboard test data for " + expression
+                    + "; select a populated environment column in Happy_Path_Provider_Web");
+        }
+        return value.trim();
+    }
+
+    private static List<String> dashboardList(String expression) {
+        dashboardData(expression);
+        List<String> values = new java.util.ArrayList<String>();
+        for (String value : TestDataUtil.getListOfValue(expression)) {
+            values.add(value.trim());
+        }
+        return values;
+    }
 }

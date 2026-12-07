@@ -22,7 +22,9 @@ public class ProviderPageContainer {
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
     public ProviderHomePage providerHomePage;
     public LoginPage loginPage;
-    public ProviderFooterPage providerFooterPage;
+    public ProviderFooterLinkVerificationPages providerFooterPage;
+    public ProviderProfileFlowsPages providerProfileFlowsPages;
+    public ProviderDashboardNavigationPages providerDashboardNavigationPages;
     public RepeatScriptSettingPage repeatScriptSettingPage;
     public RRPScriptFeeSettingsPage rrpScriptFeeSettingsPage;
     public PreScreeningPage preScreeningPage;
@@ -111,7 +113,9 @@ public class ProviderPageContainer {
 
     private void initPages() {
         loginPage = new LoginPage(driver);
-        providerFooterPage = new ProviderFooterPage(driver);
+        providerFooterPage = new ProviderFooterLinkVerificationPages(driver);
+        providerProfileFlowsPages = new ProviderProfileFlowsPages(driver);
+        providerDashboardNavigationPages = new ProviderDashboardNavigationPages(driver);
         providerHomePage = new ProviderHomePage(driver);
         repeatScriptSettingPage = new RepeatScriptSettingPage(driver);
         rrpScriptFeeSettingsPage = new RRPScriptFeeSettingsPage(driver);
@@ -167,7 +171,9 @@ public class ProviderPageContainer {
             if (scenario.getSourceTagNames().contains("@LOGIN_PAGE") && loginPage != null) {
                 loginPage.restoreLoginWindow();
             }
-            if (scenario.getSourceTagNames().contains("@PROVIDER_FOOTER") && providerFooterPage != null) {
+            if ((scenario.getSourceTagNames().contains("@PROVIDER_FOOTER")
+                    || scenario.getSourceTagNames().contains("@PROVIDER_FOOTER_LINK"))
+                    && providerFooterPage != null) {
                 providerFooterPage.restorePortalWindow();
             }
         }
