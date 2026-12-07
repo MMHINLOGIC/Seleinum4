@@ -26,6 +26,8 @@ public class ProviderHomePage extends BasePage {
         super(driver);
     }
 
+
+
     @FindBy (how = How.XPATH, using = "(//span[text()='Sign in'])[1]")
     protected WebElement elmntloginbtn;
 
@@ -201,6 +203,15 @@ public class ProviderHomePage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Appointment Message')]")
     protected WebElement elmntAppointmentMessageHeader;
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
+    protected WebElement elmntPatientSignUp;
+
+    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Hi! Tell us a bit about you.')]")
+    protected WebElement elmntVerifySelfRegistrationPage;
+
+    @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")
+    protected WebElement elmntSignUpLocationSearch;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Edit')]")
     protected WebElement elmntAppointmentSettingEditButton;
@@ -1007,10 +1018,7 @@ public class ProviderHomePage extends BasePage {
             } catch (TimeoutException e) {
                 System.out.println("Provider sign-out did not reach a login page >>> :: " + driver.getCurrentUrl());
             }
-            // SESSION-LOGIN CACHE: the signed-in session ended; clear it so the
-            // next Beta login runs the full OTP flow again.
-            Happy_Path_Patient_Web_and_MR.pages.HomePage.strLastBetaLoginEmail = null;
-            Happy_Path_Patient_Web_and_MR.pages.HomePage.blSkipNextSignIn = false;
+
         }
         return isVerified;
     }
@@ -1350,6 +1358,45 @@ public class ProviderHomePage extends BasePage {
             System.out.println("Failed to click Appointment Message >>> :: ");
         }
         return blresult;
+    }
+
+    protected String lastSearchedSignUpLocation;
+    public boolean openPatientSignUp() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntPatientSignUp);
+            jsClick(elmntPatientSignUp);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifySelfRegistrationPage);
+            blResult = verifyElement(elmntVerifySelfRegistrationPage);
+        } catch (Exception e) {
+            System.out.println("Failed to open the patient Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Searches the location in the patient Sign Up (Express Registration) form. */
+    public boolean searchSignUpLocation(String strLocation) {
+        boolean blResult = false;
+        try {
+            if (strLocation == null || strLocation.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing Sign Up location for the search");
+            }
+            lastSearchedSignUpLocation = strLocation.trim();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntSignUpLocationSearch);
+            enterValue(elmntSignUpLocationSearch, lastSearchedSignUpLocation);
+            Keys strSearchKey = Keys.ENTER;
+            elmntSignUpLocationSearch.sendKeys(strSearchKey);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to search the Sign Up location >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
     }
 
 

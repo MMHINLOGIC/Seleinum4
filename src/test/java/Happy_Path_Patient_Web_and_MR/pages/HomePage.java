@@ -147,6 +147,20 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Hi! Tell us a bit about you.')]")
     protected WebElement elmntVerifySelfRegistrationPage;
 
+    @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")
+    protected WebElement elmntSignUpLocationSearch;
+
+    protected String strSignUpLocationResult = new StringBuilder()
+            .append("//span[contains(text(),\"")
+            .append("<<LOCATION>>")
+            .append("\")] | //div[contains(normalize-space(),\"")
+            .append("<<LOCATION>>")
+            .append("\")]").toString();
+
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
+    protected WebElement elmntPatientSignUp;
+
     protected String strDayAfterDate = new StringBuilder()
             .append("//table[@class='mat-calendar-table']//tbody//tr//td//div[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
@@ -3407,6 +3421,81 @@ public class HomePage extends BasePage {
         }
         return blResult;
     }
+
+    protected String lastSearchedSignUpLocation;
+    public boolean openPatientSignUp() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntPatientSignUp);
+            jsClick(elmntPatientSignUp);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifySelfRegistrationPage);
+            blResult = verifyElement(elmntVerifySelfRegistrationPage);
+        } catch (Exception e) {
+            System.out.println("Failed to open the patient Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean searchSignUpLocation(String strLocation) {
+        boolean blResult = false;
+        try {
+            if (strLocation == null || strLocation.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing Sign Up location for the search");
+            }
+            lastSearchedSignUpLocation = strLocation.trim();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntSignUpLocationSearch);
+            enterValue(elmntSignUpLocationSearch, lastSearchedSignUpLocation);
+            Keys strSearchKey = Keys.ENTER;
+            elmntSignUpLocationSearch.sendKeys(strSearchKey);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to search the Sign Up location >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+
+    public boolean verifyLocationOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement locationResult = waitForElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            blResult = verifyElement(locationResult);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyLocationNotOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = notVerifyElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location not offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
 }
 
 
