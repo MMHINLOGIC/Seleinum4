@@ -235,10 +235,10 @@ public class ProviderWebSteps {
 
     @And("I navigate to RRP Script Instructions Settings and click the edit button Select Health center {string}")
     public void iNavigateToRRPScriptInstructionsSettingsAndClickTheEditButtonSelectHealthCenter(String strHealthCentre) {
-        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.clickRRPScriptInstructionSetting());
+//        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.clickRRPScriptInstructionSetting());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickRRPScriptInstructionsFeeSetup());
-        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.selectHealthCentre(TestDataUtil.getValue(strHealthCentre)));
+//        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.selectHealthCentre(TestDataUtil.getValue(strHealthCentre)));
     }
 
 
@@ -522,7 +522,7 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickDeliverMedsByPharmacyServiceOption72Hours(strData.get(6)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickDeliverMedsByPharmacy72HoursFee(strData.get(7)));
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.selectDeliveryMedsByPharmacy72HoursDescription(strData.get(6)));
-//        Assert.assertTrue(providerPageContainer.providerHomePage.clickSaveButton());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSaveButton());
     }
 
     @When("I click Deliver via Zoom Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option")

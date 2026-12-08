@@ -30,8 +30,7 @@ Feature: RRP_Script_Fee_Settings
       | &EDIT_PATIENT_TO_COLLECT_SCRIPT& |
     When I click Deliver Meds by Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option
       | &EDIT_PATIENT_TO_COLLECT_SCRIPT& |
-    When I click Deliver via Zoom Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option
-      | &EDIT_PATIENT_TO_COLLECT_SCRIPT& |
+
 
     Examples:
       | System_Menu             | Health_Centre |

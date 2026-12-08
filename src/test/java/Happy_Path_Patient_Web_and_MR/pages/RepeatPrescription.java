@@ -35,7 +35,7 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[@class='navbar-header']")
     protected WebElement elmntLogo;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Repeat Prescriptions')]")
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Prescriptions')]")
     protected WebElement elmntRepeatPrescriptions;
 
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Request New Script')])[1]")

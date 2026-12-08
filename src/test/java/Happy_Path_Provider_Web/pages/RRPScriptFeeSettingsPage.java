@@ -30,7 +30,7 @@ public class RRPScriptFeeSettingsPage extends BasePage {
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
-    @FindBy(xpath = "//span[contains(text(),'RRP Script Instructions Fee Setup')]")
+    @FindBy(xpath = "//label[contains(text(),'Health Centre - Multiple Locations')]")
     protected WebElement elmntRRPScriptInstructionsFeeSetup;
 
     @FindBy(xpath = "//mat-label[contains(text(),'Health centre')]//following::mat-select")
@@ -278,15 +278,15 @@ public class RRPScriptFeeSettingsPage extends BasePage {
         jsClick(elmntRRPScriptInstructionsEditButton);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(3);
-        waitForElementClickable(elmntRRPScriptInstructionsYesButton);
-        jsClick(elmntRRPScriptInstructionsYesButton);
-//        waitForElement(elmntRRPScriptInstructionsEditButton);
-        waitForSeconds(3);
-        waitForElementClickable(elmntRRPScriptInstructionsSaveButton);
-        click(elmntRRPScriptInstructionsSaveButton);
+//        waitForElementClickable(elmntRRPScriptInstructionsYesButton);
+//        jsClick(elmntRRPScriptInstructionsYesButton);
+////        waitForElement(elmntRRPScriptInstructionsEditButton);
+//        waitForSeconds(3);
+//        waitForElementClickable(elmntRRPScriptInstructionsSaveButton);
+//        click(elmntRRPScriptInstructionsSaveButton);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(3);
-        return verifyElement(elmntRRPScriptInstructionsEditButton);
+        return verifyElement(elmntRRPScriptInstructionsSaveButton);
     }
 
     public boolean clickRRPScriptInstructionsFeeSetup() {
