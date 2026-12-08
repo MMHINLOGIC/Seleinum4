@@ -1,18 +1,30 @@
 package Happy_Path_Patient_Mobile_App.stepDefinitions;
 
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
+import Happy_Path_Patient_Mobile_App.screens.ConnectedSerivceScreen;
+import Happy_Path_Patient_Mobile_App.screens.ConnectedServiceTestInbox;
+import Happy_Path_Patient_Mobile_App.screens.MobileHealthToolsScreen;
 import cap.utilities.TestDataUtil;
+import io.appium.java_client.android.AndroidDriver;
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import org.openqa.selenium.By;
 import org.testng.Assert;
+import org.testng.asserts.SoftAssert;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Arrays;
+import java.net.URI;
 
 public class MobileSteps {
 
     private DemoScreenContainer demoScreenContainer;
+    private ConnectedServiceTestInbox referralInbox;
+    private MobileHealthToolsScreen mobileHealthTools;
 
     public MobileSteps(DemoScreenContainer demoScreenContainer) {
         this.demoScreenContainer = demoScreenContainer;
@@ -26,6 +38,20 @@ public class MobileSteps {
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
             Assert.assertTrue(demoScreenContainer.loginScreen.verifyMMHLoginScreen());
         }
+    }
+
+    @When("I open Patient Support from the signed-out MMH screen")
+    public void openSignedOutPatientSupport() {
+        demoScreenContainer.loginScreen.openSignedOutPatientSupport();
+    }
+
+    @Then("the public support page {string} displays content headed {string}")
+    public void verifyPublicPatientSupport(String websiteKey, String headingKey) {
+        String heading = connectedServiceValue(headingKey);
+        By content = DemoScreenContainer.getMobileDriver() instanceof AndroidDriver
+                ? By.xpath("//android.webkit.WebView//android.widget.TextView[@text=\"" + heading + "\"]")
+                : By.xpath("//*[self::h1 or self::h2][normalize-space(.)=\"" + heading + "\"]");
+        connectedServices().verifyExternalWebsite(connectedServiceValue(websiteKey), content);
     }
 
     @When("I enter {string} and {string} in login screen")
@@ -65,6 +91,170 @@ public class MobileSteps {
     @When("I tap on Sign-In button")
     public void iTapOnSignInButton() {
         demoScreenContainer.loginScreen.tapSignIn();
+    }
+
+    @Then("I should be able to visit the respective Connected Services websites")
+    public void iShouldBeAbleToVisitTheRespectiveConnectedServicesWebsites(DataTable providers) {
+        ConnectedSerivceScreen connectedServices = new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver());
+        connectedServices.verifyConnectedServicesPage();
+        SoftAssert results = new SoftAssert();
+        for (Map<String, String> row : providers.asMaps()) {
+            String provider = connectedServiceValue(row.get("Provider key"));
+            String website = connectedServiceValue(row.get("Website key"));
+            try {
+                connectedServices.verifyProviderWebsite(provider, website);
+                System.out.println("Connected Services destination verified: " + provider);
+            } catch (RuntimeException | AssertionError e) {
+                System.out.println("Connected Services destination failed: " + provider);
+                results.fail(provider + " did not open its expected website: " + e.getMessage(), e);
+            }
+        }
+        results.assertAll();
+    }
+
+    @Then("I should be able to visit the website {string} from Connected Services card {string}")
+    public void iShouldBeAbleToVisitTheConnectedServiceWebsite(String websiteKey, String providerKey) {
+        connectedServices().verifySingleProviderWebsite(connectedServiceValue(providerKey),
+                connectedServiceValue(websiteKey));
+    }
+
+    @Given("the patient is on the authenticated MMH Home screen")
+    public void thePatientIsOnTheAuthenticatedMmhHomeScreen() {
+        new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver()).verifyAuthenticatedHome();
+    }
+
+    @When("I open Connected Services from the MMH Home screen")
+    public void iOpenConnectedServicesFromTheMmhHomeScreen() {
+        new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver()).openConnectedServicesFromHome();
+    }
+
+    @When("I open Get in touch for Connected Services provider {string}")
+    public void iOpenGetInTouchForProvider(String providerKey) {
+        connectedServices().openGetInTouch(connectedServiceValue(providerKey));
+    }
+
+    @Then("the referral form should have the patient name, phone and email {string} prefilled")
+    public void theReferralFormShouldHavePrefilledPatientDetails(String emailKey) {
+        connectedServices().verifyReferralPrefill(connectedServiceValue(emailKey));
+    }
+
+    @When("I enter referral comments {string} and accept data sharing")
+    public void iEnterReferralCommentsAndAcceptDataSharing(String commentsKey) {
+        connectedServices().completeReferral(connectedServiceValue(commentsKey));
+    }
+
+    @When("I submit the Connected Services referral for test recipient {string}")
+    public void iSubmitTheConnectedServicesReferral(String recipientKey) {
+        Assert.assertTrue("UAT".equalsIgnoreCase(System.getProperty("env"))
+                        && Boolean.getBoolean("connectedServices.sendTestReferrals"),
+                "Referral submission requires an approved UAT test route and -DconnectedServices.sendTestReferrals=true");
+        String recipient = connectedServiceValue(recipientKey);
+        Assert.assertTrue(recipient.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"),
+                "The Connected Services test-recipient key must contain an email address");
+        referralInbox = new ConnectedServiceTestInbox(recipient);
+        referralInbox.markBeforeSubmission();
+        connectedServices().submitReferral();
+    }
+
+    @Then("I should see referral confirmation {string} and receive a new PDF email in the test inbox")
+    public void iShouldSeeReferralConfirmationAndReceivePdf(String confirmationKey) throws InterruptedException {
+        connectedServices().verifyReferralSuccess(connectedServiceValue(confirmationKey));
+        Assert.assertNotNull(referralInbox, "The test inbox was not checked before submitting");
+        referralInbox.awaitPdfReceipt();
+    }
+
+    @Then("the Connected Services contact site {string} should open")
+    public void theConnectedServicesContactSiteShouldOpen(String websiteKey) {
+        connectedServices().verifyExternalContactWebsite(connectedServiceValue(websiteKey));
+    }
+
+    private ConnectedSerivceScreen connectedServices() {
+        return new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver());
+    }
+
+    @Then("dashboard tile {string} has no new badge and the layout matches {string}")
+    public void theDashboardTileAndLayoutMatch(String tileKey, String layoutKey) {
+        healthTools().verifySeekTile(connectedServiceValue(tileKey),
+                Arrays.asList(connectedServiceValue(layoutKey).split("\\|")));
+    }
+
+    @When("I open the mobile dashboard tile {string}")
+    public void iOpenTheMobileDashboardTile(String tileKey) {
+        healthTools().openDashboardTile(connectedServiceValue(tileKey));
+    }
+
+    @Then("the Seek My Health site {string} opens in the browser without another login")
+    public void theSeekMyHealthSiteOpensWithoutAnotherLogin(String siteKey) {
+        healthTools().verifySeekSession(connectedServiceValue(siteKey));
+    }
+
+    @When("I search Seek My Health {string} using {string} and open article {string}")
+    public void iSearchSeekMyHealthAndOpenArticle(String siteKey, String searchKey, String titleKey) {
+        healthTools().searchAndOpenArticle(connectedServiceValue(siteKey), connectedServiceValue(searchKey),
+                connectedServiceValue(titleKey));
+    }
+
+    @And("I bookmark article {string} on Seek My Health {string} and open its print preview")
+    public void iBookmarkAndPrintTheSeekArticle(String titleKey, String siteKey) {
+        healthTools().bookmarkAndPrint(connectedServiceValue(siteKey), connectedServiceValue(titleKey));
+    }
+
+    @Then("I can reopen the same Seek My Health article {string} from My Bookmarks on {string}")
+    public void iCanReopenTheArticleFromMyBookmarks(String titleKey, String siteKey) {
+        healthTools().reopenBookmarkedArticle(connectedServiceValue(siteKey), connectedServiceValue(titleKey));
+    }
+
+    @Then("the article {string} pre-shared by provider {string} in email {string} opens from the test inbox for {string} on {string}")
+    public void iOpenThePreSharedArticle(String titleKey, String senderKey, String subjectKey,
+                                       String recipientKey, String siteKey) {
+        String site = connectedServiceValue(siteKey);
+        String title = connectedServiceValue(titleKey);
+        ConnectedServiceTestInbox inbox = new ConnectedServiceTestInbox(connectedServiceValue(recipientKey),
+                connectedServiceValue(subjectKey), "MMH_SHARED_ARTICLE_TEST_IMAP_");
+        URI link = inbox.findPreSharedArticle(connectedServiceValue(senderKey), site);
+        healthTools().openSharedArticle(site, link, title);
+    }
+
+    @Then("I can return from Seek My Health {string} to authenticated MMH Home")
+    public void iCanReturnToAuthenticatedMmhHome(String siteKey) {
+        healthTools().returnToMmh(connectedServiceValue(siteKey));
+    }
+
+    @When("I open the MedicAlert join site {string}")
+    public void iOpenTheMedicAlertJoinSite(String websiteKey) {
+        healthTools().openMedicAlertJoin(connectedServiceValue(websiteKey));
+    }
+
+    @Then("I can submit a MedicAlert test enrolment from {string} on {string} using {string}")
+    public void iCanSubmitATestEnrolment(String publicSiteKey, String testSiteKey, String formKey) {
+        healthTools().submitTestEnrolment(connectedServiceValue(publicSiteKey), connectedServiceValue(testSiteKey),
+                connectedServiceValue(formKey), this::connectedServiceValue);
+    }
+
+    @When("I open the MedicAlert email and activation code form")
+    public void iOpenTheLegacyMedicAlertActivation() {
+        healthTools().openLegacyActivation();
+    }
+
+    @Then("I can activate the MedicAlert test profile, verify its emergency sections and open PDF preview on {string} using {string}")
+    public void iCanActivateAndPrintTheTestProfile(String testSiteKey, String profileKey) {
+        healthTools().activateAndPrintTestProfile(connectedServiceValue(testSiteKey),
+                connectedServiceValue(profileKey), this::connectedServiceValue);
+    }
+
+    private MobileHealthToolsScreen healthTools() {
+        if (mobileHealthTools == null) {
+            mobileHealthTools = new MobileHealthToolsScreen(DemoScreenContainer.getMobileDriver());
+        }
+        return mobileHealthTools;
+    }
+
+    private String connectedServiceValue(String key) {
+        Assert.assertTrue(key != null && key.matches("&[A-Z0-9_]+&"), "Expected a mobile test-data key");
+        String value = TestDataUtil.getValue(key);
+        Assert.assertTrue(value != null && !value.trim().isEmpty() && !key.equals(value)
+                && !key.substring(1, key.length() - 1).equals(value), "Missing mobile test data for " + key);
+        return value.trim();
     }
 
     @And("I tap on {string} tab in Book Appointment")

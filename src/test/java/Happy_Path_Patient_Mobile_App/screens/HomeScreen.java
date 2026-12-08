@@ -4,8 +4,13 @@ import cap.common.BaseScreen;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class HomeScreen extends BaseScreen {
 
@@ -18,7 +23,7 @@ public class HomeScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Confirm!']")
     protected WebElement confirmPopUp;
 
-    @AndroidFindBy(xpath = "(//android.widget.Button)[2]")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"log out outline\"]")
     protected WebElement iconLogout;
 
@@ -29,17 +34,22 @@ public class HomeScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='notifications']")
     protected WebElement iconNotification;
 
-    @AndroidFindBy(xpath = "//android.view.View[@text='Home']")
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Home'] | //android.view.View[@text='Home']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement iconHome;
+
+    // The bottom navigation's Home tab. The app renders Home inside a WebView,
+    // and Appium's native reflection exposes the navigation tabs but never the
+    // top bar, so the logout button cannot be used to verify Home on this build.
+    @AndroidFindBy(xpath = "//*[@text='home Home']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
+    protected WebElement iconHomeTab;
 
     @AndroidFindBy(xpath = "(//android.widget.Button)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement NavigateToBack;
 
 
-
-    By byconfirmPopUp = By.xpath("//android.widget.TextView[@text='Confirm!']");
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='Yes']")
     @iOSXCUITFindBy(id = "Yes")
@@ -54,21 +64,23 @@ public class HomeScreen extends BaseScreen {
             .append("<<OPTION>>").append("']/parent::XCUIElementTypeOther").toString();
 
     public boolean verifyMMHHomeScreen() {
-        try {
-            fluentWaitForElement(byconfirmPopUp);
-            if (verifyElement(confirmPopUp)) {
-                tapByCoordinates(530, 730);
-            }
-            return verifyElement(iconLogout);
-        } catch (Exception e) {
-            try {
-                return verifyElement(iconLogout);
-            } catch (Exception e1) {
-                e1.printStackTrace();
-                return false;
-            }
-        }
+        dismissConfirmPopUpIfShown();
+        return verifyElement(iconHome) && verifyElement(iconHomeTab);
+    }
 
+    /**
+     * Dismisses the optional "Confirm!" popup shown after login. The popup only
+     * appears right after authentication, so a short bounded check replaces the
+     * previous long fluent wait that stalled every Home verification.
+     */
+    private void dismissConfirmPopUpIfShown() {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(5))
+                    .until(ExpectedConditions.visibilityOf(confirmPopUp));
+            tapByCoordinates(530, 730);
+        } catch (TimeoutException e) {
+            // The Confirm! popup is optional; nothing to dismiss.
+        }
     }
 
     public boolean gotoAndVerifyMMHHomeScreen() {
@@ -116,7 +128,6 @@ public class HomeScreen extends BaseScreen {
     }
 
     public boolean verifyMMHHomeScreeniOS() {
-        verifyElement(iconHome);
-        return verifyElement(iconLogout);
+        return verifyElement(iconHome) && verifyElement(iconLogout);
     }
 }

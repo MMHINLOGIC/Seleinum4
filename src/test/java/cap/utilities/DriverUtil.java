@@ -79,9 +79,10 @@ public class DriverUtil {
         String strConfig = System.getProperty(Constants.ENV_VARIABLE_CONFIG, "");
 //        System.out.println("strConfig ::"+strConfig);
         if (!strConfig.isEmpty()) {
-            capability = getCapability(strExecutionType, strConfig, "");
+            Properties profile = new Properties();
+            capability = getCapability(strExecutionType, strConfig, "", profile);
             System.out.println("capability :: " + capability);
-            driver = getAppiumDriver(capability);
+            driver = getAppiumDriver(capability, profile.getProperty("server.url"));
         } else {
             System.out.println("\nCAP Fatal Error : Please provide Config E.g. -Dconfig=testobject_android_LG_Nexus_5X_Free");
             System.exit(0);
@@ -326,47 +327,16 @@ public class DriverUtil {
 
 
     public static DesiredCapabilities getCapability(String strExecutionType, String strConfig, String strBrowser) {
+        return getCapability(strExecutionType, strConfig, strBrowser, new Properties());
+    }
+
+    private static DesiredCapabilities getCapability(String strExecutionType, String strConfig, String strBrowser,
+                                                      Properties config_prop) {
         DesiredCapabilities capability = new DesiredCapabilities();
-        Properties config_prop = new Properties();
         InputStream config_inputStream = null;
         System.out.println("\n Enter :: getCapability :: Type : " + strExecutionType + "\n Config: " + strConfig);
         switch (strExecutionType) {
             case "mobile":
-                try {
-                    config_inputStream = new FileInputStream(new StringBuilder()
-                            .append(Constants.CONFIG_FOLDER)
-                            .append("/")
-                            .append(Constants.ENV_VARIABLE_MOBILE)
-                            .append("/")
-                            .append(strConfig).append(".properties").toString());
-
-                    config_prop.load(config_inputStream);
-
-                    if (!strBrowser.isEmpty()) {
-                        capability.setBrowserName(strBrowser);
-                    }
-
-                    // set capabilities
-                    Enumeration<Object> enuKeys = config_prop.keys();
-                    while (enuKeys.hasMoreElements()) {
-                        String key = (String) enuKeys.nextElement();
-                        String value = config_prop.getProperty(key);
-                        capability.setCapability(key, value);
-                        System.setProperty(key, value);
-                        System.out.println(key + value);
-                    }
-                    capability.setCapability("newCommandTimeout", 15000);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    System.out.println("\nCAP Fatal Error : File not present or Invalid config file name " + strConfig + ".properties");
-                    System.exit(0);
-                } finally {
-                    try {
-                        config_inputStream.close();
-                    } catch (Exception e) {
-                    }
-                }
-                break;
             case "webmobile":
                 try {
                     config_inputStream = new FileInputStream(new StringBuilder()
@@ -386,12 +356,17 @@ public class DriverUtil {
                     Enumeration<Object> enuKeys = config_prop.keys();
                     while (enuKeys.hasMoreElements()) {
                         String key = (String) enuKeys.nextElement();
+                        if ("server.url".equals(key)) {
+                            continue;
+                        }
                         String value = config_prop.getProperty(key);
-                        capability.setCapability(key, value);
+                        setMobileCapability(capability, key, value);
                         System.setProperty(key, value);
                         System.out.println(key + value);
                     }
-                    capability.setCapability("newCommandTimeout", 15000);
+                    if (capability.getCapability("appium:newCommandTimeout") == null) {
+                        capability.setCapability("appium:newCommandTimeout", 15000);
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                     System.out.println("\nCAP Fatal Error : File not present or Invalid config file name " + strConfig + ".properties");
@@ -481,7 +456,23 @@ public class DriverUtil {
         return capability;
     }
 
+    private static void setMobileCapability(DesiredCapabilities capability, String key, String value) {
+        String name = key.contains(":") || key.equals("platformName") || key.equals("browserName")
+                ? key : "appium:" + key;
+        Object typedValue = value;
+        if ("appium:newCommandTimeout".equals(name)) {
+            typedValue = Integer.valueOf(value);
+        } else if ("true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) {
+            typedValue = Boolean.valueOf(value);
+        }
+        capability.setCapability(name, typedValue);
+    }
+
     public static WebDriver getAppiumDriver(DesiredCapabilities capability) {
+        return getAppiumDriver(capability, null);
+    }
+
+    private static WebDriver getAppiumDriver(DesiredCapabilities capability, String profileServerUrl) {
         WebDriver driver = null;
         System.out.println("\n Enter Get Appium Driver... method in...");
         try {
@@ -496,7 +487,9 @@ public class DriverUtil {
             }
             String strURL = "";
             //Browser Stack Mobile Real device & Mobile App Execution
-            if (System.getProperty(Constants.ENV_VARIABLE_CONFIG, "").contains("remote_")) {
+            if (profileServerUrl != null) {
+                strURL = profileServerUrl;
+            } else if (System.getProperty(Constants.ENV_VARIABLE_CONFIG, "").contains("remote_")) {
                 System.out.println("\n enter if... remote Execut");
                 String USERNAME = "rdevanathan_NS9RGC";
                 String AUTOMATE_KEY = "6HKdZhsteHb6zMAykmyY";
@@ -522,7 +515,7 @@ public class DriverUtil {
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println(new StringBuilder().append("\nCAP Fatal Error : ").append(e.getMessage()));
-            System.exit(0);
+            throw new IllegalStateException("Unable to start the Appium session", e);
         }
 
         return driver;

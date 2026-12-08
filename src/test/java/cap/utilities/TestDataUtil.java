@@ -42,7 +42,6 @@ public class TestDataUtil {
             } catch (Exception e) {
             }
         }
-        System.out.println(testDataMap);
         return testDataMap;
     }
 
