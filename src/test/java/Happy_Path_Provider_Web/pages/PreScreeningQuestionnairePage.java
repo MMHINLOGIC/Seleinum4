@@ -2,11 +2,15 @@ package Happy_Path_Provider_Web.pages;
 
 import cap.common.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.How;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 public class PreScreeningQuestionnairePage extends BasePage {
@@ -21,6 +25,8 @@ public class PreScreeningQuestionnairePage extends BasePage {
 
     @FindBy(xpath = "//span[contains(text(),'Setup Modules')]")
     protected WebElement elmtSetupModules;
+
+    protected String preScreeningQuestionnaireMenuXpath = "//span[contains(text(),'Pre Screening Questionnaire')]";
 
     @FindBy(xpath = "//span[contains(text(),'Pre Screening Questionnaire')]")
     protected WebElement elmtPreScreeningQuestionnaire;
@@ -70,6 +76,14 @@ public class PreScreeningQuestionnairePage extends BasePage {
             jsClick(elmtSetupModules);
             waitForElement(elmntAppointments);
             jsClick(elmntAppointments);
+            // The Appointments submenu animates open; if the click landed before the
+            // menu was ready (or collapsed an already-open submenu), toggle it once more.
+            if (!isPreScreeningQuestionnaireMenuPresent()) {
+                jsClick(elmntAppointments);
+                if (!isPreScreeningQuestionnaireMenuPresent()) {
+                    return false;
+                }
+            }
             jsScrollIntoView(elmtPreScreeningQuestionnaire);
             verifyElement(elmtPreScreeningQuestionnaire);
             jsClick(elmtPreScreeningQuestionnaire);
@@ -80,6 +94,16 @@ public class PreScreeningQuestionnairePage extends BasePage {
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    private boolean isPreScreeningQuestionnaireMenuPresent() {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(10)).until(
+                    ExpectedConditions.presenceOfElementLocated(By.xpath(preScreeningQuestionnaireMenuXpath)));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public boolean clickAppointmentReasonHealthCenterLocation(String Strdata) {

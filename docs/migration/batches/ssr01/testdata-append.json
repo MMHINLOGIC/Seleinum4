@@ -1,0 +1,33 @@
+{
+  "batch": "ssr01",
+  "worksheet": "Happy_Path_Provider_Web",
+  "columns": ["KEY", "UAT", "PROD", "PREPROD"],
+  "appendPolicy": "Append-only: add each row after the last occupied content row. Never insert into, sort, move, delete or replace existing rows. Existing duplicate keys and cell E136 remain untouched.",
+  "notes": [
+    "No credentials, URLs or secrets are proposed. The two keys hold non-sensitive health-centre and location display names of the automation-owned practice.",
+    "PP_SSR_01_SETTINGS values are COPIED_EXISTING_KEY from the existing HEALTH_CENTRE row of this worksheet (same entity, role and environment): HEALTH_CENTRE stores the automation practice's health centre and location as a two-field list per environment, which is exactly the schema the Self Registration screen needs. The copy is environment-aligned per column; the live Self Registration screen's own display of these names is pending live certification.",
+    "PP_SSR_01_SIGNUP_LOCATION values are COPIED_EXISTING_KEY from the second (location) field of the same HEALTH_CENTRE row. The patient Sign Up search surface is itself convention-based pending live certification; if the sign-up surface lists locations under a different display name, only this row's values need correcting before a live run."
+  ],
+  "rows": [
+    {
+      "key": "PP_SSR_01_SETTINGS",
+      "uat": "Automation1_HC1;Automation1_Loc1",
+      "prod": "VM07 HC Evo Prod;VM07 Loc1 Evo Prod",
+      "preprod": "Test Pre-Prod City Health Centre;Automation1_Loc1",
+      "status": "COPIED_EXISTING_KEY",
+      "case": "PP-SSR-01.01, PP-SSR-01.02, PP-SSR-01.03, PP-SSR-01.04, PP-SSR-01.05",
+      "schema": "healthCentre;location (ordered, 2 fields) - the automation-owned practice whose Self Registration screen is configured",
+      "source": "copied per environment column from the existing HEALTH_CENTRE row (values observed in the current workbook)"
+    },
+    {
+      "key": "PP_SSR_01_SIGNUP_LOCATION",
+      "uat": "Automation1_Loc1",
+      "prod": "VM07 Loc1 Evo Prod",
+      "preprod": "Automation1_Loc1",
+      "status": "COPIED_EXISTING_KEY",
+      "case": "PP-SSR-01.04, PP-SSR-01.05",
+      "schema": "single value: location name searched in the patient Sign Up (Express Registration) flow",
+      "source": "copied per environment column from the location field of the existing HEALTH_CENTRE row (values observed in the current workbook)"
+    }
+  ]
+}

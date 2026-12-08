@@ -1,0 +1,74 @@
+Feature: Video Consultations
+
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | V1 Portal | Email Address        | Password              |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  Scenario Template: Prep- Canceling all the appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    And I canceling all the available appointments
+
+    Examples:
+      | Appointment           |
+      | Upcoming Appointments |
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | V1 Portal | Email Address        | Password              |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  Scenario Template:S1-Provider Video Consultations & Provider Search Booked Appointments
+
+    Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
+    And I navigate to Appointments Menu and I click the Book Appointment
+    And I navigate to Book Appointment Page Enter the Video Appointments Detail "<Appointment_Details>"
+    When I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>" and I should see booked appointment displayed under the future tab "<Appointment_Summary>"
+    Then As a user I am on Patient Portal login Page and I enter "<Patient_User_Login>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
+
+
+    Examples:
+      | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Patient_User_Login | Password   |
+      | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VIDEO_APPOINTMENT_SUMMARY& | &EMAIL&            | &PASSWORD& |
+
+  @WEB @VIDEO_CONSULTATIONS @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  Scenario Template:S1-Provider Video Consultations & Provider Search Booked Appointments
+
+
+    Given As a Provider I am on HomePage and navigate to Video Consultations page
+    Then I should see Video consultations details in My appointments grid based on the select provider name "<My_Appointment_Details>"
+
+    Examples:
+      | My_Appointment_Details   |
+      | &MY_APPOINTMENT_DETAILS& |

@@ -66,5 +66,5 @@ public class ProdWebCukes extends AbstractTestNGCucumberTests {
 
 //java -DJENKINS_HOME=C:\JenkinsHome -Duser.timezone=Pacific/Auckland -jar jenkins.war
 
-//    clean test -Dapp=Prod_Execution -Dexecution_type=browser -Drunner=ProdWebCukes -Dbrowser_name=chrome -Denv=UAT "-DargLine=-Dextent.reporter.spark.out=reports/Extent-Report/Web-QAResults.html -Dsysteminfo.AppName=Demo-QA"
+//    clean test -Dapp=Prod_Execution -Dexecution_type=browser -Drunner=ProdWebCukes -Dbrowser_name=chrome -Denv=PROD "-DargLine=-Dextent.reporter.spark.out=reports/Extent-Report/Web-QAResults.html -Dsysteminfo.AppName=Demo-QA"
 

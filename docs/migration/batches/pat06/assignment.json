@@ -1,0 +1,19 @@
+[
+ {
+  "row": 331,
+  "id": "PP-PAT-06.20",
+  "parent": "PP-PAT-06",
+  "stage": "13. Patient Records",
+  "module": "Search Patient – Send a Message",
+  "scenario": "Send a Message to Patient via Search Patient",
+  "variant": "Send message to patient",
+  "preconditions": "Patient record open",
+  "steps": "1. Click 'Send a Message' --> Select Location, Service Name, Subject, Body, Attach file --> Click Send Message",
+  "expected": "Provider must see the message in sent items\nPatient must received message in inbox",
+  "integration": "Patient Portal, Provider Portal",
+  "patient_link": "HP-HI-01",
+  "priority": "P2",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

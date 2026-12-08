@@ -1,0 +1,36 @@
+[
+ {
+  "row": 245,
+  "id": "PP-PAY-03.01",
+  "parent": "PP-PAY-03",
+  "stage": "11. Online Payments",
+  "module": "Payment Report",
+  "scenario": "Review online payments",
+  "variant": "Search payments",
+  "preconditions": "Payments exist",
+  "steps": "1. Reporting → Payment Report → health centre, location, status (Any/Approved/Declined), dates, text → Search",
+  "expected": "Payment details grid shown",
+  "integration": "Windcave",
+  "patient_link": "HP-PAY-01",
+  "priority": "P2",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 246,
+  "id": "PP-PAY-03.02",
+  "parent": "PP-PAY-03",
+  "stage": "11. Online Payments",
+  "module": "Payment Report",
+  "scenario": "Review online payments",
+  "variant": "Export PDF and Excel",
+  "preconditions": "Payments exist",
+  "steps": "1. Payment Report → Export to PDF; Export to Excel",
+  "expected": "Files download with grid data",
+  "integration": "Windcave",
+  "patient_link": "HP-PAY-01",
+  "priority": "P2",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

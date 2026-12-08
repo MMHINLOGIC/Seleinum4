@@ -1,0 +1,36 @@
+[
+ {
+  "row": 454,
+  "id": "PP-CON-01.01",
+  "parent": "PP-CON-01",
+  "stage": "20. Connected Services & Seek My Health",
+  "module": "Connected Services",
+  "scenario": "Open connected services",
+  "variant": "Seek My Health",
+  "preconditions": "Provider signed in",
+  "steps": "1. Home → Connected Services\n2. Seek My Health → Go to website",
+  "expected": "Website opens",
+  "integration": "External sites",
+  "patient_link": "-",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 455,
+  "id": "PP-CON-01.02",
+  "parent": "PP-CON-01",
+  "stage": "20. Connected Services & Seek My Health",
+  "module": "Connected Services",
+  "scenario": "Open connected services",
+  "variant": "Visit Website: All Connected Services Provider",
+  "preconditions": "Provider signed in",
+  "steps": "1. Connected Services\n2. Connected Service Provider (List) → Visit Website\n(List)\n1.Visit Website: Healthify\n2.Visit Website: Healthpoint\n3.Visit Website: My ACC\n4. Visit Website: My Health Account\n5. Visit Website: Women's Refuge\n6. Visit Website: Waitemata Endoscopy\n7. Visit Website: Plunket\n8. Visit Website: Skin Institute\n9. Visit Website: Access Community Health\n10. Visit Website: Total Care Health Services\n11. Visit Website: Bay Audiology\n12. Visit Website: CareHQ\n13. Visit Website: Dilworth Hearing\n14. Visit Website: Health & Disability Advocacy Service\n15. Visit Website: NZ Telepsych Network\n16. Visit Website: Fertility Associates\n17. Visit Website: Healthvision\n18. Visit Website: Beyond Radiology\n19. Visit Website: St John Medical Alarm\n20. Visit Website: Allevia Radiology",
+  "expected": "Navigates to the respective clicked websites",
+  "integration": "External sites",
+  "patient_link": "-",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

@@ -10,7 +10,7 @@ Feature: Appointments
       | New Zealand Standard Time |
 
   @WEB @Mobile @APPOINTMENTS @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: Pre - User Successfully logs in to the MMH Portal - Non Alex Appointments
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -21,7 +21,7 @@ Feature: Appointments
       | &EMAIL&       | &PASSWORD& | &UI_EMAIL& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: Prep- Canceling all the appointments
+  Scenario Template: Prep- Canceling all the appointments - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" Future Appointments page
@@ -32,7 +32,7 @@ Feature: Appointments
       | Upcoming Appointments |
 
   @WEB @Mobile @APPOINTMENTS @New_Happy_Path
-  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment
+  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -45,7 +45,7 @@ Feature: Appointments
       | Book Appointment | &BOOK_VISIT_APPOINTMENT_USING_CARD_PAYMENT& | &VISIT_APPOINTMENT_DETAILS_USING_CARD_PAYMENT& | &FUTURE_DATE& |
 
   @WEB @APP @APPOINTMENTS   @New_Happy_Path
-  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment
+  Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Non Alex Appointments
 
     And I select payment option "<Payment_Option>"
     And I accept the terms & conditions and confirm my booking
@@ -58,7 +58,7 @@ Feature: Appointments
       | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& | &FUTURE_DATE& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S1 Patient Booking Appointment - Visit Appointment
+  Scenario Template: S1 Patient Booking Appointment - Visit Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -74,7 +74,7 @@ Feature: Appointments
       | Book Appointment | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S1- User Successfully logs in to the MMH Portal.
+  Scenario Template: S1- User Successfully logs in to the MMH Portal - Non Alex Appointments
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -86,7 +86,7 @@ Feature: Appointments
       | &EMAIL&       | &PASSWORD& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S6 - Patient Cancel Appointment
+  Scenario Template: S6 - Patient Cancel Appointment - Non Alex Appointments
 
     And I navigate to the "<Appointment>" Future Appointments page
     And I click cancel button for the created appointment "<Appointment_Cancel_Button>"
@@ -99,7 +99,7 @@ Feature: Appointments
       | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S2 - Patient Booking Appointment - Video Appointment
+  Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -115,7 +115,7 @@ Feature: Appointments
       | Book Appointment | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S2- User Successfully logs in to the MMH Portal.
+  Scenario Template: S2- User Successfully logs in to the MMH Portal. - Non Alex Appointments
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -127,7 +127,7 @@ Feature: Appointments
       | &EMAIL&       | &PASSWORD& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S2 - Join Video Appointment
+  Scenario Template: S2 - Join Video Appointment - Non Alex Appointments
 
     And I navigate to the "<Appointment>" Future Appointments page
     And I join now button for video consultation "<Join_Consultation>"
@@ -154,7 +154,7 @@ Feature: Appointments
 #      | Book Appointment | &BOOK_VISIT_IN_VIDEO_APPOINTMENT& | &VISIT_IN_VIDEO_APPOINTMENT_DETAILS& | &VISIT_IN_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S4 - Patient Booking Appointment - Phone Appointment
+  Scenario Template: S4 - Patient Booking Appointment - Phone Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointment>" page
@@ -170,7 +170,7 @@ Feature: Appointments
 
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S7 - Patient can view all the future date booked appointments in card view
+  Scenario Template: S7 - Patient can view all the future date booked appointments in card view - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the Future Appointments page "<Appointments>" page Card View
@@ -182,7 +182,7 @@ Feature: Appointments
       | Upcoming Appointments |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S7 - Patient can view all the future date booked appointments in grid view
+  Scenario Template: S7 - Patient can view all the future date booked appointments in grid view - Non Alex Appointments
 
     Given I am on "<Tab>" page
     When I switch to grid view in future appointments page
@@ -193,7 +193,7 @@ Feature: Appointments
       | Upcoming Appointments |
 
   @WEB @APP @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S8 - Patient can view all the past date booked appointments in card view
+  Scenario Template: S8 - Patient can view all the past date booked appointments in card view - Non Alex Appointments
 
     Given As a user I am on HomePage
     And I navigate to the "<Appointments>" page Card View
@@ -205,7 +205,7 @@ Feature: Appointments
       | Past appointments |
 
   @WEB @APP @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S8 - Patient can view all the past date booked appointments in card view
+  Scenario Template: S8 - Patient can view all the past date booked appointments in card view - Non Alex Appointments
 
     Given I am on "<Tab>" page
     When I switch to grid view in past appointments page
@@ -216,7 +216,7 @@ Feature: Appointments
       | Past Appointments |
 
   @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
-  Scenario Template: S9 - Patient can view all the video appointments invites sent from PMS/Provider in grid view
+  Scenario Template: S9 - Patient can view all the video appointments invites sent from PMS/Provider in grid view - Non Alex Appointments
 
     Given As a user I am on HomePage
     When I navigate to the Video "<Appointments>" page Card View

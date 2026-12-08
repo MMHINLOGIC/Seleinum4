@@ -1,7 +1,7 @@
 Feature: My Payments
 
   @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - My Payments Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -16,7 +16,7 @@ Feature: My Payments
   # HP-PAY-01.01 | My Payments | Payment history and receipt | Payment history
   # Precondition (Excel): Paid appointment and paid RRP
   @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
-  Scenario Template: HP-PAY-01.01 - Payment history lists each payment once with its details
+  Scenario Template: HP-PAY-01.01 - Payment history lists each payment once with its details - My Payments Module
 
     Given the patient opens My Payments from the Profile menu
     When the patient searches My Payments with "<Payment Filter>"
@@ -30,7 +30,7 @@ Feature: My Payments
   # HP-PAY-01.02 | My Payments | Payment history and receipt | Receipt
   # Precondition (Excel): Paid appointment and paid RRP
   @WEB @PATIENT_MY_PAYMENTS  @New_Happy_Path
-  Scenario Template: HP-PAY-01.02 - Receipt of a paid payment matches the amount and reference
+  Scenario Template: HP-PAY-01.02 - Receipt of a paid payment matches the amount and reference - My Payments Module
 
     Given the patient opens My Payments from the Profile menu
     When the patient searches My Payments with "<Payment Filter>"

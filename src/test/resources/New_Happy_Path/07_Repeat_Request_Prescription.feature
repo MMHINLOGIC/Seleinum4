@@ -10,7 +10,7 @@ Feature: Repeat Request Prescription
       | New Zealand Standard Time |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Repeat Request Prescription Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -22,7 +22,7 @@ Feature: Repeat Request Prescription
       | &EMAIL&       | &PASSWORD& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S2- Patient to collect the Prescription
+  Scenario Outline: S2- Patient to collect the Prescription - Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"
@@ -36,7 +36,7 @@ Feature: Repeat Request Prescription
 
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S3- Patient Collect the medication by Sent Script by Post
+  Scenario Outline: S3- Patient Collect the medication by Sent Script by Post - Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"
@@ -48,7 +48,7 @@ Feature: Repeat Request Prescription
       | &DATA FOR SENT SCRIPT BY POST& | &VERIFICATION DATA FOR SENT SCRIPT BY POST& | &MORE INFO VERIFICATION DATA FOR SENT SCRIPT BY POST& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S4- Patient Collect the medication by Sent Script by Pharmacy
+  Scenario Outline: S4- Patient Collect the medication by Sent Script by Pharmacy - Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details for Sent Script by Pharmacy "<Medication Details>"
@@ -60,7 +60,7 @@ Feature: Repeat Request Prescription
       | &DATA FOR PRESCRIPTION BY SENT SCRIPT TO PHARMACY& | &VERIFICATION DATA FOR SENT SCRIPT TO PHARMACY& | &MORE INFO DATA FOR PRESCRIPTION BY SENT SCRIPT TO PHARMACY& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S5- Patient Collect the medication by Delivery Meds by Pharmacy
+  Scenario Outline: S5- Patient Collect the medication by Delivery Meds by Pharmacy - Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details for Delivery Meds by Pharmacy "<Medication Details>"
@@ -72,7 +72,7 @@ Feature: Repeat Request Prescription
       | &DATA FOR DELIVERY MEDS BY PHARMACY& | &VERIFICATION DATA FOR DELIVERY MEDS BY PHARMACY& | &MORE INFO DATA FOR DELIVERY MEDS BY PHARMACY& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal - Repeat Request Prescription Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -85,7 +85,7 @@ Feature: Repeat Request Prescription
 
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S6- Request Repeat Prescription - Pay Online (Card)
+  Scenario Outline: S6- Request Repeat Prescription - Pay Online (Card)- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     And I select the Medication details for Delivery Meds by Pharmacy and Pay Online with Card "<Medication Details>"
@@ -98,7 +98,7 @@ Feature: Repeat Request Prescription
       | &DATA MEDS PAY BY USING ONLINE CARD& | &CREDIT CARD DETAILS& | &VERIFICATION MEDS PAY BY USING ONLINE CARD& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S7- Request Repeat Prescription - Pay Online (A2A)
+  Scenario Outline: S7- Request Repeat Prescription - Pay Online (A2A)- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     And I select the Medication details for Delivery Meds by Pharmacy and Pay Online with Card "<Medication Details>"
@@ -111,7 +111,7 @@ Feature: Repeat Request Prescription
       | &DATA MEDS PAY BY USING ONLINE A2A& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S8- Request Repeat Prescription - View History
+  Scenario Outline: S8- Request Repeat Prescription - View History- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"
@@ -124,7 +124,7 @@ Feature: Repeat Request Prescription
       | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &MORE INFO VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  Scenario Template: User Successfully logs in to the MMH Portal- Repeat Request Prescription Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -136,7 +136,7 @@ Feature: Repeat Request Prescription
       | &EMAIL&       | &PASSWORD& |
 
   @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Outline: S9- Request Repeat Prescription - Script Urgency
+  Scenario Outline: S9- Request Repeat Prescription - Script Urgency- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the "<Medication Details>"
@@ -146,8 +146,8 @@ Feature: Repeat Request Prescription
       | Medication Details               | Urgency Details |
       | &MEDICATION DETAILS FOR URGENCY& | &URGENCY PRICE& |
 
-  @WEB @Mobile @RRP  @New_Happy_Path
-  Scenario Template: User Successfully logs in to the MMH Portal.
+  @WEB @Mobile @RRP  @New_Happy_Path1
+  Scenario Template: User Successfully logs in to the MMH Portal.- Repeat Request Prescription Module
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
@@ -158,8 +158,8 @@ Feature: Repeat Request Prescription
       | Email Address    | Password   |
       | &EMAIL_UNDER_14& | &PASSWORD& |
 
-  @WEB @Mobile @RRP1 @HAPPY_PATH11 @HAPPY_PATH_MOBILE_RESPONSE11 @New_Happy_Path
-  Scenario Outline: S2- Patient to collect the Prescription & Verify Under 14 Fees Details
+  @WEB @Mobile @RRP  @New_Happy_Path1
+  Scenario Outline: S2- Patient to collect the Prescription & Verify Under 14 Fees Details- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     When I select the Medication details"<Medication Details>"

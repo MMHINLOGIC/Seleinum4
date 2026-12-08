@@ -1,0 +1,107 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row; no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the target environment before execution. The SEHR membership keys (SEHR_GROUP_PRACTICE, SEHR_GROUP_STAFF_*) are LIVE MUTATION targets and must reference automation-owned fixtures only.",
+  "batch": "sehr03",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 352-356",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "SEHR admin provider login user for the Background step (checklist precondition 'SEHR admin'); same provider role/environment contract as every existing provider scenario."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "SEHR admin provider login password for the Background step; existing key, value not reproduced here."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "SEHR_AUDIT_GROUP",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Group filter of the Access Audit search (row 352 steps: 'group, patient name/NHI, dates'). Must name a SEHR group that exists in the target environment and has access-audit records, otherwise the audit-records assertion of row 352 fails by design. Not fabricated.",
+      "testcase": "PP-SEH-03.01"
+    },
+    {
+      "key": "SEHR_AUDIT_PATIENT",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Patient name or NHI free-text filter (row 352). Must reference an existing patient record with audit entries under the chosen filters. A blank value is safely skipped by SehrAuditPage.searchAccessAudit.",
+      "testcase": "PP-SEH-03.01"
+    },
+    {
+      "key": "SEHR_AUDIT_FROM_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Start of the Access Audit date-range filter (row 352). Must cover the dates of the audit records the scenario expects. A blank value is safely skipped by SehrAuditPage.searchAccessAudit.",
+      "testcase": "PP-SEH-03.01"
+    },
+    {
+      "key": "SEHR_AUDIT_TO_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "End of the Access Audit date-range filter (row 352). Same verification requirement as SEHR_AUDIT_FROM_DATE. A blank value is safely skipped by SehrAuditPage.searchAccessAudit.",
+      "testcase": "PP-SEH-03.01"
+    },
+    {
+      "key": "SEHR_GROUP_PRACTICE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Practice whose membership link currently reads 'No' in Manage SEHR Group (row 354 steps: \"search practices -> 'No' link -> Yes\"). LIVE MUTATION TARGET: the scenario adds this practice to the SEHR group; it must be an automation-owned practice, never a production practice. Serves as both the search term and the membership-verification identifier.",
+      "testcase": "PP-SEH-03.03"
+    },
+    {
+      "key": "SEHR_GROUP_STAFF_PRACTICE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Practice to open in Manage SEHR Group for the Create Staff flow (row 355 steps: 'Practice -> Clinical/Non-clinical -> Create Staff'). Must be a practice already in the SEHR group whose staff the SEHR admin may manage.",
+      "testcase": "PP-SEH-03.04"
+    },
+    {
+      "key": "SEHR_GROUP_STAFF_TYPE",
+      "uat": "Clinical",
+      "prod": "Clinical",
+      "preprod": "Clinical",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Fixed UI tab label from row 355 steps ('Clinical/Non-clinical'). 'Clinical' is one of the two literal tab names and is not environment-specific; switch to 'Non-clinical' only when paired with an approved non-clinical staff fixture.",
+      "testcase": "PP-SEH-03.04"
+    },
+    {
+      "key": "SEHR_GROUP_STAFF_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Automation-owned staff email entered in the Create Staff dialog (row 355 steps: 'Create Staff -> email -> Add -> Yes'). LIVE MUTATION TARGET: the scenario grants this staff SEHR membership; must be a dedicated automation-owned staff record, never a real staff account. No credential value is stored here beyond the non-secret email.",
+      "testcase": "PP-SEH-03.04"
+    },
+    {
+      "key": "SEHR_GROUP_STAFF_VERIFY",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Staff identifier (name or email as displayed in the member list) that must appear after the Add + Yes confirmation (row 355 expected: 'Staff added as SEHR member'). Must match how the opened practice's member list renders the automation-owned staff member.",
+      "testcase": "PP-SEH-03.04"
+    },
+    {
+      "key": "SEHR_GROUP_CARE_SETTING",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Care setting to open in SEHR Group Settings (row 356 steps: 'SEHR Group settings -> open care setting'). Must name a care setting that exists in the target environment so the summary view can open. Not fabricated.",
+      "testcase": "PP-SEH-03.05"
+    }
+  ]
+}

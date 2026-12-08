@@ -9,8 +9,8 @@ Feature: Easy Booking
   # HP-EB-01.01 | Landing page | Search a location or staff on the Easy Booking landing page | Search by location
   # Precondition (Excel): Easy Booking enabled
   # The Excel also expects a map; it is not shown on UAT, so it is logged and not asserted.
-  @WEB @EASY_BOOKING @HAPPY_PATH @PATIENT_EASY_BOOKING @HP_EB_01_01 @New_Happy_Path
-  Scenario Template: HP-EB-01.01 - Search a location and view its details and services
+  @WEB @EASY_BOOKING  @New_Happy_Path
+  Scenario Template: HP-EB-01.01 - Search a location and view its details and services - Easy Booking Module
 
     Given the patient opens the Easy Booking practice search signed out "&EB_URL&"
     When the patient searches Easy Booking for the location in "<Location>"
@@ -28,8 +28,8 @@ Feature: Easy Booking
   # HP-EB-01.02 | Landing page | Search a location or staff on the Easy Booking landing page | Search by staff
   # Precondition (Excel): Easy Booking enabled
   # A staff search result has no More Info link, so More Info is opened for the location the staff member works at.
-  @WEB @EASY_BOOKING @HAPPY_PATH @PATIENT_EASY_BOOKING @HP_EB_01_02 @New_Happy_Path
-  Scenario Template: HP-EB-01.02 - Search a staff member and open and close the staff panel
+  @WEB @EASY_BOOKING  @New_Happy_Path
+  Scenario Template: HP-EB-01.02 - Search a staff member and open and close the staff panel - Easy Booking Module
 
     Given the patient opens the Easy Booking practice search signed out "&EB_URL&"
     When the patient searches Easy Booking for the staff member in "<Staff>"
@@ -48,8 +48,8 @@ Feature: Easy Booking
   # HP-EB-02.01 | Registered patient | Easy Booking through Sign In | Rule A (Pay at Health Centre)
   # Precondition (Excel): Registered MMH patient
   # Books a real appointment (first free slot of the provider) on UAT.
-  @WEB @EASY_BOOKING @HAPPY_PATH @PATIENT_EASY_BOOKING @HP_EB_02_01 @New_Happy_Path
-  Scenario Template: HP-EB-02.01 - Easy Booking through Sign In with Pay at Health Centre
+  @WEB @EASY_BOOKING @New_Happy_Path
+  Scenario Template: HP-EB-02.01 - Easy Booking through Sign In with Pay at Health Centre - Easy Booking Module
 
     Given the patient opens the Easy Booking practice search signed out "&EB_URL&"
     When the patient searches Easy Booking for the location in "<Booking>"
@@ -75,8 +75,8 @@ Feature: Easy Booking
   # Precondition (Excel): Registered MMH patient
   # Same flow as HP-EB-02.01; the service duration in minutes is checked on the summary and payment pages.
   # Books a real appointment (first free slot of the provider) on UAT.
-  @WEB @EASY_BOOKING @HAPPY_PATH @PATIENT_EASY_BOOKING @HP_EB_02_02 @New_Happy_Path
-  Scenario Template: HP-EB-02.02 - Easy Booking through Sign In for a service booked in minutes
+  @WEB @EASY_BOOKING  @New_Happy_Path
+  Scenario Template: HP-EB-02.02 - Easy Booking through Sign In for a service booked in minutes - Easy Booking Module
 
     Given the patient opens the Easy Booking practice search signed out "&EB_URL&"
     When the patient searches Easy Booking for the location in "<Booking>"
@@ -102,7 +102,7 @@ Feature: Easy Booking
   # Precondition (Excel): Patient without an MMH account (here: the email entered on Sign Up is already registered)
   # Books a real appointment (first free slot of the provider) on UAT.
   @WEB @EASY_BOOKING @HAPPY_PATH @PATIENT_EASY_BOOKING @HP_EB_03_02 @New_Happy_Path
-  Scenario Template: HP-EB-03.02 - Easy Booking through Sign Up with an already registered email
+  Scenario Template: HP-EB-03.02 - Easy Booking through Sign Up with an already registered email - Easy Booking Module
 
     Given the patient opens the Easy Booking practice search signed out "&EB_URL&"
     When the patient searches Easy Booking for the location in "<Booking>"

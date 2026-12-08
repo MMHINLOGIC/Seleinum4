@@ -1,7 +1,7 @@
 Feature: Global Search
 
   @WEB @GLOBAL_SEARCH @New_Happy_Path
-  Scenario Template: S1- User Successfully logs in to the beta v2 Portal.
+  Scenario Template: S1- User Successfully logs in to the beta v2 Portal See the Global Search
 
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta

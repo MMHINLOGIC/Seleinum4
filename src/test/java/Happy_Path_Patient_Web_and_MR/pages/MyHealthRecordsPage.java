@@ -35,7 +35,7 @@ public class MyHealthRecordsPage extends BasePage {
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
-    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'My Health Records')]//following::mat-icon)[1]")
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Health Records')]//following::mat-icon)[1]")
     protected WebElement btnMyHealthRecordsExpand;
 
 //    @FindAll({
@@ -123,7 +123,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT2>>").append("']//following-sibling::td/div[contains(text(),'")
             .append("<<REPLACEMENT3>>").append("')]//following::td[text()='")
             .append("<<REPLACEMENT4>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"])[1]").toString();
+            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"])[1]").toString();
 
     //td[text()='
     // 01 Apr 2025']/following-sibling::td[text()=
@@ -169,7 +169,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT2>>").append("')]//following-sibling::td/div[contains(text(),'")
             .append("<<REPLACEMENT3>>").append("')]//following::td[text()='")
             .append("<<REPLACEMENT4>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"])[1]").toString();
+            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"])[1]").toString();
 
     //td[text()='21 Jan 2025']/following-sibling::td[contains(text(),'Kahler')]//following-sibling::td/div//following::td[text()='No']/following-sibling::td[text()='Automation1_Loc1']/following-sibling::td//following-sibling::span[@class="mat-mdc-focus-indicator"]
 //    (//td[text()='21 Jan 2025
@@ -212,7 +212,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
 
     @FindBy(how = How.XPATH, using = "//span[text()='Allergies']")
     protected WebElement elmntAllergies;
@@ -225,7 +225,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
 
     protected String strMobileAllergiesIconContentLocator = new StringBuilder()
             .append("(//h2[contains(text(),'")
@@ -247,7 +247,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Lab Results')])[1]")
     protected WebElement elmntLabResults;
 
@@ -257,7 +257,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT2>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT3>>").append("')]/following-sibling::td[contains(.,'")
-            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
 
     protected String strLabResultsCheckbox = new StringBuilder()
             .append("(//td[contains(.,'")
@@ -301,7 +301,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT2>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT3>>").append("')]/following-sibling::td[contains(.,'")
-            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
 
     protected String strClinicalNotesDetails = new StringBuilder()
             .append("(//*[contains(text(),'")

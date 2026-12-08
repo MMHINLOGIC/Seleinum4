@@ -476,7 +476,7 @@ public class ProdHomePage extends BasePage {
     public boolean VerifyBTBhomePage() {
         boolean isVerified = false;
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForElementToAppear(driver, By.xpath(elmntBTBDashboard));
+//        waitForElementToAppear(driver, By.xpath(elmntBTBDashboard));
         takeScreenshot(driver);
         waitForSeconds(5);
         verifyElement(elmntBtBHeaderContent);
@@ -772,7 +772,7 @@ public class ProdHomePage extends BasePage {
     public boolean VerifyEasyBookingAppointmentsPage() {
         boolean blResult = false;
         try {
-            waitForElementToAppear(driver, By.xpath(elmntSpinner));
+//            waitForElementToAppear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(3);
             waitForElement(VerifyBookNewAppointmentPage);

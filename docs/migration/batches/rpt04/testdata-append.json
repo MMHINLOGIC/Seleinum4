@@ -1,0 +1,98 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row; no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the environment where the report-admin fixtures exist before execution. Password values are never reproduced in this file; the workbook writer must supply them in the workbook only.",
+  "batch": "rpt04",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 428-441",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Helpdesk provider login for the Background step (checklist precondition 'Helpdesk user; report access permission'); same provider role/environment contract as every existing provider scenario. Also reused as the expected username shown on the opened report (rows 430-441 expected result 'username ... shown'), because the Background helpdesk user is the one who opens the report in PP-RPT-04.03-.14."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Helpdesk provider login password for the Background step; existing key, value not reproduced here."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "RPT_04_ROLE_USER_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Email of the automation-owned provider account that PP-RPT-04.01 grants the report access role to (checklist row 428: 'Report Access Role -> email -> Add'). Must be an automation-owned provider account in the target environment; never a production account. The same key is reused for the re-login step ('Log in as that provider').",
+      "testcase": "PP-RPT-04.01"
+    },
+    {
+      "key": "RPT_04_ROLE_USER_PASSWORD",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Password of the RPT_04_ROLE_USER_EMAIL account for the PP-RPT-04.01 re-login. Credential value is supplied only by the workbook writer inside the workbook; it is never printed or committed in source.",
+      "testcase": "PP-RPT-04.01"
+    },
+    {
+      "key": "RPT_04_AUTHORISED_REPORT",
+      "uat": "MMH National report by DHB",
+      "prod": "MMH National report by DHB",
+      "preprod": "MMH National report by DHB",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Report name selected in PP-RPT-04.02 (checklist row 429 says only 'select report'; any of the twelve MMH report names is valid). 'MMH National report by DHB' is chosen because it is the exact report name from checklist row 430 and the same value is exercised by PP-RPT-04.03; a fixed UI label, not environment-specific.",
+      "testcase": "PP-RPT-04.02"
+    },
+    {
+      "key": "RPT_04_AUTHORISED_USER_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Email of the automation-owned user account that PP-RPT-04.02 authorises for RPT_04_AUTHORISED_REPORT (checklist row 429: 'select user -> add'). Must be an automation-owned account; never a production account. The same key is reused for the re-login step ('Log in as that user').",
+      "testcase": "PP-RPT-04.02"
+    },
+    {
+      "key": "RPT_04_AUTHORISED_USER_PASSWORD",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Password of the RPT_04_AUTHORISED_USER_EMAIL account for the PP-RPT-04.02 re-login. Credential value is supplied only by the workbook writer inside the workbook.",
+      "testcase": "PP-RPT-04.02"
+    },
+    {
+      "key": "RPT_04_UNAUTHORISED_REPORT",
+      "uat": "MMH ACC BIST Report",
+      "prod": "MMH ACC BIST Report",
+      "preprod": "MMH ACC BIST Report",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Report name that must NOT be authorised for the RPT_04_AUTHORISED_USER_EMAIL account, used to assert checklist row 429 expected result 'others hidden'. 'MMH ACC BIST Report' is the exact report name from checklist row 441 (fixed UI label). The workbook writer must confirm this report is genuinely not authorised for the PP-RPT-04.02 user before execution; if it is, pick any other report name from rows 430-441 that is not.",
+      "testcase": "PP-RPT-04.02"
+    },
+    {
+      "key": "RPT_04_REPORT_USER_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Email of the automation-owned user moved onto each report's access list in PP-RPT-04.03-.14 (checklist rows 430-441: 'move user'). Must be an automation-owned account; never a production account.",
+      "testcase": "PP-RPT-04.03; PP-RPT-04.04; PP-RPT-04.05; PP-RPT-04.06; PP-RPT-04.07; PP-RPT-04.08; PP-RPT-04.09; PP-RPT-04.10; PP-RPT-04.11; PP-RPT-04.12; PP-RPT-04.13; PP-RPT-04.14"
+    },
+    {
+      "key": "RPT_04_REPORT_DHB",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "DHB selection for the reports that require one (checklist rows 430-441: 'select DHB/PHO where required'). Must be the DHB applicable to the moved user and the selected report in the target environment. A blank value is safely skipped by ReportAdminPage.selectReportAndMoveUser for reports that require no DHB scope, but then the DHB-requiring reports cannot be certified until a value is supplied.",
+      "testcase": "PP-RPT-04.03; PP-RPT-04.04; PP-RPT-04.05; PP-RPT-04.06; PP-RPT-04.07; PP-RPT-04.08; PP-RPT-04.09; PP-RPT-04.10; PP-RPT-04.11; PP-RPT-04.12; PP-RPT-04.13; PP-RPT-04.14"
+    },
+    {
+      "key": "RPT_04_REPORT_PHO",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "PHO selection for the reports that require one (checklist rows 430-441: 'select DHB/PHO where required'). Must be the PHO applicable to the moved user and the selected report in the target environment. A blank value is safely skipped by ReportAdminPage.selectReportAndMoveUser for reports that require no PHO scope.",
+      "testcase": "PP-RPT-04.03; PP-RPT-04.04; PP-RPT-04.05; PP-RPT-04.06; PP-RPT-04.07; PP-RPT-04.08; PP-RPT-04.09; PP-RPT-04.10; PP-RPT-04.11; PP-RPT-04.12; PP-RPT-04.13; PP-RPT-04.14"
+    }
+  ]
+}

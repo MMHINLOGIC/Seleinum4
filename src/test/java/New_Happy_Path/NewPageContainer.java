@@ -1,7 +1,7 @@
 package New_Happy_Path;
 
 
-
+import New_Happy_Path.pages.*;
 import cap.helpers.Constants;
 import cap.utilities.SharedDriver;
 import io.cucumber.java.After;
@@ -11,18 +11,6 @@ import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
-import New_Happy_Path.pages.Appointment_Fees;
-import New_Happy_Path.pages.Global_Search;
-import New_Happy_Path.pages.Patient_Messages;
-import New_Happy_Path.pages.Patient_Notifications;
-import New_Happy_Path.pages.My_Payments;
-import New_Happy_Path.pages.Seek_My_Health;
-import New_Happy_Path.pages.MedicAlert;
-import New_Happy_Path.pages.Language;
-import New_Happy_Path.pages.Help_Support;
-import New_Happy_Path.pages.Easy_Booking;
-import New_Happy_Path.pages.Self_Check_In;
-import New_Happy_Path.pages.SimpleMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -43,6 +31,8 @@ public class NewPageContainer {
     public Help_Support helpSupport;
     public Easy_Booking easyBooking;
     public Self_Check_In selfCheckIn;
+    public Alex_Health_Records alexHealthRecords;
+    public Alex_Provider_Settings alexProviderSettings;
 
 
     public NewPageContainer(){
@@ -73,6 +63,8 @@ public class NewPageContainer {
         helpSupport = new Help_Support(driver);
         easyBooking = new Easy_Booking(driver);
         selfCheckIn = new Self_Check_In(driver);
+        alexHealthRecords = new Alex_Health_Records(driver);
+        alexProviderSettings = new Alex_Provider_Settings(driver);
     }
 
     @After("@WEB")

@@ -14,7 +14,7 @@
         <maven-surefire-plugin>3.1.2</maven-surefire-plugin>
         <maven-compiler-plugin>3.10.1</maven-compiler-plugin>
         <utf-8>UTF-8</utf-8>
-        <java-version>1.8</java-version>
+        <java-version>17</java-version>
         <io-cucumber-version>7.5.0</io-cucumber-version>
         <io-cucumber-picocontainer>7.5.0</io-cucumber-picocontainer>
         <picocontainer>2.15</picocontainer>

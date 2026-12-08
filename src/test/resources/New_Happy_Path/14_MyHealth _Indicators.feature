@@ -10,7 +10,7 @@ Feature:MyHealth_Indicators
       | New Zealand Standard Time |
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal.
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
     Given As a user I am on beta MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
     When I click SignIn button
@@ -20,17 +20,17 @@ Feature:MyHealth_Indicators
       | &EMAIL&   | &PASSWORD& |
 
   @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1
-  Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view.
+  Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     When I Click on Active to view all active indicators in card view
-      | &CARD_DETAILS& |
+      | &HI_CARD_DETAILS& |
     Then I Click on Inactive to view all inactive indicators in card view
-      | &CARD_DETAILS& |
+      | &HI_CARD_DETAILS& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Alcohol Details
+  Scenario Template: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Alcohol Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Alcohol
@@ -54,7 +54,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details
+  Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Anxiety Severity
@@ -75,8 +75,19 @@ Feature:MyHealth_Indicators
       | Edit Icon                      | Records                |
       | &EDIT_ANXIETY_MY_ENTRIES_DATA& | &EDIT_ANXIETY_DETAILS& |
 
+
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Blood Pressure
@@ -100,7 +111,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S6-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Sugar Details
+  Scenario Template: S6-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Sugar Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Blood Sugar
@@ -121,9 +132,19 @@ Feature:MyHealth_Indicators
       | Edit Icon                          | Records                    |
       | &EDIT_BLOOD_SUGAR_MY_ENTRIES_DATA& | &EDIT_BLOOD_SUGAR_DETAILS& |
 
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details
+  Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Depression
@@ -147,7 +168,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S9-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Drinking Survey Details
+  Scenario Template: S9-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Drinking Survey Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Drinking Survey
@@ -170,7 +191,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S11-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HBA1C Details
+  Scenario Template: S11-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HBA1C Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the HBAC
@@ -191,9 +212,19 @@ Feature:MyHealth_Indicators
       | Edit Icon                    | Records              |
       | &EDIT_HBA1C_MY_ENTRIES_DATA& | &EDIT_HBA1C_DETAILS& |
 
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S12-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HDL Details
+  Scenario Template: S12-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HDL Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the HDL
@@ -216,7 +247,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S14-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries LDL Details
+  Scenario Template: S14-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries LDL Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the LDL
@@ -237,9 +268,19 @@ Feature:MyHealth_Indicators
       | Edit Icon                  | Records            |
       | &EDIT_LDL_MY_ENTRIES_DATA& | &EDIT_LDL_DETAILS& |
 
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S15-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Peak Flow Details
+  Scenario Template: S15-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Peak Flow Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Peak Flow
@@ -264,7 +305,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S16-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Smoking Details
+  Scenario Template: S16-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Smoking Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Smoking
@@ -284,6 +325,16 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                      | Records                |
       | &EDIT_SMOKING_MY_ENTRIES_DATA& | &EDIT_SMOKING_DETAILS& |
+
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
 
 
 
@@ -335,10 +386,20 @@ Feature:MyHealth_Indicators
       | Edit Icon                            | Records                      |
       | &EDIT_TRIGLYCERIDES_MY_ENTRIES_DATA& | &EDIT_TRIGLYCERIDES_DETAILS& |
 
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S19-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Waist Size Details
+  Scenario Template: S19-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Waist Size Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Waist Size
@@ -362,7 +423,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S20-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries BMI Details
+  Scenario Template: S20-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries BMI Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the BMI
@@ -384,9 +445,20 @@ Feature:MyHealth_Indicators
       | &EDIT_BMI_MY_ENTRIES_DATA& | &EDIT_BMI_HEIGHT_DETAILS& |
 
 
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
+    Given As a user I am on beta MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   |
+      | &EMAIL&   | &PASSWORD& |
+
+
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S21-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Height card Details
+  Scenario Template: S21-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Height card Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Height card
@@ -408,7 +480,7 @@ Feature:MyHealth_Indicators
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
-  Scenario Template: S22-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Weight card Details
+  Scenario Template: S22-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Weight card Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
     And I click the view summary button & Navigate to My Health indicators from the Weight card

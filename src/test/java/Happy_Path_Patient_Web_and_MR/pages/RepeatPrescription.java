@@ -611,7 +611,13 @@ public class RepeatPrescription extends BasePage {
         boolean blResult = false;
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-                waitForElementClickable(elmntRepeatPrescriptions);
+//            waitForSeconds(3);
+                // LIVE-OBSERVED: under parallel-lane UAT load the patient portal
+                // menu renders past the default 10s wait; use a 30s window.
+                new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(30))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .elementToBeClickable(elmntRepeatPrescriptions));
                 jsClick(elmntRepeatPrescriptions);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(2);
@@ -885,6 +891,70 @@ public class RepeatPrescription extends BasePage {
             System.out.println("Doctor not selected in the Request Medication");
             e.printStackTrace();
 
+        }
+        return blResult;
+    }
+
+    // pra03 (PP-PRA-03.01): verifies the named provider IS offered in the RRP
+    // doctor dropdown (positive mirror of verifyEnabledDoctorName).
+    public boolean verifyDoctorNameDisplayedInRrp(String strDoctor) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElementClickable(drpdownDoctor);
+            jsClick(drpdownDoctor);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            WebElement ddlDoctor = waitForElementSeconds(By.xpath(selectDoctor.replace("<<REPLACEMENT>>", strDoctor)));
+            blResult = (ddlDoctor != null && !isElementNotDisplayed(ddlDoctor));
+        } catch (Exception e) {
+            System.out.println("Doctor not displayed in the Request Medication dropdown");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    // ===================== PP-MSG-04 (batch msg04) additions =====================
+
+    protected String elmntRRPBlockedNoticeText = new StringBuilder()
+            .append("(//*[contains(normalize-space(.),'")
+            .append("<<REPLACEMENT>>")
+            .append("')])[1]")
+            .toString();
+
+    public boolean requestRepeatPrescription(List<String> lstMedicationDetails) {
+        boolean blResult = false;
+        try {
+            System.out.println("Repeat Prescription request details >>> :: " + lstMedicationDetails);
+            blResult = selectHealthCentreLocation(lstMedicationDetails.get(0));
+            blResult = selectDoctor(lstMedicationDetails.get(1)) && blResult;
+            blResult = selectInstructions(lstMedicationDetails.get(2)) && blResult;
+            blResult = selectUrgency(lstMedicationDetails.get(3)) && blResult;
+            blResult = selectMedicationsToRepeat(lstMedicationDetails.get(4)) && blResult;
+            blResult = addMessage(lstMedicationDetails.get(5)) && blResult;
+            blResult = selectTermsAndCondition() && blResult;
+            blResult = clickPayAtHealthCentre() && blResult;
+            jsClick(clickYesButton);
+        } catch (Exception e) {
+            System.out.println("Failed to request the Repeat Prescription >>> ::");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyRRPBlockedOutOfOfficeNotice(String strNotice) {
+        boolean blResult = false;
+        try {
+            String strExpected = TestDataUtil.getValue(strNotice);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement notice = waitForElement(By.xpath(elmntRRPBlockedNoticeText.replace("<<REPLACEMENT>>", strExpected)));
+            takeScreenshot(driver);
+            blResult = verifyElement(notice) && notice.getText().toLowerCase().contains(strExpected.toLowerCase());
+            System.out.println("Repeat Prescription blocked by out of office notice verified >>> :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Repeat Prescription out of office block notice >>> ::");
+            e.printStackTrace();
         }
         return blResult;
     }

@@ -147,6 +147,20 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Hi! Tell us a bit about you.')]")
     protected WebElement elmntVerifySelfRegistrationPage;
 
+    @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")
+    protected WebElement elmntSignUpLocationSearch;
+
+    protected String strSignUpLocationResult = new StringBuilder()
+            .append("//span[contains(text(),\"")
+            .append("<<LOCATION>>")
+            .append("\")] | //div[contains(normalize-space(),\"")
+            .append("<<LOCATION>>")
+            .append("\")]").toString();
+
+
+    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
+    protected WebElement elmntPatientSignUp;
+
     protected String strDayAfterDate = new StringBuilder()
             .append("//table[@class='mat-calendar-table']//tbody//tr//td//div[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
@@ -428,8 +442,16 @@ public class HomePage extends BasePage {
     protected WebElement OTPPage;
 
 
+    @FindBy(how = How.XPATH, using = "(//h4[contains(text(),'Authenticator app verification')])[1]")
+    protected WebElement verifyAuthenticatorappOTPPage;
+
+
+
     @FindBy(how = How.XPATH, using = "//input[@placeholder=\"Enter verification code\"]")
     protected WebElement EnterOTP;
+
+    @FindBy(how = How.XPATH, using = "//input[@placeholder=\"Enter authenticator app code\"]")
+    protected WebElement EnterverifyAuthenticatorappOTPPage;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'VERIFY & CONTINUE')]")
     protected WebElement ClickVerifyandContinue;
@@ -443,7 +465,7 @@ public class HomePage extends BasePage {
     protected WebElement VerifyTrustThisDevice;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'ASK FOR A CODE EVERY TIME')]")
-    protected WebElement ClickTrustThisDevice;
+    protected WebElement ClickAskForACodeEveryTimeDevice;
 
     @FindBy(how = How.XPATH, using = "//a[contains(text(),'Support')]")
     protected WebElement ClickSupportText;
@@ -562,28 +584,56 @@ public class HomePage extends BasePage {
             jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(5);
-            if (verifyElement(OTPPage)) {
-                System.out.println("Verify OTP Page");
-                waitForElement(EnterOTP);
-                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&OTP&"));
+            if (verifyElement(verifyAuthenticatorappOTPPage)) {
+                // Same flow as the email OTP page below; the code is the current TOTP from AuthenticatorApp.
+                waitForElement(EnterverifyAuthenticatorappOTPPage);
+                enterValue(EnterverifyAuthenticatorappOTPPage, cap.utilities.AuthenticatorApp.currentCode());
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
+
                 waitForSeconds(3);
                 if (verifyElement(VerifyTrustThisDevice)) {
-                    System.out.println("Trust Device Page");
-                    waitForElement(ClickTrustThisDevice);
+                    waitForElement(ClickAskForACodeEveryTimeDevice);
                     waitForSeconds(3);
-                    mouseClick(ClickTrustThisDevice);
+                    mouseClick(ClickAskForACodeEveryTimeDevice);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
+
                 verifyElement(VerifyLoginSuccessful);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
+
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForSeconds(5);
+                waitForSeconds(3);
+                if (verifyElement(txtProviderPortalWelcomePage)) {
+                    System.out.println("User Navigate to Dashboard Page");
+                } else {
+                    System.out.println("User Not Navigate to Dashboard Page");
+                    waitForElement(elmntDashboard);
+                    jsClick(elmntDashboard);
+                    verifyElement(txtProviderPortalWelcomePage);
+                }
+            }
+
+            if (verifyElement(OTPPage)) {
+                waitForElement(EnterOTP);
+                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PATIENT_OTP&"));
+                waitForSeconds(2);
+                waitForElement(ClickVerifyandContinue);
+                mouseClick(ClickVerifyandContinue);
+                waitForSeconds(3);
+                if (verifyElement(VerifyTrustThisDevice)) {
+                    waitForElement(ClickAskForACodeEveryTimeDevice);
+                    waitForSeconds(3);
+                    mouseClick(ClickAskForACodeEveryTimeDevice);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+
+                verifyElement(VerifyLoginSuccessful);
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
                 if (verifyElement(txtProviderPortalWelcomePage)) {
                     System.out.println("User Navigate to Dashboard Page");
                 } else {
@@ -617,16 +667,16 @@ public class HomePage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(4);
                 if (verifyElement(VerifyTrustThisDevice)) {
-                    waitForElement(ClickTrustThisDevice);
+                    waitForElement(ClickAskForACodeEveryTimeDevice);
                     waitForSeconds(3);
-                    jsClick(ClickTrustThisDevice);
+                    jsClick(ClickAskForACodeEveryTimeDevice);
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
                 waitForSeconds(5);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
+                waitForElementToAppear(driver, By.xpath(elmntSpinner));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
                 if (verifyElement(txtProviderPortalWelcomePage)) {
@@ -1302,7 +1352,7 @@ public class HomePage extends BasePage {
 //            }
 //        }
         if (WindowsCount == 1) {
-            waitForSeconds(5);
+            waitForSeconds(3);
             focusWindow(1);
             System.out.println("Enter Windows 1 ");
             visit(TestDataUtil.getValue("&URL&"));
@@ -1619,7 +1669,7 @@ public class HomePage extends BasePage {
 //                }
             if (WindowsCount == 1) {
                 driver.manage().deleteAllCookies();
-                waitForSeconds(8);
+                waitForSeconds(3);
                 waitForElement(elmntLoginBtn);
                 jsClick(elmntLoginBtn);
                 driver.manage().deleteAllCookies();
@@ -3407,6 +3457,94 @@ public class HomePage extends BasePage {
         }
         return blResult;
     }
+
+    protected String lastSearchedSignUpLocation;
+    public boolean openPatientSignUp() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntPatientSignUp);
+            jsClick(elmntPatientSignUp);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntVerifySelfRegistrationPage);
+            blResult = verifyElement(elmntVerifySelfRegistrationPage);
+        } catch (Exception e) {
+            System.out.println("Failed to open the patient Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean searchSignUpLocation(String strLocation) {
+        boolean blResult = false;
+        try {
+            if (strLocation == null || strLocation.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing Sign Up location for the search");
+            }
+            lastSearchedSignUpLocation = strLocation.trim();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntSignUpLocationSearch);
+            enterValue(elmntSignUpLocationSearch, lastSearchedSignUpLocation);
+            Keys strSearchKey = Keys.ENTER;
+            elmntSignUpLocationSearch.sendKeys(strSearchKey);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to search the Sign Up location >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+
+    public boolean verifyLocationOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement locationResult = waitForElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            blResult = verifyElement(locationResult);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyLocationNotOfferedAtSignUp() {
+        boolean blResult = false;
+        try {
+            if (lastSearchedSignUpLocation == null || lastSearchedSignUpLocation.trim().isEmpty()) {
+                throw new IllegalStateException("No Sign Up location was searched before verification");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = notVerifyElement(By.xpath(
+                    strSignUpLocationResult.replace("<<LOCATION>>", lastSearchedSignUpLocation)));
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the location not offered at Sign Up >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public void EasyBookingVisit() {
+        int WindowsCount = driver.getWindowHandles().size();
+        System.out.println("===============>WindowsCount::" + WindowsCount);
+        if (WindowsCount == 1) {
+            focusWindow(1);
+            driver.manage().deleteAllCookies();
+            visit(TestDataUtil.getValue("&EASY_BOOKING_URL&"));
+            System.out.println("User here in Easy Booking home page");
+
+        }
+
+    }
+
 }
 
 

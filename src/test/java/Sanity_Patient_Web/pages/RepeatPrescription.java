@@ -23,7 +23,8 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[@class='navbar-header']")
     protected WebElement elmntLogo;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Repeat Prescriptions')]")
+    /* Left menu entry: "Prescriptions" since app 9.4.0, "Repeat Prescriptions" before. */
+    @FindBy(how = How.XPATH, using = "(//a[contains(@class,'menu-header')]//span[normalize-space()='Prescriptions'] | //span[contains(text(),'Repeat Prescriptions')])[1]")
     protected WebElement elmntRepeatPrescriptions;
 
     @FindBy(how = How.XPATH, using = "//mat-progress-spinner[@mode='indeterminate']")

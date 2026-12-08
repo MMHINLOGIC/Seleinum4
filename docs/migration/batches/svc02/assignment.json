@@ -1,0 +1,53 @@
+[
+ {
+  "row": 176,
+  "id": "PP-SVC-02.01",
+  "parent": "PP-SVC-02",
+  "stage": "8. Service-Based Appointments",
+  "module": "Configure Services",
+  "scenario": "Service booking end to end",
+  "variant": "Favourite service",
+  "preconditions": "Configured and enabled services",
+  "steps": "1. Patient: Book Appointment → Services tab\n2. Select favourite service → route → slot → Confirm\n3. Provider: My Appointments → search",
+  "expected": "Booking created and visible in MMH and PMS",
+  "integration": "ALEX, PMS, Patient Portal",
+  "patient_link": "HP-APT-06",
+  "priority": "P1",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 177,
+  "id": "PP-SVC-02.02",
+  "parent": "PP-SVC-02",
+  "stage": "8. Service-Based Appointments",
+  "module": "Configure Services",
+  "scenario": "Service booking end to end",
+  "variant": "Categorised service",
+  "preconditions": "Configured and enabled services",
+  "steps": "1. Patient: Book Appointment → Services tab\n2. Select categorised service → route → slot → Confirm\n3. Provider: My Appointments → search",
+  "expected": "Booking created and visible in MMH and PMS",
+  "integration": "ALEX, PMS, Patient Portal",
+  "patient_link": "HP-APT-06",
+  "priority": "P1",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 178,
+  "id": "PP-SVC-02.03",
+  "parent": "PP-SVC-02",
+  "stage": "8. Service-Based Appointments",
+  "module": "Configure Services",
+  "scenario": "Service booking end to end",
+  "variant": "Service without category",
+  "preconditions": "Configured and enabled services",
+  "steps": "1. Patient: Book Appointment → Services tab\n2. Select service without category → route → slot → Confirm\n3. Provider: My Appointments → search",
+  "expected": "Booking created and visible in MMH and PMS",
+  "integration": "ALEX, PMS, Patient Portal",
+  "patient_link": "HP-APT-06",
+  "priority": "P1",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

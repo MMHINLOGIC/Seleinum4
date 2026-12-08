@@ -1,0 +1,34 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row; no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the environment before execution.",
+  "batch": "ssr06",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 402-403",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Provider login user for the Background step (admin provider precondition); same provider role/environment contract as every existing provider scenario."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Provider login password for the Background step and the patient login step; existing key, value not reproduced here."
+    },
+    {
+      "key": "PATIENT_USER_LOGIN",
+      "reason": "Patient portal login for the patient-side Care Kiosk menu verification; already used by existing provider scenarios with patient-side effects (e.g. Pre_Screening_Setting, OnlinePaymentSettings)."
+    },
+    {
+      "key": "HEALTH_CENTRE",
+      "reason": "Expected health centre displayed as the mapped health centre on the Care Kiosk setup page (source step 'Verify Proper Kiosk Facility ID & Health Centre should mapped'); same provider-portal health centre entity already referenced by existing provider scenarios."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "CARE_KIOSK_FACILITY_ID",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Expected Kiosk Facility ID shown on the Setup Modules -> Care Kiosk setup page (source step 'Verify Proper Kiosk Facility ID & Health Centre should mapped', rows 402-403). The checklist does not record the facility ID value; it must be read from the target environment's Care Kiosk setup page. While blank, CareKioskPage.verifyFacilityIdAndHealthCentreMapping degrades safely to asserting a non-empty displayed facility ID plus the health-centre mapping.",
+      "testcase": "PP-SSR-06.01, PP-SSR-06.02"
+    }
+  ]
+}

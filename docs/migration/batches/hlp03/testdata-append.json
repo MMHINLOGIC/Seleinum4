@@ -1,0 +1,217 @@
+{
+  "_comment": "Append-only proposal for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns: A=KEY, B=UAT, C=PROD, D=PREPROD). The commander / single workbook writer appends these rows after the last occupied content row (currently 1129) without touching any existing row (workbook itself is NOT edited by the batch). Blank value = NOT_VERIFIED for that environment; execution for that environment stays blocked until verified. The Background login reuses the existing EMAIL (row 3) / PASSWORD (row 4) keys; no credential values are proposed or recorded here.",
+  "batch": "hlp03",
+  "testcase_ids": ["PP-HLP-03.01", "PP-HLP-03.02", "PP-HLP-03.03", "PP-HLP-03.04", "PP-HLP-03.06", "PP-HLP-03.07"],
+  "rows": [
+    {
+      "key": "HLP03_SUPPORT_LINK_LABEL",
+      "uat": "Support",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - logged-in portal footer link label authored by convention from the checklist variant text 'Footer: Support'; the login-page equivalent link is labelled 'Technical Support' (LOGIN_PAGE_SUPPORT flow), so the logged-in label may differ. Pending live certification.",
+        "prod": "NOT_VERIFIED - no logged-in portal session available.",
+        "preprod": "NOT_VERIFIED - no logged-in portal session available."
+      },
+      "value_source": "Checklist variant text 'Footer: Support' (row 468). Data-driven so a live certification can correct the label without source changes."
+    },
+    {
+      "key": "HLP03_SUPPORT_URL",
+      "uat": "https://v2portalhotfix.mmh-demo.com/patient-support",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_SUPPORT_URL UAT value (worksheet row 1024), the login-page equivalent destination; parity of the logged-in portal footer destination is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - LOGIN_PAGE_SUPPORT_URL has no PROD value; no logged-in destination known.",
+        "preprod": "NOT_VERIFIED - LOGIN_PAGE_SUPPORT_URL has no PREPROD value; no logged-in destination known."
+      },
+      "value_source": "LOGIN_PAGE_SUPPORT_URL (worksheet row 1024, UAT column) - same UAT portal host, login-page equivalent destination."
+    },
+    {
+      "key": "HLP03_SUPPORT_TEXT",
+      "uat": "Get fast, smart support",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_SUPPORT_TEXT UAT value (worksheet row 1025); the logged-in portal's own Support destination content is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no login-page equivalent PROD value.",
+        "preprod": "NOT_VERIFIED - no login-page equivalent PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_SUPPORT_TEXT (worksheet row 1025, UAT column)."
+    },
+    {
+      "key": "HLP03_FAQ_LINK_LABEL",
+      "uat": "FAQ",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - logged-in portal footer link label authored by convention from the checklist variant text 'Footer: FAQ'; the login-page footer has no FAQ link, so no certified equivalent exists. Pending live certification.",
+        "prod": "NOT_VERIFIED - no logged-in portal session available.",
+        "preprod": "NOT_VERIFIED - no logged-in portal session available."
+      },
+      "value_source": "Checklist variant text 'Footer: FAQ' (row 469)."
+    },
+    {
+      "key": "HLP03_FAQ_URL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - the login-page footer has no FAQ link, so no equivalent destination exists to copy; left blank rather than fabricated. Execution stays blocked until a live session discovers the destination.",
+        "prod": "NOT_VERIFIED - blank.",
+        "preprod": "NOT_VERIFIED - blank."
+      },
+      "value_source": "None available; no login-page equivalent."
+    },
+    {
+      "key": "HLP03_FAQ_TEXT",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - expected FAQ destination content heading is unknown (no equivalent page exists on the login-page footer); left blank rather than fabricated. Execution stays blocked until a live session discovers it.",
+        "prod": "NOT_VERIFIED - blank.",
+        "preprod": "NOT_VERIFIED - blank."
+      },
+      "value_source": "None available; no login-page equivalent."
+    },
+    {
+      "key": "HLP03_TERMS_LINK_LABEL",
+      "uat": "Terms of Use",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - label mirrors the live-certified login-page footer link label 'Terms of Use'; the logged-in portal label is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no logged-in portal session available.",
+        "preprod": "NOT_VERIFIED - no logged-in portal session available."
+      },
+      "value_source": "Checklist variant 'Footer: Terms of Use' (row 470) + live-certified login-page footer link label (act02 live-certification.md)."
+    },
+    {
+      "key": "HLP03_TERMS_URL",
+      "uat": "https://managemyhealth.co.nz/terms-of-use/",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_TERMS_URL UAT value (worksheet row 1016); parity of the logged-in portal footer destination is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - LOGIN_PAGE_TERMS_URL has no PROD value.",
+        "preprod": "NOT_VERIFIED - LOGIN_PAGE_TERMS_URL has no PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_TERMS_URL (worksheet row 1016, UAT column) - same public destination page as the login-page footer equivalent."
+    },
+    {
+      "key": "HLP03_TERMS_TEXT",
+      "uat": "Terms of Use",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_TERMS_TEXT UAT value (worksheet row 1017); the logged-in portal's own destination content is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no login-page equivalent PROD value.",
+        "preprod": "NOT_VERIFIED - no login-page equivalent PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_TERMS_TEXT (worksheet row 1017, UAT column)."
+    },
+    {
+      "key": "HLP03_PRIVACY_LINK_LABEL",
+      "uat": "Privacy Policy",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - label mirrors the live-certified login-page footer link label 'Privacy Policy'; the logged-in portal label is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no logged-in portal session available.",
+        "preprod": "NOT_VERIFIED - no logged-in portal session available."
+      },
+      "value_source": "Checklist variant 'Footer: Privacy Policy' (row 471) + live-certified login-page footer link label (act02 live-certification.md)."
+    },
+    {
+      "key": "HLP03_PRIVACY_URL",
+      "uat": "https://managemyhealth.co.nz/privacy-policy/",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_PRIVACY_URL UAT value (worksheet row 1020); parity of the logged-in portal footer destination is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - LOGIN_PAGE_PRIVACY_URL has no PROD value.",
+        "preprod": "NOT_VERIFIED - LOGIN_PAGE_PRIVACY_URL has no PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_PRIVACY_URL (worksheet row 1020, UAT column)."
+    },
+    {
+      "key": "HLP03_PRIVACY_TEXT",
+      "uat": "Privacy Policy",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_PRIVACY_TEXT UAT value (worksheet row 1021); the logged-in portal's own destination content is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no login-page equivalent PROD value.",
+        "preprod": "NOT_VERIFIED - no login-page equivalent PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_PRIVACY_TEXT (worksheet row 1021, UAT column)."
+    },
+    {
+      "key": "HLP03_SECURITY_LINK_LABEL",
+      "uat": "Security",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - logged-in portal footer link label authored by convention from the checklist variant text 'Footer: Security'; the login-page equivalent link is labelled 'Systems & Security', so the logged-in label may differ. Pending live certification.",
+        "prod": "NOT_VERIFIED - no logged-in portal session available.",
+        "preprod": "NOT_VERIFIED - no logged-in portal session available."
+      },
+      "value_source": "Checklist variant text 'Footer: Security' (row 472). Data-driven so a live certification can correct the label without source changes."
+    },
+    {
+      "key": "HLP03_SECURITY_URL",
+      "uat": "https://managemyhealth.co.nz/security/",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_SECURITY_URL UAT value (worksheet row 1022); parity of the logged-in portal footer destination is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - LOGIN_PAGE_SECURITY_URL has no PROD value.",
+        "preprod": "NOT_VERIFIED - LOGIN_PAGE_SECURITY_URL has no PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_SECURITY_URL (worksheet row 1022, UAT column)."
+    },
+    {
+      "key": "HLP03_SECURITY_TEXT",
+      "uat": "Security",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_SECURITY_TEXT UAT value (worksheet row 1023); the logged-in portal's own destination content is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no login-page equivalent PROD value.",
+        "preprod": "NOT_VERIFIED - no login-page equivalent PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_SECURITY_TEXT (worksheet row 1023, UAT column)."
+    },
+    {
+      "key": "HLP03_COPYRIGHT_TEXT",
+      "uat": "Copyright © 2008 - 2026 Manage My Health Ltd. All rights reserved",
+      "prod": "",
+      "preprod": "",
+      "status": {
+        "uat": "NOT_VERIFIED - candidate copied from the LOGIN_PAGE_COPYRIGHT_TEXT UAT value (worksheet row 1026); the logged-in portal footer's own copyright text is unverified pending live certification.",
+        "prod": "NOT_VERIFIED - no login-page equivalent PROD value.",
+        "preprod": "NOT_VERIFIED - no login-page equivalent PREPROD value."
+      },
+      "value_source": "LOGIN_PAGE_COPYRIGHT_TEXT (worksheet row 1026, UAT column)."
+    }
+  ],
+  "reused_keys": [
+    {
+      "key": "EMAIL",
+      "worksheet_row": 3,
+      "usage": "Background provider login step 'As a user Iam on Provider login and I enter \"&EMAIL&\" and \"&PASSWORD&\" for Provider'; existing key, unchanged."
+    },
+    {
+      "key": "PASSWORD",
+      "worksheet_row": 4,
+      "usage": "Background provider login step; existing key, unchanged. Value never inspected or recorded."
+    },
+    {
+      "key": "LOGIN_PAGE_TERMS_URL / LOGIN_PAGE_TERMS_TEXT / LOGIN_PAGE_PRIVACY_URL / LOGIN_PAGE_PRIVACY_TEXT / LOGIN_PAGE_SECURITY_URL / LOGIN_PAGE_SECURITY_TEXT / LOGIN_PAGE_SUPPORT_URL / LOGIN_PAGE_SUPPORT_TEXT / LOGIN_PAGE_COPYRIGHT_TEXT",
+      "worksheet_row": "1016-1026",
+      "usage": "Login-page footer equivalents (PP-ACT-02); used only as the documented candidate source for the HLP03_* values above. Not modified, not referenced by the new scenarios."
+    }
+  ],
+  "credential_note": "No credential, token or secret values are proposed here. EMAIL and PASSWORD are existing keys referenced by the Background step only; their values were never printed."
+}
