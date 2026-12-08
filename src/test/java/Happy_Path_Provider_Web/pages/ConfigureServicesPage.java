@@ -914,9 +914,9 @@ public class ConfigureServicesPage extends BasePage {
             return false;
         }
         try {
-            enterValue(waitForElement(By.xpath(XP_SERVICE_NAME_INPUT)), lstEditDetails.get(0).trim());
-            enterValue(waitForElement(By.xpath(XP_SERVICE_SUBTITLE_INPUT)), lstEditDetails.get(1).trim());
-            enterValue(waitForElement(By.xpath(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT)), lstEditDetails.get(2).trim());
+            enterServiceFormValue(XP_SERVICE_NAME_INPUT, lstEditDetails.get(0).trim());
+            enterServiceFormValue(XP_SERVICE_SUBTITLE_INPUT, lstEditDetails.get(1).trim());
+            enterServiceFormValue(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT, lstEditDetails.get(2).trim());
             applyDuration(lstEditDetails.get(4));
             applyIcon(lstEditDetails.get(3));
             clickNextStepOne();
@@ -985,7 +985,13 @@ public class ConfigureServicesPage extends BasePage {
             waitForElement(By.xpath(XP_CATEGORY_DIALOG_TITLE));
             enterValue(waitForElement(By.xpath(XP_CATEGORY_NAME_FIELD)), strNewCategoryName.trim());
             jsClick(waitForElement(By.xpath(XP_CATEGORY_SUBMIT_ENABLED)));
-            return waitForCategoryCard(strNewCategoryName.trim()) != null;
+            boolean blRenamed = waitForCategoryCard(strNewCategoryName.trim()) != null;
+            if (blRenamed && strOldCategoryName.trim().equalsIgnoreCase(
+                    strOpenedCategoryName == null ? "" : strOpenedCategoryName.trim())) {
+                // keep the service-row lookups scoped to the renamed card (PP-SVC-01.18)
+                strOpenedCategoryName = strNewCategoryName.trim();
+            }
+            return blRenamed;
         } catch (Exception e) {
             System.out.println("Failed to edit the service category >>> :: ");
             e.printStackTrace();
@@ -1459,40 +1465,87 @@ public class ConfigureServicesPage extends BasePage {
      * opens the same PREFILLED form. The edit icon is tried first (dump-known),
      * with the name link as the recon-confirmed fallback.
      */
-    protected boolean openServiceForEdit(String strServiceName) {
+    /**
+     * DIAGNOSTIC (UAT 09/12/26): clicking a SAVED service replaces its row, but no
+     * //form[.//input[@name='serviceName']] appears. Log what the page rendered
+     * instead (URL, forms/inputs/dialogs, and the category card HTML) so the edit
+     * form's real locator can be confirmed. Read-only; never throws.
+     */
+    private void logEditFormDiagnostics(String strServiceName) {
         try {
-            WebElement serviceRow = waitForServiceRow(strServiceName);
-            if (serviceRow == null) {
-                System.out.println("Service row not found for '" + strServiceName + "'");
-                return false;
+            System.out.println("EDIT-DIAG url :: " + driver.getCurrentUrl());
+            System.out.println("EDIT-DIAG forms on page :: " + driver.findElements(By.tagName("form")).size());
+            for (WebElement input : driver.findElements(By.xpath("//form//input[@name] | //mat-dialog-container//input[@name]"))) {
+                System.out.println("EDIT-DIAG input name='" + input.getAttribute("name") + "' displayed="
+                        + input.isDisplayed());
             }
-            jsScrollIntoView(serviceRow);
-            // RECON-CONFIRMED (f143): the .service-name u link opens the
-            // prefilled form. The mat-icon[mattooltip='Edit'] is dump-known
-            // but the v14 run showed its click did not open the form live,
-            // so the link is the primary control and the icon the fallback.
-            List<WebElement> nameLinks = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-            WebElement openControl = !nameLinks.isEmpty()
-                    ? nameLinks.get(0)
-                    : serviceRow.findElement(By.xpath(XP_SERVICE_EDIT_ICON));
-            jsClick(openControl);
-            // LIVE-OBSERVED (v14/v15): the prefilled edit form can need an API
-            // fetch before it renders (the create path's EMPTY form opens
-            // instantly, the edit form does not) and may open inside a
-            // collapsed card - so wait for PRESENCE with a load-tolerant 30s
-            // window instead of a 10s visibility wait.
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
-                    .until(org.openqa.selenium.support.ui.ExpectedConditions
-                            .presenceOfElementLocated(By.xpath(XP_SERVICE_FORM)));
-            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
-                    .until(org.openqa.selenium.support.ui.ExpectedConditions
-                            .presenceOfElementLocated(By.xpath(XP_SERVICE_NAME_INPUT)));
-            return true;
+            System.out.println("EDIT-DIAG dialogs :: "
+                    + driver.findElements(By.xpath("//mat-dialog-container | //*[@role='dialog']")).size());
+            if (!isBlank(strOpenedCategoryName)) {
+                List<WebElement> cards = driver.findElements(By.xpath(XP_CATEGORY_CARDS
+                        + "[.//span[contains(@class,'category-name')]"
+                        + "[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))='"
+                        + normalizeText(strOpenedCategoryName).toLowerCase(Locale.ROOT) + "']]"));
+                if (cards.isEmpty()) {
+                    System.out.println("EDIT-DIAG category card '" + strOpenedCategoryName + "' not on the page");
+                } else {
+                    String strHtml = cards.get(0).getAttribute("outerHTML");
+                    strHtml = strHtml == null ? "" : strHtml.replaceAll("\\s+", " ");
+                    System.out.println("EDIT-DIAG card html :: "
+                            + (strHtml.length() > 6000 ? strHtml.substring(0, 6000) + " ...[truncated]" : strHtml));
+                }
+            }
         } catch (Exception e) {
-            System.out.println("Failed to open the service form for " + strServiceName + " >>> :: ");
-            e.printStackTrace();
-            return false;
+            System.out.println("EDIT-DIAG failed :: " + e.getMessage());
         }
+    }
+
+    protected boolean openServiceForEdit(String strServiceName) {
+        // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.09): the list re-renders after a
+        // save, so the click on the saved row can be lost and the form never
+        // opens. Re-find the row and click again (up to 3 attempts); attempt 1
+        // uses the name link, later attempts alternate with the edit icon.
+        Exception lastError = null;
+        for (int intAttempt = 1; intAttempt <= 3; intAttempt++) {
+            try {
+                WebElement serviceRow = waitForServiceRow(strServiceName);
+                if (serviceRow == null) {
+                    System.out.println("Service row not found for '" + strServiceName + "'");
+                    return false;
+                }
+                jsScrollIntoView(serviceRow);
+                // RECON-CONFIRMED (f143): the .service-name u link opens the
+                // prefilled form; the mat-icon[mattooltip='Edit'] is the fallback.
+                List<WebElement> nameLinks = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                List<WebElement> editIcons = serviceRow.findElements(By.xpath(XP_SERVICE_EDIT_ICON));
+                boolean blUseIcon = (intAttempt == 2 && !editIcons.isEmpty()) || nameLinks.isEmpty();
+                jsClick(blUseIcon ? editIcons.get(0) : nameLinks.get(0));
+                // LIVE-OBSERVED (v14/v15): the prefilled edit form can need an API
+                // fetch before it renders, so wait for PRESENCE (not visibility).
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .presenceOfElementLocated(By.xpath(XP_SERVICE_FORM)));
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions
+                                .presenceOfElementLocated(By.xpath(XP_SERVICE_NAME_INPUT)));
+                return true;
+            } catch (org.openqa.selenium.TimeoutException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                lastError = e;
+                System.out.println("The service form for '" + strServiceName + "' did not open (attempt "
+                        + intAttempt + "): " + e.getClass().getSimpleName() + " - retrying");
+                waitForSeconds(2);
+            } catch (Exception e) {
+                lastError = e;
+                break;
+            }
+        }
+        System.out.println("Failed to open the service form for " + strServiceName + " >>> :: ");
+        if (lastError != null) {
+            lastError.printStackTrace();
+        }
+        logEditFormDiagnostics(strServiceName);
+        return false;
     }
 
     /**
@@ -1502,25 +1555,87 @@ public class ConfigureServicesPage extends BasePage {
      * a placeholder row named "Click to configure service_&lt;n&gt;". The create
      * form then opens by clicking that placeholder row's .service-name link.
      */
-    private boolean openCreateServiceForm(String strCategoryName) {
-        List<String> lstExistingPlaceholders = new ArrayList<>();
-        // LIVE-OBSERVED (v6 run of PP-SVC-01.04, failure at this loop): the
-        // card list re-renders asynchronously right after the Configure
-        // Services page settles, so iterating the service rows can hit stale
-        // references mid-loop. Collect with a stale-retry.
+    /** Name of the placeholder row whose form createService is filling (for re-opening it). */
+    private String strOpenedPlaceholderName;
+
+    /** Category whose card holds strOpenedPlaceholderName. */
+    private String strOpenedCategoryName;
+
+    /**
+     * Make sure the create form opened from strOpenedPlaceholderName is open.
+     *
+     * LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.04): the form can CLOSE by itself
+     * shortly after opening (the service list refreshes); its input goes stale
+     * and then disappears. Re-open the SAME placeholder row - never add a new one.
+     */
+    private boolean ensureServiceFormOpen() {
+        if (!driver.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty()) {
+            return true;
+        }
+        if (isBlank(strOpenedPlaceholderName)) {
+            return false;
+        }
+        System.out.println("The service form closed by itself; re-opening placeholder '"
+                + strOpenedPlaceholderName + "'");
+        // The placeholder suffix is not unique (it repeats across scenarios), so scope
+        // the lookup to this service's category card. Fall back to the whole page
+        // only when exactly ONE row carries the name - never guess between rows.
+        String strLinkInRow = "//div[contains(@class,'service-name')]/u[normalize-space(.)='"
+                + strOpenedPlaceholderName + "']";
+        String strCardLinkXPath = XP_CATEGORY_CARDS + "[.//span[contains(@class,'category-name')]"
+                + "[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))='"
+                + normalizeText(strOpenedCategoryName).toLowerCase(Locale.ROOT) + "']]" + strLinkInRow;
+        String strPageLinkXPath = XP_SERVICE_ROWS + strLinkInRow;
+        for (int intAttempt = 1; intAttempt <= 3; intAttempt++) {
+            try {
+                WebElement nameLink;
+                List<WebElement> lstInCard = driver.findElements(By.xpath(strCardLinkXPath));
+                List<WebElement> lstOnPage = driver.findElements(By.xpath(strPageLinkXPath));
+                if (!lstInCard.isEmpty()) {
+                    nameLink = lstInCard.get(0);
+                } else if (lstOnPage.size() == 1) {
+                    nameLink = lstOnPage.get(0);
+                } else {
+                    System.out.println("Placeholder '" + strOpenedPlaceholderName + "' not found in category '"
+                            + strOpenedCategoryName + "' (" + lstOnPage.size() + " on the page) - waiting");
+                    waitForSeconds(3);
+                    continue;
+                }
+                jsScrollIntoView(nameLink);
+                jsClick(nameLink);
+                waitForElement(By.xpath(XP_SERVICE_NAME_INPUT), 15);
+                return true;
+            } catch (org.openqa.selenium.TimeoutException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                System.out.println("Re-opening the service form failed (attempt " + intAttempt + "): "
+                        + e.getClass().getSimpleName());
+                waitForSeconds(2);
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Names of all placeholder rows ("Click to configure service_&lt;n&gt;") on the page.
+     *
+     * LIVE-OBSERVED (v6 run of PP-SVC-01.04): the list re-renders asynchronously,
+     * so iterating the rows can hit stale references mid-loop. Retry on stale.
+     */
+    private List<String> collectPlaceholderNames() {
+        List<String> lstNames = new ArrayList<>();
         for (int intCollect = 1; intCollect <= 3; intCollect++) {
             try {
-                lstExistingPlaceholders.clear();
+                lstNames.clear();
                 for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
                     List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
                     if (!nameCells.isEmpty()) {
                         String strName = textOf(nameCells.get(0));
                         if (strName.startsWith(PLACEHOLDER_SERVICE_NAME_PREFIX)) {
-                            lstExistingPlaceholders.add(strName);
+                            lstNames.add(strName);
                         }
                     }
                 }
-                break;
+                return lstNames;
             } catch (org.openqa.selenium.StaleElementReferenceException se) {
                 System.out.println("Stale row while collecting placeholders (attempt " + intCollect
                         + "); the list is still rendering - retrying");
@@ -1530,6 +1645,12 @@ public class ConfigureServicesPage extends BasePage {
                 waitForSeconds(2);
             }
         }
+        return lstNames;
+    }
+
+    private boolean openCreateServiceForm(String strCategoryName) {
+        strOpenedPlaceholderName = null;
+        strOpenedCategoryName = strCategoryName;
         WebElement categoryCard = waitForCategoryCard(strCategoryName);
         if (categoryCard == null) {
             // LIVE-OBSERVED (v4 run of PP-SVC-01.04): a service can only be
@@ -1549,6 +1670,19 @@ public class ConfigureServicesPage extends BasePage {
                 return false;
             }
         }
+        // LIVE-OBSERVED (UAT 09/12/26): collecting the existing placeholders
+        // BEFORE the list had rendered returned nothing, so an old unsaved
+        // placeholder ('..._1775') was taken as "new" and filled in place of
+        // the one just added, in eight scenarios across different categories.
+        // Collect only now that the card list is rendered, and union two scans.
+        List<String> lstExistingPlaceholders = collectPlaceholderNames();
+        waitForSeconds(1);
+        for (String strName : collectPlaceholderNames()) {
+            if (!lstExistingPlaceholders.contains(strName)) {
+                lstExistingPlaceholders.add(strName);
+            }
+        }
+        System.out.println("Existing placeholders before adding a service :: " + lstExistingPlaceholders);
         // LIVE-OBSERVED (v5/v10 runs): the Angular card list re-renders
         // frequently and even scrolling can trigger a re-render, so the
         // two-step pattern (cached card -> child button) goes stale between
@@ -1584,11 +1718,32 @@ public class ConfigureServicesPage extends BasePage {
                     }
                     return false;
                 }
-                WebElement nameLink = placeholderRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
-                jsScrollIntoView(nameLink);
-                jsClick(nameLink);
-                waitForElement(By.xpath(XP_SERVICE_FORM));
-                return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
+                // LIVE-OBSERVED (UAT 08/12/26, PP-SVC-01.07): the list can re-render
+                // as the placeholder link is clicked, so the click is lost and the
+                // form never opens. Re-find the SAME placeholder and click again
+                // instead of adding another placeholder via '+ Add New Services'.
+                for (int intOpenAttempt = 1; intOpenAttempt <= 3; intOpenAttempt++) {
+                    try {
+                        if (intOpenAttempt > 1) {
+                            placeholderRow = waitForNewPlaceholderRow(lstExistingPlaceholders, 10);
+                            if (placeholderRow == null) {
+                                break;
+                            }
+                        }
+                        WebElement nameLink = placeholderRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                        strOpenedPlaceholderName = textOf(nameLink);
+                        jsScrollIntoView(nameLink);
+                        jsClick(nameLink);
+                        waitForElement(By.xpath(XP_SERVICE_FORM), 15);
+                        return verifyElement(By.xpath(XP_SERVICE_NAME_INPUT));
+                    } catch (org.openqa.selenium.TimeoutException
+                             | org.openqa.selenium.StaleElementReferenceException e) {
+                        System.out.println("The service form did not open from the placeholder (attempt "
+                                + intOpenAttempt + "): " + e.getClass().getSimpleName() + " - retrying the click");
+                    }
+                }
+                System.out.println("The service form did not open for '" + strCategoryName + "' after 3 clicks");
+                return false;
             } catch (org.openqa.selenium.StaleElementReferenceException se) {
                 System.out.println("Stale reference while opening the create form (attempt "
                         + intAttempt + "); the list re-rendered - retrying");
@@ -1622,18 +1777,37 @@ public class ConfigureServicesPage extends BasePage {
             return false;
         }
         try {
-            enterValue(waitForElement(By.xpath(XP_SERVICE_NAME_INPUT)), lstDetails.get(1).trim());
-            enterValue(waitForElement(By.xpath(XP_SERVICE_SUBTITLE_INPUT)), lstDetails.get(2).trim());
-            enterValue(waitForElement(By.xpath(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT)), lstDetails.get(3).trim());
-            applyDuration(lstDetails.get(5));
-            applyIcon(lstDetails.get(4));
-            if (!isBlank(strConsultationModes)) {
-                selectConsultationModes(strConsultationModes);
+            // LIVE-OBSERVED (UAT 09/12/26): the form can close by itself while it is
+            // being filled. Re-open the same placeholder and refill from the start.
+            for (int intFill = 1; ; intFill++) {
+                try {
+                    if (!ensureServiceFormOpen()) {
+                        throw new IllegalStateException("The service form is not open and could not be re-opened");
+                    }
+                    enterServiceFormValue(XP_SERVICE_NAME_INPUT, lstDetails.get(1).trim());
+                    enterServiceFormValue(XP_SERVICE_SUBTITLE_INPUT, lstDetails.get(2).trim());
+                    enterServiceFormValue(XP_SERVICE_INTERNAL_DESCRIPTION_INPUT, lstDetails.get(3).trim());
+                    applyDuration(lstDetails.get(5));
+                    applyIcon(lstDetails.get(4));
+                    if (!isBlank(strConsultationModes)) {
+                        selectConsultationModes(strConsultationModes);
+                    }
+                    if (!isBlank(strBookingRoute)) {
+                        selectBookingRoute(strBookingRoute);
+                    }
+                    clickNextStepOne();
+                    break;
+                } catch (org.openqa.selenium.TimeoutException
+                         | org.openqa.selenium.StaleElementReferenceException
+                         | org.openqa.selenium.NoSuchElementException e) {
+                    if (intFill == 3 || !driver.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty()) {
+                        // the form is still open, so this is a real failure - do not mask it
+                        throw e;
+                    }
+                    System.out.println("The service form closed while filling (attempt " + intFill
+                            + "): " + e.getClass().getSimpleName() + " - re-opening and refilling");
+                }
             }
-            if (!isBlank(strBookingRoute)) {
-                selectBookingRoute(strBookingRoute);
-            }
-            clickNextStepOne();
         } catch (UnsupportedOperationException e) {
             cancelServiceForm();
             throw e;
@@ -1644,6 +1818,41 @@ public class ConfigureServicesPage extends BasePage {
             return false;
         }
         return verifyServiceDetailsSaved(lstDetails);
+    }
+
+    /**
+     * Type into a service form input, re-locating it if the form re-renders.
+     *
+     * LIVE-OBSERVED (UAT 08/12/26, PP-SVC-01.04): the form re-renders right after
+     * it opens, so the input found first can go stale before sendKeys.
+     */
+    protected void enterServiceFormValue(String strInputXPath, String strValue) {
+        for (int intAttempt = 1; ; intAttempt++) {
+            try {
+                WebElement input = waitForElement(By.xpath(strInputXPath));
+                // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.22): after a re-open the input can
+                // sit at the very top, under the fixed page header, which intercepts the
+                // click. Centre it in the viewport first.
+                ((org.openqa.selenium.JavascriptExecutor) driver)
+                        .executeScript("arguments[0].scrollIntoView({block:'center'});", input);
+                enterValue(input, strValue);
+                return;
+            } catch (org.openqa.selenium.ElementClickInterceptedException ce) {
+                if (intAttempt == 3) {
+                    throw ce;
+                }
+                System.out.println("Service form input click intercepted (attempt " + intAttempt
+                        + ") - re-centring and retrying :: " + strInputXPath);
+                waitForSeconds(1);
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                if (intAttempt == 3) {
+                    throw se;
+                }
+                System.out.println("Stale service form input (attempt " + intAttempt
+                        + "); the form re-rendered - retrying :: " + strInputXPath);
+                waitForSeconds(1);
+            }
+        }
     }
 
     /** Select each '|'-separated consultation mode through its ModeVisit/ModePhone/ModeVideo switch. */
@@ -1702,10 +1911,36 @@ public class ConfigureServicesPage extends BasePage {
             jsClick(radioInput);
             waitForSeconds(1);
         }
-        if (!driver.findElement(By.xpath(strRadioXPath)).isSelected()) {
-            throw new IllegalStateException("The '" + strDurationType
-                    + "' duration radio did not become selected after clicking its inner input (f139)");
+        // LIVE-OBSERVED (UAT 08/12/26, PP-SVC-01.10): the form re-renders after the
+        // click, so the radio can be briefly absent or stale. Poll for it instead
+        // of a single findElement, and re-click once if it is not selected.
+        boolean blReclicked = false;
+        long lngDeadline = System.currentTimeMillis() + 10000L;
+        while (System.currentTimeMillis() < lngDeadline) {
+            try {
+                List<WebElement> lstRadios = driver.findElements(By.xpath(strRadioXPath));
+                if (!lstRadios.isEmpty()) {
+                    if (lstRadios.get(0).isSelected()) {
+                        return;
+                    }
+                    if (!blReclicked) {
+                        jsClick(lstRadios.get(0));
+                        blReclicked = true;
+                    }
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // re-rendered mid-check: poll again with a fresh element
+            }
+            waitForSeconds(1);
         }
+        if (driver.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty()) {
+            // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.12): the whole form closed during
+            // the poll. Signal it as stale so createService re-opens and refills.
+            throw new org.openqa.selenium.StaleElementReferenceException(
+                    "The service form closed while selecting the '" + strDurationType + "' duration");
+        }
+        throw new IllegalStateException("The '" + strDurationType
+                + "' duration radio did not become selected after clicking its inner input (f139)");
     }
 
     /** Exact-text service row lookup, waiting up to 30s for the list to render. */
@@ -1874,10 +2109,154 @@ public class ConfigureServicesPage extends BasePage {
 
     /** Click step-1 NEXT (button.update-button). */
     private void clickNextStepOne() {
-        WebElement next = waitForElement(By.xpath(XP_STEP_ONE_NEXT_BUTTON));
-        jsScrollIntoView(next);
-        jsClick(next);
+        // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.25): the button can go stale between
+        // find and click. A stale click is never delivered, so re-finding and clicking
+        // again cannot double-submit. If the whole form closed, the stale exception
+        // propagates and createService re-opens and refills.
+        for (int intAttempt = 1; ; intAttempt++) {
+            try {
+                WebElement next = waitForElement(By.xpath(XP_STEP_ONE_NEXT_BUTTON));
+                String strNextText = normalizeText(next.getText()).toUpperCase(Locale.ROOT);
+                jsScrollIntoView(next);
+                jsClick(next);
+                waitForSeconds(2);
+                if ("NEXT".equals(strNextText)) {
+                    clickFinalServiceSave();
+                }
+                return;
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                if (intAttempt == 3 || driver.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty()) {
+                    throw se;
+                }
+                System.out.println("NEXT button went stale (attempt " + intAttempt + ") - retrying");
+                waitForSeconds(1);
+            }
+        }
+    }
+
+    /** Visible final-save button of the service form (step 2 after NEXT). */
+    private static final String XP_FINAL_SERVICE_SAVE_BUTTON =
+            "//button[not(contains(@class,'cancel-button'))]"
+            + "[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='UPDATE SERVICE'"
+            + " or translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE SERVICE'"
+            + " or translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE']";
+
+    /**
+     * LIVE-OBSERVED (UAT 09/12/26, run 7 screenshots PP-SVC-01.16/01.26): NEXT does
+     * NOT save. The form expands into step 2 (Pricing / Locations &amp; Providers)
+     * ending in an UPDATE SERVICE button; until it is clicked the service keeps its
+     * "Click to configure service_&lt;id&gt;" name and the form stays open.
+     */
+    private void clickFinalServiceSave() {
+        WebElement saveButton = null;
+        long lngEnd = System.currentTimeMillis() + 10000;
+        while (saveButton == null && System.currentTimeMillis() < lngEnd) {
+            for (WebElement candidate : driver.findElements(By.xpath(XP_FINAL_SERVICE_SAVE_BUTTON))) {
+                try {
+                    if (candidate.isDisplayed() && candidate.isEnabled()) {
+                        saveButton = candidate;
+                        break;
+                    }
+                } catch (org.openqa.selenium.StaleElementReferenceException ignored) {
+                    // re-rendered - look again on the next pass
+                }
+            }
+            if (saveButton == null) {
+                waitForSeconds(1);
+            }
+        }
+        if (saveButton == null) {
+            StringBuilder sbTexts = new StringBuilder();
+            for (WebElement button : driver.findElements(By.xpath("//button"))) {
+                try {
+                    if (button.isDisplayed() && !normalizeText(button.getText()).isEmpty()) {
+                        sbTexts.append('[').append(normalizeText(button.getText())).append("] ");
+                    }
+                } catch (Exception ignored) {
+                    // skip stale buttons
+                }
+            }
+            System.out.println("No UPDATE SERVICE / SAVE button appeared after NEXT; visible buttons :: " + sbTexts);
+            return;
+        }
+        String strSaveText = normalizeText(saveButton.getText());
+        ensureAnyLocationEnabled();
+        // the location tab re-renders the form; re-find the save button
+        for (WebElement candidate : driver.findElements(By.xpath(XP_FINAL_SERVICE_SAVE_BUTTON))) {
+            try {
+                if (candidate.isDisplayed() && candidate.isEnabled()) {
+                    saveButton = candidate;
+                    break;
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException ignored) {
+                // re-rendered - try the next candidate
+            }
+        }
+        System.out.println("Clicking the final '" + strSaveText + "' button of the service form");
+        jsScrollIntoView(saveButton);
+        jsClick(saveButton);
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                    .until(d -> d.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty());
+        } catch (org.openqa.selenium.TimeoutException te) {
+            System.out.println("The service form is still open 15s after the final save click");
+            logSaveFeedback();
+        }
         waitForSeconds(2);
+    }
+
+    /**
+     * Location used when a service is saved without any location enabled. It is the
+     * location the SVC01 test data already uses (PP-SVC-01.21/01.24/01.25).
+     */
+    private static final String DEFAULT_SERVICE_LOCATION = "Automation1_HC1";
+
+    /**
+     * LIVE-OBSERVED (UAT 09/12/26, SAVE-DIAG): UPDATE SERVICE is rejected with
+     * "Location is required." when no location is enabled, the form stays open and
+     * every "+ Add New Services" button is disabled. Enable the default location
+     * when none is on.
+     */
+    private void ensureAnyLocationEnabled() {
+        try {
+            openLocationsAndProvidersTab();
+            for (WebElement locationRow : driver.findElements(By.xpath(XP_LOCATION_TOGGLE_ROWS))) {
+                List<WebElement> toggles = locationRow.findElements(By.xpath(XP_LOCATION_TOGGLE));
+                if (!toggles.isEmpty() && "true".equalsIgnoreCase(toggles.get(0).getAttribute("aria-checked"))) {
+                    return;
+                }
+            }
+            System.out.println("No location enabled; enabling the default location '" + DEFAULT_SERVICE_LOCATION + "'");
+            enableLocationToggle(DEFAULT_SERVICE_LOCATION);
+        } catch (Exception e) {
+            System.out.println("Could not enable a location before saving >>> :: " + e);
+        }
+    }
+
+    /** SAVE-DIAG: print visible errors, toasts and the form's invalid controls after a save click. */
+    private void logSaveFeedback() {
+        try {
+            Object result = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "var out=[];"
+                    + "var sel='mat-error,.mat-error,.mat-mdc-form-field-error,snack-bar-container,"
+                    + ".mat-mdc-snack-bar-container,.mat-snack-bar-container,.toast,.toast-message,"
+                    + "[role=alert],[class*=error-message],[class*=invalid-feedback]';"
+                    + "document.querySelectorAll(sel).forEach(function(e){if(e.offsetParent!==null){"
+                    + "out.push('MSG: '+e.innerText.trim().substring(0,200));}});"
+                    + "document.querySelectorAll('form .ng-invalid[name],form .ng-invalid[formcontrolname]')"
+                    + ".forEach(function(e){out.push('INVALID: '+(e.getAttribute('name')||e.getAttribute('formcontrolname'))"
+                    + "+' value='+(e.value===undefined?'':String(e.value).substring(0,60)));});"
+                    + "var n=document.querySelector(\"input[name='serviceName']\");"
+                    + "out.push('NAME INPUT VALUE: '+(n?n.value:'<none>'));"
+                    + "document.querySelectorAll('button').forEach(function(b){if(b.offsetParent!==null&&b.innerText.trim()){"
+                    + "out.push('BUTTON: '+b.innerText.trim().substring(0,40)+(b.disabled?' (disabled)':''));}});"
+                    + "return out.join('\\n');");
+            for (String strLine : String.valueOf(result).split("\n")) {
+                System.out.println("SAVE-DIAG " + strLine);
+            }
+        } catch (Exception e) {
+            System.out.println("SAVE-DIAG failed :: " + e.getMessage());
+        }
     }
 
     /** Close the open service form without saving (CANCEL). */
@@ -1936,13 +2315,32 @@ public class ConfigureServicesPage extends BasePage {
         String strSelectXPath = blSlot
                 ? XP_DURATION_VALUE_SELECT_SLOT
                 : XP_DURATION_VALUE_SELECT_MINUTES;
-        WebElement select = waitForElement(By.xpath(strSelectXPath));
-        if (normalizeText(textOf(select)).equals(strNumber)) {
-            return;
+        // LIVE-OBSERVED (UAT 08/12/26, PP-SVC-01.12): the form re-renders around
+        // the duration controls, so the click that opens the mat-select can be
+        // lost and the option panel never appears. Re-find the select and retry
+        // opening it; accept the option label as "15" or "15 mins".
+        String strOptionXPath = "//mat-option[normalize-space(.)='" + strNumber + "'"
+                + " or starts-with(normalize-space(.),'" + strNumber + " ')]";
+        WebElement option = null;
+        for (int intAttempt = 1; intAttempt <= 3 && option == null; intAttempt++) {
+            try {
+                WebElement select = waitForElement(By.xpath(strSelectXPath));
+                if (intAttempt == 1 && normalizeText(textOf(select)).equals(strNumber)) {
+                    return;
+                }
+                jsScrollIntoView(select);
+                jsClick(select);
+                option = waitForElement(By.xpath(strOptionXPath), 5);
+            } catch (org.openqa.selenium.TimeoutException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                System.out.println("Duration option '" + strNumber + "' panel did not open (attempt "
+                        + intAttempt + "): " + e.getClass().getSimpleName() + " - retrying");
+                if (intAttempt == 3) {
+                    throw e;
+                }
+                waitForSeconds(1);
+            }
         }
-        jsScrollIntoView(select);
-        jsClick(select);
-        WebElement option = waitForElement(By.xpath(XP_DURATION_OPTION_PREFIX + strNumber + "']"));
         jsScrollIntoView(option);
         jsClick(option);
         waitForSeconds(1);
@@ -1977,6 +2375,34 @@ public class ConfigureServicesPage extends BasePage {
             return;
         }
         String strWanted = strIcon.trim();
+        // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.21): the form re-renders while the
+        // icon popup is used, so its elements go stale. Retry with fresh elements;
+        // when the whole form has closed, signal stale so createService re-opens it.
+        for (int intAttempt = 1; ; intAttempt++) {
+            try {
+                applyIconOnce(strWanted);
+                return;
+            } catch (IllegalStateException e) {
+                boolean blTransient = e.getCause() instanceof org.openqa.selenium.StaleElementReferenceException
+                        || e.getCause() instanceof org.openqa.selenium.TimeoutException;
+                if (!blTransient) {
+                    throw e;
+                }
+                if (driver.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty()) {
+                    throw new org.openqa.selenium.StaleElementReferenceException(
+                            "The service form closed while selecting the icon '" + strWanted + "'");
+                }
+                if (intAttempt == 3) {
+                    throw e;
+                }
+                System.out.println("Icon popup went stale (attempt " + intAttempt + ") - retrying");
+                waitForSeconds(1);
+            }
+        }
+    }
+
+    /** One attempt at selecting the icon through the Select Icon popup (f140). */
+    private void applyIconOnce(String strWanted) {
         try {
             WebElement iconMain = waitForElement(By.xpath(XP_ICON_SELECT_MAIN));
             jsScrollIntoView(iconMain);
@@ -2053,12 +2479,17 @@ public class ConfigureServicesPage extends BasePage {
         String strPrefix = ("Copy of " + strSourceName).toLowerCase(Locale.ROOT);
         long lngDeadline = System.currentTimeMillis() + 30000L;
         while (System.currentTimeMillis() < lngDeadline) {
-            for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
-                List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
-                if (!nameCells.isEmpty()
-                        && textOf(nameCells.get(0)).toLowerCase(Locale.ROOT).startsWith(strPrefix)) {
-                    return serviceRow;
+            try {
+                for (WebElement serviceRow : driver.findElements(By.xpath(scopedServiceRowsXPath()))) {
+                    List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                    if (!nameCells.isEmpty()
+                            && textOf(nameCells.get(0)).toLowerCase(Locale.ROOT).startsWith(strPrefix)) {
+                        return serviceRow;
+                    }
                 }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // LIVE-OBSERVED (UAT 09/12/26, PP-SVC-01.17): the list re-renders after
+                // the clone is added; re-poll with fresh elements.
             }
             waitForSeconds(1);
         }
@@ -2309,12 +2740,32 @@ public class ConfigureServicesPage extends BasePage {
     }
 
     /** Wait for a service row by exact name (the portal keeps the service name's case). */
+    /**
+     * Service rows to search: the current scenario's category card when known.
+     *
+     * LIVE-OBSERVED (UAT 09/12/26): the shared UAT practice holds same-named
+     * services left by earlier runs in OTHER categories. A page-wide match made
+     * checks pass on the wrong row and sent reopen-for-edit to a row whose form
+     * never opened. Once this scenario has created a service, search only the
+     * rows inside that service's category card.
+     */
+    private String scopedServiceRowsXPath() {
+        if (isBlank(strOpenedCategoryName)) {
+            return XP_SERVICE_ROWS;
+        }
+        return XP_CATEGORY_CARDS + "[.//span[contains(@class,'category-name')]"
+                + "[normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))='"
+                + normalizeText(strOpenedCategoryName).toLowerCase(Locale.ROOT) + "']]"
+                + "//div[contains(@class,'service-list')]/div[contains(@class,'cdk-drag')][contains(@class,'service')]";
+    }
+
     private WebElement waitForServiceRow(String strServiceName) {
         String strWanted = normalizeText(strServiceName);
+        String strRowsXPath = scopedServiceRowsXPath();
         long lngDeadline = System.currentTimeMillis() + 30000L;
         while (System.currentTimeMillis() < lngDeadline) {
             try {
-                for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                for (WebElement serviceRow : driver.findElements(By.xpath(strRowsXPath))) {
                     List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
                     if (!nameCells.isEmpty() && normalizeText(nameCells.get(0).getText()).equals(strWanted)) {
                         return serviceRow;
