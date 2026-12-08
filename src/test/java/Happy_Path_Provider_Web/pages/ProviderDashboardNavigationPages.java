@@ -127,6 +127,21 @@ public class ProviderDashboardNavigationPages extends BasePage {
         return false;
     }
 
+    /** Waits for text to show, e.g. while the Inbox loads its message list and the opened message. */
+    public boolean waitForTextVisibleOnPage(String text, int seconds) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(seconds)).until(d -> {
+                try {
+                    return isTextVisibleOnPage(text);
+                } catch (StaleElementReferenceException e) {
+                    return false;
+                }
+            });
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     // ---------- Profile ----------
 
     /** Opens the header Profile menu and returns its text. */
@@ -165,9 +180,20 @@ public class ProviderDashboardNavigationPages extends BasePage {
         pageWait.until(ExpectedConditions.visibilityOfElementLocated(NEW_MESSAGES_CARD));
         WebElement item = pageWait.until(ExpectedConditions.visibilityOfElementLocated(NEW_MESSAGE_ITEMS));
         String subject = item.findElement(By.xpath(".//div[contains(@class,'db-item-info')]/p")).getText().trim();
-        jsScrollIntoView(item);
-        item.findElement(By.xpath(".//div[contains(@class,'db-item-info')]")).click();
-        waitForElementDisappear(driver, By.xpath(SPINNER));
+        // The dashboard re-renders while its cards load; a click during that is lost, so retry
+        // (re-locating the item) until the app routes away from the dashboard.
+        for (int attempt = 1; attempt <= 3 && driver.getCurrentUrl().contains("/dashboards/"); attempt++) {
+            try {
+                WebElement info = pageWait.until(ExpectedConditions.elementToBeClickable(By.xpath(
+                        "(" + "//mat-card[.//*[normalize-space(.)='New Messages']]//div[contains(@class,'db-item-info')]" + ")[1]")));
+                ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", info);
+                info.click();
+                waitForElementDisappear(driver, By.xpath(SPINNER));
+                new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> !d.getCurrentUrl().contains("/dashboards/"));
+            } catch (TimeoutException | org.openqa.selenium.StaleElementReferenceException e) {
+                System.out.println("New Messages item click did not navigate (attempt " + attempt + ")");
+            }
+        }
         return subject;
     }
 
@@ -295,7 +321,8 @@ public class ProviderDashboardNavigationPages extends BasePage {
         }
         List<String> options = new ArrayList<String>();
         for (WebElement option : driver.findElements(SEARCH_OPTIONS)) {
-            if (option.isDisplayed()) {
+            // Only real menu results carry an image; the "No records found" placeholder does not.
+            if (option.isDisplayed() && !option.findElements(By.tagName("img")).isEmpty()) {
                 options.add(option.getText().replaceAll("\\s+", " ").trim());
             }
         }
@@ -360,8 +387,9 @@ public class ProviderDashboardNavigationPages extends BasePage {
     /** Opens the first unread inbox message. */
     public void openFirstUnreadInboxMessage() {
         WebElement unread = pageWait.until(ExpectedConditions.elementToBeClickable(INBOX_UNREAD_TITLES));
-        jsScrollIntoView(unread);
-        unread.click();
+        // The fixed header overlaps a row scrolled to the top, so a native click is intercepted.
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", unread);
+        jsClick(unread);
         waitForElementDisappear(driver, By.xpath(SPINNER));
         waitForSeconds(2);
     }
@@ -391,6 +419,26 @@ public class ProviderDashboardNavigationPages extends BasePage {
     public String pageHeading() {
         WebElement heading = pageWait.until(ExpectedConditions.visibilityOfElementLocated(PAGE_HEADING));
         return heading.getText().replace("help_outline", "").replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * Waits for the routed page to show the expected h1. Angular keeps the previous
+     * page (e.g. "Welcome ...") on screen for a few seconds after a menu or search
+     * selection, so reading the heading at once returns the old page.
+     */
+    public String waitForPageHeading(String expected) {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> {
+                try {
+                    return expected.equals(pageHeading());
+                } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                    return false;
+                }
+            });
+        } catch (TimeoutException e) {
+            // return what is shown; the step asserts
+        }
+        return pageHeading();
     }
 
     public String currentUrl() {

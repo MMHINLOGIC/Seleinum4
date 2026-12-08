@@ -40,12 +40,12 @@ Feature: My Appointment Page
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Patient_User_Login   | Password   | Appointment           | Appointment_Cancel_Button        |
       | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | &PATIENT_USER_LOGIN& | &PASSWORD& | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT
+  @WEB @MY_APPOINTMENT @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -93,12 +93,12 @@ Feature: My Appointment Page
       | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &DEFAULT_LOCATION_WITH_DEFAULT_PROVIDER_BOOK_VIDEO_APPOINTMENT_RULE_C&  | &AUTOMATION_PRACTICE1_DOCTOR_NAMES&  | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &PATIENT_USER_LOGIN& | &PASSWORD& | &VIDEO_APPOINTMENT_SUMMARY& | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT
+  @WEB @MY_APPOINTMENT @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |

@@ -115,6 +115,7 @@ public class ProviderPageContainer {
 
     private void initPages() {
         loginPage = new LoginPage(driver);
+        homePage = new HomePage(driver);
         providerFooterPage = new ProviderFooterLinkVerificationPages(driver);
         providerProfileFlowsPages = new ProviderProfileFlowsPages(driver);
         providerReportingPages = new ProviderReportingPages(driver);

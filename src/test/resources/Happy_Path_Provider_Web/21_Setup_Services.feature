@@ -1,12 +1,12 @@
 Feature: Setup_Services
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -47,12 +47,12 @@ Feature: Setup_Services
       | Message           |
       | &MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -91,12 +91,12 @@ Feature: Setup_Services
       | Message Details           |
       | &COMPOSE_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -110,12 +110,12 @@ Feature: Setup_Services
       | Message                   |
       | &PATIENT_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -155,12 +155,12 @@ Feature: Setup_Services
       | Message Details           |
       | &COMPOSE_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -176,12 +176,12 @@ Feature: Setup_Services
       | Message                   |
       | &PATIENT_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -219,13 +219,12 @@ Feature: Setup_Services
       | Message                       |
       | &NONCLINICAL_MESSAGE_DETAILS& |
 
-
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -266,17 +265,16 @@ Feature: Setup_Services
       | Message                        | Reply Message              |
       | &ALLOWPATIENT_MESSAGE_DETAILS& | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
-
 
   @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: S5- Provider  Allow Patient to Reply
@@ -286,12 +284,12 @@ Feature: Setup_Services
       | Reply Message              |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -333,12 +331,12 @@ Feature: Setup_Services
       | Message           |
       | &MESSAGE_DETAILS& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |

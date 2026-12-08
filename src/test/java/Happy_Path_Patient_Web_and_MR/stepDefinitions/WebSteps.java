@@ -6449,6 +6449,19 @@ public class WebSteps {
     public void emailOtpIsConfigured() {
         cap.utilities.EmailOtp.validateConfiguration();
     }
+
+    @Given("As a user I am on MMH Easy login Page")
+    public void asAUserIAmOnMMHEasyLoginPage() {
+        demoPageContainer.homePage.EasyBookingVisit();
+    }
+
+    @And("Microsoft Authenticator is configured")
+    public void microsoftAuthenticatorIsConfigured() {
+        // Secret lookup, source logging and validation live in AuthenticatorApp.
+        cap.utilities.AuthenticatorApp.verifyConfigured();
+    }
+
+
 }
 
 

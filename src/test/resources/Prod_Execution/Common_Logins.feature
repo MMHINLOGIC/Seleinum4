@@ -28,19 +28,22 @@ Feature: Common Logins
       | &EMAIL&       | &PASSWORD& |
 
 
-#  @WEB @Mobile @APPOINTMENTS @Jenkins
-#  Scenario Template: User Successfully logs in to the Health Marketplace MMH Portal.
-#
-#    Given As a user I am on MMH Health Marketplace login Page
-#    And I enter "<Email Address>" and "<Password>" For Beta
-#    When I click Market SignIn button
-#
-#    Examples:
-#      | Email Address | Password   |
-#      | &EMAIL&       | &PASSWORD& |
+
+  @WEB @Mobile @Logins @Jenkins1
+  Scenario Template: Existing user Log in with Authenticator App (Ask for a code every time (Authenticator App)) - OTP Module
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    And Microsoft Authenticator is configured
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | Email Address           | Password                 |
+      | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& |
 
 
-  @WEB @Mobile @Logins @Jenkins
+  @WEB @Mobile @Logins @Jenkins1
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page

@@ -1,7 +1,7 @@
 Feature: Appointment Fees
 
 
-  @WEB @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
   Scenario Template: Alex Provider Login - Appointment Fees Module
 
     Given As a user I am on MMH login Page
@@ -20,7 +20,7 @@ Feature: Appointment Fees
       | Email Address         | Password                 | OTP                 | Settings                                  |
       | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& | &ALEX_SERVICE_BASED_APPOINTMENT_SETTINGS& |
 
-  @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
+  @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path @Login
   Scenario Template: User Successfully logs in to the MMH Portal - Appointment Fees Module
 
     Given As a user I am on MMH login Page
@@ -47,7 +47,7 @@ Feature: Appointment Fees
 
   # HP-APT-04.01 | Fees | Appointment fee rules | Fee rule: STD fee
   # Precondition (Excel): patient matching No CSC/HUHC card; ACC = No. Automated on the Test_Auto_0 zero fee service, expected fee $0.
-  @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path
+  @WEB  @SERVICE_BASED_ALEX_APPOINTMENTS_FEES_ZERO  @New_Happy_Path @Login
   Scenario Template: HP-APT-04.01 - Appointment fee rule STD fee on the zero fee service - Appointment Fees Module
 
     Given the patient notes the number of records in My Payments

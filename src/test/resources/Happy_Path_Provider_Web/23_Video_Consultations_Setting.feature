@@ -2,12 +2,12 @@ Feature: Video Consultations Setting Page
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @VIDEO_CONSULTATIONS_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -94,12 +94,12 @@ Feature: Video Consultations Setting Page
       | Appointment_Details      |
       | &BOOK_VIDEO_APPOINTMENT& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @VIDEO_CONSULTATIONS_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -141,12 +141,12 @@ Feature: Video Consultations Setting Page
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
       | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VIDEO_APPOINTMENT_SUMMARY& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @VIDEO_CONSULTATIONS_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -189,12 +189,12 @@ Feature: Video Consultations Setting Page
      | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
      | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VIDEO_APPOINTMENT_SUMMARY& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @VIDEO_CONSULTATIONS_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |

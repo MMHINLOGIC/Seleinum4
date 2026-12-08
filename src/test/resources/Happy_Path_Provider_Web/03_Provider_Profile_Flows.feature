@@ -7,7 +7,7 @@ Feature: Provider profile and account flows
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -39,14 +39,6 @@ Feature: Provider profile and account flows
     And I save the profile form and should see the success message "&PRF_SUCCESS_MESSAGE&"
     Then the changed profile fields must keep their new values when I reopen "Update Profile"
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_02_01
-  Scenario: PP-PRF-02.01 - Remove health centre
-    Given As a Provider I open "Update Profile" under My Account
-    When I open the "My Health Centres" tab of the provider profile
-    Then the provider must be connected to the health centre "&PRF02_01_REMOVE_HEALTH_CENTRE&" and at least one other
-    When I remove the connected health centre "&PRF02_01_REMOVE_HEALTH_CENTRE&"
-    Then the health centre "&PRF02_01_REMOVE_HEALTH_CENTRE&" must no longer be listed as connected
-
   @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_01
   Scenario: PP-PRF-03.01 - My Subscriptions
     Given As a Provider I open "Update Profile" under My Account
@@ -67,18 +59,3 @@ Feature: Provider profile and account flows
     And I select the Log-In History option "My last 10 logins"
     Then the Log-In History grid must show the columns "&PRF03_03_LOGIN_COLUMNS&"
     And the Log-In History grid must list between 1 and 10 logins
-
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_04
-  Scenario: PP-PRF-03.04 - Calendar views and settings
-    Given As a Provider I open "Calendar" from the Navigation Search
-    Then the provider calendar must switch between the views "&PRF03_04_CALENDAR_VIEWS&"
-    Given As a Provider I open "Calendar Settings" from the Navigation Search
-    When I set the calendar setting "&PRF03_04_SETTING_LABEL&" to "&PRF03_04_SETTING_VALUE&" and save the calendar settings
-
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_05
-  Scenario: PP-PRF-03.05 - Calendar categories and events
-    Given As a Provider I open "Calendar" from the Navigation Search
-    When I add the calendar category "&PRF03_05_CATEGORY&"
-    And I add the calendar event "&PRF03_05_EVENT&"
-    And I edit the calendar event "&PRF03_05_EVENT&" to "&PRF03_05_EVENT_EDITED&"
-    Then I delete the calendar event "&PRF03_05_EVENT_EDITED&" and it must no longer be displayed

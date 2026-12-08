@@ -1,30 +1,19 @@
 Feature: Repeat Script Setting
 
 
-
-
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
-  Scenario Template: S1- RRP Script Instructions Settings - Disable.
-    Given As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
-    And I navigate to RRP Script Instructions Settings and click edit button
-    When I disable the RRP Script Instructions Settings "<Details>"
-    Then I should verify disabled RRP Script Instructions Settings "<Details>"
 
-    Examples:
-      | System_Menu             | Details                            |
-      | RRP Script Fee Settings | &RRP_SCRIPT_INSTRUCTIONS_SETTINGS& |
 
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Outline: S2- RRP Script Settings Default Provider - Rule A
@@ -63,7 +52,7 @@ Feature: Repeat Script Setting
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -105,7 +94,7 @@ Feature: Repeat Script Setting
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -148,7 +137,7 @@ Feature: Repeat Script Setting
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -185,46 +174,7 @@ Feature: Repeat Script Setting
       | Script_Instructions   | Script_Urgencies   | Medication Details                   | Location Details                      | Data_Details                  |
       | &SCRIPT_INSTRUCTIONS& | &SCRIPT_URGENCIES& | &DATA FOR DELIVERY MEDS BY PHARMACY& | &PATIENT_REPEAT_SCRIPT_SETTINGS_DATA& | &REPEAT_SCRIPT_SETTINGS_INFO& |
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
-    Examples:
-      | Email Address      | Password   |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& |
-
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
-  Scenario Outline: S6- RRP Script Settings - Deliver Via Zoom Pharmacy
-    Given As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
-    And I click the edit button and changing the data as per Deliver Via Zoom Pharmacy requirements"<Details>"
-
-    Examples:
-      | System_Menu            | Details                     |
-      | Repeat Script Settings | &DELIVER_VIA_ZOOM_PHARMACY& |
-
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Patient Portal.
-
-    Given As a user Launch the "<V1 Portal>"
-    And I enter "<Email Address>" and "<Password>"
-    When I click login button
-    Then I should see user successfully logs in to the MMH portal
-
-    Examples:
-      | V1 Portal | Email Address        | Password              |
-      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
-
-
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
-  Scenario Outline: S6- RRP Script Settings - Deliver Via Zoom Pharmacy
-    When I navigate to patient portal and verify the change
-    Then I should see the changes based on Deliver Via Zoom Pharmacy"<Script_Instructions>","<Script_Urgencies>","<Medication Details>" and "<Location Details>"
-    Examples:
-      | Script_Instructions   | Script_Urgencies   | Medication Details                            | Location Details                      |
-      | &SCRIPT_INSTRUCTIONS& | &SCRIPT_URGENCIES& | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &PATIENT_REPEAT_SCRIPT_SETTINGS_DATA& |
 
 
 

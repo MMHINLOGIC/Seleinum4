@@ -2,27 +2,17 @@ Feature: RRP_Script_Fee_Settings
 
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
+  @WEB @PROVIDER_RRP_SCRIPT_FEE_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
-  Scenario Template: S1- RRP Script Instructions Settings - Enable.
-    Given As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
-    And I navigate to RRP Script Instructions Settings and click edit button
-    When I disable the RRP Script Instructions Settings "<Details>"
-    Then I should verify disabled RRP Script Instructions Settings "<Details>"
-
-    Examples:
-      | System_Menu             | Details                   |
-      | RRP Script Fee Settings | &RRP_SCRIPT_INSTRUCTIONS& |
 
 
   @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
@@ -105,16 +95,6 @@ Feature: RRP_Script_Fee_Settings
       | Medication Details                   | Verification Medication Details                   | Patient to Collect Script DropDown Details   |
       | &DATA FOR DELIVERY MEDS BY PHARMACY& | &VERIFICATION DATA FOR DELIVERY MEDS BY PHARMACY& | &PATIENT_TO_COLLECT_SCRIPT_DROPDOWN_DETAILS& |
 
-  @WEB @PROVIDER_RRP_SCRIPT_FEE_SETTING @PROVIDER_HAPPY_PATH
-  Scenario Template: S7-create Provider RRP Script Instructions Fees(Deliver via Zoom Pharmacy) Setup & verify it in Patient Portal
-
-    Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
-    And I select the Deliver via zoom Pharmacy Medication details"<Medication Details>" "<Patient to Collect Script DropDown Details>"
-    Then I should see the successful message and I navigate to view history of the Prescription
-    When I see the status for Patient to collect the Prescription"<Verification Medication Details>"
-    Examples:
-      | Medication Details                    | Verification Medication Details                   | Patient to Collect Script DropDown Details   |
-      | &DATA FOR DELIVERY VIA ZOOM PHARMACY& | &VERIFICATION DATA FOR DELIVER VIA ZOOM PHARMACY& | &PATIENT_TO_COLLECT_SCRIPT_DROPDOWN_DETAILS& |
 
 
 

@@ -24,12 +24,12 @@ Feature: Appointment Reminder Setting Page
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -71,12 +71,12 @@ Feature: Appointment Reminder Setting Page
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
       | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |

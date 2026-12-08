@@ -333,7 +333,8 @@ public class ProviderProfileFlowsPages extends BasePage {
             WebElement button = waitForElementClickable(By.xpath(elmntPrimaryFormButton));
             jsScrollIntoView(button);
             jsClick(button);
-            WebDriverWait toastWait = new WebDriverWait(driver, Duration.ofSeconds(20));
+            // LIVE-OBSERVED: the toast normally shows within 2 s, but a slow UAT save once took over 20 s.
+            WebDriverWait toastWait = new WebDriverWait(driver, Duration.ofSeconds(45));
             toastWait.until(ExpectedConditions.or(
                     ExpectedConditions.visibilityOfElementLocated(By.xpath(elmntSuccessToastMessage)),
                     ExpectedConditions.visibilityOfElementLocated(By.xpath(elmntInformationDialog))));

@@ -1,12 +1,12 @@
 Feature: Appointment Message
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -73,12 +73,12 @@ Feature: Appointment Message
       | Banner_Heading   | Banner_Message   |
       | &BANNER_HEADING& | &BANNER_MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
+    When I click Provider SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -99,7 +99,7 @@ Feature: Appointment Message
       | Health_Centre                 | Banner_Heading   | Banner_Message   |
       | &PRE_SCREENING_HEALTH_CENTRE& | &BANNER_HEADING& | &BANNER_MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN1
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -111,7 +111,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN1
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S2-As a User I have to enable Easy Booking Banner Message to No in Appointment Message page
 
     And As a user I am on Patient HomePage and I logout from the Patient login
@@ -123,7 +123,7 @@ Feature: Appointment Message
       | Banner_Heading   | Banner_Message   | Location                 |
       | &BANNER_HEADING& | &BANNER_MESSAGE& | &PRE_SCREENING_LOCATION& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
     Given As a user Launch the "<V1 Portal>"
@@ -135,7 +135,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PROVIDER_SINGLE_SCREEN
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S4-As a User I have to enable Patient Portal(Web) Banner Message to No in Appointment Message page
 
     Given As a user I am on HomePage and navigate to Book Appointment Page in Appointments

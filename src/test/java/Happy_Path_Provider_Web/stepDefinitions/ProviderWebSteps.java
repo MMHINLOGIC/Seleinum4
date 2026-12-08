@@ -4413,9 +4413,9 @@ public class ProviderWebSteps {
 
     @Then("the opened dashboard message is displayed on the provider page {string}")
     public void theOpenedDashboardMessageIsDisplayedOnTheProviderPage(String headingKey) {
-        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.pageHeading(), dashboardData(headingKey),
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.waitForPageHeading(dashboardData(headingKey)), dashboardData(headingKey),
                 "Opening a New Messages item must leave the dashboard for the message view");
-        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isTextVisibleOnPage(lastDashboardMessageSubject),
+        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.waitForTextVisibleOnPage(lastDashboardMessageSubject, 45),
                 "The opened message '" + lastDashboardMessageSubject + "' must be displayed");
     }
 
@@ -4426,7 +4426,7 @@ public class ProviderWebSteps {
 
     @Then("the provider page {string} is displayed")
     public void theProviderPageIsDisplayed(String headingKey) {
-        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.pageHeading(), dashboardData(headingKey),
+        Assert.assertEquals(providerPageContainer.providerDashboardNavigationPages.waitForPageHeading(dashboardData(headingKey)), dashboardData(headingKey),
                 "The expected provider page must open");
     }
 
@@ -5104,5 +5104,11 @@ public class ProviderWebSteps {
         System.out.println("Patient " + indicator.get(7) + " Health Centre entries >>> :: " + rows);
         Assert.assertTrue(found, "The patient must see today's " + indicator.get(0) + " entry by " + provider
                 + " showing '" + indicator.get(5) + "' in the Health Centre entries: " + rows);
+    }
+
+    @When("I click Provider SignIn button")
+    public void iClickProviderSignInButton() {
+        providerPageContainer.homePage.clickProviderSignInButton();
+
     }
 }
