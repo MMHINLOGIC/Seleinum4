@@ -2,7 +2,9 @@ Feature: Mobile_Help_And_Support_Footer_Scenarios
 
   # The Help and Support tile opens the practice portal page in Chrome. Each
   # scenario follows one footer entry and confirms the destination that Chrome
-  # reports in its address bar.
+  # reports in its address bar. The Code of Conduct is reached from the Terms
+  # of Use page, so HP-HS-03.06 follows the footer into that page and then
+  # checks where the in-page link lands.
 
   @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_04
   Scenario: HP-HS-03.04 - Terms of Use footer link opens the Terms of Use page
@@ -17,10 +19,12 @@ Feature: Mobile_Help_And_Support_Footer_Scenarios
     Then Chrome shows the footer destination "&HP_HS_FOOTER_PRIVACY_POLICY_URL&"
 
   @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_06
-  Scenario: HP-HS-03.06 - Code of Conduct footer link is available
+  Scenario: HP-HS-03.06 - Terms of Use page opens the Code of Conduct page
     Given I am on the signed-in MMH Home screen for the Help and Support footer
-    When I open the Help and Support page footer
-    Then the Help and Support footer lists the link "&HP_HS_FOOTER_CODE_OF_CONDUCT_LABEL&"
+    When I open the footer link "&HP_HS_FOOTER_TERMS_OF_USE_LABEL&"
+    Then Chrome shows the footer destination "&HP_HS_FOOTER_TERMS_OF_USE_URL&"
+    When I follow the link "&HP_HS_FOOTER_CODE_OF_CONDUCT_LABEL&" on the open page
+    Then Chrome shows the footer destination "&HP_HS_FOOTER_CODE_OF_CONDUCT_URL&"
 
   @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_07
   Scenario: HP-HS-03.07 - Security footer link opens the Security page

@@ -43,6 +43,11 @@ public class HelpSupportFooterSteps {
         footer().openFooterLink(value(labelKey));
     }
 
+    @When("I follow the link {string} on the open page")
+    public void iFollowTheLinkOnTheOpenPage(String labelKey) {
+        footer().followLinkOnOpenPage(value(labelKey));
+    }
+
     @Then("Chrome shows the footer destination {string}")
     public void chromeShowsTheFooterDestination(String urlKey) {
         footer().verifyChromeDestination(value(urlKey));

@@ -40,6 +40,7 @@ public class HelpSupportFooterScreen extends BaseScreen {
     private static final By ANDROID_HOME_TAB = By.xpath("//*[@text='home Home']");
     private static final By FOOTER_LINKS = By.xpath("//footer//a");
     private static final By FOOTER = By.xpath("//footer");
+    private static final By PAGE_LINKS = By.xpath("//a");
 
     // Chrome's first-run and consent prompts are native dialogs; they are
     // optional, so every candidate is tapped only when it is on screen.
@@ -119,6 +120,27 @@ public class HelpSupportFooterScreen extends BaseScreen {
             waitForPageLoaded();
             WebElement link = findFooterLink(label);
             Assert.assertNotNull(link, footerLinkMissingMessage(label));
+            scrollIntoView(link);
+            clickFooterLink(link, label);
+        });
+    }
+
+    /**
+     * Follows a link that lives inside the page Chrome currently shows, such as
+     * the Code of Conduct entry on the Terms of Use page reachable from the
+     * Help &amp; Support footer.
+     *
+     * <p>The footer opens its targets in a new Chrome tab, so the page the
+     * address bar reports is focused before the link is looked up.</p>
+     */
+    public void followLinkOnOpenPage(String label) {
+        String address = readChromeAddress();
+        inChromePage(() -> {
+            focusPage(address);
+            waitForPageLoaded();
+            WebElement link = findPageLink(label);
+            Assert.assertNotNull(link, "The open Chrome page does not show the link '" + label
+                    + "'. Links found: " + pageLinkCaptions());
             scrollIntoView(link);
             clickFooterLink(link, label);
         });
@@ -304,6 +326,96 @@ public class HelpSupportFooterScreen extends BaseScreen {
         return null;
     }
 
+    private WebElement findPageLink(String label) {
+        String caption = normalizeText(label);
+        for (WebElement link : driver.findElements(PAGE_LINKS)) {
+            try {
+                if (link.isDisplayed() && normalizeText(link.getText()).equalsIgnoreCase(caption)) {
+                    return link;
+                }
+            } catch (RuntimeException ignored) {
+                // A navigation or re-render removed the candidate; keep looking.
+            }
+        }
+        return null;
+    }
+
+    private List<String> pageLinkCaptions() {
+        List<String> captions = new ArrayList<>();
+        for (WebElement link : driver.findElements(PAGE_LINKS)) {
+            try {
+                String caption = normalizeText(link.getText());
+                if (link.isDisplayed() && !caption.isEmpty()) {
+                    captions.add(caption);
+                }
+            } catch (RuntimeException ignored) {
+                // Skip candidates that disappear while being inspected.
+            }
+        }
+        return captions;
+    }
+
+    /**
+     * Reads the address Chrome's toolbar shows without leaving the native
+     * context, so a webview page handle can be matched against it.
+     */
+    private String readChromeAddress() {
+        AndroidDriver android = android();
+        wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
+        List<WebElement> bars = driver.findElements(CHROME_ADDRESS);
+        Assert.assertFalse(bars.isEmpty(), "Chrome does not show an address bar");
+        return bars.get(0).getText();
+    }
+
+    /**
+     * Makes the webview handle point at the page the address bar reports. The
+     * footer links open new Chrome tabs, so a freshly opened tab can sit next
+     * to the Help &amp; Support tab; each open tab is inspected until the one
+     * matching the address bar is focused.
+     */
+    private void focusPage(String address) {
+        URI expected = parseWebsite(address);
+        Assert.assertNotNull(expected, "Chrome address bar does not show a website: " + address);
+        List<String> observed = new ArrayList<>();
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(20))
+                    .withMessage(() -> "No open Chrome tab is on " + expected.getHost()
+                            + expected.getPath() + "; open tabs show " + observed)
+                    .until(ignored -> focusMatchingTab(expected, observed));
+        } catch (TimeoutException notFocused) {
+            Assert.fail(notFocused.getMessage());
+        }
+    }
+
+    private boolean focusMatchingTab(URI expected, List<String> observed) {
+        if (pageMatches(expected, observed)) {
+            return true;
+        }
+        for (String handle : driver.getWindowHandles()) {
+            try {
+                driver.switchTo().window(handle);
+                if (pageMatches(expected, observed)) {
+                    return true;
+                }
+            } catch (RuntimeException ignored) {
+                // Tabs can close or refuse focusing; try the next one.
+            }
+        }
+        return false;
+    }
+
+    private boolean pageMatches(URI expected, List<String> observed) {
+        try {
+            Object href = ((JavascriptExecutor) driver).executeScript("return location.href;");
+            String value = String.valueOf(href);
+            observed.clear();
+            observed.add(value);
+            return href != null && matchesWebsite(expected, value);
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
     private String footerLinkMissingMessage(String label) {
         return "The Help & Support footer does not list '" + label + "'. Footer entries found: "
                 + footerLinkCaptions();
@@ -343,6 +455,9 @@ public class HelpSupportFooterScreen extends BaseScreen {
                     observed.add(value);
                     return matchesWebsite(expected, value);
                 }));
+        if (!observed.isEmpty()) {
+            System.out.println("Chrome address bar shows: " + observed.get(0));
+        }
     }
 
     private boolean matchesWebsite(URI expected, String address) {
