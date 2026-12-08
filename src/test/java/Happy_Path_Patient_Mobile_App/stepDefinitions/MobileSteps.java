@@ -3,6 +3,7 @@ package Happy_Path_Patient_Mobile_App.stepDefinitions;
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import Happy_Path_Patient_Mobile_App.screens.ConnectedSerivceScreen;
 import Happy_Path_Patient_Mobile_App.screens.ConnectedServiceTestInbox;
+import Happy_Path_Patient_Mobile_App.screens.HelpSupportScreen;
 import Happy_Path_Patient_Mobile_App.screens.MobileHealthToolsScreen;
 import cap.utilities.TestDataUtil;
 import io.appium.java_client.android.AndroidDriver;
@@ -43,6 +44,31 @@ public class MobileSteps {
     @When("I open Patient Support from the signed-out MMH screen")
     public void openSignedOutPatientSupport() {
         demoScreenContainer.loginScreen.openSignedOutPatientSupport();
+    }
+
+    @When("I open the Help and Support page from the MMH Home screen")
+    public void iOpenTheHelpAndSupportPage() {
+        helpSupport().openFromHome();
+    }
+
+    @Then("the Help and Support page {string} opens in Chrome")
+    public void theHelpAndSupportPageOpens(String urlKey) {
+        helpSupport().verifyPage(connectedServiceValue(urlKey));
+    }
+
+    @When("I open the page entry {string} from the Help and Support page")
+    public void iOpenThePageEntryFromHelpAndSupport(String labelKey) {
+        helpSupport().openMenuEntry(connectedServiceValue(labelKey));
+    }
+
+    @Then("the FAQ page {string} opens in Chrome")
+    public void theFaqPageOpens(String urlKey) {
+        try {
+            helpSupport().verifyPage(connectedServiceValue(urlKey));
+        } finally {
+            // The next scenario expects the app on Home again.
+            helpSupport().returnToApp();
+        }
     }
 
     @Then("the public support page {string} displays content headed {string}")
@@ -170,6 +196,10 @@ public class MobileSteps {
 
     private ConnectedSerivceScreen connectedServices() {
         return new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver());
+    }
+
+    private HelpSupportScreen helpSupport() {
+        return new HelpSupportScreen(DemoScreenContainer.getMobileDriver());
     }
 
     @Then("dashboard tile {string} has no new badge and the layout matches {string}")

@@ -261,11 +261,17 @@ public class BaseScreen {
 //        System.out.println("App relaunched.");
 //    }
     public void reLaunchAppAndroid() {
-        AndroidDriver driver = (AndroidDriver) getDriver();
-        driver.terminateApp("managemyhealth.co.nz");
-        System.out.println("App terminated");
+        // Use the driver injected into this screen. The static DriverUtil.getDriver()
+        // returns the host ChromeDriver, which cannot be cast to AndroidDriver.
+        AndroidDriver android = (AndroidDriver) driver;
+        try {
+            android.terminateApp("managemyhealth.co.nz");
+            System.out.println("App terminated");
+        } catch (org.openqa.selenium.WebDriverException alreadyStopped) {
+            System.out.println("App termination reported: " + alreadyStopped.getMessage());
+        }
         waitForSecond(3);
-        driver.activateApp("managemyhealth.co.nz");
+        android.activateApp("managemyhealth.co.nz");
         System.out.println("App relaunched");
     }
 
