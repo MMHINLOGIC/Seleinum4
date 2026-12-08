@@ -37,3 +37,15 @@ Feature: Mobile_Help_And_Support_Footer_Scenarios
     Given I am on the signed-in MMH Home screen for the Help and Support footer
     When I open the Help and Support page footer
     Then the Help and Support footer shows the copyright notice "&HP_HS_FOOTER_COPYRIGHT_TEXT&"
+
+  @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_02
+  Scenario: HP-HS-03.02 - Support footer link opens the Support page
+    Given I am on the signed-in MMH Home screen for the Help and Support footer
+    When I open the footer link "&HP_HS_FOOTER_SUPPORT_LABEL&"
+    Then Chrome shows the footer destination "&HP_HS_FOOTER_SUPPORT_URL&"
+
+  @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_03
+  Scenario: HP-HS-03.03 - FAQ footer link opens the FAQ page
+    Given I am on the signed-in MMH Home screen for the Help and Support footer
+    When I open the footer link "&HP_HS_FOOTER_FAQ_LABEL&"
+    Then Chrome shows the footer destination "&HP_HS_FOOTER_FAQ_URL&"
