@@ -690,6 +690,23 @@ public class BasePage {
         executor.executeScript("arguments[0].scrollIntoView();", element);
         waitForSeconds(1);
     }
+
+    /**
+     * Signs the browser out of any portal session before a login. LIVE-OBSERVED (UAT, 09 Dec 2026):
+     * deleting cookies alone can leave the previous user (patient or provider) signed in, because the
+     * portal keeps its session in web storage; the login button then never appears. Clears cookies and
+     * local/session storage for the current origin and reloads, so the public login page is shown.
+     */
+    public void clearBrowserSession() {
+        driver.manage().deleteAllCookies();
+        try {
+            ((JavascriptExecutor) driver).executeScript("window.localStorage.clear(); window.sessionStorage.clear();");
+        } catch (Exception e) {
+            System.out.println("Web storage could not be cleared >>> :: " + e.getMessage());
+        }
+        driver.navigate().refresh();
+        waitForSeconds(3);
+    }
 /**   verifies if a certain element is present and displayed. */
     /** Same as isElementDisplayed(WebElement) with a caller-chosen timeout, for elements that are often absent. */
     public boolean isElementDisplayed(WebElement element, int inSeconds) {

@@ -51,7 +51,7 @@ public class WebSteps {
 
     @When("I click login button")
     public void iClickLoginButton() {
-        demoPageContainer.homePage.clickProviderSignInButton();
+        demoPageContainer.homePage.clickSignInButton();
     }
 
 

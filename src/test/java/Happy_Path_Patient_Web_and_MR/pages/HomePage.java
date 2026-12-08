@@ -15,6 +15,7 @@ import org.testng.Assert;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import static cap.utilities.DateUtil.getCurrentDate;
@@ -631,13 +632,15 @@ public class HomePage extends BasePage {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
                 verifyElement(VerifyLoginSuccessful);
-                waitForElementToAppear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(elmntSpinner), 5);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(3);
-                if (verifyElement(txtProviderPortalWelcomePage)) {
+                // LIVE-OBSERVED: after a provider session on the same browser, UAT can take well over 10s to land on the patient dashboard.
+                if (isElementDisplayed(txtProviderPortalWelcomePage, 45)) {
                     System.out.println("User Navigate to Dashboard Page");
                 } else {
                     System.out.println("User Not Navigate to Dashboard Page");
+                    waitForElementToAppear(driver, By.xpath("//span[contains(text(),'Dashboard')]"), 45);
                     waitForElement(elmntDashboard);
                     jsClick(elmntDashboard);
                     verifyElement(txtProviderPortalWelcomePage);
@@ -1667,18 +1670,25 @@ public class HomePage extends BasePage {
 //                    }
 
 //                }
-            if (WindowsCount == 1) {
-                driver.manage().deleteAllCookies();
-                waitForSeconds(3);
-                waitForElement(elmntLoginBtn);
-                jsClick(elmntLoginBtn);
-                driver.manage().deleteAllCookies();
-                blResult = true;
+            if (WindowsCount > 1) {
+                // An extra tab (e.g. the patient's external Alternative Provider link) does not mean the
+                // provider is signed in: the session can still be the patient's. Close the extra tabs
+                // and sign in from the login page like a single-window run.
+                String firstWindow = new ArrayList<String>(driver.getWindowHandles()).get(0);
+                for (String handle : driver.getWindowHandles()) {
+                    if (!handle.equals(firstWindow)) {
+                        driver.switchTo().window(handle);
+                        driver.close();
+                    }
+                }
+                driver.switchTo().window(firstWindow);
+                System.out.println("Closed " + (WindowsCount - 1) + " extra window(s) before the login");
+                visit();
             }
-            if (WindowsCount == 2) {
-                focusWindow(1);
-                System.out.println("user in Provider Home Page");
-            }
+            clearBrowserSession();
+            waitForElement(elmntLoginBtn);
+            jsClick(elmntLoginBtn);
+            driver.manage().deleteAllCookies();
             System.out.println("Try Block 1 executed");
             blResult = true;
         } catch (Exception e) {

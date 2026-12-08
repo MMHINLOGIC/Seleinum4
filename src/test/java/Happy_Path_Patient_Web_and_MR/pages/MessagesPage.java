@@ -2230,8 +2230,8 @@ public class MessagesPage extends BasePage {
 //            System.out.println("===============>WindowsCount::" + WindowsCount);
 
 //            if (WindowsCount == 1) {
-                driver.manage().deleteAllCookies();
-                waitForSeconds(5);
+                clearBrowserSession();
+                waitForSeconds(2);
                 waitForElement(elmntLoginBtn);
                 click(elmntLoginBtn);
                 driver.manage().deleteAllCookies();

@@ -353,10 +353,14 @@ public class AppointmentsPage extends BasePage {
     protected String elmntPhoneBookingType = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[2]").toString();
 
-    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback. */
+    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback.
+     * LIVE-OBSERVED (UAT, 09 Dec 2026): the hidden header Notifications panel lists messages whose text names the
+     * provider (div.notifications-subject / div.notifications-msg-subcontent). They come first in the page, so the
+     * fallback excludes them; otherwise [1] is a hidden notification and the visibility wait times out. */
     protected String elmntSelectProvider = new StringBuilder()
             .append("(//div[contains(@class,'profile')]//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
-            .append(" | //div[contains(text(),'<<REPLACEMENT>>')])[1]").toString();
+            .append(" | //div[contains(text(),'<<REPLACEMENT>>')][not(contains(@class,'notifications'))]")
+            .append("[not(ancestor::*[contains(@class,'notifications')])])[1]").toString();
 
 
     protected String elmntSelectNonAlexProvider = new StringBuilder()
