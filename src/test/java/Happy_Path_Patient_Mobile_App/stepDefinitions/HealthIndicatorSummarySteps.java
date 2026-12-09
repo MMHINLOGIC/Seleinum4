@@ -59,6 +59,17 @@ public class HealthIndicatorSummarySteps {
         screen().verifySummaryFilters(listValue(periodsKey), value(entryTypeKey));
     }
 
+    /**
+     * Stage-15 graph checks are excluded per user decision f187: the scenario
+     * now verifies only the Entry Type filter through the step below. The
+     * combined filters-plus-chart step definition above is kept unused for
+     * now, as are the screen's chart methods, per the lead's instruction.
+     */
+    @Then("the indicator summary verifies the {string} entry filter")
+    public void theIndicatorSummaryVerifiesTheEntryFilter(String entryTypeKey) {
+        screen().verifySummaryEntryFilter(value(entryTypeKey));
+    }
+
     private HealthIndicatorsSummaryScreen screen() {
         if (summaryScreen == null) {
             summaryScreen = new HealthIndicatorsSummaryScreen(DemoScreenContainer.getMobileDriver());

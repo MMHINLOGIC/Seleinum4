@@ -172,10 +172,18 @@ public class HealthIndicatorsSummaryScreen extends BaseScreen {
                 "The '" + indicator + "' summary does not show its entry cards");
         Assert.assertNotNull(waitForTextContaining(ENTRY_TYPE),
                 "The '" + indicator + "' summary does not show the Entry Type filter");
-        Assert.assertNotNull(chartToggle(),
-                "The '" + indicator + "' summary does not show the chart card and type toggle");
         System.out.println("Opened '" + indicator + "' summary; category cards showed "
                 + cardDates.size() + " measured date(s)");
+    }
+
+    /**
+     * Stage-15 graph checks are excluded per user decision f187 (period chart
+     * rendering and the line/bar chart toggle are out of scope), so the
+     * summary verification covers the Entry Type filter only, with the same
+     * assertions {@code verifySummaryFilters} applied to it.
+     */
+    public void verifySummaryEntryFilter(String filteredEntryType) {
+        verifyEntryTypeFilter(filteredEntryType);
     }
 
     /**

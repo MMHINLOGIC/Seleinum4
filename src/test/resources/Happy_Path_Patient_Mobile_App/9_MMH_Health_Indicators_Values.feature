@@ -17,6 +17,12 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
   # the line/bar toggle repaints that series, which proves the chart is live data
   # rather than a static image. A screenshot of the chart, showing the saved value
   # on the series, is attached for every period.
+  #
+  # Stage-15 graph checks are excluded from these scenarios per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so the chart verification described above is documentation only
+  # and no scenario below performs it.
 
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_02
   Scenario: HP-HI-01.02 - View, add and chart an alcohol health indicator value
@@ -28,10 +34,6 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_ALCOHOL_VALUE&" unit "&HP_HI_ALCOHOL_UNIT&" and comment "&HP_HI_ALCOHOL_NOTE&"
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
     Then the newest health indicator entry shows value "&HP_HI_ALCOHOL_VALUE&" unit "&HP_HI_ALCOHOL_UNIT&" and comment "&HP_HI_ALCOHOL_NOTE&"
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_30&"
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_90&"
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_1YEAR&"
-    And the health indicator chart type toggle redraws the graph
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new health indicator entry is not listed with comment "&HP_HI_ALCOHOL_NOTE&"
 
