@@ -8,13 +8,17 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
 
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Health Indicators value scenarios for stage 15 (HP-HI-01.02 and HP-HI-01.03).
+ * Health Indicators value scenarios for stage 15 (HP-HI-01.02, HP-HI-01.03 and
+ * HP-HI-01.05).
  *
  * <p>Every caption, value, unit, comment and expected string comes from the
  * mobile test-data workbook through {@code &KEY&} placeholders, so neither the
@@ -28,9 +32,16 @@ public class HealthIndicatorValueSteps {
     private static final String FIRST_CATEGORY_KEY = "&HP_HI_FIRST_CATEGORY&";
     private static final String COMMENT_OPTION_KEY = "&HP_HI_COMMENT_OPTION&";
     private static final String ALCOHOL_FORM_TITLE_KEY = "&HP_HI_ALCOHOL_FORM_TITLE&";
+    private static final String BP_FORM_TITLE_KEY = "&HP_HI_BP_FORM_TITLE&";
+    private static final String BP_NOTE_PREFIX_KEY = "&HP_HI_BP_NOTE_PREFIX&";
     private static final String PERIOD_30_KEY = "&HP_HI_GRAPH_PERIOD_30&";
     private static final String PERIOD_90_KEY = "&HP_HI_GRAPH_PERIOD_90&";
     private static final String PERIOD_YEAR_KEY = "&HP_HI_GRAPH_PERIOD_1YEAR&";
+
+    // The note that marks this run's blood pressure entry: the workbook prefix
+    // plus a generated run id, so every assertion binds to the entry this run
+    // created and never to a record left by an earlier run.
+    private String bloodPressureNote;
 
     // UI captions used by the health indicator screens, all resolved from the
     // workbook so the screen class holds no page text.
@@ -65,6 +76,18 @@ public class HealthIndicatorValueSteps {
         screen().verifySignedInHome(value(HOME_TILE_KEY), value("&EMAIL&"), value("&PASSWORD&"), value("&OTP&"));
     }
 
+    /**
+     * The blood pressure scenario's Home screen. The account keys follow the
+     * running device: a per-device key is used when the workbook defines one
+     * for this device, otherwise the shared EMAIL/PASSWORD keys.
+     */
+    @Given("I am on the signed-in MMH Home screen for blood pressure values")
+    public void iAmOnTheSignedInHomeScreenForBloodPressure() {
+        String emailKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&EMAIL&");
+        String passwordKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&PASSWORD&");
+        screen().verifySignedInHome(value(HOME_TILE_KEY), value(emailKey), value(passwordKey), value("&OTP&"));
+    }
+
     @When("I open {string} from the MMH Home screen")
     public void iOpenFromTheHomeScreen(String tileKey) {
         screen().openHomeTile(value(tileKey), value(FIRST_CATEGORY_KEY));
@@ -91,6 +114,41 @@ public class HealthIndicatorValueSteps {
         int questions = Integer.parseInt(value(questionsKey));
         Assert.assertTrue(questions > 0, "The questionnaire must have at least one question");
         screen().answerQuestionnaire(value(formTitleKey), value(answerKey), value(scoreKey), questions);
+    }
+
+    /**
+     * Saves one blood pressure value (systolic over diastolic) and marks the
+     * entry with this run's note: the workbook prefix plus a generated run id,
+     * which keeps the run's record identifiable next to any earlier run's
+     * entries.
+     */
+    @When("I add the health indicator blood pressure systolic {string} diastolic {string} with an automation note")
+    public void iAddTheHealthIndicatorBloodPressure(String systolicKey, String diastolicKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        bloodPressureNote = value(BP_NOTE_PREFIX_KEY) + noteRunId();
+        screen().addBloodPressureValue(indicator, value(BP_FORM_TITLE_KEY),
+                value(systolicKey), value(diastolicKey), bloodPressureNote);
+    }
+
+    /**
+     * Asserts the run's saved blood pressure entry: the value and unit are
+     * checked together with the note this run generated, so an earlier run's
+     * record can never satisfy the assertion.
+     */
+    @Then("the newest health indicator entry shows value {string} unit {string} and the automation note")
+    public void theNewestHealthIndicatorEntryShowsTheAutomationNote(String valueKey, String unitKey) {
+        Assert.assertNotNull(bloodPressureNote, "No blood pressure automation note was generated in this run");
+        screen().verifyNewestEntry(value(valueKey), value(unitKey), bloodPressureNote);
+    }
+
+    /**
+     * Asserts the filtered list no longer shows this run's blood pressure
+     * entry, which is the expected outcome outside My Entries.
+     */
+    @Then("the new health indicator entry is not listed with the automation note")
+    public void theNewHealthIndicatorEntryIsNotListedWithTheAutomationNote() {
+        Assert.assertNotNull(bloodPressureNote, "No blood pressure automation note was generated in this run");
+        screen().verifyNewEntryNotListed(bloodPressureNote);
     }
 
     @When("I show the health indicator entries for entry type {string}")
@@ -142,6 +200,15 @@ public class HealthIndicatorValueSteps {
 
     private List<String> chartPeriods() {
         return Arrays.asList(value(PERIOD_30_KEY), value(PERIOD_90_KEY), value(PERIOD_YEAR_KEY));
+    }
+
+    /**
+     * A compact run id for the blood pressure note: the second-resolution
+     * timestamp keeps each run's note unique while staying well inside the
+     * comment length the form accepts.
+     */
+    private String noteRunId() {
+        return new SimpleDateFormat("yyyyMMddHHmmss", Locale.ROOT).format(new Date());
     }
 
     private HealthIndicatorsValueScreen screen() {

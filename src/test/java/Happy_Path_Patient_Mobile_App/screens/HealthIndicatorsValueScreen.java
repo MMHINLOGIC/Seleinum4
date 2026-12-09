@@ -348,6 +348,29 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Opens the "Add value" form, saves one blood pressure value — systolic in
+     * the form's first field, diastolic in its second — with the run's note in
+     * the plain comments field the form carries as its last field, and returns
+     * to the indicator summary.
+     *
+     * <p>The blood pressure form's comments field is a plain textarea with no
+     * "Write my own comment" option, so the note is typed straight into it.
+     * The saved entry keeps the form's default measured date and time, which
+     * is the moment of the run, so the entry is identifiable by that date plus
+     * the run's note. Only this new entry is created; existing values are left
+     * untouched.</p>
+     */
+    public void addBloodPressureValue(String indicator, String formTitle, String systolic,
+                                      String diastolic, String note) {
+        openAddValueForm(formTitle);
+        enterFormValueByIndex(1, systolic);
+        enterFormValueByIndex(2, diastolic);
+        enterComment(note);
+        saveForm();
+        wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
+    }
+
+    /**
      * Completes a questionnaire-style indicator form (for example the GAD-7
      * anxiety form) by answering the same option to every question. The running
      * score shown in the form is asserted after each answer, and the final Next
@@ -746,6 +769,25 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         Assert.assertNotNull(entered, "The Add value form lost its value field");
         Assert.assertEquals(safeText(entered), value,
                 "The Add value form did not accept the value '" + value + "'");
+    }
+
+    /**
+     * Types a value into one of the form's value fields by its position without
+     * tapping it first, then hides the keyboard so the rest of the form stays
+     * reachable. The blood pressure form holds its systolic and diastolic
+     * values in the first two fields.
+     */
+    private void enterFormValueByIndex(int index, String value) {
+        By locator = By.xpath("(//android.widget.EditText)[" + index + "]");
+        WebElement field = waitForElementWithin(locator, 20);
+        Assert.assertNotNull(field, "The Add value form does not show its value field " + index);
+        field.clear();
+        field.sendKeys(value);
+        hideKeyboardIfShown();
+        WebElement entered = waitForElementWithin(locator, 10);
+        Assert.assertNotNull(entered, "The Add value form lost its value field " + index);
+        Assert.assertEquals(safeText(entered), value,
+                "The Add value form did not accept the value '" + value + "' in field " + index);
     }
 
     private void openCommentOption(String commentOption) {

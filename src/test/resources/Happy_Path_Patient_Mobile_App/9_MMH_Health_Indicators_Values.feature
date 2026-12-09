@@ -60,3 +60,26 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_ANXIETY_VALUE&" unit "&HP_HI_ANXIETY_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then no health indicator entry is measured today
+
+  # HP-HI-01.05 notes: the blood pressure Add form takes a systolic value in its
+  # first field and a diastolic value in its second, and carries a plain
+  # comments field as its last field (no "Write my own comment" option), so
+  # the run's note is typed straight into that field. The note is the workbook
+  # prefix plus a generated run id, which attributes the saved entry to exactly
+  # this run even next to entries left over from earlier runs.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_05
+  Scenario: HP-HI-01.05 - View, add and switch a blood pressure health indicator value
+    Given I am on the signed-in MMH Home screen for blood pressure values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_BP_INDICATOR&" in category "&HP_HI_CATEGORY_PHYSICAL_HEALTH&"
+    And I add the health indicator blood pressure systolic "&HP_HI_BP_SYSTOLIC&" diastolic "&HP_HI_BP_DIASTOLIC&" with an automation note
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_BP_VALUE&" unit "&HP_HI_BP_UNIT&" and the automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_BP_VALUE&" unit "&HP_HI_BP_UNIT&" and the automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then the new health indicator entry is not listed with the automation note
