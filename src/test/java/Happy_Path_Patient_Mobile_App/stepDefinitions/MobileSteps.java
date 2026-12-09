@@ -92,8 +92,13 @@ public class MobileSteps {
 
     @When("I enter {string} and {string} in login screen")
     public void iEnterAndInLoginScreen(String strUserName, String strPassword) {
-        demoScreenContainer.loginScreen.enterUserName(TestDataUtil.getValue(strUserName));
-        demoScreenContainer.loginScreen.enterPassword(TestDataUtil.getValue(strPassword));
+        // The account is selected per RUNNING device (deviceName/udid system
+        // property), falling back to the shared keys when the device has no
+        // per-device keys in the workbook.
+        demoScreenContainer.loginScreen.enterUserName(
+                TestDataUtil.getValue(demoScreenContainer.loginScreen.resolveDeviceAccountKey(strUserName)));
+        demoScreenContainer.loginScreen.enterPassword(
+                TestDataUtil.getValue(demoScreenContainer.loginScreen.resolveDeviceAccountKey(strPassword)));
     }
 
     @Then("I should see MMH Home screen")
