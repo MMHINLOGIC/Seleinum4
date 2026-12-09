@@ -354,6 +354,7 @@ public class ProviderReportingPages extends BasePage {
         }
     }
 
+
     /** Visible column headers (aria-label, falling back to the header text). */
     public List<String> getGridHeaders() {
         List<String> headers = new ArrayList<String>();

@@ -562,6 +562,16 @@ public class AppointmentMessagePage extends BasePage {
         } catch (Exception e) {
             System.out.println("Failed To verify Web Banner Heading >>> :: ");
             e.printStackTrace();
+            // DIAGNOSTIC: report where (if anywhere) the heading text is rendered, to correct the locator.
+            try {
+                Object where = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var t=arguments[0];return location.href+' :: '+Array.from(document.querySelectorAll('*'))"
+                                + ".filter(e=>e.children.length==0&&e.textContent.indexOf(t)>=0)"
+                                + ".map(e=>e.tagName+'.'+e.className+' visible='+!!e.offsetParent).join(' || ');",
+                        TestDataUtil.getValue(strHeading).concat(strExecutionID));
+                System.out.println("WEB BANNER DIAG >>> " + where);
+            } catch (Exception ignored) {
+            }
         }
         return blresult;
     }

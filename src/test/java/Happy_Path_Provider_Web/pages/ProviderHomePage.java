@@ -797,7 +797,13 @@ public class ProviderHomePage extends BasePage {
     public boolean switchToPatientTab() {
         boolean blResult = false;
         try {
-            focusWindow(2);
+            // The patient login now reuses the single browser window (see HomePage.clickBetaLoginButton),
+            // so a second tab only exists for older flows; otherwise the current window is the patient one.
+            if (driver.getWindowHandles().size() > 1) {
+                focusWindow(2);
+            } else {
+                System.out.println("Single window - patient portal is already in the current window");
+            }
             blResult = true;
         } catch (Exception e) {
             e.printStackTrace();
@@ -1045,6 +1051,9 @@ public class ProviderHomePage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
+            // LIVE-OBSERVED: right after login the dashboard can sit behind the full-page MMH loader for
+            // well over 10s with an empty sidebar; wait for the Dashboard entry before using it.
+            waitForElementToAppear(driver, By.xpath("//span[contains(text(),'Dashboard')]"), 45);
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
             click(elmntDashboard);

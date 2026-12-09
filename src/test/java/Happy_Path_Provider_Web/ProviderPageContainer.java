@@ -24,8 +24,8 @@ public class ProviderPageContainer {
     public LoginPage loginPage;
     public ProviderFooterLinkVerificationPages providerFooterPage;
     public ProviderProfileFlowsPages providerProfileFlowsPages;
+
     public ProviderReportingPages providerReportingPages;
-    public ProviderPatientRecordsPages providerPatientRecordsPages;
     public ProviderDashboardNavigationPages providerDashboardNavigationPages;
     public RepeatScriptSettingPage repeatScriptSettingPage;
     public RRPScriptFeeSettingsPage rrpScriptFeeSettingsPage;
@@ -87,6 +87,8 @@ public class ProviderPageContainer {
 
     public PracticeDirectoryPage practiceDirectoryPage;
 
+    public ProviderPatientRecordsPages providerPatientRecordsPages;
+
 
 
     public ProviderPageContainer() {
@@ -115,11 +117,9 @@ public class ProviderPageContainer {
 
     private void initPages() {
         loginPage = new LoginPage(driver);
-        homePage = new HomePage(driver);
         providerFooterPage = new ProviderFooterLinkVerificationPages(driver);
         providerProfileFlowsPages = new ProviderProfileFlowsPages(driver);
         providerReportingPages = new ProviderReportingPages(driver);
-        providerPatientRecordsPages = new ProviderPatientRecordsPages(driver);
         providerDashboardNavigationPages = new ProviderDashboardNavigationPages(driver);
         providerHomePage = new ProviderHomePage(driver);
         repeatScriptSettingPage = new RepeatScriptSettingPage(driver);
@@ -156,6 +156,7 @@ public class ProviderPageContainer {
         connectedServicesPage = new ConnectedServicesPage(driver);
         reportAdminPage = new ReportAdminPage(driver);
         providerPatientSearchPage = new ProviderPatientSearchPage(driver);
+        providerPatientRecordsPages = new ProviderPatientRecordsPages(driver);
     }
 
     @After("@WEB")

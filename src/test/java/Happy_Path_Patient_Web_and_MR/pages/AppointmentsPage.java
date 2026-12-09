@@ -1658,6 +1658,9 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntSlotTimes);
 
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // LIVE-OBSERVED: the slot chips can render several seconds after the date click; reading them
+            // at once returned an empty list, so wait for the first chip before reading.
+            waitForElementToAppear(driver, By.xpath("(//div[@class='slot-start-time']//mat-chip-list[@class='ng-star-inserted']//mat-chip//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label']//span)[1]"), 30);
             List<WebElement> lstAvailableSlots = driver.findElements(By.xpath("//div[@class='slot-start-time']//mat-chip-list[@class='ng-star-inserted']//mat-chip//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label']//span"));
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

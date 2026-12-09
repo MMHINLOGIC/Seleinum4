@@ -1,12 +1,12 @@
 Feature: Pre Screening Questionnaire
 
 
-  @WEB @PRE_SCREENING_QUESTIONNAIRE @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+  @WEB @PROVIDER_HAPPY_PATH @PRE_SCREENING_QUESTIONNAIRE
+  Scenario Template: User Successfully logs in to the MMH Provider Portal -Pre Screening Questionnaire
 
     Given As a user I am on MMH login Page
     And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
+    When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
       | Email Address      | Password   |
@@ -14,7 +14,7 @@ Feature: Pre Screening Questionnaire
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PRE_SCREENING_QUESTIONNAIRE @PP-OUT-01.01 @PP-APC-02.05
+  @WEB @PROVIDER_HAPPY_PATH @PRE_SCREENING_QUESTIONNAIRE
   Scenario Template:S1- Add Appointment Reason -Pre Screening Questionnaire
 
     Given As a Provider I am on HomePage and navigate to Pre Screening Questionnaire page

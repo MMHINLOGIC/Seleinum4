@@ -585,6 +585,9 @@ public class HomePage extends BasePage {
             jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(5);
+            // LIVE-OBSERVED: on UAT the verification page can take longer than 5s to render after Sign in;
+            // without this wait both OTP branches are skipped and the login silently never completes.
+            waitForElementToAppear(driver, By.xpath("//h4[contains(text(),'Two-Step Verification') or contains(text(),'Authenticator app verification')]"), 30);
             if (verifyElement(verifyAuthenticatorappOTPPage)) {
                 // Same flow as the email OTP page below; the code is the current TOTP from AuthenticatorApp.
                 waitForElement(EnterverifyAuthenticatorappOTPPage);
@@ -1415,6 +1418,13 @@ public class HomePage extends BasePage {
 //        waitForElementToAppear(driver,By.xpath(elmntSpinner));
         waitForSeconds(5);
         System.out.println(">>>  Email :: " + TestDataUtil.getValue(strEmail));
+        // The Sign In page can still be redirecting after the fixed pause; wait until
+        // either the email field or an already signed-in portal (Dashboard) is shown.
+        long deadline = System.currentTimeMillis() + 20000;
+        while (System.currentTimeMillis() < deadline
+                && !verifyElement(txtBoxEmail) && !verifyElement(elmntDashboard)) {
+            waitForSeconds(1);
+        }
         if (verifyElement(txtBoxEmail)) {
             waitForSeconds(3);
             waitForElementClickable(txtBoxEmail);
@@ -2377,6 +2387,13 @@ public class HomePage extends BasePage {
     public boolean clickLogin() {
         boolean blresult = false;
         try {
+            // The landing page may still be loading after launchPatientUrl(); wait until it
+            // settles on the Sign in button, the login form, or a signed-in Dashboard.
+            long deadline = System.currentTimeMillis() + 20000;
+            while (System.currentTimeMillis() < deadline && !verifyElement(elmntloginbtn)
+                    && !verifyElement(txtBoxEmail) && !verifyElement(elmntDashboard)) {
+                waitForSeconds(1);
+            }
             if (verifyElement(elmntloginbtn)) {
                 waitForSeconds(3);
                 jsClick(elmntloginbtn);

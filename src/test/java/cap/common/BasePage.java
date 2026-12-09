@@ -2,7 +2,6 @@ package cap.common;
 
 import Happy_Path_Patient_Web_and_MR.DemoPageContainer;
 //import Sanity_Patient_Web.SanityPageContainer;
-import Sanity_Patient_Web.SanityPageContainer;
 import cap.helpers.Constants;
 import cap.utilities.WaitTimeUtil;
 import io.appium.java_client.AppiumDriver;
@@ -20,7 +19,6 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.pagefactory.AjaxElementLocatorFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -56,14 +54,14 @@ public class BasePage {
 //    }
 
         public BasePage(WebDriver driver) {
-        // AppiumFieldDecorator takes about 1.6 s per page to build its element proxies, and the page
-        // containers build about 40 pages before every scenario. Browser pages use Selenium's own
-        // PageFactory (about 1 ms per page). The 1 s locator timeout keeps AppiumFieldDecorator's
-        // default 1 s retry when an element is looked up. Appium drivers keep AppiumFieldDecorator.
+        // AppiumFieldDecorator only for real Appium sessions (@AndroidFindBy/@iOSXCUITFindBy).
+        // For desktop/emulated browsers it adds nothing and, in java-client 8.x, its
+        // ProxyListenersContainer re-scans every proxy ever created on each new field,
+        // so page construction slows quadratically and runs stall after a few scenarios.
         if (driver instanceof AppiumDriver) {
             PageFactory.initElements(new AppiumFieldDecorator(driver), this);
         } else {
-            PageFactory.initElements(new AjaxElementLocatorFactory(driver, 1), this);
+            PageFactory.initElements(driver, this);
         }
         this.driver = driver;
         wait = new WebDriverWait(this.driver, Duration.ofSeconds(10));
@@ -91,17 +89,7 @@ public class BasePage {
     protected boolean verifyURLContains(String strURLValue) {
         return wait.until(ExpectedConditions.urlContains(strURLValue));
     }
-
-
-    public void takeScreenshotSanity(WebDriver driver) {
-        try {
-            SanityPageContainer.myScenario.attach(((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES), "image/png", "");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /** explicit wait condition where we can pause or wait for an element before proceeding to the next step.In this method, declare the elements Xpath like containsText,Text....*/
+/** explicit wait condition where we can pause or wait for an element before proceeding to the next step.In this method, declare the elements Xpath like containsText,Text....*/
 
     protected WebElement waitForElement(By by) {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(by));
@@ -707,7 +695,7 @@ public class BasePage {
         driver.navigate().refresh();
         waitForSeconds(3);
     }
-/**   verifies if a certain element is present and displayed. */
+
     /** Same as isElementDisplayed(WebElement) with a caller-chosen timeout, for elements that are often absent. */
     public boolean isElementDisplayed(WebElement element, int inSeconds) {
         try {
@@ -720,6 +708,7 @@ public class BasePage {
         }
     }
 
+/**   verifies if a certain element is present and displayed. */
     public boolean isElementDisplayed(WebElement element) {
         try {
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));

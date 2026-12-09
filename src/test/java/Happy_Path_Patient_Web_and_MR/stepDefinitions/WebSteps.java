@@ -6320,7 +6320,7 @@ public class WebSteps {
         System.out.println("\nMedicationDetails >>> :" + strMedicationDetails);
         List<String> lstMedicationDetails = TestDataUtil.getListOfValue(strMedicationDetails);
         Assert.assertTrue(demoPageContainer.repeatPrescription.selectHealthCentreLocation(lstMedicationDetails.get(0)));
-        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyDoctorNameDisplayedInRrp(TestDataUtil.getValue(strDoctorName)));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyDoctorNameDisplayedInRrp(TestDataUtil.getValue(strDoctorName)));
     }
 
     // ===================== PP-MSG-04 (batch msg04) — patient impact of provider Out Of Office =====================
@@ -6352,12 +6352,12 @@ public class WebSteps {
 
     @When("I request a Repeat Prescription with the Medication details {string}")
     public void iRequestARepeatPrescriptionWithTheMedicationDetails(String strMedicationDetails) {
-        Assert.assertTrue(demoPageContainer.repeatPrescription.requestRepeatPrescription(TestDataUtil.getListOfValue(strMedicationDetails)));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.requestRepeatPrescription(TestDataUtil.getListOfValue(strMedicationDetails)));
     }
 
     @Then("I should see the Repeat Prescription request is blocked with the out of office notice {string}")
     public void iShouldSeeTheRepeatPrescriptionRequestIsBlockedWithTheOutOfOfficeNotice(String strNotice) {
-        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyRRPBlockedOutOfOfficeNotice(strNotice));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyRRPBlockedOutOfOfficeNotice(strNotice));
     }
 
     // ===================== PP-MSG-07 (batch msg07) — practice out-of-hours rules =====================

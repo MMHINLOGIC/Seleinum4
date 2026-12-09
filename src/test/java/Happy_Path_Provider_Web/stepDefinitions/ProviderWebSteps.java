@@ -236,6 +236,8 @@ public class ProviderWebSteps {
     @And("I navigate to RRP Script Instructions Settings and click the edit button Select Health center {string}")
     public void iNavigateToRRPScriptInstructionsSettingsAndClickTheEditButtonSelectHealthCenter(String strHealthCentre) {
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.clickRRPScriptInstructionSetting());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickEditButton());
         Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.clickRRPScriptInstructionsFeeSetup());
 //        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.selectHealthCentre(TestDataUtil.getValue(strHealthCentre)));
