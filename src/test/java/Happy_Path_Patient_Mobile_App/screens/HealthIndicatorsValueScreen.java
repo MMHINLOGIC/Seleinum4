@@ -728,6 +728,212 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * HP-HI-01.08 (Drinking Survey form): completes the WHO AUDIT
+     * questionnaire (probe-confirmed hi0108-probe1: ten pages, one question
+     * per page, option texts published only on the first two pages) through
+     * the live-proven HP-HI-01.07 approach: each question is answered with
+     * its own caption from the ordered list when the page still publishes
+     * its texts, and otherwise through the drawn answer rows with the answer
+     * positively proven through the running score; every page advance is
+     * proven through the drawn question ink.
+     *
+     * <p>The AUDIT pages carry five answer rows (questions 1-8) or three
+     * (questions 9-10), so the first two rows are located by a scan over the
+     * drawn bands instead of a fixed band count: a band pair is accepted
+     * only when tapping the lower band moves the running score away from the
+     * expected label and tapping the upper band returns it exactly. A missed
+     * tap or an ink band that is not a row can never satisfy that pair of
+     * checks.</p>
+     *
+     * <p>These pages carry no comment field, so the saved entry is
+     * identified by its value and today's measured date instead of a
+     * note.</p>
+     */
+    public void answerDrinkingSurvey(String formTitle, List<String> answers, String scoreLabel) {
+        openForm(formTitle);
+        for (int question = 1; question <= answers.size(); question++) {
+            String answer = answers.get(question - 1);
+            Assert.assertNotNull(waitForTextContaining(formTitle),
+                    "The drinking survey closed before question " + question + " was answered. Visible: "
+                            + visibleTexts());
+            // Diagnostics: the page title and every published text on each
+            // question page, so a walk that sticks shows exactly where it
+            // stopped. Logging only.
+            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
+                    + visibleTexts());
+            answerCurrentDrinkingQuestion(formTitle, answer, scoreLabel, question);
+            Assert.assertNotNull(waitForTextContaining(scoreLabel),
+                    "The drinking survey score did not stay at '" + scoreLabel + "' after question "
+                            + question + ". Visible: " + visibleTexts());
+            By nextLocator = byText(label("next"));
+            By finishLocator = byText(label("finished"));
+            if (waitForElementWithin(nextLocator, 10) == null) {
+                // The last step of the questionnaire carries a finish button
+                // instead of Next.
+                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
+                        "Question " + question + " offers neither " + label("next") + " nor "
+                                + label("finished") + ". Visible: " + visibleTexts());
+                tap(finishLocator);
+                break;
+            }
+            long settledPage = settledQuestionSignature();
+            tap(nextLocator);
+            if (!waitForQuestionChange(settledPage)) {
+                // The page did not move: the answer may not have registered
+                // or the Next tap was lost. Re-answer (the score-proven path)
+                // and tap Next again before giving up on this question.
+                for (int attempt = 1; attempt <= 2 && !waitForQuestionChange(settledPage); attempt++) {
+                    System.out.println("Question " + question + " did not advance after "
+                            + label("next") + "; re-answering and retrying (attempt " + attempt + ")");
+                    answerCurrentDrinkingQuestion(formTitle, answer, scoreLabel, question);
+                    settledPage = settledQuestionSignature();
+                    tap(nextLocator);
+                }
+                Assert.assertTrue(waitForQuestionChange(settledPage),
+                        "Question " + question + " did not advance to the next question page. Visible: "
+                                + visibleTexts());
+            }
+        }
+        // The submit can be lost while the page repaints, so it is retried
+        // while the form is still open (the 01.03-proven tail). A control
+        // that vanishes mid-retry means the submission went through and the
+        // form is closing, so the missing button is not an error here; the
+        // assertion below proves the form really closed.
+        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
+            if (!tryTap(byText(label("finished")))) {
+                tryTap(byText(label("next")));
+            }
+            waitForSecond(3);
+        }
+        Assert.assertNull(waitForTextContaining(formTitle),
+                "The drinking survey did not submit back to the indicator summary. Visible: "
+                        + visibleTexts());
+        wait.until(ignored -> waitForText(label("entriesTab")) != null);
+        System.out.println("Answered the drinking survey's " + answers.size() + " questions with "
+                + answers + "; score shown as '" + scoreLabel + "'");
+    }
+
+    /**
+     * Answers the drinking survey page currently on screen. The question's
+     * own published answer text is tapped when the accessibility tree still
+     * carries it (the first two pages); otherwise the page's drawn bands are
+     * scanned for the first two answer rows and a pair is accepted only when
+     * the running score proves both taps registered on live rows of this
+     * page.
+     */
+    private void answerCurrentDrinkingQuestion(String formTitle, String answer, String scoreLabel, int question) {
+        WebElement choice = waitForElementWithin(byText(answer), 10);
+        if (choice != null) {
+            tap(choice);
+            return;
+        }
+        String scorePrefix = scoreLabel.substring(0, scoreLabel.indexOf(':') + 1);
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            List<Integer> rows = drawnDrinkingRows(currentScreenshot());
+            if (rows.size() < 2) {
+                // The rows may sit below the scanned band on a tall question;
+                // scroll the page and read the drawn rows again.
+                swipePageUp();
+                waitForSecond(1);
+                rows = drawnDrinkingRows(currentScreenshot());
+            }
+            Assert.assertFalse(rows.isEmpty(),
+                    "Question " + question + " of '" + formTitle + "' draws no answer rows. Visible: "
+                            + visibleTexts());
+            if (rows.size() < 2) {
+                continue;
+            }
+            for (int pair = 1; pair < rows.size(); pair++) {
+                int upperBand = rows.get(pair - 1);
+                int lowerBand = rows.get(pair);
+                // Select the lower band first: the score must leave the
+                // expected label, which proves the taps reach the live rows
+                // of THIS page. Question ink, the zero row itself and gaps
+                // between rows can never move the score away.
+                tapAt(ANSWER_X, lowerBand);
+                waitForSecond(1);
+                String moved = scoreCaption(scorePrefix);
+                if (moved == null || moved.equals(scoreLabel)) {
+                    continue;
+                }
+                // Select the upper band: the score must return to the
+                // expected label exactly, which proves the intended zero
+                // answer registered on this question.
+                tapAt(ANSWER_X, upperBand);
+                waitForSecond(1);
+                String restored = scoreCaption(scorePrefix);
+                if (restored != null && restored.equals(scoreLabel)) {
+                    System.out.println("Question " + question + " answered through the drawn rows at y="
+                            + upperBand + "; score shown as '" + restored + "'");
+                    return;
+                }
+                // This pair's upper band did not restore the score, so it is
+                // not the zero row. Keep scanning the drawn pairs.
+            }
+            System.out.println("Question " + question + ": no drawn row pair of '" + formTitle
+                    + "' proved the zero answer yet; locating the rows again (attempt " + attempt + ")");
+        }
+        Assert.fail("The drawn answer rows of question " + question + " could not be selected: the score"
+                + " never returned to '" + scoreLabel + "'. Visible: " + visibleTexts());
+    }
+
+    /**
+     * The y centres of the bands drawn on the drinking survey page in the
+     * screenshot, chained by the answer-row spacing — the same projection the
+     * depression form uses, but WITHOUT that form's last-four-band
+     * truncation, because the AUDIT questions carry five answer rows
+     * (questions 1-8) or three (questions 9-10). Question ink may chain
+     * ahead of the rows; the pair scan in
+     * {@link #answerCurrentDrinkingQuestion} rejects it through the score.
+     */
+    private List<Integer> drawnDrinkingRows(BufferedImage image) {
+        List<Integer> bands = new ArrayList<>();
+        int[] run = null;
+        int scanBottom = Math.min(INK_SCAN_BOTTOM, image.getHeight());
+        int scanRight = Math.min(INK_SCAN_RIGHT, image.getWidth());
+        for (int y = INK_SCAN_TOP; y < scanBottom; y++) {
+            int dark = 0;
+            for (int x = INK_SCAN_LEFT; x < scanRight; x += 2) {
+                if ((image.getRGB(x, y) & 0xFF) < INK_DARK_LIMIT) {
+                    dark++;
+                }
+            }
+            if (dark >= INK_MIN_PER_LINE) {
+                if (run == null) {
+                    run = new int[]{y, y};
+                } else {
+                    run[1] = y;
+                }
+            } else if (run != null) {
+                if (run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
+                    bands.add((run[0] + run[1]) / 2);
+                }
+                run = null;
+            }
+        }
+        if (run != null && run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
+            bands.add((run[0] + run[1]) / 2);
+        }
+        List<Integer> chain = new ArrayList<>();
+        for (int start = 0; start < bands.size(); start++) {
+            List<Integer> candidate = new ArrayList<>();
+            candidate.add(bands.get(start));
+            for (int next = start + 1; next < bands.size(); next++) {
+                int spacing = bands.get(next) - candidate.get(candidate.size() - 1);
+                if (spacing >= ROW_SPACING_MIN && spacing <= ROW_SPACING_MAX) {
+                    candidate.add(bands.get(next));
+                } else if (spacing > ROW_SPACING_MAX) {
+                    break;
+                }
+            }
+            if (candidate.size() > chain.size()) {
+                chain = candidate;
+            }
+        }
+        return chain;
+    }
+
+    /**
      * Applies one entry-type filter (All, My Entries, My Health Centre(s)).
      */
     public void showEntriesFor(String entryType) {

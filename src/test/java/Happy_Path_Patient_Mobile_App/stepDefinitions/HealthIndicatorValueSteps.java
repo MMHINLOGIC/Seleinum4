@@ -9,6 +9,7 @@ import io.cucumber.java.en.When;
 import org.testng.Assert;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -36,6 +37,9 @@ public class HealthIndicatorValueSteps {
     private static final String BP_NOTE_PREFIX_KEY = "&HP_HI_BP_NOTE_PREFIX&";
     private static final String BS_FORM_TITLE_KEY = "&HP_HI_BS_FORM_TITLE&";
     private static final String BS_NOTE_PREFIX_KEY = "&HP_HI_BS_NOTE_PREFIX&";
+    private static final String DRINKING_FORM_TITLE_KEY = "&HP_HI_DRINKING_FORM_TITLE&";
+    private static final String DRINKING_ANSWERS_KEY = "&HP_HI_DRINKING_ANSWERS&";
+    private static final String DRINKING_SCORE_KEY = "&HP_HI_DRINKING_SCORE&";
     private static final String PERIOD_30_KEY = "&HP_HI_GRAPH_PERIOD_30&";
     private static final String PERIOD_90_KEY = "&HP_HI_GRAPH_PERIOD_90&";
     private static final String PERIOD_YEAR_KEY = "&HP_HI_GRAPH_PERIOD_1YEAR&";
@@ -149,6 +153,33 @@ public class HealthIndicatorValueSteps {
         int questions = Integer.parseInt(value(questionsKey));
         Assert.assertTrue(questions > 0, "The questionnaire must have at least one question");
         screen().answerDrawnQuestionnaire(value(formTitleKey), value(answerKey), value(scoreKey), questions);
+    }
+
+    /**
+     * Completes the Drinking Survey add form — the WHO AUDIT questionnaire
+     * (probe-confirmed hi0108-probe1: ten pages, one question per page, whose
+     * option texts publish only on the first two pages). The AUDIT questions
+     * do not share one answer caption (its frequency questions are answered
+     * "Never", its quantity question "1 or 2" and its last two questions
+     * "No"), so the answers come from one workbook key as an ordered
+     * semicolon-separated list, one caption per question in question order.
+     * The pages that stop publishing their texts are answered through the
+     * live-proven drawn-row registration of HP-HI-01.07, and every answer
+     * and page advance is proven through the running score and the drawn
+     * question ink.
+     */
+    @When("I complete the drinking survey form {string} by answering the ordered list {string} scoring {string}")
+    public void iCompleteTheDrinkingSurveyForm(String formTitleKey, String answersKey, String scoreKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        List<String> answers = new ArrayList<>();
+        for (String answer : value(answersKey).split(";")) {
+            String trimmed = answer.trim();
+            Assert.assertFalse(trimmed.isEmpty(), "The drinking survey answer list holds an empty answer for question "
+                    + (answers.size() + 1));
+            answers.add(trimmed);
+        }
+        Assert.assertFalse(answers.isEmpty(), "The drinking survey answer list is empty");
+        screen().answerDrinkingSurvey(value(formTitleKey), answers, value(scoreKey));
     }
 
     /**

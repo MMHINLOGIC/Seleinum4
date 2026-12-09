@@ -136,3 +136,41 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_DEPRESSION_VALUE&" unit "&HP_HI_DEPRESSION_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then no health indicator entry is measured today
+
+  # HP-HI-01.08 notes: PROBE-CONFIRMED (hi0108-probe1, remoteemulator2) — the
+  # Drinking Survey is the ten-question WHO AUDIT questionnaire rendered one
+  # question per page ("Add Drinking Survey" app bar, running "Score: 0"
+  # caption, Previous/Next with Back/Finished on the last page). Its option
+  # texts publish to the accessibility tree only on the first two pages
+  # ("Never" for question 1, "1 or 2" for question 2); from page 3 the pages
+  # publish nothing but the score caption and the navigation, the same layout
+  # class as the live-proven HP-HI-01.07 depression form. The AUDIT questions
+  # do not share one answer caption, so the answers come from one ordered
+  # workbook list (one caption per question) and each unpublished page is
+  # answered through the drawn answer rows with the answer positively proven
+  # through the running score (the second row must move the score away, the
+  # zero row must return it exactly) and every page advance proven through
+  # the drawn question ink — the HP-HI-01.07 approach, generalised to the
+  # AUDIT pages' five-row and three-row layouts. The saved entry is
+  # attributed to this run by an entry-count increase exactly like the
+  # anxiety and depression scenarios, because the form carries no comment
+  # field.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_08
+  Scenario: HP-HI-01.08 - View, add and switch a drinking survey health indicator value
+    Given I am on the signed-in MMH Home screen for health indicator values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_DRINKING_INDICATOR&" in category "&HP_HI_CATEGORY_MENTAL_HEALTH&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    And I note the health indicator entries measured today
+    And I complete the drinking survey form "&HP_HI_DRINKING_FORM_TITLE&" by answering the ordered list "&HP_HI_DRINKING_ANSWERS&" scoring "&HP_HI_DRINKING_SCORE&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_DRINKING_VALUE&" unit "&HP_HI_DRINKING_UNIT&" measured today
+    And the health indicator entries measured today have increased by one
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_DRINKING_VALUE&" unit "&HP_HI_DRINKING_UNIT&" measured today
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then no health indicator entry is measured today
