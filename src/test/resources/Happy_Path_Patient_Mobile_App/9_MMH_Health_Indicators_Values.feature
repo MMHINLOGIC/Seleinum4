@@ -90,6 +90,18 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
   # same generic add flow the alcohol scenario uses. The note is the workbook
   # prefix plus a generated run id, which attributes the saved entry to
   # exactly this run even next to entries left over from earlier runs.
+
+  # HP-HI-01.07 notes: PHASE-1 ASSUMPTION (device-free prep per f201) — the
+  # Depression Severity form is a PHQ-9-style questionnaire like the GAD-7
+  # anxiety form of HP-HI-01.03: per-question answers, a running score, and no
+  # comment field. The scenario therefore follows the 01.03 pattern: every
+  # question is answered with the same option, the running score is asserted
+  # after each answer, and the saved entry is attributed to this run by an
+  # entry-count increase (exactly one more card measured today than the
+  # baseline noted before the questionnaire) instead of a note. The form title,
+  # question count, answer caption, score caption and entry card format come
+  # from the workbook, chosen by analogy with the live-verified anxiety keys,
+  # and are confirmed on the device by the phase-2 probe.
   # Stage-15 graph checks are excluded from this scenario per user decision
   # facts f185/f187 (2026-12-09): "View graph by time period", the chart
   # line/bar toggle and the "graph" clause of the expected result are out of
@@ -106,3 +118,19 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest blood sugar entry shows value "&HP_HI_BS_VALUE&" unit "&HP_HI_BS_UNIT&" and the automation note
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new blood sugar entry is not listed with the automation note
+
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_07
+  Scenario: HP-HI-01.07 - View, add and switch a depression severity health indicator value
+    Given I am on the signed-in MMH Home screen for health indicator values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_DEPRESSION_INDICATOR&" in category "&HP_HI_CATEGORY_MENTAL_HEALTH&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    And I note the health indicator entries measured today
+    And I complete the add value form "&HP_HI_DEPRESSION_FORM_TITLE&" by answering "&HP_HI_DEPRESSION_ANSWER&" to every question scoring "&HP_HI_DEPRESSION_SCORE&" over "&HP_HI_DEPRESSION_QUESTIONS&" questions
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_DEPRESSION_VALUE&" unit "&HP_HI_DEPRESSION_UNIT&" measured today
+    And the health indicator entries measured today have increased by one
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_DEPRESSION_VALUE&" unit "&HP_HI_DEPRESSION_UNIT&" measured today
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then no health indicator entry is measured today
