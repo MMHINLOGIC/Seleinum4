@@ -69,6 +69,11 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
 
     private final java.util.Map<String, Long> chartSignatures = new java.util.LinkedHashMap<>();
 
+    // Entries measured today, counted under the entries list before this run
+    // adds its value; the questionnaire forms carry no comment field, so the
+    // count increase is what attributes the saved entry to this run.
+    private int notedTodayEntries = -1;
+
     // The questionnaire answer rows sit in a fixed block below the question
     // card. These positions are layout geometry, not page content: the label
     // column, the first row, and a probe row used to tell a one-line question
@@ -224,12 +229,19 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     public void openHomeTile(String homeTile, String firstCategory) {
         // The tile is WebView text that can carry a badge, so it is matched by a
         // normalised contains and tapped by the centre of its rectangle: the
-        // clickable card behind the label has no text of its own.
+        // clickable card behind the label has no text of its own. The tile
+        // label also contains the page title, so the page-open check is the
+        // first category of the list, which only the opened page shows.
         String lowered =
                 "translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
         By tile = By.xpath("//*[contains(" + lowered + ", "
                 + xpathLiteral(homeTile.toLowerCase(Locale.ROOT)) + ")]");
         for (int attempt = 0; attempt < 3; attempt++) {
+            // A previous attempt may have opened the page while its content
+            // was still being published; do not tap again once the list shows.
+            if (waitForTextContainingWithin(firstCategory, 3) != null) {
+                break;
+            }
             if (recoverIfSignedOut()) {
                 // Home needs a moment to render after the sign-in redirect.
                 waitForSecond(4);
@@ -245,11 +257,11 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             }
             Rectangle bounds = element.getRect();
             tapAt(bounds.getX() + bounds.getWidth() / 2, bounds.getY() + bounds.getHeight() / 2);
-            if (waitForTextContainingWithin(label("pageTitle"), 12) != null) {
+            // A tap can be lost while the dashboard grid is still being laid
+            // out, so the tile is tapped again until the category list shows.
+            if (waitForTextContainingWithin(firstCategory, 15) != null) {
                 break;
             }
-            // One settle and a second attempt, because the first tap can land
-            // while the dashboard grid is still being laid out.
             waitForSecond(2);
         }
         Assert.assertNotNull(waitForTextContaining(label("pageTitle")),
@@ -386,14 +398,14 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
                 tap(finishLocator);
             }
         }
-        // A tap can be lost while the page repaints, so the submit is retried
-        // while the form is still open.
+        // The submit can be lost while the page repaints, so it is retried
+        // while the form is still open. A control that vanishes mid-retry
+        // means the submission went through and the form is closing, so the
+        // missing button is not an error here; the assertion below proves the
+        // form really closed.
         for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
-            By finishLocator = byText(label("finished"));
-            if (waitForElementWithin(finishLocator, 5) != null) {
-                tap(finishLocator);
-            } else if (waitForElementWithin(byText(label("next")), 3) != null) {
-                tap(byText(label("next")));
+            if (!tryTap(byText(label("finished")))) {
+                tryTap(byText(label("next")));
             }
             waitForSecond(3);
         }
@@ -531,6 +543,60 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Records how many entry cards measured today the entries list currently
+     * shows. This is the baseline for {@link #verifyOneMoreTodayEntry()}: the
+     * questionnaire forms carry no comment field, so the count increase is what
+     * attributes the saved entry to this run.
+     */
+    public void noteTodayEntryCount() {
+        notedTodayEntries = todayEntryCount();
+        System.out.println("Noted " + notedTodayEntries
+                + " health indicator entries measured today before adding the new value");
+    }
+
+    /**
+     * Asserts the entries list now shows exactly one more card measured today
+     * than the count noted before this run saved its value, which proves the
+     * new card is the entry created by this scenario.
+     */
+    public void verifyOneMoreTodayEntry() {
+        Assert.assertTrue(notedTodayEntries >= 0,
+                "No health indicator entry count was noted before the value was added");
+        int current = todayEntryCount();
+        Assert.assertEquals(current, notedTodayEntries + 1,
+                "The entries measured today went from " + notedTodayEntries + " to " + current
+                        + ", but this run should have added exactly one. Visible: " + visibleTexts());
+        System.out.println("Entries measured today increased by one: " + notedTodayEntries
+                + " -> " + current + "; the new card is this run's entry");
+    }
+
+    /**
+     * Counts the entry cards whose measured date starts with today's date. The
+     * read is retried while the WebView re-renders the list after a filter
+     * change.
+     */
+    private int todayEntryCount() {
+        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
+        By dateLocator = By.xpath("//*[starts-with(@text," + xpathLiteral(expectedDate) + ")]");
+        for (int attempt = 0; attempt < 8; attempt++) {
+            try {
+                int count = 0;
+                for (WebElement element : driver.findElements(dateLocator)) {
+                    if (isDisplayed(element)) {
+                        count++;
+                    }
+                }
+                return count;
+            } catch (org.openqa.selenium.StaleElementReferenceException listRerendered) {
+                pause(1);
+            }
+        }
+        Assert.fail("Could not count the health indicator entries measured " + expectedDate
+                + " while the list was re-rendering");
+        return -1;
+    }
+
+    /**
      * Asserts the filtered list no longer shows this run's entry, which is the
      * expected outcome outside My Entries.
      */
@@ -573,31 +639,6 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         chartSignatures.put(period, snapshot.signature);
         System.out.println("Chart for '" + indicator + "' shown for " + period + ": seriesPixels="
                 + seriesPixels + ", chartSignature=" + snapshot.signature);
-        takeScreenshot(driver);
-    }
-
-    /**
-     * Asserts the chart card is present with a rendered series, its type toggle
-     * and its period pills.
-     *
-     * <p>Stage-15 note: with a single automation entry the 30 Days, 90 Days and
-     * 1 Year views draw the same chart, so switching periods is not asserted
-     * here; the card and the rendered series are, with a screenshot as evidence.
-     * </p>
-     */
-    public void verifyChartCardShown(String indicator, List<String> periods) {
-        Assert.assertNotNull(chartToggle(),
-                "The '" + indicator + "' summary does not show the chart card and type toggle");
-        for (String period : periods) {
-            Assert.assertNotNull(waitForText(period),
-                    "The chart period filter '" + period + "' is not shown. Visible: " + visibleTexts());
-        }
-        ChartSnapshot snapshot = settledChart();
-        int seriesPixels = renderSeriesPixels(snapshot.image);
-        Assert.assertTrue(seriesPixels > MIN_SERIES_PIXELS,
-                "The chart region does not contain a rendered series (" + seriesPixels + " series pixels)");
-        System.out.println("Chart card shown for '" + indicator + "': seriesPixels=" + seriesPixels
-                + ", chartSignature=" + snapshot.signature);
         takeScreenshot(driver);
     }
 
@@ -759,25 +800,8 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
                 "The Add value form did not reveal the control " + target);
     }
 
-    /**
-     * A short, harmless drag inside the form that makes the WebView publish the
-     * question it has just rendered to the accessibility tree.
-     */
-    private void nudgeWebView() {
+    private void swipePageUp() {
         Dimension size = driver.manage().window().getSize();
-        int x = (int) (size.width * 0.5);
-        int from = (int) (size.height * 0.40);
-        int to = (int) (size.height * 0.44);
-        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-        Sequence drag = new Sequence(finger, 1);
-        drag.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, from));
-        drag.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
-        drag.addAction(finger.createPointerMove(Duration.ofMillis(120), PointerInput.Origin.viewport(), x, to));
-        drag.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
-        ((RemoteWebDriver) driver).perform(Collections.singletonList(drag));
-    }
-
-    private void swipePageUp() {        Dimension size = driver.manage().window().getSize();
         int x = (int) (size.width * 0.93);
         int startY = (int) (size.height * 0.82);
         int endY = (int) (size.height * 0.35);
@@ -914,6 +938,24 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
                 Rectangle rect = element.getRect();
                 tapAt(rect.getX() + rect.getWidth() / 2, rect.getY() + rect.getHeight() / 2);
             }
+        }
+    }
+
+    /**
+     * Taps a control that may vanish while the WebView re-renders, without
+     * failing when it disappears. Used by the questionnaire submit retry,
+     * where a missing control means the submission already went through.
+     */
+    private boolean tryTap(By locator) {
+        WebElement element = waitForElementWithin(locator, 5);
+        if (element == null) {
+            return false;
+        }
+        try {
+            element.click();
+            return true;
+        } catch (RuntimeException notInteractable) {
+            return false;
         }
     }
 

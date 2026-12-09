@@ -118,6 +118,16 @@ public class HealthIndicatorValueSteps {
         screen().verifyNewEntryNotListed(value(commentKey));
     }
 
+    @When("I note the health indicator entries measured today")
+    public void iNoteTheHealthIndicatorEntriesMeasuredToday() {
+        screen().noteTodayEntryCount();
+    }
+
+    @Then("the health indicator entries measured today have increased by one")
+    public void theHealthIndicatorEntriesMeasuredTodayHaveIncreasedByOne() {
+        screen().verifyOneMoreTodayEntry();
+    }
+
     @Then("the health indicator graph is shown for period {string}")
     public void theHealthIndicatorGraphIsShownForPeriod(String periodKey) {
         Assert.assertNotNull(indicator, "The health indicator was not opened before checking the graph");
@@ -128,12 +138,6 @@ public class HealthIndicatorValueSteps {
     public void theHealthIndicatorChartTypeToggleRedrawsTheGraph() {
         Assert.assertNotNull(indicator, "The health indicator was not opened before checking the graph");
         screen().verifyChartTypeToggleRedraws(indicator);
-    }
-
-    @Then("the health indicator chart card is shown")
-    public void theHealthIndicatorChartCardIsShown() {
-        Assert.assertNotNull(indicator, "The health indicator was not opened before checking the chart");
-        screen().verifyChartCardShown(indicator, chartPeriods());
     }
 
     private List<String> chartPeriods() {
