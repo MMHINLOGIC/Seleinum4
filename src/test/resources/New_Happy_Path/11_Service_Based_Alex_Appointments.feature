@@ -50,7 +50,8 @@ Feature: Service_Based_Alex_Appointments
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.08 @HP-APT-06.01
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.08 @HP-APT-06.01 @HP-APT-06.07
+
   Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage

@@ -79,7 +79,7 @@ Feature: Patient Profile
 #    400:Navigate to profile & click on View Profile - & click on Access Information
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.05 @HP-ACC-03.01 @HP-ACC-03.03
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.05 @HP-ACC-03.01 @HP-ACC-03.03 @HP-ACC-02.02
   Scenario Template: S3- Existing Patient change the Phone Number - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change Phone number in the My Profile
@@ -228,4 +228,18 @@ Feature: Patient Profile
     Examples:
       | Details                     |
       | &VERIFY_ACCESS_INFORMATION& |
+
+
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02 @HP-ACC-01 @HP-ACC-02.02
+
+  Scenario Template: S3- Update profile and CSC/HUHC card details
+
+    Given As a user I am on Doctor portal homepage and Navigate to Search Patient
+    And As I enter the Search Patient "<Details>"
+    When I Click the Search button and verify result
+    Then I navigate to view goals
+    And I log out from Doctor Portal
+    Examples:
+      | Details                      |
+      | &PROFILE_ACCESS_INFORMATION& |
 

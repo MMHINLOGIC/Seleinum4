@@ -44,7 +44,7 @@ Feature: Appointments
       | Appointment      | Appointment_Details                         | Details_For_Appointment                        | Future_Date   |
       | Book Appointment | &BOOK_VISIT_APPOINTMENT_USING_CARD_PAYMENT& | &VISIT_APPOINTMENT_DETAILS_USING_CARD_PAYMENT& | &FUTURE_DATE& |
 
-  @WEB @APP @APPOINTMENTS   @New_Happy_Path @HP-APT-02.01
+  @WEB @APP @APPOINTMENTS   @New_Happy_Path @HP-APT-02.01  @HP-APT-10.04  @HP-APT-01.05
   Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Non Alex Appointments
 
     And I select payment option "<Payment_Option>"
@@ -57,7 +57,7 @@ Feature: Appointments
       | Payment_Option   | Payment_Details | Appointment_Details        | Future_Date   |
       | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& | &FUTURE_DATE& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-LOG-06.02 @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-LOG-06.02 @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02 @HP-APT-10.02
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -98,7 +98,8 @@ Feature: Appointments
       | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
       | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.03
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.03  @HP-APT-10.03
+
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -226,4 +227,50 @@ Feature: Appointments
     Examples:
       | Appointments        | Future        |
       | Video Consultations | &VIDEO_ICONS& |
+
+
+  @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  Scenario Template:S1- Enable Alternative Providers
+
+    Given As a Provider I am on HomePage and navigate to Alternative Provider page
+    And I click Edit button Enable alternative provider details page and verify changed saved successfully Popup "<Location>"
+
+
+    Examples:
+      | Location   |
+      | &LOCATION& |
+
+  @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | V1 Portal | Email Address        | Password              |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @HP-APT-08
+  Scenario Template:S1- Enable Alternative Providers
+
+    And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
+    When I navigate to Book Appointment select any provider with any Location
+    And Verify Alternative Provider option displayed "<Appointment_Details>"
+
+    Examples:
+      | Appointment_Details      |
+      | &BOOK_VISIT_APPOINTMENT& |
 

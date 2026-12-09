@@ -68,7 +68,7 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.03
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.03 @HP-DSH-03.07
   Scenario Template: <Test Case ID> - Open the <Card> card from Recent activity
 
     Given the patient is on the standard dashboard

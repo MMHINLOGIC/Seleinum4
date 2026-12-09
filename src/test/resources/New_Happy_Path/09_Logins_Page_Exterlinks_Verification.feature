@@ -34,7 +34,8 @@ Feature: Logins_Page_External_Links_Verification
     Then Click on the CopyRight text and verify that it redirects to the correct page
 
 
-  @WEB @Mobile @Logins  @New_Happy_Path @HP-CS-01.01
+  @WEB @Mobile @Logins  @New_Happy_Path @HP-CS-01.01 @HP-CS-02.02 @HP-CS-02.03
+
   Scenario: S2- Navigate to Connected Service and view All displayed Connected Service - Logins_Page_External_Links_Verification Module
 
     Given As a Existing user I am on HomePage and navigate to Connected Service Page

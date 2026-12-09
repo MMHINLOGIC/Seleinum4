@@ -31,7 +31,7 @@ Feature: Alex_Appointments
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.01
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.01 @HP-APT-06.05
   Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -47,7 +47,7 @@ Feature: Alex_Appointments
       | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VISIT_APPOINTMENT& | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.02 @HP-APT-07
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.02 @HP-APT-07 @HP-APT-06.06
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment - 0 Payment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -63,7 +63,7 @@ Feature: Alex_Appointments
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &ALEX_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.03 @HP-APT-05.09
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.03 @HP-APT-05.09 @HP-APT-06.07
   Scenario Template: S3 - Patient Booking Appointment - Phone Appointment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -80,7 +80,7 @@ Feature: Alex_Appointments
       | Book Appointment | &BOOK_FLEXIBLE_SLOT_PHONE_APPOINTMENT& | &ALEX_PHONE_APPOINTMENT_DETAILS& | &ALEX_PHONE_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.04 @HP-APT-05.11
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.04 @HP-APT-05.11 @HP-APT-06.08
   Scenario Template: S4 - Patient Booking Appointment - Using Card Payment - Alex Appointments Module
 
     Given As a user I am on Patient HomePage

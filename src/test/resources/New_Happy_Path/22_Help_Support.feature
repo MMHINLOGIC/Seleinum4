@@ -60,3 +60,48 @@ Feature: Help & Support
     Examples:
       | Support Link            |
       | &HS_TECHNICAL_SUPPORT& |
+
+
+  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.02
+  Scenario Template: HP-HS-02.02 - Virtual assistant and support request -Virtual assistant and support request
+
+    Given the patient is signed out and on the Sign In page
+    When the patient clicks the Sign In page link in "<Support Link>"
+    Then the support page in "<Support Link>" opens without sign-in or two-step verification
+
+    Examples:
+      | Support Link            |
+      | &HS_TECHNICAL_SUPPORT& |
+
+  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.03
+  Scenario Template: HP-HS-02.02 - Virtual assistant and support request -Still need help – without file
+
+    Given the patient is signed out and on the Sign In page
+    When the patient clicks the Sign In page link in "<Support Link>"
+    Then the support page in "<Support Link>" opens without sign-in or two-step verification
+
+    Examples:
+      | Support Link            |
+      | &HS_TECHNICAL_SUPPORT& |
+
+  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.01
+  Scenario Template: HP-HS-02.01 - Virtual assistant and support request
+
+    Given the patient is signed out and on the Sign In page
+    When the patient clicks the Sign In page link in "<Support Link>"
+    Then the support page in "<Support Link>" opens without sign-in or two-step verification
+
+    Examples:
+      | Support Link            |
+      | &HS_TECHNICAL_SUPPORT& |
+
+  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.06
+  Scenario Template: HP-HS-02.02 - FAQs, help videos and footer links– without file
+
+    Given the patient is signed out and on the Sign In page
+    When the patient clicks the Sign In page link in "<Support Link>"
+    Then the support page in "<Support Link>" opens without sign-in or two-step verification
+
+    Examples:
+      | Support Link            |
+      | &HS_TECHNICAL_SUPPORT& |
