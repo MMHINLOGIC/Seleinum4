@@ -40,6 +40,9 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
   # this run instead by an entry-count increase: the entries measured today are
   # counted under My Entries before the questionnaire, and after the save the
   # same list must show exactly one more card measured today.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # fact f185 (2026-12-09): "View graph by time period", the chart line/bar
+  # toggle and the "graph" clause of the expected result are out of scope.
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_03
   Scenario: HP-HI-01.03 - View, add and chart an anxiety severity health indicator value
     Given I am on the signed-in MMH Home screen for health indicator values
@@ -53,9 +56,5 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     And the health indicator entries measured today have increased by one
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
     Then the newest health indicator entry shows value "&HP_HI_ANXIETY_VALUE&" unit "&HP_HI_ANXIETY_UNIT&" measured today
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_30&"
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_90&"
-    And the health indicator graph is shown for period "&HP_HI_GRAPH_PERIOD_1YEAR&"
-    And the health indicator chart type toggle redraws the graph
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then no health indicator entry is measured today
