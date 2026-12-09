@@ -371,29 +371,6 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
-     * Opens the "Add value" form, saves one blood sugar value with the run's
-     * note in the comments field, and returns to the indicator summary.
-     *
-     * <p>Phase-1 assumption, confirmed by the phase-2 probe before the live
-     * run: the blood sugar form mirrors the blood pressure form — a single
-     * value field first and a plain comments field as its last field, with no
-     * "Write my own comment" picker. If the probe shows a different layout,
-     * only this method is adjusted.</p>
-     *
-     * <p>The saved entry keeps the form's default measured date and time, which
-     * is the moment of the run, so the entry is identifiable by that date plus
-     * the run's note. Only this new entry is created; existing values are left
-     * untouched.</p>
-     */
-    public void addBloodSugarValue(String indicator, String formTitle, String value, String note) {
-        openAddValueForm(formTitle);
-        enterFormValue(value);
-        enterComment(note);
-        saveForm();
-        wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
-    }
-
-    /**
      * Completes a questionnaire-style indicator form (for example the GAD-7
      * anxiety form) by answering the same option to every question. The running
      * score shown in the form is asserted after each answer, and the final Next

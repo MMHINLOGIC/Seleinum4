@@ -172,12 +172,18 @@ public class HealthIndicatorValueSteps {
      * Saves one blood sugar value and marks the entry with this run's note:
      * the workbook prefix plus a generated run id, which keeps the run's
      * record identifiable next to any earlier run's entries.
+     *
+     * <p>The blood sugar form carries a "Select Comments" radio group (probe 2,
+     * hi0106p2-form-s1.xml), so the run's note goes through the comment option
+     * the form reveals a comment field for — the same generic add flow the
+     * alcohol scenario uses live.</p>
      */
     @When("I add the health indicator blood sugar {string} with an automation note")
     public void iAddTheHealthIndicatorBloodSugar(String valueKey) {
         Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
         bloodSugarNote = value(BS_NOTE_PREFIX_KEY) + noteRunId();
-        screen().addBloodSugarValue(indicator, value(BS_FORM_TITLE_KEY), value(valueKey), bloodSugarNote);
+        screen().addValue(indicator, value(BS_FORM_TITLE_KEY), value(valueKey), bloodSugarNote,
+                value(COMMENT_OPTION_KEY));
     }
 
     /**

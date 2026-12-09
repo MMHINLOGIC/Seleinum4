@@ -84,12 +84,12 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new health indicator entry is not listed with the automation note
 
-  # HP-HI-01.06 notes: the blood sugar Add form is authored by analogy with the
-  # blood pressure form (the 01.05 pattern): one value field first and a plain
-  # comments field last, with no "Write my own comment" picker; the phase-2
-  # probe confirms that layout before the live run. The note is the workbook
-  # prefix plus a generated run id, which attributes the saved entry to exactly
-  # this run even next to entries left over from earlier runs.
+  # HP-HI-01.06 notes: the blood sugar Add form (probe-confirmed, hi0106p2)
+  # carries a "Select Comments" radio group, so the run's note goes through
+  # the "Write my own comment" option that reveals the comment field — the
+  # same generic add flow the alcohol scenario uses. The note is the workbook
+  # prefix plus a generated run id, which attributes the saved entry to
+  # exactly this run even next to entries left over from earlier runs.
   # Stage-15 graph checks are excluded from this scenario per user decision
   # facts f185/f187 (2026-12-09): "View graph by time period", the chart
   # line/bar toggle and the "graph" clause of the expected result are out of
