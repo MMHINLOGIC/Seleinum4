@@ -385,6 +385,12 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             Assert.assertNotNull(waitForTextContaining(formTitle),
                     "The questionnaire closed before question " + question + " was answered. Visible: "
                             + visibleTexts());
+            // Diagnostics (HP-HI-01.07, lead instruction 2026-12-09): log the
+            // page title and every visible text on each question page, so a
+            // walk that sticks shows exactly where it stopped. Logging only;
+            // no assertion depends on it.
+            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
+                    + visibleTexts());
             By answerLocator = byText(answer);
             WebElement choice = waitForElementWithin(answerLocator, 10);
             if (choice != null) {
