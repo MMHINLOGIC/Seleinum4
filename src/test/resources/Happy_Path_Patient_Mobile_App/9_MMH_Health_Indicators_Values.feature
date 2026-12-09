@@ -83,3 +83,26 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_BP_VALUE&" unit "&HP_HI_BP_UNIT&" and the automation note
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new health indicator entry is not listed with the automation note
+
+  # HP-HI-01.06 notes: the blood sugar Add form is authored by analogy with the
+  # blood pressure form (the 01.05 pattern): one value field first and a plain
+  # comments field last, with no "Write my own comment" picker; the phase-2
+  # probe confirms that layout before the live run. The note is the workbook
+  # prefix plus a generated run id, which attributes the saved entry to exactly
+  # this run even next to entries left over from earlier runs.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_06
+  Scenario: HP-HI-01.06 - View, add and switch a blood sugar health indicator value
+    Given I am on the signed-in MMH Home screen for blood sugar values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_BS_INDICATOR&" in category "&HP_HI_CATEGORY_HEART_HEALTH&"
+    And I add the health indicator blood sugar "&HP_HI_BS_VALUE&" with an automation note
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest blood sugar entry shows value "&HP_HI_BS_VALUE&" unit "&HP_HI_BS_UNIT&" and the automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest blood sugar entry shows value "&HP_HI_BS_VALUE&" unit "&HP_HI_BS_UNIT&" and the automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then the new blood sugar entry is not listed with the automation note

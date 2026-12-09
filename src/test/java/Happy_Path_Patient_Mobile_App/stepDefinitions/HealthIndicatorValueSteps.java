@@ -17,8 +17,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Health Indicators value scenarios for stage 15 (HP-HI-01.02, HP-HI-01.03 and
- * HP-HI-01.05).
+ * Health Indicators value scenarios for stage 15 (HP-HI-01.02, HP-HI-01.03,
+ * HP-HI-01.05 and HP-HI-01.06).
  *
  * <p>Every caption, value, unit, comment and expected string comes from the
  * mobile test-data workbook through {@code &KEY&} placeholders, so neither the
@@ -34,6 +34,8 @@ public class HealthIndicatorValueSteps {
     private static final String ALCOHOL_FORM_TITLE_KEY = "&HP_HI_ALCOHOL_FORM_TITLE&";
     private static final String BP_FORM_TITLE_KEY = "&HP_HI_BP_FORM_TITLE&";
     private static final String BP_NOTE_PREFIX_KEY = "&HP_HI_BP_NOTE_PREFIX&";
+    private static final String BS_FORM_TITLE_KEY = "&HP_HI_BS_FORM_TITLE&";
+    private static final String BS_NOTE_PREFIX_KEY = "&HP_HI_BS_NOTE_PREFIX&";
     private static final String PERIOD_30_KEY = "&HP_HI_GRAPH_PERIOD_30&";
     private static final String PERIOD_90_KEY = "&HP_HI_GRAPH_PERIOD_90&";
     private static final String PERIOD_YEAR_KEY = "&HP_HI_GRAPH_PERIOD_1YEAR&";
@@ -42,6 +44,10 @@ public class HealthIndicatorValueSteps {
     // plus a generated run id, so every assertion binds to the entry this run
     // created and never to a record left by an earlier run.
     private String bloodPressureNote;
+
+    // The note that marks this run's blood sugar entry, built the same way as
+    // the blood pressure note so every assertion binds to this run's entry.
+    private String bloodSugarNote;
 
     // UI captions used by the health indicator screens, all resolved from the
     // workbook so the screen class holds no page text.
@@ -83,6 +89,17 @@ public class HealthIndicatorValueSteps {
      */
     @Given("I am on the signed-in MMH Home screen for blood pressure values")
     public void iAmOnTheSignedInHomeScreenForBloodPressure() {
+        String emailKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&EMAIL&");
+        String passwordKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&PASSWORD&");
+        screen().verifySignedInHome(value(HOME_TILE_KEY), value(emailKey), value(passwordKey), value("&OTP&"));
+    }
+
+    /**
+     * The blood sugar scenario's Home screen. The account keys follow the
+     * running device exactly like the blood pressure scenario's.
+     */
+    @Given("I am on the signed-in MMH Home screen for blood sugar values")
+    public void iAmOnTheSignedInHomeScreenForBloodSugar() {
         String emailKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&EMAIL&");
         String passwordKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&PASSWORD&");
         screen().verifySignedInHome(value(HOME_TILE_KEY), value(emailKey), value(passwordKey), value("&OTP&"));
@@ -149,6 +166,39 @@ public class HealthIndicatorValueSteps {
     public void theNewHealthIndicatorEntryIsNotListedWithTheAutomationNote() {
         Assert.assertNotNull(bloodPressureNote, "No blood pressure automation note was generated in this run");
         screen().verifyNewEntryNotListed(bloodPressureNote);
+    }
+
+    /**
+     * Saves one blood sugar value and marks the entry with this run's note:
+     * the workbook prefix plus a generated run id, which keeps the run's
+     * record identifiable next to any earlier run's entries.
+     */
+    @When("I add the health indicator blood sugar {string} with an automation note")
+    public void iAddTheHealthIndicatorBloodSugar(String valueKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        bloodSugarNote = value(BS_NOTE_PREFIX_KEY) + noteRunId();
+        screen().addBloodSugarValue(indicator, value(BS_FORM_TITLE_KEY), value(valueKey), bloodSugarNote);
+    }
+
+    /**
+     * Asserts the run's saved blood sugar entry: the value and unit are
+     * checked together with the note this run generated, so an earlier run's
+     * record can never satisfy the assertion.
+     */
+    @Then("the newest blood sugar entry shows value {string} unit {string} and the automation note")
+    public void theNewestBloodSugarEntryShowsTheAutomationNote(String valueKey, String unitKey) {
+        Assert.assertNotNull(bloodSugarNote, "No blood sugar automation note was generated in this run");
+        screen().verifyNewestEntry(value(valueKey), value(unitKey), bloodSugarNote);
+    }
+
+    /**
+     * Asserts the filtered list no longer shows this run's blood sugar
+     * entry, which is the expected outcome outside My Entries.
+     */
+    @Then("the new blood sugar entry is not listed with the automation note")
+    public void theNewBloodSugarEntryIsNotListedWithTheAutomationNote() {
+        Assert.assertNotNull(bloodSugarNote, "No blood sugar automation note was generated in this run");
+        screen().verifyNewEntryNotListed(bloodSugarNote);
     }
 
     @When("I show the health indicator entries for entry type {string}")
