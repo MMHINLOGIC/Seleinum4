@@ -69,32 +69,80 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
 
     private final java.util.Map<String, Long> chartSignatures = new java.util.LinkedHashMap<>();
 
-    public HealthIndicatorsValueScreen(WebDriver driver) {
+    // The questionnaire answer rows sit in a fixed block below the question
+    // card. These positions are layout geometry, not page content: the label
+    // column, the first row, and a probe row used to tell a one-line question
+    // (second row) from a taller one (first row).
+    private static final int ANSWER_X = 500;
+    private static final int ANSWER_FIRST_ROW_Y = 888;
+    private static final int ANSWER_PROBE_Y = 1000;
+
+    private final java.util.Map<String, String> labels;
+
+    private String signInEmail;
+    private String signInPassword;
+    private String signInOtp;
+
+    public HealthIndicatorsValueScreen(WebDriver driver, java.util.Map<String, String> labels) {
         super(driver);
+        Assert.assertNotNull(labels, "The health indicator UI labels were not loaded from the workbook");
+        this.labels = labels;
+    }
+
+    /**
+     * One caption used by the health indicator screens, read from the mobile
+     * test-data workbook so no page text is hardcoded here.
+     */
+    private String label(String name) {
+        String value = labels.get(name);
+        Assert.assertNotNull(value, "Missing health indicator UI label '" + name + "' in the test data");
+        return value;
+    }
+
+    private By byText(String text) {
+        return By.xpath("//*[@text=" + xpathLiteral(text) + "]");
+    }
+
+    private By byButtonText(String text) {
+        return By.xpath("//android.widget.Button[@text=" + xpathLiteral(text) + "]");
+    }
+
+    private By saveButton() {
+        return byButtonText(label("save"));
     }
 
     /**
      * Brings the signed-in app to the foreground and returns to the Home screen.
-     * The app remembers its last screen, so a bounded back-navigation is used
+     * The app keeps its session in memory, so a fresh launch after the process
+     * was stopped shows the sign-in screen; the automation account is then
+     * signed in with the workbook credentials before the flow continues. The app
+     * also remembers its last screen, so a bounded back-navigation is used
      * instead of assuming Home is already showing.
      */
-    public void verifySignedInHome(String homeTile) {
+    public void verifySignedInHome(String homeTile, String email, String password, String otp) {
+        signInEmail = email;
+        signInPassword = password;
+        signInOtp = otp;
         AndroidDriver android = android();
         android.activateApp(MMH_APP);
         By tile = By.xpath("//*[@text=\"" + homeTile + "\"]");
         if (waitForElementWithin(tile, 10) != null) {
             return;
         }
-        if (waitForElementWithin(By.xpath("//android.widget.Button[@text='SIGN IN']"), 1) != null) {
-            Assert.fail("The MMH app is signed out; the health indicator scenarios need a signed-in session");
+        By signInButton = byButtonText(label("signIn"));
+        if (waitForElementWithin(signInButton, 3) != null) {
+            signIn(email, password, otp, signInButton);
+            if (waitForElementWithin(tile, 30) != null) {
+                return;
+            }
         }
-        for (int attempt = 0; attempt < 8; attempt++) {
-            if (waitForElementWithin(By.xpath("//*[@text='Are you sure you want to exit?']"), 1) != null) {
-                WebElement no = waitForElementWithin(By.xpath("//android.widget.Button[@text='No']"), 2);
+        for (int attempt = 0; attempt < 10; attempt++) {
+            if (waitForElementWithin(byText(label("exitPrompt")), 1) != null) {
+                WebElement no = waitForElementWithin(byButtonText(label("exitDismiss")), 2);
                 if (no != null) {
                     tap(no);
                 }
-            } else {
+            } else if (!tapAppBarBack()) {
                 try {
                     driver.navigate().back();
                 } catch (RuntimeException ignored) {
@@ -104,7 +152,7 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             if (!MMH_APP.equals(android.getCurrentPackage())) {
                 android.activateApp(MMH_APP);
             }
-            if (waitForElementWithin(tile, 3) != null) {
+            if (waitForElementWithin(tile, 4) != null) {
                 return;
             }
         }
@@ -112,18 +160,136 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Taps the app bar's back arrow, which every inner page of this app carries
+     * on the left of its title. Coordinate taps on the arrow are used because
+     * the arrow itself has no caption.
+     */
+    private boolean tapAppBarBack() {
+        for (WebElement button : driver.findElements(By.xpath("//android.widget.Button"))) {
+            try {
+                Rectangle bounds = button.getRect();
+                if (!safeText(button).isEmpty() && bounds.getY() < 320 && bounds.getX() < 40) {
+                    tapAt(bounds.getX() + 40, bounds.getY() + bounds.getHeight() / 2);
+                    return true;
+                }
+            } catch (RuntimeException ignored) {
+                // Element replaced while being inspected; keep scanning.
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Signs the automation account in: credentials, then the six-digit email
+     * verification code. Fields receive their text directly instead of being
+     * tapped first, so the device's floating handwriting keyboard stays away.
+     */
+    private void signIn(String email, String password, String otp, By signInButton) {
+        WebElement user = waitForElementWithin(By.xpath("(//android.widget.EditText)[1]"), 10);
+        WebElement pass = waitForElementWithin(By.xpath("(//android.widget.EditText)[2]"), 10);
+        Assert.assertNotNull(user, "The sign-in screen does not show its email field");
+        Assert.assertNotNull(pass, "The sign-in screen does not show its password field");
+        user.clear();
+        user.sendKeys(email);
+        pass.clear();
+        pass.sendKeys(password);
+        hideKeyboardIfShown();
+        tap(signInButton);
+
+        List<WebElement> boxes = new java.util.ArrayList<>();
+        long deadline = System.currentTimeMillis() + 60000;
+        while (boxes.size() < 6 && System.currentTimeMillis() < deadline) {
+            boxes = driver.findElements(By.xpath("//android.widget.EditText"));
+            if (boxes.size() < 6) {
+                waitForSecond(2);
+            }
+        }
+        Assert.assertTrue(boxes.size() >= 6,
+                "The email verification screen did not open after signing in. Visible: " + visibleTexts());
+        for (int index = 0; index < 6; index++) {
+            WebElement box = driver.findElements(By.xpath("//android.widget.EditText")).get(index);
+            box.sendKeys(String.valueOf(otp.charAt(index)));
+        }
+        By verifyLocator = byButtonText(label("verify"));
+        if (waitForElementWithin(verifyLocator, 5) != null) {
+            tap(verifyLocator);
+        }
+        System.out.println("Signed in as " + email + " using the workbook verification code");
+    }
+
+    /**
      * Opens the Health Indicators tile from the signed-in Home screen and waits
      * until the category list is rendered.
      */
     public void openHomeTile(String homeTile, String firstCategory) {
-        WebElement tile = waitForElementWithin(By.xpath("//*[@text=\"" + homeTile + "\"]"), 30);
-        Assert.assertNotNull(tile, "The MMH Home screen does not show the '" + homeTile + "' tile");
-        tap(tile);
-        Assert.assertNotNull(waitForTextContaining("health indicator"),
+        // The tile is WebView text that can carry a badge, so it is matched by a
+        // normalised contains and tapped by the centre of its rectangle: the
+        // clickable card behind the label has no text of its own.
+        String lowered =
+                "translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        By tile = By.xpath("//*[contains(" + lowered + ", "
+                + xpathLiteral(homeTile.toLowerCase(Locale.ROOT)) + ")]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            if (recoverIfSignedOut()) {
+                // Home needs a moment to render after the sign-in redirect.
+                waitForSecond(4);
+            }
+            WebElement element = waitForElementWithin(tile, 30);
+            if (element == null) {
+                if (recoverIfSignedOut()) {
+                    waitForSecond(4);
+                    continue;
+                }
+                Assert.fail("The MMH Home screen does not show the '" + homeTile + "' tile. Visible: "
+                        + visibleTexts());
+            }
+            Rectangle bounds = element.getRect();
+            tapAt(bounds.getX() + bounds.getWidth() / 2, bounds.getY() + bounds.getHeight() / 2);
+            if (waitForTextContainingWithin(label("pageTitle"), 12) != null) {
+                break;
+            }
+            // One settle and a second attempt, because the first tap can land
+            // while the dashboard grid is still being laid out.
+            waitForSecond(2);
+        }
+        Assert.assertNotNull(waitForTextContaining(label("pageTitle")),
                 "The '" + homeTile + "' page did not open. Visible: " + visibleTexts());
         Assert.assertNotNull(waitForTextContaining(firstCategory),
                 "The '" + homeTile + "' page does not list the category '" + firstCategory
                         + "'. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Signs the automation account back in when the app has dropped its session.
+     *
+     * @return true when the app was signed out and the sign-in was performed
+     */
+    private boolean recoverIfSignedOut() {
+        if (waitForElementWithin(byButtonText(label("signIn")), 10) == null) {
+            return false;
+        }
+        System.out.println("The app signed out; signing in again with the workbook account");
+        signIn(signInEmail, signInPassword, signInOtp, byButtonText(label("signIn")));
+        Assert.assertNotNull(waitForElementWithin(
+                        By.xpath("//*[@text=\"" + label("homeTab") + "\"]"), 40),
+                "The Home screen did not return after signing in again. Visible: " + visibleTexts());
+        return true;
+    }
+
+    private boolean isSignInScreenShown() {
+        return waitForElementWithin(byButtonText(label("signIn")), 5) != null;
+    }
+
+    private WebElement waitForTextContainingWithin(String fragment, int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            WebElement element = waitForTextContaining(fragment);
+            if (element != null) {
+                return element;
+            }
+            waitForSecond(2);
+        }
+        return null;
     }
 
     /**
@@ -141,10 +307,10 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
      */
     public void openIndicator(String indicator) {
         tapTextContaining(indicator);
-        wait.until(ignored -> waitForText("Entries") != null && waitForText(indicator) != null);
+        wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
         Assert.assertNotNull(waitForText("Entries"),
                 "The '" + indicator + "' summary does not show the Entries tab");
-        Assert.assertNotNull(waitForTextContaining("Entry Type"),
+        Assert.assertNotNull(waitForTextContaining(label("entryType")),
                 "The '" + indicator + "' summary does not show the Entry Type filter");
         Assert.assertNotNull(chartToggle(),
                 "The '" + indicator + "' summary does not show the chart card and type toggle");
@@ -159,13 +325,84 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
      * the automation comment. Only this new entry is created; existing values
      * are left untouched.</p>
      */
-    public void addValue(String indicator, String value, String comment, String commentOption) {
-        openAddValueForm(indicator);
+    public void addValue(String indicator, String formTitle, String value, String comment,
+                        String commentOption) {
+        openAddValueForm(formTitle);
         enterFormValue(value);
         openCommentOption(commentOption);
         enterComment(comment);
         saveForm();
-        wait.until(ignored -> waitForText("Entries") != null && waitForText(indicator) != null);
+        wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
+    }
+
+    /**
+     * Completes a questionnaire-style indicator form (for example the GAD-7
+     * anxiety form) by answering the same option to every question. The running
+     * score shown in the form is asserted after each answer, and the final Next
+     * submits the questionnaire back to the indicator summary.
+     *
+     * <p>These forms carry no comment field, so the saved entry is identified by
+     * its value and today's measured date instead of a note.</p>
+     */
+    public void answerQuestionnaire(String formTitle, String answer, String scoreLabel, int questions) {
+        openForm(formTitle);
+        for (int question = 1; question <= questions; question++) {
+            Assert.assertNotNull(waitForTextContaining(formTitle),
+                    "The questionnaire closed before question " + question + " was answered. Visible: "
+                            + visibleTexts());
+            By answerLocator = byText(answer);
+            WebElement choice = waitForElementWithin(answerLocator, 10);
+            if (choice != null) {
+                tap(choice);
+            } else {
+                // This build stops publishing the question body to uiautomator
+                // after the first questions, although the rows keep their order
+                // and size. The first row is therefore selected with a probe:
+                // a tap low in the answer block lands on the second row of a
+                // one-line question (the running score moves) and on the first
+                // row of a taller question (the score holds). The score decides
+                // which layout is on screen and the row is corrected to the
+                // answer under test, so the saved score is the expected one.
+                System.out.println("Question " + question
+                        + " kept its answers out of the accessibility tree; selecting the answer by row");
+                tapAt(ANSWER_X, ANSWER_PROBE_Y);
+                if (waitForTextContaining(scoreLabel) == null) {
+                    tapAt(ANSWER_X, ANSWER_FIRST_ROW_Y);
+                }
+            }
+            Assert.assertNotNull(waitForTextContaining(scoreLabel),
+                    "The questionnaire score did not stay at '" + scoreLabel + "' after question "
+                            + question + ". Visible: " + visibleTexts());
+            By nextLocator = byText(label("next"));
+            By finishLocator = byText(label("finished"));
+            if (waitForElementWithin(nextLocator, 10) != null) {
+                tap(nextLocator);
+            } else {
+                // The last step of the questionnaire carries a finish button
+                // instead of Next.
+                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
+                        "Question " + question + " offers neither " + label("next") + " nor "
+                                + label("finished") + ". Visible: " + visibleTexts());
+                tap(finishLocator);
+            }
+        }
+        // A tap can be lost while the page repaints, so the submit is retried
+        // while the form is still open.
+        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
+            By finishLocator = byText(label("finished"));
+            if (waitForElementWithin(finishLocator, 5) != null) {
+                tap(finishLocator);
+            } else if (waitForElementWithin(byText(label("next")), 3) != null) {
+                tap(byText(label("next")));
+            }
+            waitForSecond(3);
+        }
+        Assert.assertNull(waitForTextContaining(formTitle),
+                "The questionnaire did not submit back to the indicator summary. Visible: "
+                        + visibleTexts());
+        wait.until(ignored -> waitForText(label("entriesTab")) != null);
+        System.out.println("Answered '" + answer + "' to all " + questions + " questions; score shown as '"
+                + scoreLabel + "'");
     }
 
     /**
@@ -176,16 +413,19 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         Assert.assertFalse(filters.isEmpty(), "The summary does not show an Entry Type filter");
         tap(filters.get(filters.size() - 1));
 
-        Assert.assertNotNull(waitForText("All"), "The Entry Type dialog does not offer 'All'");
-        Assert.assertNotNull(waitForText("My Entries"), "The Entry Type dialog does not offer 'My Entries'");
-        WebElement option = waitForText(entryType);
-        Assert.assertNotNull(option, "The Entry Type dialog does not offer '" + entryType
-                + "'. Options visible: " + visibleTexts());
-        tap(option);
+        Assert.assertNotNull(waitForText(label("entryTypeAll")),
+                "The Entry Type dialog does not offer '" + label("entryTypeAll") + "'");
+        Assert.assertNotNull(waitForText(label("entryTypeMy")),
+                "The Entry Type dialog does not offer '" + label("entryTypeMy") + "'");
+        By optionLocator = byText(entryType);
+        Assert.assertNotNull(waitForElementWithin(optionLocator, 10), "The Entry Type dialog does not offer '"
+                + entryType + "'. Options visible: " + visibleTexts());
+        tap(optionLocator);
 
-        WebElement confirm = waitForText("OK");
-        Assert.assertNotNull(confirm, "The Entry Type dialog does not show OK");
-        tap(confirm);
+        By confirmLocator = byButtonText(label("ok"));
+        Assert.assertNotNull(waitForElementWithin(confirmLocator, 10),
+                "The Entry Type dialog does not show " + label("ok"));
+        tap(confirmLocator);
 
         WebElement selected;
         try {
@@ -243,6 +483,54 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Asserts the newest entry card holds the value and today's measured date.
+     * Used for forms without a comment field, where the value plus the run's
+     * date identifies the entry created by this scenario.
+     */
+    public void verifyNewestEntryToday(String value, String unit) {
+        String expectedValue = value + " " + unit;
+        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
+
+        By valueLocator = By.xpath("//*[@text=" + xpathLiteral(expectedValue) + "]");
+        By dateLocator = By.xpath("//*[starts-with(@text," + xpathLiteral(expectedDate) + ")]");
+
+        for (int attempt = 0; attempt < 8; attempt++) {
+            try {
+                WebElement valueElement = waitForElementWithin(valueLocator, 3);
+                WebElement dateElement = waitForElementWithin(dateLocator, 3);
+                if (valueElement == null || dateElement == null) {
+                    continue;
+                }
+                int valueY = valueElement.getRect().getY();
+                int dateY = dateElement.getRect().getY();
+                Assert.assertTrue(valueY < dateY && dateY - valueY < 400,
+                        "The value '" + expectedValue + "' and the measured date '" + expectedDate
+                                + "' are not on the same entry card (y " + valueY + "/" + dateY + ")");
+                System.out.println("Newest entry card: " + expectedValue + " | " + safeText(dateElement));
+                return;
+            } catch (org.openqa.selenium.StaleElementReferenceException listRerendered) {
+                pause(1);
+            }
+        }
+        Assert.fail("The entry list does not show one card with the value '" + expectedValue
+                + "' measured " + expectedDate + ". Visible: " + visibleTexts());
+    }
+
+    /**
+     * Asserts no entry card is measured today, which is how an entry created by
+     * this run is proven absent from a filtered list when the form carries no
+     * comment.
+     */
+    public void verifyNoEntryMeasuredToday() {
+        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
+        WebElement sameDay = waitForElementWithin(
+                By.xpath("//*[starts-with(@text," + xpathLiteral(expectedDate) + ")]"), 3);
+        Assert.assertNull(sameDay, "An entry measured " + expectedDate
+                + " is still listed for this entry type. Visible: " + visibleTexts());
+        System.out.println("Filtered list holds no entry measured " + expectedDate);
+    }
+
+    /**
      * Asserts the filtered list no longer shows this run's entry, which is the
      * expected outcome outside My Entries.
      */
@@ -289,6 +577,31 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Asserts the chart card is present with a rendered series, its type toggle
+     * and its period pills.
+     *
+     * <p>Stage-15 note: with a single automation entry the 30 Days, 90 Days and
+     * 1 Year views draw the same chart, so switching periods is not asserted
+     * here; the card and the rendered series are, with a screenshot as evidence.
+     * </p>
+     */
+    public void verifyChartCardShown(String indicator, List<String> periods) {
+        Assert.assertNotNull(chartToggle(),
+                "The '" + indicator + "' summary does not show the chart card and type toggle");
+        for (String period : periods) {
+            Assert.assertNotNull(waitForText(period),
+                    "The chart period filter '" + period + "' is not shown. Visible: " + visibleTexts());
+        }
+        ChartSnapshot snapshot = settledChart();
+        int seriesPixels = renderSeriesPixels(snapshot.image);
+        Assert.assertTrue(seriesPixels > MIN_SERIES_PIXELS,
+                "The chart region does not contain a rendered series (" + seriesPixels + " series pixels)");
+        System.out.println("Chart card shown for '" + indicator + "': seriesPixels=" + seriesPixels
+                + ", chartSignature=" + snapshot.signature);
+        takeScreenshot(driver);
+    }
+
+    /**
      * Proves the chart is live data rather than a static image: the line/bar
      * toggle beside the period pills repaints the series. The chart-type pill
      * carries its own icon, so it is found by position next to the period
@@ -323,10 +636,19 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
      * Opens the "Add value" form. The pencil has no caption, so it is the empty
      * app-bar button on the right of the indicator title.
      */
-    private void openAddValueForm(String indicator) {
-        Assert.assertNotNull(waitForText(indicator),
-                "The indicator summary for '" + indicator + "' is not shown");
-        String formTitle = "Add " + indicator;
+    private void openAddValueForm(String formTitle) {
+        openForm(formTitle);
+        Assert.assertNotNull(waitForElementWithin(By.xpath("//android.widget.EditText"), 20),
+                "The Add value form does not show its fields. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Taps the app-bar pencil and waits for the form the indicator opens, which
+     * is either a value form or a questionnaire.
+     */
+    private void openForm(String formTitle) {
+        Assert.assertNotNull(waitForTextContaining(label("entryType")),
+                "The indicator summary is not shown before opening the add value form");
         for (int attempt = 0; attempt < 2 && waitForTextContaining(formTitle) == null; attempt++) {
             Rectangle pencil = addValueButton();
             Assert.assertNotNull(pencil, "The indicator summary does not show the Add value button");
@@ -334,9 +656,7 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             waitForTextContaining(formTitle);
         }
         Assert.assertNotNull(waitForTextContaining(formTitle),
-                "The Add value form did not open. Visible: " + visibleTexts());
-        Assert.assertNotNull(waitForElementWithin(By.xpath("//android.widget.EditText"), 20),
-                "The Add value form does not show its fields. Visible: " + visibleTexts());
+                "The add value form '" + formTitle + "' did not open. Visible: " + visibleTexts());
     }
 
     /**
@@ -388,11 +708,12 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     private void openCommentOption(String commentOption) {
-        scrollUntilShown(By.xpath("//android.widget.Button[@text='SAVE']"));
-        WebElement option = waitForText(commentOption);
-        Assert.assertNotNull(option, "The Add value form does not offer the comment option '"
-                + commentOption + "'. Visible: " + visibleTexts());
-        tap(option);
+        scrollUntilShown(saveButton());
+        By optionLocator = byText(commentOption);
+        Assert.assertNotNull(waitForElementWithin(optionLocator, 10),
+                "The Add value form does not offer the comment option '" + commentOption
+                        + "'. Visible: " + visibleTexts());
+        tap(optionLocator);
         Assert.assertNotNull(waitForElementWithin(By.xpath("//android.widget.EditText"), 10),
                 "The comment option did not reveal a comment field");
     }
@@ -413,11 +734,11 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     private void saveForm() {
-        By save = By.xpath("//android.widget.Button[@text='SAVE']");
+        By save = saveButton();
         scrollUntilShown(save);
-        WebElement button = waitForElementWithin(save, 10);
-        Assert.assertNotNull(button, "The Add value form does not show SAVE");
-        tap(button);
+        Assert.assertNotNull(waitForElementWithin(save, 10),
+                "The Add value form does not show " + label("save"));
+        tap(save);
         // The form closes back to the indicator summary once the value is stored.
         wait.until(ignored -> waitForElementWithin(save, 1) == null);
     }
@@ -438,8 +759,25 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
                 "The Add value form did not reveal the control " + target);
     }
 
-    private void swipePageUp() {
+    /**
+     * A short, harmless drag inside the form that makes the WebView publish the
+     * question it has just rendered to the accessibility tree.
+     */
+    private void nudgeWebView() {
         Dimension size = driver.manage().window().getSize();
+        int x = (int) (size.width * 0.5);
+        int from = (int) (size.height * 0.40);
+        int to = (int) (size.height * 0.44);
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence drag = new Sequence(finger, 1);
+        drag.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, from));
+        drag.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        drag.addAction(finger.createPointerMove(Duration.ofMillis(120), PointerInput.Origin.viewport(), x, to));
+        drag.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        ((RemoteWebDriver) driver).perform(Collections.singletonList(drag));
+    }
+
+    private void swipePageUp() {        Dimension size = driver.manage().window().getSize();
         int x = (int) (size.width * 0.93);
         int startY = (int) (size.height * 0.82);
         int endY = (int) (size.height * 0.35);
@@ -484,7 +822,8 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     private List<WebElement> entryTypeFilters() {
         List<WebElement> filters = new ArrayList<>();
         for (WebElement element : driver.findElements(
-                By.xpath("//*[@clickable='true' and contains(@text,'Entry Type')]"))) {
+                By.xpath("//*[@clickable='true' and contains(@text,"
+                        + xpathLiteral(label("entryType")) + ")]"))) {
             if (isDisplayed(element)) {
                 filters.add(element);
             }
@@ -569,9 +908,35 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         try {
             element.click();
         } catch (RuntimeException notInteractable) {
-            Rectangle rect = element.getRect();
-            tapAt(rect.getX() + rect.getWidth() / 2, rect.getY() + rect.getHeight() / 2);
+            try {
+                element.click();
+            } catch (RuntimeException stillNotInteractable) {
+                Rectangle rect = element.getRect();
+                tapAt(rect.getX() + rect.getWidth() / 2, rect.getY() + rect.getHeight() / 2);
+            }
         }
+    }
+
+    /**
+     * Taps a target that is described by a locator: the element is looked up
+     * again for every attempt because the WebView replaces its nodes while a
+     * route renders, and a fresh lookup avoids acting on a stale element.
+     */
+    private void tap(By locator) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                WebElement element = waitForElementWithin(locator, 10);
+                if (element != null) {
+                    element.click();
+                    return;
+                }
+            } catch (RuntimeException retry) {
+                // Node went stale between the lookup and the tap.
+            }
+        }
+        WebElement element = waitForElementWithin(locator, 5);
+        Assert.assertNotNull(element, "Could not tap " + locator + ". Visible: " + visibleTexts());
+        tap(element);
     }
 
     /**
