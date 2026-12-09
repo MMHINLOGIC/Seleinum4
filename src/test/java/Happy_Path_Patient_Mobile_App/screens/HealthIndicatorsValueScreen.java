@@ -82,6 +82,15 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     private static final int ANSWER_FIRST_ROW_Y = 888;
     private static final int ANSWER_PROBE_Y = 1000;
 
+    // The drinking survey's answer rows sit at this pitch on every page
+    // (measured 126-127 px on the live form). It gates the row-above
+    // extrapolation only; every accepted answer is still proven through the
+    // running score.
+    private static final int DRINKING_ROW_PITCH_MIN = 100;
+    private static final int DRINKING_ROW_PITCH_MAX = 160;
+    // Never tap above the app bar when extrapolating a row position.
+    private static final int DRINKING_ROW_MIN_EXTRAPOLATED_Y = 300;
+
     // HP-HI-01.07 (Depression form) layout geometry, calibrated from the
     // probe dumps hi0107p1-form-q*.png / hi0107p2-q*.png (2026-12-09): the
     // form is a horizontal card carousel whose cards sit at a different x
@@ -738,12 +747,15 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
      * proven through the drawn question ink.
      *
      * <p>The AUDIT pages carry five answer rows (questions 1-8) or three
-     * (questions 9-10), so the first two rows are located by a scan over the
-     * drawn bands instead of a fixed band count: a band pair is accepted
-     * only when tapping the lower band moves the running score away from the
-     * expected label and tapping the upper band returns it exactly. A missed
-     * tap or an ink band that is not a row can never satisfy that pair of
-     * checks.</p>
+     * (questions 9-10), and the three-answer pages draw their zero row "No"
+     * with ink too short for the band projection, so the rows are located by
+     * a score-proven scan over all drawn bands instead of a fixed band
+     * count: a band pair is accepted only when tapping the lower band moves
+     * the running score away from the expected label and tapping the upper
+     * band returns it exactly, and when the pair proves to be two live rows
+     * whose zero row draws no band, the row one pitch above the pair is
+     * accepted only when the score returns exactly. A missed tap can never
+     * satisfy those checks.</p>
      *
      * <p>These pages carry no comment field, so the saved entry is
      * identified by its value and today's measured date instead of a
@@ -829,23 +841,23 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         }
         String scorePrefix = scoreLabel.substring(0, scoreLabel.indexOf(':') + 1);
         for (int attempt = 1; attempt <= 3; attempt++) {
-            List<Integer> rows = drawnDrinkingRows(currentScreenshot());
-            if (rows.size() < 2) {
+            List<Integer> bands = drawnDrinkingRows(currentScreenshot());
+            if (bands.size() < 2) {
                 // The rows may sit below the scanned band on a tall question;
-                // scroll the page and read the drawn rows again.
+                // scroll the page and read the drawn bands again.
                 swipePageUp();
                 waitForSecond(1);
-                rows = drawnDrinkingRows(currentScreenshot());
+                bands = drawnDrinkingRows(currentScreenshot());
             }
-            Assert.assertFalse(rows.isEmpty(),
+            Assert.assertFalse(bands.isEmpty(),
                     "Question " + question + " of '" + formTitle + "' draws no answer rows. Visible: "
                             + visibleTexts());
-            if (rows.size() < 2) {
+            if (bands.size() < 2) {
                 continue;
             }
-            for (int pair = 1; pair < rows.size(); pair++) {
-                int upperBand = rows.get(pair - 1);
-                int lowerBand = rows.get(pair);
+            for (int pair = 1; pair < bands.size(); pair++) {
+                int upperBand = bands.get(pair - 1);
+                int lowerBand = bands.get(pair);
                 // Select the lower band first: the score must leave the
                 // expected label, which proves the taps reach the live rows
                 // of THIS page. Question ink, the zero row itself and gaps
@@ -867,24 +879,47 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
                             + upperBand + "; score shown as '" + restored + "'");
                     return;
                 }
-                // This pair's upper band did not restore the score, so it is
-                // not the zero row. Keep scanning the drawn pairs.
+                // The upper band did not restore the score, so it is not the
+                // zero row. The three-answer pages of this survey draw their
+                // zero row "No" with ink too short for the band projection
+                // (attempt 1, question 9: rows two and three were the only
+                // bands), so when the pair moves the score like two live
+                // rows with a row-sized pitch, the row ABOVE the pair is
+                // tapped at the same pitch and accepted only when the score
+                // returns exactly - the extrapolated row is proven through
+                // the score, never assumed.
+                int pitch = lowerBand - upperBand;
+                if (pitch >= DRINKING_ROW_PITCH_MIN && pitch <= DRINKING_ROW_PITCH_MAX) {
+                    int rowAbove = upperBand - pitch;
+                    if (rowAbove > DRINKING_ROW_MIN_EXTRAPOLATED_Y) {
+                        tapAt(ANSWER_X, rowAbove);
+                        waitForSecond(1);
+                        String above = scoreCaption(scorePrefix);
+                        if (above != null && above.equals(scoreLabel)) {
+                            System.out.println("Question " + question + " answered through the drawn row at y="
+                                    + rowAbove + ", one row pitch above the band pair at y=" + upperBand
+                                    + "/" + lowerBand + "; score shown as '" + above + "'");
+                            return;
+                        }
+                    }
+                }
             }
-            System.out.println("Question " + question + ": no drawn row pair of '" + formTitle
-                    + "' proved the zero answer yet; locating the rows again (attempt " + attempt + ")");
+            System.out.println("Question " + question + ": no drawn band pair of '" + formTitle
+                    + "' proved the zero answer yet; locating the bands again (attempt " + attempt + ")");
         }
         Assert.fail("The drawn answer rows of question " + question + " could not be selected: the score"
                 + " never returned to '" + scoreLabel + "'. Visible: " + visibleTexts());
     }
 
     /**
-     * The y centres of the bands drawn on the drinking survey page in the
-     * screenshot, chained by the answer-row spacing — the same projection the
-     * depression form uses, but WITHOUT that form's last-four-band
-     * truncation, because the AUDIT questions carry five answer rows
-     * (questions 1-8) or three (questions 9-10). Question ink may chain
-     * ahead of the rows; the pair scan in
-     * {@link #answerCurrentDrinkingQuestion} rejects it through the score.
+     * The y centres of the ink bands drawn on the drinking survey page in the
+     * screenshot — the same band projection the depression form uses, but
+     * returning every band instead of that form's four-row chain, because
+     * the AUDIT questions carry five answer rows (questions 1-8) or three
+     * (questions 9-10) and their zero rows can draw ink too short for the
+     * projection (the "No" answers). Question ink may sit among the bands;
+     * the pair scan in {@link #answerCurrentDrinkingQuestion} rejects every
+     * band that is not a live answer row through the running score.
      */
     private List<Integer> drawnDrinkingRows(BufferedImage image) {
         List<Integer> bands = new ArrayList<>();
@@ -914,23 +949,7 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         if (run != null && run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
             bands.add((run[0] + run[1]) / 2);
         }
-        List<Integer> chain = new ArrayList<>();
-        for (int start = 0; start < bands.size(); start++) {
-            List<Integer> candidate = new ArrayList<>();
-            candidate.add(bands.get(start));
-            for (int next = start + 1; next < bands.size(); next++) {
-                int spacing = bands.get(next) - candidate.get(candidate.size() - 1);
-                if (spacing >= ROW_SPACING_MIN && spacing <= ROW_SPACING_MAX) {
-                    candidate.add(bands.get(next));
-                } else if (spacing > ROW_SPACING_MAX) {
-                    break;
-                }
-            }
-            if (candidate.size() > chain.size()) {
-                chain = candidate;
-            }
-        }
-        return chain;
+        return bands;
     }
 
     /**
