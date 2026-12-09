@@ -12,31 +12,31 @@ Feature: Configure Services - Service Based Appointments
       | Email Address         | Password                 |
       | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& |
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.01
   Scenario: PP-SVC-01.01 - Enable Service Based Appointments toggle
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
     When I enable the Service Based Appointments toggle and click Save
     Then I click Configure Services and the Configure Services page should be displayed
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.02
   Scenario: PP-SVC-01.02 - Add service category
     Given As a Provider I am on HomePage and navigate to Configure Services page
     When I add the service category "&SVC01_02_CATEGORY_NAME&"
     Then I should see the service category "&SVC01_02_CATEGORY_NAME&" saved on the Configure Services page
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.03
   Scenario: PP-SVC-01.03 - Set category visible to patients
     Given As a Provider I am on HomePage and navigate to Configure Services page
     When I add the service category "&SVC01_03_CATEGORY_NAME&" and set it visible to patients
     Then I should see the service category "&SVC01_03_CATEGORY_NAME&" saved as visible to patients on the Configure Services page
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.04
   Scenario: PP-SVC-01.04 - Create service with name, subtitle, description, icon and duration
     Given As a Provider I am on HomePage and navigate to Configure Services page
     When I create the service with the details "&SVC01_04_CREATE_SERVICE_DATA&"
     Then I should see the service created with the details "&SVC01_04_CREATE_SERVICE_DATA&" on the Configure Services page
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.05 @PP-SVC-01.06 @PP-SVC-01.07 @PP-SVC-01.08
   Scenario Outline: PP-SVC-01.05 to PP-SVC-01.08 - Configure service consultation mode
     Given As a Provider I am on HomePage and navigate to Configure Services page
     When I create the service with the consultation mode "<Consultation_Mode_Data>"
@@ -67,7 +67,7 @@ Feature: Configure Services - Service Based Appointments
       | Consultation_Mode_Data           |
       | &SVC01_08_CONSULTATION_MODE_ALL& |
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.09 @PP-SVC-01.10 @PP-SVC-01.11 @PP-SVC-01.12 @PP-SVC-01.13
 #  Scenario Outline: PP-SVC-01.09 to PP-SVC-01.13 - Configure service booking route
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    When I create the service with the booking route "<Booking_Route_Data>"
@@ -104,7 +104,7 @@ Feature: Configure Services - Service Based Appointments
 #      | &SVC01_13_BOOKING_ROUTE_USUAL_LOCATION& |
 
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.14
 #  Scenario: PP-SVC-01.14 - Configure service fees for registered, casual, weekend and after hours
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_14_CATEGORY_NAME&"
@@ -112,7 +112,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I configure the service fees "&SVC01_14_SERVICE_DATA&"
 #    Then I should see the service fees saved as "&SVC01_14_SERVICE_DATA&" on the Configure Services page
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.15
 #  Scenario: PP-SVC-01.15 - Enable Favourite Service for a service
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_15_CATEGORY_NAME&"
@@ -120,7 +120,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I enable the Favourite Service toggle for the service "&SVC01_15_SERVICE_DATA&"
 #    Then I should see the Favourite Service enabled for the service "&SVC01_15_SERVICE_DATA&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.16
 #  Scenario: PP-SVC-01.16 - Change service and category position with drag and drop
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_16_CATEGORY_1_NAME&"
@@ -132,7 +132,7 @@ Feature: Configure Services - Service Based Appointments
 #    Then the service "&SVC01_16_SERVICE_2_DATA&" should be displayed above the service "&SVC01_16_SERVICE_1_DATA&"
 #    And the category "&SVC01_16_CATEGORY_2_NAME&" should be displayed above the category "&SVC01_16_CATEGORY_1_NAME&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.17
 #  Scenario: PP-SVC-01.17 - Clone a service
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_17_CATEGORY_NAME&"
@@ -140,7 +140,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I clone the service "&SVC01_17_SERVICE_DATA&"
 #    Then I should see the cloned service displayed as per the existing service "&SVC01_17_SERVICE_DATA&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.18
 #  Scenario: PP-SVC-01.18 - Edit service and service category
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_18_CATEGORY_NAME&"
@@ -150,7 +150,7 @@ Feature: Configure Services - Service Based Appointments
 #    Then I should see the service "&SVC01_18_EDIT_SERVICE_DATA&" updated on the Configure Services page
 #    And I should see the service category "&SVC01_18_CATEGORY_NEW_NAME&" saved on the Configure Services page
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.19
   Scenario: PP-SVC-01.19 - Delete service
     Given As a Provider I am on HomePage and navigate to Configure Services page
     And I add the service category "&SVC01_19_CATEGORY_NAME&"
@@ -158,14 +158,14 @@ Feature: Configure Services - Service Based Appointments
     When I delete the service "&SVC01_19_SERVICE_DATA&"
     Then the service "&SVC01_19_SERVICE_DATA&" should not be displayed on the Configure Services page
 
-  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.20
   Scenario: PP-SVC-01.20 - Delete category
     Given As a Provider I am on HomePage and navigate to Configure Services page
     And I add the service category "&SVC01_20_CATEGORY_NAME&"
     When I delete the service category "&SVC01_20_CATEGORY_NAME&"
     Then the service category "&SVC01_20_CATEGORY_NAME&" should not be displayed on the Configure Services page
 
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.21
 #  Scenario: PP-SVC-01.21 - Copy Pricing from a location to a service
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_21_CATEGORY_NAME&"
@@ -173,7 +173,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I copy the pricing for the service "&SVC01_21_SERVICE_DATA&"
 #    Then I should see the copied pricing saved for the service "&SVC01_21_SERVICE_DATA&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.22 @PP-SVC-01.23
 #  Scenario Outline: PP-SVC-01.22 to PP-SVC-01.23 - Configure service duration as slot or minutes based
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "<Category_Name>"
@@ -192,7 +192,7 @@ Feature: Configure Services - Service Based Appointments
 #      | Category_Name            | Service_Data            |
 #      | &SVC01_23_CATEGORY_NAME& | &SVC01_23_SERVICE_DATA& |
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.24
 #  Scenario: PP-SVC-01.24 - Select service providers for the service location
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_24_CATEGORY_NAME&"
@@ -200,7 +200,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I select the providers for the service "&SVC01_24_SERVICE_DATA&"
 #    Then I should see the service providers saved for the service "&SVC01_24_SERVICE_DATA&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.25
 #  Scenario: PP-SVC-01.25 - Select service locations
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_25_CATEGORY_NAME&"
@@ -208,7 +208,7 @@ Feature: Configure Services - Service Based Appointments
 #    When I select the locations for the service "&SVC01_25_SERVICE_DATA&"
 #    Then I should see the service locations saved for the service "&SVC01_25_SERVICE_DATA&"
 #
-#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH
+#  @WEB @PROVIDER_SERVICE_BASED_APPOINTMENT @PROVIDER_HAPPY_PATH @PP-SVC-01.26
 #  Scenario: PP-SVC-01.26 - Enable service
 #    Given As a Provider I am on HomePage and navigate to Configure Services page
 #    And I add the service category "&SVC01_26_CATEGORY_NAME&"

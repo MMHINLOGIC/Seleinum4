@@ -38,7 +38,7 @@ Feature: Simple Mode
       | Payment_Option   | Payment_Details | Appointment_Details        | Future_Date   |
       | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& | &FUTURE_DATE& |
 
-  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.01
   Scenario: HP-DSH-03.01 - Enable Simple Mode from the Dashboard and use the four main actions- Simple Mode
 
     Given the patient is on the standard dashboard
@@ -56,7 +56,7 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB  @SIMPLE_MODE_DASHBOARD @New_Happy_Path
+  @WEB  @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.02
   Scenario: HP-DSH-03.02 - Enable Simple Mode from Profile and keep it after navigation
 
     Given the patient is on the standard dashboard
@@ -68,7 +68,7 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.03
   Scenario Template: <Test Case ID> - Open the <Card> card from Recent activity
 
     Given the patient is on the standard dashboard

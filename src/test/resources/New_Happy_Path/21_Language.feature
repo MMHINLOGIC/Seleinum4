@@ -15,7 +15,7 @@ Feature: Language
 
   # HP-DSH-05 | Language | Change portal language | Single path
   # Precondition (Excel): Logged in. The language is switched back at the end so later scenarios run in English.
-  @WEB @PATIENT_LANGUAGE  @New_Happy_Path
+  @WEB @PATIENT_LANGUAGE  @New_Happy_Path @HP-DSH-05
   Scenario Template: HP-DSH-05 - Change the portal language - Language Module
 
     When the patient selects the language in "<Language>"

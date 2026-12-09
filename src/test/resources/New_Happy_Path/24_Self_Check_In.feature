@@ -7,7 +7,7 @@ Feature: Self Check-in
 
 
   # Scenario 1 | Referral Yes -> 'Please proceed to reception and they will load your details'
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.07
   Scenario Template: Self Check-in Scenario 1 - Referral Yes sends the patient to reception - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"

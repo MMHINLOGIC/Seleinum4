@@ -9,7 +9,7 @@ Feature: Logins_Page_External_Links_Verification
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @Logins  @New_Happy_Path
+  @WEB @Mobile @Logins  @New_Happy_Path @HP-LOG-01 @HP-LOG-06.02
   Scenario Template: User Successfully logs in to the MMH Portal - Logins_Page_External_Links_Verification Module
 
     Given As a user I am on MMH login Page
@@ -22,7 +22,7 @@ Feature: Logins_Page_External_Links_Verification
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @Logins  @New_Happy_Path
+  @WEB @Mobile @Logins  @New_Happy_Path @HP-HS-03.02 @HP-HS-03.03 @HP-HS-03.04 @HP-HS-03.05 @HP-HS-03.07 @HP-HS-03.08
   Scenario: S1- Navigate to Logins Page Verify the Support,FAQ,Terms of Use,Privacy Policy,Security and Copyright - Logins_Page_External_Links_Verification Module
 
     Given As a Existing user I am on HomePage and navigate to Dashboard Page
@@ -34,7 +34,7 @@ Feature: Logins_Page_External_Links_Verification
     Then Click on the CopyRight text and verify that it redirects to the correct page
 
 
-  @WEB @Mobile @Logins  @New_Happy_Path
+  @WEB @Mobile @Logins  @New_Happy_Path @HP-CS-01.01
   Scenario: S2- Navigate to Connected Service and view All displayed Connected Service - Logins_Page_External_Links_Verification Module
 
     Given As a Existing user I am on HomePage and navigate to Connected Service Page

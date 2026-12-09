@@ -11,7 +11,7 @@ Feature: Patient My Health Records
 #      | Email Address | Password   |
 #      | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS @Jenkins
+  @WEB @Mobile @HEALTH_RECORDS @Jenkins @TC-018
   Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details
 
     Given As a user I am on HomePage

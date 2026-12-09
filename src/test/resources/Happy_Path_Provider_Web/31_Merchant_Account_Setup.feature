@@ -14,7 +14,7 @@ Feature: Merchant Account Setup
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @MERCHANT_ACCOUNT_SETUP
+  @WEB @PROVIDER_HAPPY_PATH @MERCHANT_ACCOUNT_SETUP @PP-PAY-01.01 @PP-PAY-01.02
   Scenario Outline: PP-PAY-01 Activate merchant account per location - <Case_ID>
     Given As a Provider I am on HomePage and navigate to Setup Online Payments Merchant Account Setup page
     And I accept the Merchant Account Setup terms and conditions and click Next
@@ -31,7 +31,7 @@ Feature: Merchant Account Setup
       | PP-PAY-01.02 | &PP_PAY_01_LOCATION_Y& | &PP_PAY_01_MERCHANT_ACCOUNT_Y&   | &PP_PAY_01_ACCOUNT_VALIDATED_MSG&     |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @MERCHANT_ACCOUNT_SETUP
+  @WEB @PROVIDER_HAPPY_PATH @MERCHANT_ACCOUNT_SETUP @PP-PAY-01.03 @PP-PAY-01.04
   Scenario Outline: PP-PAY-01 Deactivate merchant account per location - <Case_ID>
     Given As a Provider I am on HomePage and navigate to Setup Online Payments Merchant Account Setup page
     And I accept the Merchant Account Setup terms and conditions and click Next

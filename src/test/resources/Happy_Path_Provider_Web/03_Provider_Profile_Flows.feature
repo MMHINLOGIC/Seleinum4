@@ -13,7 +13,7 @@ Feature: Provider profile and account flows
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_03
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_03 @PP-PRF-01.03
   Scenario: PP-PRF-01.03 - Change Address
     Given As a Provider I open "Change Address" under My Account
     When I switch the address to manual entry when the suggested address list is shown
@@ -21,7 +21,7 @@ Feature: Provider profile and account flows
     And I save the profile form and should see the success message "&PRF_SUCCESS_MESSAGE&"
     Then the changed profile fields must keep their new values when I reopen "Change Address"
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_04
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_04 @PP-PRF-01.04
   Scenario: PP-PRF-01.04 - Change Phone Number
     # Only the Work Phone is changed: the Mobile Phone is the two-step verification number.
     Given As a Provider I open "Change Phone Number" under My Account
@@ -29,7 +29,7 @@ Feature: Provider profile and account flows
     And I save the profile form and should see the success message "&PRF_SUCCESS_MESSAGE&"
     Then the changed profile fields must keep their new values when I reopen "Change Phone Number"
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_05
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_01_05 @PP-PRF-01.05
   Scenario: PP-PRF-01.05 - Update Profile
     # Personal: Middle Name; contact: Home Phone. Name, sex and gender fields are read-only
     # and the Preferred Name is not edited because the login verification uses it.
@@ -39,20 +39,20 @@ Feature: Provider profile and account flows
     And I save the profile form and should see the success message "&PRF_SUCCESS_MESSAGE&"
     Then the changed profile fields must keep their new values when I reopen "Update Profile"
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_01
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_01 @PP-PRF-03.01
   Scenario: PP-PRF-03.01 - My Subscriptions
     Given As a Provider I open "Update Profile" under My Account
     When I open the "My Subscriptions" tab of the provider profile
     Then the My Subscriptions list or the empty message "&PRF03_01_EMPTY_MESSAGE&" must be displayed
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_02
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_02 @PP-PRF-03.02
   Scenario: PP-PRF-03.02 - Log-In History - who accessed my records
     Given As a Provider I open "Update Profile" under My Account
     When I open the "Log-in History" tab of the provider profile
     And I select the Log-In History option "Who accessed my records"
     Then the Log-In History grid must show the columns "&PRF03_02_ACCESS_COLUMNS&"
 
-  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_03
+  @WEB @PROVIDER_PROFILE_FLOWS @PROVIDER_HAPPY_PATH @PP_PRF_03_03 @PP-PRF-03.03
   Scenario: PP-PRF-03.03 - Log-In History - last 10 logins
     Given As a Provider I open "Update Profile" under My Account
     When I open the "Log-in History" tab of the provider profile

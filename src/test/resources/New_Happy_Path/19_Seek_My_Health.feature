@@ -15,7 +15,7 @@ Feature: Seek My Health
 
   # HP-CS-03.01 | Seek My Health | Seek My Health SSO, articles and bookmarks | SSO and no 'New' tag
   # Precondition (Excel): Logged in
-  @WEB @PATIENT_SEEK_MY_HEALTH  @New_Happy_Path
+  @WEB @PATIENT_SEEK_MY_HEALTH  @New_Happy_Path @HP-CS-03.01
   Scenario Template: HP-CS-03.01 - Seek My Health has no New tag and opens without a second login - Seek My Health
 
     Given the left menu shows "<Seek My Health>" without a New tag
@@ -30,7 +30,7 @@ Feature: Seek My Health
 
   # HP-CS-03.02 | Seek My Health | Seek My Health SSO, articles and bookmarks | Articles, bookmark and print
   # Precondition (Excel): Logged in. Bookmarks need the patient to be signed in to Seek My Health through SSO.
-  @WEB @PATIENT_SEEK_MY_HEALTH  @New_Happy_Path
+  @WEB @PATIENT_SEEK_MY_HEALTH  @New_Happy_Path @HP-CS-03.02
   Scenario Template: HP-CS-03.02 - Search, bookmark, print and reopen a Seek My Health article - Seek My Health
 
     Given the patient opens Seek My Health from the left menu "<Seek My Health>"

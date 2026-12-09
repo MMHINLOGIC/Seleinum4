@@ -1,7 +1,7 @@
 
 Feature: Practice out of office hours rules
 
-  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-07.01
   Scenario Template: PP-MSG-07.01 Practice out of office hours rules allow secure messages sent outside hours
 
     Given As a user I am on MMH login Page
@@ -26,7 +26,7 @@ Feature: Practice out of office hours rules
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_ALLOW&     | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& |
 
 
-  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-07.02
   Scenario Template: PP-MSG-07.02 Practice out of office hours rules restrict secure messages sent outside hours
 
     Given As a user I am on MMH login Page
@@ -49,7 +49,7 @@ Feature: Practice out of office hours rules
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_RESTRICT&     | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& | &MSG07_SECURE_MESSAGE_BLOCKED_NOTICE& |
 
 
-  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-07.03
   Scenario Template: PP-MSG-07.03 Practice out of office hours rules schedule messages sent outside hours for regular work hours
 
     Given As a user I am on MMH login Page
@@ -75,7 +75,7 @@ Feature: Practice out of office hours rules
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_SECURE_MESSAGE_RULE_SCHEDULE&    | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &COMPOSE_MESSAGE& | &MSG07_SCHEDULE_WORK_HOURS_NOTICE& |
 
 
-  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-07.04
   Scenario Template: PP-MSG-07.04 Practice out of office hours rules allow RRP requests while out of office
 
     Given As a user I am on MMH login Page
@@ -99,7 +99,7 @@ Feature: Practice out of office hours rules
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_RRP_RULE_ALLOW&              | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION&       | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
 
 
-  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-07.05
   Scenario Template: PP-MSG-07.05 Practice out of office hours rules restrict RRP requests while out of office
 
     Given As a user I am on MMH login Page

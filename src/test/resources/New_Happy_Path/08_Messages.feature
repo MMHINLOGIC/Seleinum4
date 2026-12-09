@@ -73,7 +73,7 @@ Feature: Messages
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-02
   Scenario Outline: S3- User verify the Received Message - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     When I verify received "<Message>" in the Patient Inbox
@@ -83,7 +83,7 @@ Feature: Messages
       | Message                    |
       | &RECEIVED_MESSAGE_DETAILS& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-03
   Scenario Template: S4- User Verifies the Patient Reply Message - Messages Module
 
     Given As a user I am on HomePage and navigate to Inbox
@@ -143,7 +143,7 @@ Feature: Messages
 
 
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-07.02
   Scenario Outline: S8- Patient Signature Settings - Messages Module
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Signature Setting and Enter the "<Signature Message>"
@@ -154,7 +154,7 @@ Feature: Messages
       | Signature Message   |
       | &SIGNATURE MESSAGE& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-07.04
   Scenario Outline: S10- Patient Automatic Reply Settings - Messages Module
 
     Given As a user I am on HomePage and navigate to Messages Setting
@@ -179,7 +179,7 @@ Feature: Messages
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-07.04
   Scenario Template: S10- Patient verifies the Automatic Reply Messages - Messages Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
@@ -204,7 +204,7 @@ Feature: Messages
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-07.03
   Scenario Outline: S9- Patient Out Of Office Settings - Messages Module
 
     Given As a user I am on HomePage and navigate to Messages Setting
@@ -230,7 +230,7 @@ Feature: Messages
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-07.01
   Scenario Outline: S7- Patient Alert Settings - Messages Module
     Given As a user I am on HomePage and navigate to Messages Setting
     And I click the Alert Setting and select the "<Alert Type>"
@@ -240,7 +240,7 @@ Feature: Messages
       | Alert Type   |
       | &ALERT TYPE& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-01.01 @HP-MSG-01.02
   Scenario Template: S1- Patient Sending Message - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -280,7 +280,7 @@ Feature: Messages
       | Message                            |
       | &MOBILE_RESPONSE_RECEIVED_MESSAGE& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-03
   Scenario Template: S4- User Verifies the Patient Reply Message - Messages Module
 
     Given As a user I am on HomePage and navigate to Inbox
@@ -365,7 +365,7 @@ Feature: Messages
 #    These test Case Covered The Scenario NO: S4
 #  }
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-06.02
   Scenario: S4- User Select Multiple message in Inbox and Click Mark as Unread - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
@@ -376,7 +376,7 @@ Feature: Messages
 #    52:Select multiple messages in inbox & click mark as unread
 #    These test Case Covered The Scenario NO: S5
 #  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-06.01
   Scenario: S5- User Select Multiple message in Inbox and Click Mark as Read - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
@@ -388,7 +388,7 @@ Feature: Messages
 #    52:Select Multiple message in Inbox and Click Move into Archive
 #    These test Case Covered The Scenario NO: S6
 #  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-05.03 @HP-MSG-06.03
   Scenario: S6- User Select Multiple message in Inbox and Click Move into Archive - Messages Module
     Given As a user I am on HomePage and navigate to Inbox
     And I Select multiple messages in the Inbox
@@ -400,7 +400,7 @@ Feature: Messages
 #    55:Click Delete All under draft
 #    These test Case Covered The Scenario NO: S7
 #  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-04
   Scenario Template: S7- Patient Save Message as Draft - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message

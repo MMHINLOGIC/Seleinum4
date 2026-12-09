@@ -15,7 +15,7 @@ Feature: RRP_Script_Fee_Settings
 
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.01 @PP-RRP-02.02 @PP-RRP-02.03 @PP-RRP-02.04
   Scenario Template: S2-create Provider RRP Script Instructions Fees(Patient to Collect Script Fees) (Send Script by Post) (Send Send Script to Pharmacy) (Deliver Meds by Pharmacy) (Deliver via Zoom Pharmacy) Setup & verify it in Patient Portal
 
     Given As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
@@ -49,7 +49,7 @@ Feature: RRP_Script_Fee_Settings
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-01.16 @PP-RRP-02.01
   Scenario Template: S3-create Provider RRP Script Instructions Fees(Patient to Collect Script Fees) Setup & verify it in Patient Portal
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -60,7 +60,7 @@ Feature: RRP_Script_Fee_Settings
       | Verification Medication Details                         | Patient to Collect Script DropDown Details   | Medication Details                            |
       | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& | &PATIENT_TO_COLLECT_SCRIPT_DROPDOWN_DETAILS& | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.02
   Scenario Template: S4-create Provider RRP Script Instructions Fees(Send Script by Post Fees) Setup & verify it in Patient Portal
 
     And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -72,7 +72,7 @@ Feature: RRP_Script_Fee_Settings
       | &DATA FOR SENT SCRIPT BY POST& | &VERIFICATION DATA FOR SENT SCRIPT BY POST& | &PATIENT_TO_COLLECT_SCRIPT_DROPDOWN_DETAILS& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.03
   Scenario Template: S5-create Provider RRP Script Instructions Fees(Send Script to Pharmacy) Setup & verify it in Patient Portal
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -83,7 +83,7 @@ Feature: RRP_Script_Fee_Settings
       | Medication Details                                 | Verification Medication Details                 | Patient to Collect Script DropDown Details   |
       | &DATA FOR PRESCRIPTION BY SENT SCRIPT TO PHARMACY& | &VERIFICATION DATA FOR SENT SCRIPT TO PHARMACY& | &PATIENT_TO_COLLECT_SCRIPT_DROPDOWN_DETAILS& |
 
-  @WEB @PROVIDER_RRP_SCRIPT_FEE_SETTING @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRP_SCRIPT_FEE_SETTING @PROVIDER_HAPPY_PATH @PP-RRP-02.04
   Scenario Template: S6-create Provider RRP Script Instructions Fees(Deliver Meds by Pharmacy) Setup & verify it in Patient Portal
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription

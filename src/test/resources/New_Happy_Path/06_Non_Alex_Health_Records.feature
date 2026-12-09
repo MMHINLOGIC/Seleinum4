@@ -20,7 +20,7 @@ Feature: My Health Records
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS1  @New_Happy_Path1
+  @WEB @Mobile @HEALTH_RECORDS1  @New_Happy_Path1 @HP-HR-01.01
   Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
@@ -73,7 +73,7 @@ Feature: My Health Records
       | Tab           | Record         | FrequencyDrop |
       | Prescriptions | &VISITED_NAME& | 3 time        |
 
-  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path @HP-HR-01.02
   Scenario Template: S3-Patient to View Health Records & Verify the Allergies Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
@@ -123,7 +123,7 @@ Feature: My Health Records
       | Tab       | Record           | SeverityDrop |
       | Allergies | &ALLERGIES_NAME& | Low          |
 
-  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path @HP-HR-01.03
   Scenario Template: S5-Patient to View Health Records & Verify the Immunisations Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
@@ -201,7 +201,7 @@ Feature: My Health Records
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path @HP-HR-01.04
   Scenario Template: S7-Patient to View Health Records & Verify the Conditions Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
@@ -268,7 +268,7 @@ Feature: My Health Records
       | &LAB_RESULT_TABLE_DATA& | &TEST_RESULT_ICON_DATA& | &TEST_RESULT_ICON_DATA& |
     And I navigate to the Homepage
 
-  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path @HP-HR-01.05
   Scenario Template: S10-Patient to View Health Records & Verify the Clinic Notes Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage
@@ -319,7 +319,7 @@ Feature: My Health Records
       | Clinician Notes | &CLINIC_NAME& | &CLINIC_LOCATION& |
 
 
-  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path
+  @WEB @Mobile @HEALTH_RECORDS  @New_Happy_Path @HP-HR-01.06
   Scenario: S12-Patient to View Health Records & Verify the Recalls Entries from Health Centre Medicine Details - Nox Alex Health Records
 
     Given As a user I am on HomePage

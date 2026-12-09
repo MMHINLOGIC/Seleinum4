@@ -34,7 +34,7 @@ Feature: Manage Providers
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PP-PRA-03.02
   Scenario Template:S1-Manage Providers
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -45,7 +45,7 @@ Feature: Manage Providers
       | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION NURSE& | &ENABLED_PROVIDER_DATA& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PP-PRA-03.02
   Scenario: PP-PRA-03.02 - Set provider type Nurse and verify the nurse is not offered in patient Repeat Prescription
     Given As a user I am on MMH login Page
     And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
@@ -62,7 +62,7 @@ Feature: Manage Providers
     And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
     And I select the Patient to collect Script Medication details"&DATA FOR PATIENT TO COLLECT TO PRESCRIPTION NURSE&" Verify patient should not able to view the Nurse "&ENABLED_PROVIDER_DATA&"
 
-  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS
+  @WEB @PROVIDER_HAPPY_PATH @MANAGE_PROVIDERS @PP-PRA-03.01
   Scenario: PP-PRA-03.01 - Set provider type Doctor and verify the doctor is offered in patient Repeat Prescription
     Given As a user I am on MMH login Page
     And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta

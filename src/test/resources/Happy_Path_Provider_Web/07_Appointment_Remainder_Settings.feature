@@ -35,7 +35,7 @@ Feature: Appointment Reminder Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.01 @PP-APC-05.03
   Scenario Template:S1- Set First & Second Appointment Remainder without Remainder Time
 
     Given As a Provider I am on HomePage and navigate to Appointment Reminder Setting page
@@ -59,7 +59,7 @@ Feature: Appointment Reminder Setting Page
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.01 @PP-APC-05.03
   Scenario Template:S1- Set First & Second Appointment Remainder without Remainder Time
 
 
@@ -83,7 +83,7 @@ Feature: Appointment Reminder Setting Page
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.02 @PP-APC-05.05
   Scenario Template:S2- Set First Appointment Remainder and set Remainder Time then I Enable Skip weekends
 
     Given As a Provider I am on HomePage and navigate to Appointment Reminder Setting page
@@ -108,7 +108,7 @@ Feature: Appointment Reminder Setting Page
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.02 @PP-APC-05.05
   Scenario Template:S2- Set First Appointment Remainder and set Remainder Time then I Enable Skip weekends
 
 

@@ -19,7 +19,7 @@ Feature:MyHealth_Indicators
       | Email Address | Password   |
       | &EMAIL&   | &PASSWORD& |
 
-  @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1
+  @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1 @HP-HI-01.01
   Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -29,7 +29,7 @@ Feature:MyHealth_Indicators
       | &HI_CARD_DETAILS& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.02 @HP-HI-02.01 @HP-HI-02.02 @HP-HI-02.03 @HP-HI-02.04
   Scenario Template: S2-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Alcohol Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -53,7 +53,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.03
   Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -86,7 +86,7 @@ Feature:MyHealth_Indicators
       | Email Address | Password   |
       | &EMAIL&   | &PASSWORD& |
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.05
   Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -110,7 +110,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.06
   Scenario Template: S6-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Sugar Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -143,7 +143,7 @@ Feature:MyHealth_Indicators
       | &EMAIL&   | &PASSWORD& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.07
   Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -167,7 +167,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.08
   Scenario Template: S9-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Drinking Survey Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -190,7 +190,7 @@ Feature:MyHealth_Indicators
       | &EDIT_DRINKING_SURVEY_MY_ENTRIES_DATA& | &EDIT_DRINKING_SURVEY_DETAILS& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.09
   Scenario Template: S11-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HBA1C Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -223,7 +223,7 @@ Feature:MyHealth_Indicators
       | &EMAIL&   | &PASSWORD& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.10
   Scenario Template: S12-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries HDL Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -246,7 +246,7 @@ Feature:MyHealth_Indicators
       | &EDIT_HDL_MY_ENTRIES_DATA& | &EDIT_HDL_DETAILS& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.12
   Scenario Template: S14-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries LDL Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -279,7 +279,7 @@ Feature:MyHealth_Indicators
       | &EMAIL&   | &PASSWORD& |
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.13
   Scenario Template: S15-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Peak Flow Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -304,7 +304,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.14
   Scenario Template: S16-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Smoking Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -339,7 +339,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.15
   Scenario Template: S17-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Total Cholesterol Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -364,7 +364,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.16
   Scenario Template: S18-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Triglycerides Details
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -398,7 +398,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.17
   Scenario Template: S19-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Waist Size Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -422,7 +422,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.04
   Scenario Template: S20-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries BMI Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -457,7 +457,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.11
   Scenario Template: S21-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Height card Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators
@@ -479,7 +479,7 @@ Feature:MyHealth_Indicators
 
 
 
-  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
+  @WEB @MY_HEALTH_INDICATORS @New_Happy_Path @HP-HI-01.18
   Scenario Template: S22-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Weight card Details - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators

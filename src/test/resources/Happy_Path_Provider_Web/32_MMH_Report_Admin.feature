@@ -14,7 +14,7 @@ Feature: MMH Report Admin & Access Permission
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN @PP-LOG-03.02 @PP-OUT-01.01 @PP-OUT-01.02 @PP-RPT-04.01
   Scenario: PP-RPT-04.01 - Grant report access role
     Given As a Provider I am on HomePage and navigate to Access Permission
     When I open the Report Access Role section and grant the report access role to the user with email "&RPT_04_ROLE_USER_EMAIL&"
@@ -26,7 +26,7 @@ Feature: MMH Report Admin & Access Permission
     Then I should see user successfully logs in to the MMH portal
     Then the MMH Usage Reports menu is displayed
 
-  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN @PP-LOG-03.02 @PP-OUT-01.01 @PP-RPT-04.02
   Scenario: PP-RPT-04.02 - Authorise user for a report
     Given As a Provider I am on HomePage and navigate to Access Permission
     When I select the report "&RPT_04_AUTHORISED_REPORT&" and the user "&RPT_04_AUTHORISED_USER_EMAIL&" and add the report access
@@ -41,7 +41,7 @@ Feature: MMH Report Admin & Access Permission
     And the unauthorised report "&RPT_04_UNAUTHORISED_REPORT&" is hidden from MMH Usage Reports
     And I open the report "&RPT_04_AUTHORISED_REPORT&" in MMH Usage Reports
 
-  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN
+  @WEB @PROVIDER_HAPPY_PATH @MMH_REPORT_ADMIN @PP-RPT-04.03 @PP-RPT-04.04 @PP-RPT-04.05 @PP-RPT-04.06 @PP-RPT-04.07 @PP-RPT-04.08 @PP-RPT-04.09 @PP-RPT-04.10 @PP-RPT-04.11 @PP-RPT-04.12 @PP-RPT-04.13 @PP-RPT-04.14
   Scenario Outline: PP-RPT-04.03 - PP-RPT-04.14 - Generate and verify an MMH usage report
     Given As a Provider I am on HomePage and navigate to Report Admin
     When I select the report "<REPORT_NAME>" in Report Admin and move the user "&RPT_04_REPORT_USER_EMAIL&" selecting DHB "&RPT_04_REPORT_DHB&" and PHO "&RPT_04_REPORT_PHO&" where required

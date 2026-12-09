@@ -12,7 +12,7 @@ Feature: Appointment Message
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.01 @PP-APC-06.05
   Scenario Template:S1-As a User I have to enable Easy Booking Banner Message to Yes in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page
@@ -38,7 +38,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.05
   Scenario Template:S1-As a User I have to enable Easy Booking Banner Message to Yes in Appointment Message page
 
     Given As a user I am on Patient HomePage and I logout from the Patient login
@@ -62,7 +62,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.01
   Scenario Template:S1-As a User I have to enable Patient Portal(Web) Banner Message to yes in Appointment Message page
 
     Given As a user I am on HomePage and navigate to Book Appointment Page in Appointments
@@ -84,7 +84,7 @@ Feature: Appointment Message
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.02 @PP-APC-06.06
   Scenario Template:S2-As a User I have to enable Easy Booking Banner Message to No in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page
@@ -111,7 +111,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.06
   Scenario Template:S2-As a User I have to enable Easy Booking Banner Message to No in Appointment Message page
 
     And As a user I am on Patient HomePage and I logout from the Patient login
@@ -135,7 +135,7 @@ Feature: Appointment Message
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.02
   Scenario Template:S4-As a User I have to enable Patient Portal(Web) Banner Message to No in Appointment Message page
 
     Given As a user I am on HomePage and navigate to Book Appointment Page in Appointments

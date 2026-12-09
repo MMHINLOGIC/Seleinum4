@@ -25,7 +25,7 @@ Feature: My Appointment Page
       | Upcoming Appointments |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT
+  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT @PP-VCS-02.01
   Scenario Template:S1-Provider My Appointments & Provider Search Booked Appointments
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -51,7 +51,7 @@ Feature: My Appointment Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT
+  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT @PP-VCS-02.01 @PP-VCS-02.02 @PP-VCS-02.03 @PP-VCS-02.04 @PP-VCS-02.05
   Scenario Template:S1-Provider My Appointments & Provider Search Booked Appointments
 
     Given As a Provider I am on HomePage and navigate to My Appointment page
@@ -104,7 +104,7 @@ Feature: My Appointment Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT
+  @WEB @PROVIDER_HAPPY_PATH @MY_APPOINTMENT @PP-VCS-02.05
   Scenario Template:S2-Provider Join for Video Consultation
 
     Given As a Provider I am on HomePage and navigate to My Appointment page

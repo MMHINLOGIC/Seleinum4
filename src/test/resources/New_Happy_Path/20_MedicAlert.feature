@@ -17,7 +17,7 @@ Feature: MedicAlert
   # Precondition (Excel): Logged in
   # Automated up to the MedicAlert enrolment site opening. Step 2 (complete details on MedicAlert.co.nz) is a real
   # third-party enrolment and is not submitted by automation.
-  @WEB @PATIENT_MEDICALERT  @New_Happy_Path
+  @WEB @PATIENT_MEDICALERT  @New_Happy_Path @HP-CS-04.01
   Scenario Template: HP-CS-04.01 - Enrol Now opens the MedicAlert enrolment site - MedicAlert Module
 
     Given the patient opens MedicAlert from the left menu

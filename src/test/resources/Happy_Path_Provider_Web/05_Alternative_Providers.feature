@@ -37,7 +37,7 @@ Feature: Appointment Reminder Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.01
   Scenario Template:S1- Enable Alternative Providers
 
     Given As a Provider I am on HomePage and navigate to Alternative Provider page
@@ -60,7 +60,7 @@ Feature: Appointment Reminder Setting Page
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.01
   Scenario Template:S1- Enable Alternative Providers
 
     And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -82,7 +82,7 @@ Feature: Appointment Reminder Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.02
   Scenario Template:S2- Disable Alternative Providers
 
     Given As a Provider I am on HomePage and navigate to Alternative Provider page
@@ -105,7 +105,7 @@ Feature: Appointment Reminder Setting Page
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.02
   Scenario Template:S2- Disable Alternative Providers
 
     And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -117,7 +117,7 @@ Feature: Appointment Reminder Setting Page
       | &BOOK_VISIT_APPOINTMENT& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER
+  @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.01
   Scenario Template: PP-APC-09.01 Enable Alternative Providers and verify the patient is redirected to the external practice booking page after consent
 
     Given As a user I am on MMH login Page

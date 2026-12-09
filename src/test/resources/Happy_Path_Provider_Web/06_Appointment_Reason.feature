@@ -35,7 +35,7 @@ Feature: Appointment Reason
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.01
   Scenario Template:S1- Add Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -61,7 +61,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.01
   Scenario Template:S1- Add Appointment Reason
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -85,7 +85,7 @@ Feature: Appointment Reason
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.02
   Scenario Template:S2- Edit Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -111,7 +111,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.02
   Scenario Template:S2- Edit Appointment Reason
 
 
@@ -135,7 +135,7 @@ Feature: Appointment Reason
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.03
   Scenario Template:S3- Delete Appointment Reason
 
     Given As a Provider I am on HomePage and navigate to Appointment Reason page
@@ -163,7 +163,7 @@ Feature: Appointment Reason
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.03
   Scenario Template:S3- Delete Appointment Reason
 
 

@@ -35,7 +35,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.06 @PP-APC-02.02 @PP-APC-02.04 @PP-APC-02.06 @PP-APC-02.22 @PP-PAY-02.02
   Scenario Template:S2-Provider Enable Rule B verify Patient Book Phone Appointment based on Rule B (Default Location with Default Provider) & (Default Location with Any Provider)
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -66,7 +66,7 @@ Feature: Appointment Setting
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.06 @PP-APC-02.02 @PP-APC-02.04 @PP-APC-02.06 @PP-PAY-02.02
   Scenario Template:S2- verify Patient Booked (Payment) Phone Appointment based on Rule B (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -93,7 +93,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.01 @PP-APC-02.01 @PP-APC-02.03 @PP-APC-02.06 @PP-APC-02.12 @PP-APC-02.19 @PP-APC-02.22 @PP-PAY-02.01
   Scenario Template:S1-Provider Enable Rule A verify Patient Booked (Payment) Visit Appointment based on Rule A (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -123,7 +123,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.01 @PP-APC-02.01 @PP-APC-02.03 @PP-APC-02.06 @PP-APC-02.19 @PP-PAY-02.01
   Scenario Template:S1- verify Patient Booked (Payment) Visit Appointment based on Rule A (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -150,7 +150,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.11 @PP-APC-02.18
   Scenario Template:S3-Provider Enable Rule C verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule C (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -176,7 +176,7 @@ Feature: Appointment Setting
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.11 @PP-APC-02.18
   Scenario Template:S3- verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule c (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -203,7 +203,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.15
   Scenario Template:S4-Provider Enable Rule D verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule D (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -228,7 +228,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.15
   Scenario Template:S4- verify Patient Booked (Payment) Video (Book to Video ) Appointment based on Rule D (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -256,7 +256,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.17 @PP-APC-01.18 @PP-APC-01.19
   Scenario Template:S5-Provider Enable Rule E verify Patient Book Visit Appointment based on Rule E Check Restricted provider are not displayed
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -278,7 +278,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.17 @PP-APC-01.18 @PP-APC-01.19
   Scenario Template:S5-Provider Enable Rule E verify Patient Book Visit Appointment based on Rule E Check Restricted provider are not displayed
 
     And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -303,7 +303,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.17 @PP-APC-01.18 @PP-APC-01.19
   Scenario Template:S6-Provider Enable Rule E verify Patient Book Visit Appointment based on Rule E Check Not Restricted provider are displayed
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page
@@ -325,7 +325,7 @@ Feature: Appointment Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.17 @PP-APC-01.18 @PP-APC-01.19
   Scenario Template:S6-Provider Enable Rule E verify Patient Book Visit Appointment based on Rule E Check Not Restricted provider are displayed
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -351,7 +351,7 @@ Feature: Appointment Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_SETTING @PP-APC-01.01 @PP-APC-02.12
   Scenario Template:S1-Provider Enable Rule A verify Patient Booked (Payment) Visit Appointment based on Rule A (Any Location with Any Provider) and Verify the Appointments Booking Status
 
     Given As a Provider I am on HomePage and navigate to Appointment Setting page

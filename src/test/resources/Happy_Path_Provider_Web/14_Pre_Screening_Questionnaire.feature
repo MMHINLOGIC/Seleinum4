@@ -14,7 +14,7 @@ Feature: Pre Screening Questionnaire
 
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PRE_SCREENING_QUESTIONNAIRE
+  @WEB @PROVIDER_HAPPY_PATH @PRE_SCREENING_QUESTIONNAIRE @PP-OUT-01.01 @PP-APC-02.05
   Scenario Template:S1- Add Appointment Reason -Pre Screening Questionnaire
 
     Given As a Provider I am on HomePage and navigate to Pre Screening Questionnaire page

@@ -13,7 +13,7 @@ Feature: Video Consultations Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.02
   Scenario Template:S1-Provider Enable Video Consultations No Button Check Video appointment slots are Not displayed in All tab
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -35,7 +35,7 @@ Feature: Video Consultations Setting Page
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.02
   Scenario Template:S1-Provider Enable Video Consultations No Button Check Video appointment slots are Not displayed in All tab
 
 
@@ -59,7 +59,7 @@ Feature: Video Consultations Setting Page
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.01
   Scenario Template:S2-Provider Enable Video Consultations yes Button Check Video appointment slots are displayed in All tab
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -83,7 +83,7 @@ Feature: Video Consultations Setting Page
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.01
   Scenario Template:S2-Provider Enable Video Consultations yes Button Check Video appointment slots are displayed in All tab
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -105,7 +105,7 @@ Feature: Video Consultations Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.04
   Scenario Template:S3-Provider Disable face to face appointment on a Video Consultation slot
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -128,7 +128,7 @@ Feature: Video Consultations Setting Page
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.04
   Scenario Template:S3-Provider Disable face to face appointment on a Video Consultation slot
 
     Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
@@ -152,7 +152,7 @@ Feature: Video Consultations Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.03
   Scenario Template:S4-Provider Enable face to face appointment on a Video Consultation slot
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -175,7 +175,7 @@ Feature: Video Consultations Setting Page
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.03
   Scenario Template:S4-Provider Enable face to face appointment on a Video Consultation slot
 
 
@@ -200,7 +200,7 @@ Feature: Video Consultations Setting Page
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.07
   Scenario Template:S5-Provider Enable OnDemand Video Consultations Settings
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -212,7 +212,7 @@ Feature: Video Consultations Setting Page
       | details                    |
       | &VIDEO_CONSULTATIONS_DATA& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.08
   Scenario Template:S6-Provider Disable OnDemand Video Consultations Settings
 
     Given As a Provider I am on HomePage and navigate to Video Consultations Setting page
@@ -224,7 +224,7 @@ Feature: Video Consultations Setting Page
       | details                    |
       | &VIDEO_CONSULTATIONS_DATA& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.09
   Scenario Template:S7-Provider Enable SMS Video Invite Settings
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page
@@ -237,7 +237,7 @@ Feature: Video Consultations Setting Page
       | &VIDEO_CONSULTATIONS_DATA& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS_SETTING @PP-VCS-01.12
   Scenario Template:S8-Provider Disable SMS Video Invite Settings
 
     Given As a Provider I am on HomePage navigate to Video Consultations Setting page

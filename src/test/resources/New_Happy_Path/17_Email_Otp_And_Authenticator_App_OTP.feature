@@ -1,6 +1,6 @@
 Feature: OTP
 
-  @WEB @Mobile @OTP
+  @WEB @Mobile @OTP @HP-LOG-06.05
   Scenario Template: Existing user Log in with Email OTP (forced 2FA default) (Ask for a code every time (Authenticator App)) - OTP Module
 
     Given As a user I am on MMH login Page
@@ -52,7 +52,7 @@ Feature: OTP
       | &EMAIL&       | &PASSWORD& |  |
 
 
-  @WEB @EmailOTP @APPOINTMENTS @HAPPY_PATH @CodeCheck
+  @WEB @EmailOTP @APPOINTMENTS @HAPPY_PATH @CodeCheck @HP-LOG-02.01
   Scenario Template: User Successfully logs in using an OTP delivered by email.
 
     Given As a user I am on MMH login Page

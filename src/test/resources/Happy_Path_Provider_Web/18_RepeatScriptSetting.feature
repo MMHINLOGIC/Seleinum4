@@ -15,7 +15,7 @@ Feature: Repeat Script Setting
 
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.01 @PP-RRP-01.05 @PP-RRP-01.10 @PP-RRP-01.11 @PP-RRP-01.13 @PP-RRP-01.16
   Scenario Outline: S2- RRP Script Settings Default Provider - Rule A
     Given As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data as per Rule A"<Details>"
@@ -38,7 +38,7 @@ Feature: Repeat Script Setting
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.01 @PP-RRP-01.05 @PP-RRP-01.10 @PP-RRP-01.11 @PP-RRP-01.13 @PP-RRP-01.16
   Scenario Outline: S2- RRP Script Settings - Patient to Collect Script
 
     When I navigate to patient portal and verify the change
@@ -58,7 +58,7 @@ Feature: Repeat Script Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.02 @PP-RRP-01.06 @PP-RRP-01.14
   Scenario Outline: S3- RRP Script Settings Default Provider - Rule B
     Given As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data as per Rule B"<Details>"
@@ -81,7 +81,7 @@ Feature: Repeat Script Setting
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.02 @PP-RRP-01.06 @PP-RRP-01.14
   Scenario Outline: S3- RRP Script Settings - Send Script by Post
     Given I navigate to patient portal and verify the change
     Then I should see the only show Pay Now Button on Send Script by Post"<Script_Instructions>","<Script_Urgencies>","<Medication Details>" and "<Location Details>","<Card_Details>"
@@ -101,7 +101,7 @@ Feature: Repeat Script Setting
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.03 @PP-RRP-01.07 @PP-RRP-01.15
   Scenario Outline: S4- RRP Script Settings Default Provider - Rule C
     Given As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data as per Rule C"<Details>"
@@ -123,7 +123,7 @@ Feature: Repeat Script Setting
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.03 @PP-RRP-01.07 @PP-RRP-01.15
   Scenario Outline: S4- RRP Script Settings - Send Script to Pharmacy
 
     Given I navigate to patient portal and verify the change
@@ -143,7 +143,7 @@ Feature: Repeat Script Setting
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.04 @PP-RRP-01.08
   Scenario Outline: S5- RRP Script Settings - Restrict to Named Provider in each Location
     Given As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data restricting to Named Provider in each Location"<Details>"
@@ -166,7 +166,7 @@ Feature: Repeat Script Setting
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.04 @PP-RRP-01.08
   Scenario Outline: S5- RRP Script Settings - Deliver Meds by Pharmacy
     When I navigate to patient portal and verify the change
     Then I should see the changes based on Deliver Meds By Pharmacy"<Script_Instructions>","<Script_Urgencies>","<Medication Details>" and "<Location Details>","<Data_Details>"

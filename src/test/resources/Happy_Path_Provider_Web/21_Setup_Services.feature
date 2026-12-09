@@ -12,7 +12,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-01.01 @PP-MSG-05.03 @PP-MSG-05.10
   Scenario Template: S1- Provider Add New Service (Initiated by Clinical and applies to Staff)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services all details "<Setup_Service>"
@@ -36,7 +36,7 @@ Feature: Setup_Services
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-01.01 @PP-MSG-05.03
   Scenario Template: S1- Provider Add New Service (Initiated by Clinical and applies to Staff)
 
     And As a Existing user I am on HomePage and navigate to Compose Message
@@ -59,7 +59,7 @@ Feature: Setup_Services
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.04
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Patient radio button "<Setup_Service>"
@@ -80,7 +80,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.04
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -102,7 +102,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.04
   Scenario Template: S2- Provider Add New Service (Initiated by Clinical and applies to Patient)
 
     Given I navigate to provider portal and verify the Patient message "<Message>"
@@ -121,7 +121,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.05
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     Then I click the Add new Button then select the setup services Non Clinical "<Setup_Service>"
@@ -142,7 +142,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.05
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -166,7 +166,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.05
   Scenario Template: S3-Provider Add New Service (Initiated by Non-Clinical and applies to Patient)
 
     Given I navigate to provider portal and verify the Patient message "<Message>"
@@ -187,7 +187,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.06
   Scenario Template: S4- Provider Add New Service (Initiated by Non-Clinical and applies to Staff)
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     When I click the Add new Button then select the setup services Non Clinical to Patient Staff "<Setup_Service>"
@@ -209,7 +209,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.06
   Scenario Template: S4- Provider Add New Service (Initiated by Non-Clinical and applies to Staff)
 
     And As a Existing user I am on HomePage and navigate to Compose Message
@@ -230,7 +230,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.07
   Scenario Template: S5- Provider  Allow Patient to Reply
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services all details "<Setup_Service>"
@@ -253,7 +253,7 @@ Feature: Setup_Services
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.07
   Scenario Template: S5- Provider  Allow Patient to Reply
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -276,7 +276,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.07
   Scenario Template: S5- Provider  Allow Patient to Reply
 
     Given As a user I am on Doctor portal homepage and Navigate to Provider inbox "<Reply Message>"
@@ -295,7 +295,7 @@ Feature: Setup_Services
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.08
   Scenario Template: S6- Provider Do Not Allow Patient to Reply
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Do Not Allow to patient to Reply  "<Setup_Service>"
@@ -319,7 +319,7 @@ Feature: Setup_Services
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.08
   Scenario Template: S6- Provider Do Not Allow Patient to Reply
 
     Given As a Existing user I am on HomePage and navigate to Compose Message
@@ -343,7 +343,7 @@ Feature: Setup_Services
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
+  @WEB  @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.10
   Scenario Template: S7 -Provider Restrict to patient default location
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then select the setup services Restrict to patient default location "<Setup_Service>"

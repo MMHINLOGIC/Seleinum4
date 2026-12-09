@@ -14,7 +14,7 @@ Feature: Recall Setting
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
 
-  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH
+  @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH @PP-SSR-04.01
   Scenario Template:S1-Provider Enable Recall Remainder
 
     Given As a Provider I am on HomePage and navigate to Recall Setting page
@@ -25,7 +25,7 @@ Feature: Recall Setting
       | Location   | Recall_Reminder_Details |
       | &LOCATION& | 1                       |
 
-  @WEB @PROVIDER_HAPPY_PATH @RECALL_SETTING
+  @WEB @PROVIDER_HAPPY_PATH @RECALL_SETTING @PP-SSR-04.02
   Scenario Template:S2-Provider Disable Recall Remainder
 
     Given As a Provider I am on HomePage and navigate to Recall Setting page

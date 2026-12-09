@@ -13,13 +13,13 @@ Feature: Connected Services and Seek My Health
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE @PP-CON-01.01
   Scenario: PP-CON-01.01 - Seek My Health Go to website from Connected Services
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Go to website for the Seek My Health connected service
     Then the connected service website "&PP_CON_SMH_URL&" opens
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_CONNECTED_SERVICE @PP-CON-01.02
   Scenario Outline: PP-CON-01.02 - Visit Website for all Connected Services providers
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Visit Website for the connected service "<Provider>"

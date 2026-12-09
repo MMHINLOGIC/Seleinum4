@@ -12,7 +12,7 @@ Feature: Search_Patient_Message
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @SEARCH_PATIENT_MESSAGE
+  @WEB @PROVIDER_HAPPY_PATH @SEARCH_PATIENT_MESSAGE @PP-PAT-01.01 @PP-PAT-06.20
   Scenario: PP-PAT-06.20 Search Patient - Send a Message - Send message to patient
     Given As a user I am on Provider Portal homepage and Navigate to Search Patient
     And As I enter the Search Patient details "&PAT06_SEARCH_PATIENT&"

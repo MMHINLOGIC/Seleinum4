@@ -62,7 +62,7 @@ Feature: Video Consultations
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PP-VCS-03.01 @PP-VCS-03.02
   Scenario Template:S1-Provider Video Consultations & Provider Search Booked Appointments
 
 

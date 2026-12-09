@@ -13,33 +13,33 @@ Feature: Logged-in provider portal footer links and copyright
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-ACT-02.05 @PP-HLP-03.01
   Scenario: PP-HLP-03.01 - Footer Support
     When I open the provider portal footer link "&HLP03_SUPPORT_LINK_LABEL&"
     Then the provider portal footer destination matches "&HLP03_SUPPORT_URL&" and displays "&HLP03_SUPPORT_TEXT&"
     And the provider portal footer destination must present a ready support form without submitting it
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-HLP-03.02
   Scenario: PP-HLP-03.02 - Footer FAQ
     When I open the provider portal footer link "&HLP03_FAQ_LINK_LABEL&"
     Then the provider portal footer destination matches "&HLP03_FAQ_URL&" and displays "&HLP03_FAQ_TEXT&"
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-ACT-02.01 @PP-HLP-03.03
   Scenario: PP-HLP-03.03 - Footer Terms of Use
     When I open the provider portal footer link "&HLP03_TERMS_LINK_LABEL&"
     Then the provider portal footer destination matches "&HLP03_TERMS_URL&" and displays "&HLP03_TERMS_TEXT&"
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-ACT-02.03 @PP-HLP-03.04
   Scenario: PP-HLP-03.04 - Footer Privacy Policy
     When I open the provider portal footer link "&HLP03_PRIVACY_LINK_LABEL&"
     Then the provider portal footer destination matches "&HLP03_PRIVACY_URL&" and displays "&HLP03_PRIVACY_TEXT&"
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-ACT-02.04 @PP-HLP-03.06
   Scenario: PP-HLP-03.06 - Footer Security
     When I open the provider portal footer link "&HLP03_SECURITY_LINK_LABEL&"
     Then the provider portal footer destination matches "&HLP03_SECURITY_URL&" and displays "&HLP03_SECURITY_TEXT&"
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-ACT-02.06 @PP-HLP-03.07
   Scenario: PP-HLP-03.07 - Footer Copyright
     # Mirrors the user-approved login-page clarification (PP-ACT-02.06):
     # the copyright notice is static footer text, not a link.
