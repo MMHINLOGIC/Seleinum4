@@ -258,6 +258,236 @@ public class LoginScreen extends BaseScreen {
     }
 
 
+    // ------------------------------------------------------------------
+    // Sign-in skip (SHARED-SIGNIN-SKIP). The -LoginFirst flow used to pay a
+    // full sign-in (sign out + credentials + OTP) before every case even when
+    // the app was already signed in as the expected automation account. The
+    // members below add ONLY that redundant-sign-in skip: signed out, a
+    // different account, or an unidentified screen all take the same sign-in
+    // path as before, and every check the previous flow ran against an
+    // unverified state still runs.
+    // ------------------------------------------------------------------
+
+    // The app under test; the existing constant pattern (see BaseScreen and
+    // HealthIndicatorsValueScreen.MMH_APP).
+    private static final String MMH_APP = "managemyhealth.co.nz";
+
+    // Home detection mirrors HomeScreen's verifyMMHHomeScreen elements
+    // (iconHome / iconHomeTab) with the same locator strings, so the skip can
+    // never accept a screen the existing Home verification would reject.
+    private static final By ANDROID_HOME_HEADING = By.xpath(
+            "//android.widget.TextView[@text='Home'] | //android.view.View[@text='Home']");
+    private static final By ANDROID_HOME_TAB = By.xpath("//*[@text='home Home']");
+    private static final By ANDROID_LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
+    private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
+
+    // The login leg runs without a forced app relaunch (mobile-run.ps1
+    // -LoginFirst), so the app may open on its last screen from the previous
+    // run. This bounds the whole state classification, including the bounded
+    // back-navigation used to leave an inner page, before the flow gives up
+    // and fails loudly.
+    private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 120;
+    // How long the current screen is given to settle before the first back
+    // press and between back presses.
+    private static final int SIGNIN_SKIP_SETTLE_SECONDS = 8;
+    // How long the Home greeting is given to render before the signed-in
+    // account is treated as unverifiable (and the flow signs in as before).
+    private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
+
+    /**
+     * Ensures the app is signed in as the expected automation account,
+     * skipping the sign-in only when that account is already signed in and
+     * verifiably shown. The expected identity is the Home greeting value from
+     * the mobile test-data workbook, never a literal in code.
+     *
+     * <p>Paths:</p>
+     * <ul>
+     *   <li>Sign-in screen shown (app signed out or freshly started): the exact
+     *       sign-in sequence the @LOGIN steps perform today.</li>
+     *   <li>Home shown and the greeting shows the expected account: the sign-in
+     *       is SKIPPED; the scenario's existing Home verification still runs.</li>
+     *   <li>Home shown but the expected account cannot be verified: sign out
+     *       through the app's own logout, then sign in exactly as before.</li>
+     *   <li>Unidentified screen after the bounded recovery: the previous
+     *       behavior - reach the login screen through the app's logout when
+     *       its control is present, fail loudly when it is not.</li>
+     * </ul>
+     */
+    public void ensureSignedInAsExpectedAccount(String email, String password, String expectedAccountName) {
+        long startedAt = System.currentTimeMillis();
+        if (!(driver instanceof AndroidDriver)) {
+            // iOS keeps today's behavior: sign out when signed in, then sign in.
+            verifyMMHLoginScreenForiOS();
+            signInOnLoginScreen(email, password);
+            return;
+        }
+        ((AndroidDriver) driver).activateApp(MMH_APP);
+        String state = classifyAppState();
+        if ("sign-in".equals(state)) {
+            System.out.println("[signin-skip] the app is signed out (detected after "
+                    + elapsedSeconds(startedAt) + "s); signing in exactly as before");
+            signInOnLoginScreen(email, password);
+            return;
+        }
+        if ("home".equals(state)
+                && isExpectedAccountShown(expectedAccountName, SIGNIN_SKIP_GREETING_WAIT_SECONDS)) {
+            System.out.println("[signin-skip] SKIPPED the sign-in: the app is already signed in as the"
+                    + " expected account, verified through the Home greeting after "
+                    + elapsedSeconds(startedAt) + "s; no credentials entered, no OTP requested");
+            return;
+        }
+        if ("home".equals(state)) {
+            System.out.println("[signin-skip] Home is shown but the expected account cannot be verified"
+                    + " (detected after " + elapsedSeconds(startedAt)
+                    + "s); signing out through the app's logout and signing in again exactly as before");
+        } else {
+            System.out.println("[signin-skip] the app screen could not be identified after bounded"
+                    + " back-navigation (elapsed " + elapsedSeconds(startedAt)
+                    + "s); falling back to the previous signed-in recovery");
+        }
+        signOutThroughApp();
+        signInOnLoginScreen(email, password);
+    }
+
+    /**
+     * The unchanged sign-in sequence the @LOGIN scenario steps perform today:
+     * workbook credentials, the single bounded either/or post-SIGN-IN wait and
+     * the OTP entry when the app asks for it.
+     */
+    private void signInOnLoginScreen(String email, String password) {
+        enterUserName(email);
+        enterPassword(password);
+        tapSignIn();
+    }
+
+    /**
+     * Signs the app out through its own logout control. The sequence is the one
+     * verifyMMHLoginScreen already performs when it finds the app signed in,
+     * and it fails loudly when the logout control is not present - exactly as
+     * before.
+     */
+    private void signOutThroughApp() {
+        waitForElement(logoSignOut);
+        verifyElement(logoSignOut);
+        click(logoSignOut);
+        waitForElement(logoSignOutYesButton);
+        verifyElement(logoSignOutYesButton);
+        click(logoSignOutYesButton);
+        waitForElement(logoMMH);
+    }
+
+    /**
+     * Classifies the app's screen with a bounded back-navigation recovery: a
+     * few back presses (declining the app's own exit prompt when it appears)
+     * bring an inner page to either the sign-in screen or Home. Mirrors the
+     * recovery shape HealthIndicatorsValueScreen.verifySignedInHome uses.
+     *
+     * @return "sign-in", "home", or "unknown" when neither is reachable in the
+     *         bound
+     */
+    private String classifyAppState() {
+        long deadline = System.currentTimeMillis() + SIGNIN_SKIP_STATE_BUDGET_SECONDS * 1000L;
+        long nextBackAt = System.currentTimeMillis() + SIGNIN_SKIP_SETTLE_SECONDS * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (dismissExitPromptIfShown()) {
+                continue;
+            }
+            if (findDisplayedWithin(ANDROID_SIGN_IN_BUTTON, 2) != null
+                    || findDisplayedWithin(ANDROID_LOGIN_LOGO, 2) != null) {
+                return "sign-in";
+            }
+            if (findDisplayedWithin(ANDROID_HOME_HEADING, 2) != null
+                    && findDisplayedWithin(ANDROID_HOME_TAB, 2) != null) {
+                return "home";
+            }
+            if (System.currentTimeMillis() >= nextBackAt) {
+                driver.navigate().back();
+                if (!MMH_APP.equals(((AndroidDriver) driver).getCurrentPackage())) {
+                    ((AndroidDriver) driver).activateApp(MMH_APP);
+                }
+                nextBackAt = System.currentTimeMillis() + SIGNIN_SKIP_SETTLE_SECONDS * 1000L;
+            }
+            waitForSecond(2);
+        }
+        return "unknown";
+    }
+
+    /**
+     * Declines the app's exit prompt when it is shown over the current screen.
+     * The prompt and dismissal captions come from the mobile test-data workbook
+     * (the keys the Health Indicators screens already use).
+     *
+     * @return true when a prompt was shown (and dismissed), so the caller
+     *         re-classifies the screen
+     */
+    private boolean dismissExitPromptIfShown() {
+        By prompt = byTextFromKey("&HP_HI_EXIT_PROMPT&");
+        if (prompt == null || findDisplayedWithin(prompt, 1) == null) {
+            return false;
+        }
+        By dismiss = byButtonTextFromKey("&HP_HI_EXIT_DISMISS&");
+        WebElement no = dismiss == null ? null : findDisplayedWithin(dismiss, 3);
+        if (no != null) {
+            no.click();
+            waitForSecond(1);
+        }
+        return true;
+    }
+
+    /**
+     * Verifies the signed-in account through the Home greeting: the identity
+     * value comes from the mobile test-data workbook, never from code. When no
+     * expected identity is configured the account cannot be verified, and the
+     * caller signs in exactly as before.
+     */
+    private boolean isExpectedAccountShown(String expectedAccountName, int seconds) {
+        if (expectedAccountName == null || expectedAccountName.trim().isEmpty()) {
+            System.out.println("[signin-skip] no expected account name is configured in the test data;"
+                    + " the signed-in account cannot be verified");
+            return false;
+        }
+        By greeting = By.xpath("//android.widget.TextView[contains(@text,"
+                + xpathLiteral(expectedAccountName.trim()) + ")]");
+        return findDisplayedWithin(greeting, seconds) != null;
+    }
+
+    private By byTextFromKey(String dataKey) {
+        String value = TestDataUtil.getValue(dataKey);
+        return value == null || value.trim().isEmpty()
+                ? null : By.xpath("//*[@text=" + xpathLiteral(value.trim()) + "]");
+    }
+
+    private By byButtonTextFromKey(String dataKey) {
+        String value = TestDataUtil.getValue(dataKey);
+        return value == null || value.trim().isEmpty()
+                ? null : By.xpath("//android.widget.Button[@text=" + xpathLiteral(value.trim()) + "]");
+    }
+
+    private WebElement findDisplayedWithin(By locator, int seconds) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(seconds))
+                    .until(ignored -> driver.findElements(locator).stream()
+                            .filter(LoginScreen.this::isShown)
+                            .findFirst().orElse(null));
+        } catch (TimeoutException notFound) {
+            return null;
+        }
+    }
+
+    private static String xpathLiteral(String value) {
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+        if (!value.contains("\"")) {
+            return "\"" + value + "\"";
+        }
+        return "concat('" + value.replace("'", "',\"'\",'") + "')";
+    }
+
+    private static long elapsedSeconds(long startedAt) {
+        return (System.currentTimeMillis() - startedAt) / 1000;
+    }
+
     public boolean verifyMMHLoginScreenForiOS() {
         waitForSecond(2);
         if (verifyElementWithoutWait(iconLogout)) {

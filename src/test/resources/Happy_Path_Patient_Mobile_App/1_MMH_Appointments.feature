@@ -1,16 +1,19 @@
 Feature: Mobile_Appointments_Scenarios
 
   @MOBILE @RELAUNCH @Mobile_Appointment @HAPPY_PATH_MOBILE @LOGIN
-  Scenario Outline: S1 - User login with valid credential and verifies MMH Home screen
+  # SHARED-SIGNIN-SKIP: when the app is already signed in as the expected
+  # account (verified through the Home greeting from the test-data workbook),
+  # the redundant sign-in is skipped; signed out, on a different account, or
+  # on an unidentified screen the sign-in runs exactly as before and the Home
+  # verification below is unchanged.
+  Scenario Outline: S1 - The app is signed in as the expected account and the MMH Home screen is verified
 
-    Given I am on MMH Login screen
-    And I enter "<Username>" and "<Password>" in login screen
-    When I tap on Sign-In button
+    Given the MMH app is signed in as the expected account "<Username>" "<Password>" showing "<ExpectedAccountName>"
     Then I should see MMH Home screen
 
     Examples:
-      | Username | Password   |
-      | &EMAIL&  | &PASSWORD& |
+      | Username | Password   | ExpectedAccountName                |
+      | &EMAIL&  | &PASSWORD& | &HP_LOGIN_EXPECTED_ACCOUNT_NAME&   |
 
 
   @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
