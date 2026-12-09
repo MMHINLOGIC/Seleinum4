@@ -240,7 +240,7 @@ Feature: Messages
       | Alert Type   |
       | &ALERT TYPE& |
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-01.01 @HP-MSG-01.02 @HP-MSG-01.03
+  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-01.01 @HP-MSG-01.02
   Scenario Template: S1- Patient Sending Message - Messages Module
 
     Given As a Existing user I am on HomePage and navigate to Compose Message

@@ -834,6 +834,150 @@ public class ConnectedServicesPage extends BasePage {
                     + "| //a[contains(@href,'facebook') or contains(@href,'whatsapp') "
                     + "or contains(@href,'wa.me') or contains(@href,'linkedin')]";
 
+    // ------------------------------------------------------------------
+    // PP-CON-01.03 / 01.04 / 01.05: "Get in touch" on a connected service card.
+    // NOT VERIFIED LIVE: the GET IN TOUCH action inside the card, the form
+    // dialog (pre-filled first name / phone / email, comments, data sharing
+    // consent, Submit) and the success toaster are located by type and
+    // case-insensitive visible text, modelled on the patient-side form.
+    // ------------------------------------------------------------------
+
+    protected String strGetInTouchInCardXPath = ".//*[self::a or self::button][contains(translate(normalize-space(.),"
+            + "'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'GET IN TOUCH')]";
+    protected String strGetInTouchDialogXPath = "(//mat-dialog-container | //kendo-dialog | //div[contains(@class,'modal-content')])[last()]";
+    protected String strGetInTouchSuccessXPath = "//div[contains(@class,'toast-success')] | //h4[contains(text(),'Success')]"
+            + " | //*[contains(@class,'toast')][contains(translate(.,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'success')"
+            + " or contains(translate(.,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'submitted')]";
+
+    private Set<String> windowsBeforeGetInTouch = new HashSet<String>();
+
+    /** Clicks GET IN TOUCH on the connected service card with the given name. */
+    public boolean clickGetInTouchForService(String strProvider) {
+        boolean blResult = false;
+        try {
+            providerWindowHandle = driver.getWindowHandle();
+            waitForElement(txtConnectedServicesHeader);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String wanted = normalizeServiceName(strProvider);
+            List<WebElement> cards = new WebDriverWait(driver, Duration.ofSeconds(20))
+                    .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.xpath("//mat-card")));
+            for (WebElement card : cards) {
+                List<WebElement> name = card.findElements(By.xpath(elmntServiceCardName));
+                String cardName = name.isEmpty() ? card.getAttribute("textContent") : name.get(0).getAttribute("textContent");
+                boolean match = name.isEmpty() ? normalizeServiceName(cardName).contains(wanted)
+                        : normalizeServiceName(cardName).equals(wanted);
+                List<WebElement> action = card.findElements(By.xpath(strGetInTouchInCardXPath));
+                if (match && !action.isEmpty()) {
+                    windowsBeforeGetInTouch = new HashSet<String>(driver.getWindowHandles());
+                    ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", action.get(0));
+                    try {
+                        action.get(0).click();
+                    } catch (ElementClickInterceptedException e) {
+                        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", action.get(0));
+                    }
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    blResult = true;
+                    System.out.println("Clicked Get in touch for the connected service >>> :: " + cardName.trim());
+                    break;
+                }
+            }
+            if (!blResult) {
+                System.out.println("No Get in touch action on a connected service card named >>> :: " + strProvider);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to click Get in touch for the connected service >>> :: " + strProvider);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** True when the Get in touch form opened with First Name, Phone number and Email already filled. */
+    public boolean verifyGetInTouchContactDetailsAutoFilled() {
+        boolean blResult = false;
+        try {
+            WebElement dialog = destinationWait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(strGetInTouchDialogXPath)));
+            // LIVE-OBSERVED pattern elsewhere in the portal: the form renders before its data is bound.
+            waitForSeconds(3);
+            String firstName = "";
+            String phone = "";
+            String email = "";
+            for (WebElement input : dialog.findElements(By.xpath(".//input[not(@type='checkbox') and not(@type='radio') and not(@type='hidden')]"))) {
+                if (!input.isDisplayed()) {
+                    continue;
+                }
+                String key = (String.valueOf(input.getAttribute("formcontrolname")) + " " + input.getAttribute("placeholder") + " "
+                        + input.getAttribute("name") + " " + input.getAttribute("type") + " " + input.getAttribute("id")).toLowerCase();
+                String value = String.valueOf(input.getAttribute("value")).trim();
+                if ((key.contains("first") || key.contains("name")) && firstName.isEmpty() && !key.contains("last")) {
+                    firstName = value;
+                } else if ((key.contains("phone") || key.contains("mobile") || key.contains("tel")) && phone.isEmpty()) {
+                    phone = value;
+                } else if (key.contains("mail") && email.isEmpty()) {
+                    email = value;
+                }
+            }
+            System.out.println("Get in touch pre-filled :: first name='" + firstName + "' phone='" + phone + "' email='" + email + "'");
+            blResult = !firstName.isEmpty() && !phone.isEmpty() && email.contains("@");
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Get in touch pre-filled contact details >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Enters the comments, accepts the data sharing consent, submits and waits for the success toaster. */
+    public boolean submitGetInTouchRequest(String strComments) {
+        boolean blResult = false;
+        try {
+            WebElement dialog = destinationWait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(strGetInTouchDialogXPath)));
+            WebElement comments = dialog.findElement(By.xpath(".//textarea"));
+            comments.clear();
+            comments.sendKeys(strComments);
+            for (WebElement checkbox : dialog.findElements(By.xpath(".//mat-checkbox//input | .//input[@type='checkbox']"))) {
+                if (!checkbox.isSelected()) {
+                    ((JavascriptExecutor) driver).executeScript("arguments[0].click();", checkbox);
+                }
+            }
+            WebElement submit = dialog.findElement(By.xpath(".//button[contains(translate(normalize-space(.),"
+                    + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'submit')]"));
+            destinationWait.until(ExpectedConditions.elementToBeClickable(submit));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", submit);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            destinationWait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(strGetInTouchSuccessXPath)));
+            blResult = true;
+            System.out.println("Get in touch request submitted with the success toaster >>> :: ");
+        } catch (Exception e) {
+            System.out.println("Failed to submit the Get in touch request >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-CON-01.05: Get in touch navigates to the official contact page (new
+     * window or same window); asserts the URL and restores the portal window.
+     */
+    public boolean verifyGetInTouchContactPage(String strUrlPart) {
+        boolean blResult = false;
+        try {
+            destinationWait.until(d -> {
+                Set<String> opened = new HashSet<String>(d.getWindowHandles());
+                opened.removeAll(windowsBeforeGetInTouch);
+                if (!opened.isEmpty()) {
+                    d.switchTo().window(opened.iterator().next());
+                }
+                return d.getCurrentUrl().toLowerCase().contains(strUrlPart.toLowerCase());
+            });
+            System.out.println("Get in touch contact page >>> :: " + driver.getCurrentUrl());
+            blResult = restoreProviderWindowAfterExternalVisit();
+        } catch (Exception e) {
+            System.out.println("Get in touch did not open the contact page containing >>> :: " + strUrlPart + " :: " + driver.getCurrentUrl());
+            e.printStackTrace();
+            closeExternalWindowsAndRefocusProvider();
+        }
+        return blResult;
+    }
+
     private static String xpathLiteral(String text) {
         if (!text.contains("'")) {
             return "'" + text + "'";

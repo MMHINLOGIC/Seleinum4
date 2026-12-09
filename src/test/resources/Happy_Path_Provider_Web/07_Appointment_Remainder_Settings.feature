@@ -119,3 +119,103 @@ Feature: Appointment Reminder Setting Page
     Examples:
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
       | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& |
+
+  @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.04
+  Scenario Template:S3- Set First Appointment Remainder with Remainder Time and Second Appointment Remainder without Remainder Time
+
+    Given As a Provider I am on HomePage and navigate to Appointment Reminder Setting page
+    And I click on the edit button then i Enable First and Second Appointment Remainder checkbox and Days "<Appointment_Reminder_Details>"
+    When I click the save Button then verify the Success message Popup should be displayed
+
+    Examples:
+      | Appointment_Reminder_Details |
+      | &APPOINTMENT_REMINDER_DATA&  |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | V1 Portal | Email Address        | Password              |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.04
+  Scenario Template:S3- Patient books an appointment that receives the First (with time) and Second (without time) reminders
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    And I canceling all the available appointments
+    And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
+    When I navigate to Book Appointment Page Enter the Visit Appointments Details "<Appointment_Details>"
+    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>" and I verify booked appointment displayed under the future tab "<Appointment_Summary>"
+    And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
+    And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
+
+    Examples:
+      | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Appointment           | Appointment_Cancel_Button                      | Appointment_After_Cancel              |
+      | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
+
+  @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.06
+  Scenario Template:S4- Set First Appointment Remainder and set Remainder Time then I Disable Skip weekends
+
+    Given As a Provider I am on HomePage and navigate to Appointment Reminder Setting page
+    And I click on the edit button then i Enable First Appointment Remainder Disable Skip weekends "<Appointment_Reminder_Details>"
+    When I click the save Button then verify the Success message Popup should be displayed
+
+    Examples:
+      | Appointment_Reminder_Details |
+      | &APPOINTMENT_REMINDER_DATA&  |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
+  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+
+    Examples:
+      | V1 Portal | Email Address        | Password              |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING @PP-APC-05.06
+  Scenario Template:S4- Patient books an appointment that receives the reminder with Skip weekends disabled
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    And I canceling all the available appointments
+    And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
+    When I navigate to Book Appointment Page Enter the Visit Appointments Details "<Appointment_Details>"
+    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>" and I verify booked appointment displayed under the future tab "<Appointment_Summary>"
+    And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
+    And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
+
+    Examples:
+      | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Appointment           | Appointment_Cancel_Button                      | Appointment_After_Cancel              |
+      | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |

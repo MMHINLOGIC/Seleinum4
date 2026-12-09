@@ -198,3 +198,204 @@ Feature: Provider_Messages
       | Compose Details            |
       | &PROVIDER_COMPOSE_MESSAGE& |
 
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.03
+  Scenario Template: PP-MSG-01.03 Provider sends a saved Draft message and it is removed from Draft
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
+    And As I enter the Compose "<Compose Details>"
+    When I Click the Draft message and verify success pop up
+    Then I navigate to Draft items and verify the Sent "<Compose Details>"
+    When the provider sends the opened provider Draft message
+    Then the provider message "<Compose Details>" should be in Sent and removed from the provider Draft folder
+
+    Examples:
+      | Email Address      | Password   | Compose Details                                                                                                          |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Test Result;Patient;Auto Autochrisc1;MSG0103 Draft Send_RANDOM;MSG0103 Draft Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.04
+  Scenario Template: PP-MSG-01.04 Provider deletes all Draft messages
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
+    And As I enter the Compose "<Compose Details>"
+    When I Click the Draft message and verify success pop up
+    Then I navigate to Draft items and verify the Sent "<Compose Details>"
+    When the provider deletes all messages in the provider Draft folder
+    Then the provider Draft folder should be cleared
+
+    Examples:
+      | Email Address      | Password   | Compose Details                                                                                                              |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Test Result;Patient;Auto Autochrisc1;MSG0104 Draft Delete_RANDOM;MSG0104 Draft Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.07
+  Scenario Template: PP-MSG-01.07 Provider archives an Inbox message with the archive icon
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Patient Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    When the provider archives the provider Inbox message "<Patient Message>" using the archive icon
+    Then the provider should see the message "<Patient Message>" in the provider "Archive" folder
+    And the provider should not see the message "<Patient Message>" in the provider "Inbox" folder
+
+    Examples:
+      | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | Patient Message                                                                                                                  |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0107 Archive_RANDOM;MSG0107 Archive Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.08
+  Scenario Template: PP-MSG-01.08 Provider moves an archived message back to the Inbox
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Patient Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    And the provider archives the provider Inbox message "<Patient Message>" using the archive icon
+    And the provider should see the message "<Patient Message>" in the provider "Archive" folder
+    When the provider selects the message "<Patient Message>" in the provider "Archive" folder and clicks "Move to inbox"
+    Then the provider should see the message "<Patient Message>" in the provider "Inbox" folder
+    And the provider should not see the message "<Patient Message>" in the provider "Archive" folder
+
+    Examples:
+      | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | Patient Message                                                                                                                      |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0108 Move Inbox_RANDOM;MSG0108 Move Inbox Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.09
+  Scenario Template: PP-MSG-01.09 Provider bulk marks Inbox messages as read and unread
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<First Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Second Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    When the provider selects the messages "<First Message>" and "<Second Message>" in the provider "Inbox" folder and clicks "Mark as read"
+    Then the provider messages "<First Message>" and "<Second Message>" should be shown as "read" in the provider Inbox
+    When the provider selects the messages "<First Message>" and "<Second Message>" in the provider "Inbox" folder and clicks "Mark as unread"
+    Then the provider messages "<First Message>" and "<Second Message>" should be shown as "unread" in the provider Inbox
+
+    Examples:
+      | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | First Message                                                                                                                    | Second Message                                                                                                                   |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0109 Read One_RANDOM;MSG0109 Read One Body_RANDOM;MMHtest.jpg | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0109 Read Two_RANDOM;MSG0109 Read Two Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.10
+  Scenario Template: PP-MSG-01.10 Provider bulk moves Inbox messages to archive
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<First Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Second Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    When the provider selects the messages "<First Message>" and "<Second Message>" in the provider "Inbox" folder and clicks "Move to archive"
+    Then the provider should see the message "<First Message>" in the provider "Archive" folder
+    And the provider should see the message "<Second Message>" in the provider "Archive" folder
+
+    Examples:
+      | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | First Message                                                                                                                          | Second Message                                                                                                                         |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0110 Bulk Archive One_RANDOM;MSG0110 Bulk One Body_RANDOM;MMHtest.jpg | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0110 Bulk Archive Two_RANDOM;MSG0110 Bulk Two Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.11
+  Scenario Template: PP-MSG-01.11 Provider message type filters All, SMS and Email in Inbox, Sent and Archive
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    When the provider opens the provider "<Folder>" message folder
+    Then the provider message type filter should be "All" by default
+    And the provider applies the provider message type filter "SMS" and only matching messages are shown
+    And the provider applies the provider message type filter "Email" and only matching messages are shown
+    And the provider applies the provider message type filter "All" and only matching messages are shown
+
+    Examples:
+      | Email Address      | Password   | Folder  |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | Inbox   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | Sent    |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | Archive |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.12
+  Scenario Template: PP-MSG-01.12 Provider searches the messages
+
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Patient Message>" to compose an email
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given the provider navigates to the provider Inbox messages list
+    When the provider searches the provider messages for the subject of "<Patient Message>"
+    Then the provider message search results should show the message "<Patient Message>"
+
+    Examples:
+      | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | Patient Message                                                                                                                    |
+      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0112 Search Msg_RANDOM;MSG0112 Search Body_RANDOM;MMHtest.jpg |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-03.01
+  Scenario Template: PP-MSG-03.01 Provider Inbox Session Settings keep me logged in
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    When the provider sets the Inbox Session Settings keep me logged in option to "<Keep Me Logged In>"
+    And the provider saves the Inbox Settings and verifies the changes are saved
+    Then the provider Inbox Session Settings keep me logged in option should be saved as "<Keep Me Logged In>"
+
+    Examples:
+      | Email Address      | Password   | Keep Me Logged In |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | ON                |

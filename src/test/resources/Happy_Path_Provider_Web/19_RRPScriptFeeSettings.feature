@@ -100,3 +100,71 @@ Feature: RRP_Script_Fee_Settings
 
 
 
+
+  # ===================== Group SVC: PP-RRP-02.05 / 02.07 =====================
+  # Each scenario logs in by itself and switches the location-wise fee setup back to No at the end.
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.05
+  Scenario Template: S7-Location-wise Deliver via Zoom Pharmacy fee is shown to the patient
+
+    Given As a user I am on MMH login Page
+    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
+    And I set the provider RRP location-wise fee setup to "Yes"
+    And I navigate to RRP Script Instructions Settings and click the edit button Select Health center "<Health_Centre>"
+    And I click Edit on a location record in Grid & Selected Location must be auto-populated
+      | &EDIT_LOCATION_DATA& |
+    And I click Deliver via Zoom Pharmacy checkbox &Enter Service Option Name Fees and Description for all four service option
+      | Urgent/Same day;210;Next Day;310;48 Hours;410;72 Hours;510 |
+    When As a user Launch the "<V1 Portal>"
+    And I enter "<Patient_Email>" and "<Patient_Password>"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
+    And I fill the patient New RRP request location, provider and script instruction "<RRP_Request>"
+    And I select the patient New RRP delivery address "<Delivery_Address>"
+    And I select the patient New RRP script urgency containing "<Urgency>"
+    Then I should see the patient New RRP fee "<Expected_Fee>" displayed
+    # Restore: location-wise fee setup back to No
+    And As a user I am on MMH login Page
+    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
+    And I set the provider RRP location-wise fee setup to "No"
+
+    Examples:
+      | Provider_Email     | Provider_Password | System_Menu             | Health_Centre | V1 Portal | Patient_Email        | Patient_Password      | RRP_Request                                           | Delivery_Address         | Urgency  | Expected_Fee |
+      | &EMAIL FOR DOCTOR& | &PASSWORD&        | RRP Script Fee Settings | &LOCATION&    | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_Loc1;Gp2White;Deliver via Zoom Pharmacy | 1: 123, Auckland Central | 48 Hours | $410.00      |
+
+  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.07
+  Scenario Template: S8-Location-wise fees with no Under 14 charges show no fee to an under 14 patient
+
+    Given As a user I am on MMH login Page
+    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
+    And I set the provider RRP location-wise fee setup to "Yes"
+    And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<Settings_Menu>"
+    And I click the edit button and set the provider RRP Under 14 charges "No" and Under 14 fee "0" for "<Details>"
+    When As a user Launch the "<V1 Portal>"
+    And I enter "<Under14_Patient_Email>" and "<Patient_Password>"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
+    And I fill the patient New RRP request location, provider and script instruction "<RRP_Request>"
+    Then I should see the patient New RRP script urgency fees "<Expected_Fees>"
+    # Restore: location-wise fee setup back to No
+    And As a user I am on MMH login Page
+    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
+    And I set the provider RRP location-wise fee setup to "No"
+
+    Examples:
+      | Provider_Email     | Provider_Password | System_Menu             | Settings_Menu          | Details                       | V1 Portal | Under14_Patient_Email         | Patient_Password      | RRP_Request                                          | Expected_Fees |
+      | &EMAIL FOR DOCTOR& | &PASSWORD&        | RRP Script Fee Settings | Repeat Script Settings | &REPEAT_SCRIPT_SETTINGS_DATA& | &URL&     | &RRP_UNDER_14_PATIENT_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_Loc3;Gp6 White;Patient to Collect Script | $0.00         |

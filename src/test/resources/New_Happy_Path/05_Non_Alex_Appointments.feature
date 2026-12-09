@@ -44,7 +44,7 @@ Feature: Appointments
       | Appointment      | Appointment_Details                         | Details_For_Appointment                        | Future_Date   |
       | Book Appointment | &BOOK_VISIT_APPOINTMENT_USING_CARD_PAYMENT& | &VISIT_APPOINTMENT_DETAILS_USING_CARD_PAYMENT& | &FUTURE_DATE& |
 
-  @WEB @APP @APPOINTMENTS   @New_Happy_Path @HP-APT-02.01  @HP-APT-10.04  @HP-APT-01.05
+  @WEB @APP @APPOINTMENTS   @New_Happy_Path @HP-APT-02.01
   Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Non Alex Appointments
 
     And I select payment option "<Payment_Option>"
@@ -57,7 +57,7 @@ Feature: Appointments
       | Payment_Option   | Payment_Details | Appointment_Details        | Future_Date   |
       | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& | &FUTURE_DATE& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-LOG-06.02 @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02 @HP-APT-10.02
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-LOG-06.02 @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -98,7 +98,7 @@ Feature: Appointments
       | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
       | Upcoming Appointments | &APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.03  @HP-APT-10.03
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.03
 
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Non Alex Appointments
 
@@ -274,3 +274,51 @@ Feature: Appointments
       | Appointment_Details      |
       | &BOOK_VISIT_APPOINTMENT& |
 
+
+  @WEB @Mobile @APPOINTMENTS @New_Happy_Path @HP-APT-01.05
+  Scenario Template: HP-APT-01.05 - Book an appointment with two reasons and Pay at Health Centre - Non Alex Appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" page
+    And I enter the visit appointment details with two reasons "<Appointment_Details>"
+    When I click confirm button
+    Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>"
+    And I select payment option "<Payment_Option>"
+    And I accept the terms & conditions and confirm my booking
+    And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                                                                                                       | Details_For_Appointment     | Payment_Option       | Appointment_Summary                                    | Future_Date   |
+      | Book Appointment | Automation1_HC1;Automation1_Loc1;Myself (AUTO AUTOCHRISC1);A new issue;Follow up;Visit;9:00 AM;GP2WHITE;AFTER_THREE_DAYS | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | Pending;GP2WHITE;AFTER_THREE_DAYS;A new issue|Follow up | &FUTURE_DATE& |
+
+
+  @WEB @Mobile @APPOINTMENTS @New_Happy_Path
+  Scenario Template: <Test Case ID> - Add an approved upcoming appointment to the <Calendar> calendar - Non Alex Appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    When the patient opens Add to Calendar on a "<Status>" appointment
+    Then the appointment is added to the online calendar "<Calendar Data>"
+
+    @HP-APT-10.02
+    Examples: Google
+      | Test Case ID | Calendar | Appointment           | Status   | Calendar Data                               |
+      | HP-APT-10.02 | Google   | Upcoming Appointments | Approved | Google;calendar.google.com;Automation1_Loc1 |
+
+    @HP-APT-10.03
+    Examples: Outlook
+      | Test Case ID | Calendar | Appointment           | Status   | Calendar Data                    |
+      | HP-APT-10.03 | Outlook  | Upcoming Appointments | Approved | Outlook;outlook;Automation1_Loc1 |
+
+
+  @WEB @Mobile @APPOINTMENTS @New_Happy_Path @HP-APT-10.04
+  Scenario Template: HP-APT-10.04 - Add an approved upcoming appointment to the calendar as an ICS file - Non Alex Appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    When the patient opens Add to Calendar on a "<Status>" appointment
+    Then the appointment is downloaded as a calendar file "<Calendar Data>"
+
+    Examples:
+      | Appointment           | Status   | Calendar Data        |
+      | Upcoming Appointments | Approved | ICS;Automation1_Loc1 |

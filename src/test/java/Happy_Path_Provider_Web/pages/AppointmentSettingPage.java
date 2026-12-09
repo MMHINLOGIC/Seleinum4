@@ -937,6 +937,353 @@ public class AppointmentSettingPage extends BasePage {
         waitForSeconds(2);
         return true;
     }
+
+    /* =====================================================================================
+     * PP-APC (Appointment Configuration) additions - generic, data driven setters/checks.
+     * ===================================================================================== */
+
+    /** Appointment T&Cs text read by captureAppointmentTermsAPC, checked later on the patient side. */
+    public static String strApcCapturedTerms = "";
+
+    protected static String apcLc(String strExpression) {
+        return "translate(" + strExpression + ",'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+    }
+
+    protected static String apcLiteral(String strValue) {
+        if (!strValue.contains("'")) {
+            return "'" + strValue + "'";
+        }
+        return "concat('" + strValue.replace("'", "',\"'\",'") + "')";
+    }
+
+    /** First displayed element for the XPath within the timeout, or null. */
+    protected WebElement apcFindVisible(String strXpath, int inSeconds) {
+        long lnEnd = System.currentTimeMillis() + inSeconds * 1000L;
+        do {
+            try {
+                for (WebElement element : driver.findElements(By.xpath(strXpath))) {
+                    if (element.isDisplayed()) {
+                        return element;
+                    }
+                }
+            } catch (Exception e) {
+                // stale element - retry
+            }
+            waitForSeconds(1);
+        } while (System.currentTimeMillis() < lnEnd);
+        return null;
+    }
+
+    /** Deepest element (label/heading/text) whose text contains the given label text, case-insensitive. */
+    protected String apcLabelXpath(String strLabel) {
+        String strCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strLabel.toLowerCase().trim()) + ")";
+        return "(//*[not(self::script) and not(self::option) and not(self::mat-option)][not(ancestor::mat-radio-group)]["
+                + strCondition + "][not(*[" + strCondition + "])])[1]";
+    }
+
+    protected String[] apcValueSynonyms(String strValue) {
+        String strLower = strValue.toLowerCase().trim();
+        switch (strLower) {
+            case "yes":
+                return new String[]{"yes", "enable", "enabled"};
+            case "no":
+                return new String[]{"no", "disable", "disabled"};
+            case "enable":
+            case "enabled":
+                return new String[]{"enable", "enabled", "yes"};
+            case "disable":
+            case "disabled":
+                return new String[]{"disable", "disabled", "no"};
+            default:
+                return new String[]{strLower};
+        }
+    }
+
+    /** Clicks Edit when the Appointment Settings form is shown read-only. */
+    protected void apcOpenEditModeIfNeeded() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        WebElement save = apcFindVisible("//span[normalize-space(text())='Save']", 3);
+        if (save == null) {
+            WebElement edit = apcFindVisible("//span[normalize-space(text())='Edit']", 5);
+            if (edit != null) {
+                jsClick(edit);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
+        }
+    }
+
+    /** Saves the Appointment Settings form and waits for the 'saved successfully' message. */
+    public boolean saveAppointmentSettingsAPC() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement save = apcFindVisible("//button[.//span[normalize-space(text())='Save']] | //span[normalize-space(text())='Save']", 20);
+            jsScrollIntoView(save);
+            jsClick(save);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strMessage = "//*[contains(" + apcLc("normalize-space(.)") + ",'saved successfully')][not(*[contains("
+                    + apcLc("normalize-space(.)") + ",'saved successfully')])]";
+            blResult = apcFindVisible(strMessage, 30) != null;
+            System.out.println(">>> APC appointment settings saved :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to save the Appointment Settings >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * Applies one Appointment Settings value.
+     * strKind  : option  - a Yes/No (Enable/Disable) radio found by its label text, or 'fc:<formcontrolname>'
+     *            field   - an input / textarea / mat-select / editor found by its label text ('-' prefix removes a chip value, empty clears)
+     *            payment - the payment option label applied to In-person, Phone and Video
+     */
+    public boolean applyAppointmentSettingAPC(String strKind, String strSetting, String strValue) {
+        boolean blResult = false;
+        try {
+            apcOpenEditModeIfNeeded();
+            String strData = TestDataUtil.getValue(strValue);
+            switch (strKind.toLowerCase().trim()) {
+                case "option":
+                    blResult = apcSetOption(strSetting, strData);
+                    break;
+                case "field":
+                    blResult = apcSetField(strSetting, strData);
+                    break;
+                case "field-remove":
+                    blResult = apcSetField(strSetting, "-" + strData);
+                    break;
+                case "payment":
+                    blResult = apcSetPaymentOption(strData);
+                    break;
+                default:
+                    System.out.println(">>> APC unknown appointment setting kind :: " + strKind);
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to apply the appointment setting >>> :: " + strKind + " | " + strSetting + " | " + strValue);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    protected boolean apcSetOption(String strLabel, String strValue) {
+        String strGroup;
+        if (strLabel.toLowerCase().startsWith("fc:")) {
+            strGroup = "//mat-radio-group[@formcontrolname='" + strLabel.substring(3).trim() + "']";
+        } else {
+            strGroup = apcLabelXpath(strLabel) + "/following::mat-radio-group[1]";
+        }
+        for (String strCandidate : apcValueSynonyms(strValue)) {
+            String strRadio = strGroup + "//label[" + apcLc("normalize-space(.)") + "=" + apcLiteral(strCandidate) + "]";
+            WebElement radio = apcFindVisible(strRadio, 8);
+            if (radio != null) {
+                jsScrollIntoView(radio);
+                jsClick(radio);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                System.out.println(">>> APC option '" + strLabel + "' set to '" + strCandidate + "'");
+                return true;
+            }
+        }
+        System.out.println(">>> APC option not found :: " + strLabel + " = " + strValue);
+        return false;
+    }
+
+    protected boolean apcSetField(String strLabel, String strValue) {
+        String strField = apcLabelXpath(strLabel) + "/following::*[self::input[not(@type='radio') and not(@type='checkbox') and not(@type='hidden')]"
+                + " or self::textarea or self::mat-select or self::iframe[contains(@class,'k-iframe')]][1]";
+        WebElement field = apcFindVisible(strField, 20);
+        if (field == null) {
+            System.out.println(">>> APC field not found :: " + strLabel);
+            return false;
+        }
+        jsScrollIntoView(field);
+        String strTag = field.getTagName().toLowerCase();
+        if (strTag.equals("mat-select")) {
+            jsClick(field);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement option = apcFindVisible("//mat-option[" + apcLc("normalize-space(.)") + "=" + apcLiteral(strValue.toLowerCase().trim()) + "]"
+                    + " | //mat-option[contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strValue.toLowerCase().trim()) + ")]", 15);
+            jsClick(option);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            return true;
+        }
+        if (strTag.equals("iframe")) {
+            driver.switchTo().frame(field);
+            try {
+                WebElement body = apcFindVisible("//div[contains(@class,'ProseMirror')] | //body", 10);
+                body.click();
+                body.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
+                if (!strValue.isEmpty()) {
+                    body.sendKeys(strValue);
+                }
+            } finally {
+                driver.switchTo().defaultContent();
+            }
+            return true;
+        }
+        if (strValue.startsWith("-")) {
+            String strChip = strValue.substring(1).trim().toLowerCase();
+            WebElement remove = apcFindVisible(apcLabelXpath(strLabel) + "/following::*[self::mat-chip or self::mat-chip-row][contains("
+                    + apcLc("normalize-space(.)") + "," + apcLiteral(strChip) + ")][1]//*[@matchipremove or contains(@class,'remove') or contains(@class,'trailing')]", 10);
+            if (remove == null) {
+                System.out.println(">>> APC chip to remove not found (already removed) :: " + strChip);
+                return true;
+            }
+            jsClick(remove);
+            return true;
+        }
+        boolean blChipInput = !field.findElements(By.xpath("./ancestor::*[self::mat-chip-grid or self::mat-chip-list or self::mat-chip-set][1]")).isEmpty();
+        field.click();
+        if (!blChipInput) {
+            field.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
+        }
+        if (!strValue.isEmpty()) {
+            field.sendKeys(strValue);
+            if (blChipInput) {
+                field.sendKeys(org.openqa.selenium.Keys.ENTER);
+            }
+        }
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        return true;
+    }
+
+    protected boolean apcSetPaymentOption(String strOption) {
+        boolean blResult = true;
+        String strLower = apcLiteral(strOption.toLowerCase().trim());
+        for (String strGroup : new String[]{"paymentMode", "paymentModePhone", "paymentModeVideo"}) {
+            String strRadio = "//mat-radio-group[@formcontrolname='" + strGroup + "']//label[" + apcLc("normalize-space(.)") + "=" + strLower + "]";
+            WebElement radio = apcFindVisible(strRadio, 10);
+            if (radio == null) {
+                System.out.println(">>> APC payment option not found :: " + strGroup + " = " + strOption);
+                blResult = false;
+                continue;
+            }
+            jsScrollIntoView(radio);
+            jsClick(radio);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        }
+        return blResult;
+    }
+
+    /** Reads the Appointment T&Cs text for the selected health centre (the field is not changed). */
+    public boolean captureAppointmentTermsAPC(String strLabel) {
+        boolean blResult = false;
+        try {
+            apcOpenEditModeIfNeeded();
+            String strField = apcLabelXpath(strLabel) + "/following::*[self::textarea or self::iframe[contains(@class,'k-iframe')]"
+                    + " or self::div[contains(@class,'ProseMirror')] or self::input[not(@type='radio') and not(@type='checkbox') and not(@type='hidden')]][1]";
+            WebElement field = apcFindVisible(strField, 20);
+            String strText;
+            if (field.getTagName().equalsIgnoreCase("iframe")) {
+                driver.switchTo().frame(field);
+                try {
+                    strText = driver.findElement(By.xpath("//body")).getText();
+                } finally {
+                    driver.switchTo().defaultContent();
+                }
+            } else if (field.getTagName().equalsIgnoreCase("textarea") || field.getTagName().equalsIgnoreCase("input")) {
+                strText = field.getAttribute("value");
+            } else {
+                strText = field.getText();
+            }
+            strApcCapturedTerms = strText == null ? "" : strText.replaceAll("\\s+", " ").trim();
+            System.out.println(">>> APC captured appointment T&Cs :: " + strApcCapturedTerms);
+            blResult = !strApcCapturedTerms.isEmpty();
+        } catch (Exception e) {
+            System.out.println("Failed to capture the appointment Terms and Conditions >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Turn-Off Appointments Audit grid: a row for today with the health centre, the activity and (optionally) the staff name. */
+    public boolean verifyTurnOffAuditRowAPC(String strHealthCentre, String strActivity, String strStaff) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            apcFindVisible("//tr[td] | //mat-row", 30);
+            String[] arrDates = {getCurrentDate("dd MMM yyyy"), getCurrentDate("d MMM yyyy"), getCurrentDate("dd/MM/yyyy"),
+                    getCurrentDate("d/M/yyyy"), getCurrentDate("dd-MM-yyyy"), getCurrentDate("MMM d, yyyy")};
+            for (WebElement row : driver.findElements(By.xpath("//tr[td] | //mat-row"))) {
+                String strRow = row.getText().replaceAll("\\s+", " ").toLowerCase();
+                boolean blDate = false;
+                for (String strDate : arrDates) {
+                    blDate = blDate || strRow.contains(strDate.toLowerCase());
+                }
+                boolean blStaff = strStaff == null || strStaff.trim().isEmpty() || strRow.contains(strStaff.toLowerCase().trim());
+                if (blDate && blStaff && strRow.contains(strHealthCentre.toLowerCase().trim()) && strRow.contains(strActivity.toLowerCase().trim())) {
+                    System.out.println(">>> APC audit row found :: " + strRow);
+                    blResult = true;
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Turn-Off Appointments audit row >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Block Appointments for Provider: picks a date in the n-th date picker (1 = start, 2 = end) from a DateUtil day keyword. */
+    public boolean selectBlockDateAPC(int inPickerIndex, String strDay) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strAriaLabel = getDate(strDay, "MMMM d, yyyy");
+            WebElement toggle = apcFindVisible("(//mat-datepicker-toggle//button)[" + inPickerIndex + "]", 20);
+            jsClick(toggle);
+            for (int inMonth = 0; inMonth < 3 && !blResult; inMonth++) {
+                WebElement cell = apcFindVisible("//mat-calendar//button[@aria-label=" + apcLiteral(strAriaLabel) + "]"
+                        + " | //mat-calendar//td[@aria-label=" + apcLiteral(strAriaLabel) + "]", 5);
+                if (cell != null) {
+                    jsClick(cell);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    blResult = true;
+                } else {
+                    WebElement next = apcFindVisible("//button[contains(@class,'mat-calendar-next-button')]", 5);
+                    if (next == null) {
+                        break;
+                    }
+                    jsClick(next);
+                    waitForSeconds(1);
+                }
+            }
+            System.out.println(">>> APC block date " + strAriaLabel + " selected :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to select the block date >>> :: " + strDay);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Blocked Appointments grid: unblocks the provider row (preferring the row for the given start day) and confirms. */
+    public boolean unblockProviderAPC(String strProvider, String strStartDay) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strProviderCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strProvider.toLowerCase().trim()) + ")";
+            String strDate = getDate(strStartDay, "dd MMM yyyy");
+            WebElement row = apcFindVisible("//tr[td][" + strProviderCondition + "][contains(normalize-space(.)," + apcLiteral(strDate) + ")]", 15);
+            if (row == null) {
+                row = apcFindVisible("//tr[td][" + strProviderCondition + "] | //mat-row[" + strProviderCondition + "]", 15);
+            }
+            WebElement status = null;
+            for (WebElement candidate : row.findElements(By.xpath(".//*[self::a or self::button or self::span][contains(" + apcLc("normalize-space(.)") + ",'block')]"))) {
+                if (candidate.isDisplayed()) {
+                    status = candidate;
+                }
+            }
+            jsClick(status);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement yes = apcFindVisible("//mat-dialog-container//*[self::button or self::span][normalize-space()='Yes'] | //span[contains(text(),'Yes')]", 20);
+            jsClick(yes);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = apcFindVisible("//*[contains(" + apcLc("normalize-space(.)") + ",'unblocked successfully')][not(*)]", 30) != null;
+            System.out.println(">>> APC provider unblocked :: " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to unblock the provider >>> :: " + strProvider);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }
-
-

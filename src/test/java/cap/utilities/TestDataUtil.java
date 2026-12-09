@@ -125,6 +125,11 @@ public class TestDataUtil {
                 for (String strData : strSplits) {
                     lstValue.add(strData);
                 }
+            } else if (strValue != null && !strValue.isEmpty()) {
+                // Not an &KEY&: the value itself is the ';' separated data (e.g. written in a feature Examples table).
+                for (String strData : strValue.split(";")) {
+                    lstValue.add(strData);
+                }
             }
         } catch (Exception e) {
             System.out.println("----> Exception For TestData getValue :: " + e.getMessage());

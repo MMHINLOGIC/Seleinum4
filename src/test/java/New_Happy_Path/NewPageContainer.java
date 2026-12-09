@@ -33,6 +33,12 @@ public class NewPageContainer {
     public Self_Check_In selfCheckIn;
     public Alex_Health_Records alexHealthRecords;
     public Alex_Provider_Settings alexProviderSettings;
+    public Two_Step_Verification twoStepVerification;
+    public Patient_Profile patientProfile;
+    public Appointment_Calendar appointmentCalendar;
+    public Health_Documents healthDocuments;
+    public Connected_Services connectedServices;
+    public Pharmacy_Favourites pharmacyFavourites;
 
 
     public NewPageContainer(){
@@ -65,6 +71,12 @@ public class NewPageContainer {
         selfCheckIn = new Self_Check_In(driver);
         alexHealthRecords = new Alex_Health_Records(driver);
         alexProviderSettings = new Alex_Provider_Settings(driver);
+        twoStepVerification = new Two_Step_Verification(driver);
+        patientProfile = new Patient_Profile(driver);
+        appointmentCalendar = new Appointment_Calendar(driver);
+        healthDocuments = new Health_Documents(driver);
+        connectedServices = new Connected_Services(driver);
+        pharmacyFavourites = new Pharmacy_Favourites(driver);
     }
 
     @After("@WEB")

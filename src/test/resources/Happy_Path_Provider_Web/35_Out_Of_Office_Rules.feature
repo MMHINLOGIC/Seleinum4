@@ -120,3 +120,166 @@ Feature: Practice out of office hours rules
     Examples:
       | Email Address      | Password   | RRP Rule                            | V1 Portal | Patient Email        | Patient Password       | Medication Details                                  | RRP Blocked Notice          |
       | &EMAIL FOR DOCTOR& | &PASSWORD& | &MSG07_RRP_RULE_RESTRICT&          | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR&  | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION&       | &MSG07_RRP_BLOCKED_NOTICE& |
+
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-04.01
+  Scenario Template: PP-MSG-04.01 Provider out of office allows the patient to send a message
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I click the Provider Out of Office Settings and Enable Out Of Office Reply option
+    And I enter the Provider Out Of Office message "<Out Of Office Message>"
+    And I select the Out Of Office patient message option "<Patient Message Option>"
+    When I click the Save Button for the Provider Out Of Office settings
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Compose Details>" to compose an email
+    Then I should see the out of office notice "<Out Of Office Notice>" on the Patient Compose Message page
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    And I navigate to Patient Sent items and verify the Sent "<Compose Details>"
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I disable the Provider Out Of Office reply and save the Provider Out Of Office settings
+
+    Examples:
+      | Email Address      | Password   | Out Of Office Message         | Patient Message Option        | V1 Portal | Patient Email        | Patient Password      | Compose Details                                                                                                                    | Out Of Office Notice |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | MSG0401 Out of Office_RANDOM | Allow patient to send message | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0401 OOO Allow_RANDOM;MSG0401 OOO Allow Body_RANDOM;MMHtest.jpg | out of office        |
+
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-04.02
+  Scenario Template: PP-MSG-04.02 Provider out of office does not allow the patient to send a message
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I click the Provider Out of Office Settings and Enable Out Of Office Reply option
+    And I enter the Provider Out Of Office message "<Out Of Office Message>"
+    And I select the Out Of Office patient message option "<Patient Message Option>"
+    When I click the Save Button for the Provider Out Of Office settings
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I select the out of office provider "<Compose Details>" on the Compose Message page
+    Then I should see the out of office warning popup "<Out Of Office Warning>" with the message body read-only and the Send Message button is greyed out
+    And I open an older message from the provider in the Patient Inbox and Reply and see the out of office warning popup "<Out Of Office Warning>"
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I disable the Provider Out Of Office reply and save the Provider Out Of Office settings
+
+    Examples:
+      | Email Address      | Password   | Out Of Office Message         | Patient Message Option               | V1 Portal | Patient Email        | Patient Password      | Compose Details                                                                                                                    | Out Of Office Warning |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | MSG0402 Out of Office_RANDOM | Do not allow patient to send message | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0402 OOO Block_RANDOM;MSG0402 OOO Block Body_RANDOM;MMHtest.jpg | out of office         |
+
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-04.03
+  Scenario Template: PP-MSG-04.03 Provider out of office does not allow and delivers the patient message in regular work hours
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I click the Provider Out of Office Settings and Enable Out Of Office Reply option
+    And I enter the Provider Out Of Office message "<Out Of Office Message>"
+    And I select the Out Of Office patient message option "<Patient Message Option>"
+    When I click the Save Button for the Provider Out Of Office settings
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a Existing user I am on HomePage and navigate to Compose Message
+    When I enter the "<Compose Details>" to compose an email
+    Then I should see the message will be delivered in regular work hours notice "<Work Hours Notice>"
+    And I Click Send Message Button
+    Then I should see message sent Successfully popup
+    And I navigate to Patient Sent items and verify the Sent "<Compose Details>"
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I disable the Provider Out Of Office reply and save the Provider Out Of Office settings
+
+    Examples:
+      | Email Address      | Password   | Out Of Office Message         | Patient Message Option        | V1 Portal | Patient Email        | Patient Password      | Compose Details                                                                                                                        | Work Hours Notice |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | MSG0403 Out of Office_RANDOM | deliver in regular work hours | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0403 OOO Work Hours_RANDOM;MSG0403 OOO Work Hours Body_RANDOM;MMHtest.jpg | work hours        |
+
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-04.04
+  Scenario Template: PP-MSG-04.04 Provider out of office allows the patient to request RRP
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I click the Provider Out of Office Settings and Enable Out Of Office Reply option
+    And I enter the Provider Out Of Office message "<Out Of Office Message>"
+    And I select the Out Of Office patient RRP request option "<RRP Option>"
+    When I click the Save Button for the Provider Out Of Office settings
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
+    And I select the Medication details"<Medication Details>"
+    And I should see the successful message and I navigate to view history of the Prescription
+    Then I see the status for Patient to collect the Prescription"<Verification Medication Details>"
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I disable the Provider Out Of Office reply and save the Provider Out Of Office settings
+
+    Examples:
+      | Email Address      | Password   | Out Of Office Message         | RRP Option                   | V1 Portal | Patient Email        | Patient Password      | Medication Details                            | Verification Medication Details                         |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | MSG0404 Out of Office_RANDOM | Allow patient to request RRP | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &DATA FOR PATIENT TO COLLECT TO PRESCRIPTION& | &VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION& |
+
+
+  @WEB @OUT_OF_OFFICE_RULES @PROVIDER_HAPPY_PATH @PP-MSG-04.05
+  Scenario Template: PP-MSG-04.05 Provider out of office does not allow the patient to request RRP
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I click the Provider Out of Office Settings and Enable Out Of Office Reply option
+    And I enter the Provider Out Of Office message "<Out Of Office Message>"
+    And I select the Out Of Office patient RRP request option "<RRP Option>"
+    When I click the Save Button for the Provider Out Of Office settings
+    Given As a user Launch the "<V1 Portal>"
+    And I enter "<Patient Email>" and "<Patient Password>"
+    When I click login button
+    Then I should see user successfully logs in to the MMH portal
+    And As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
+    When the patient selects the RRP location and out of office provider "<RRP Location And Provider>" on the Request New Script page
+    Then the patient should see the RRP request blocked by the provider out of office notice "<RRP Blocked Notice>"
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+    And I disable the Provider Out Of Office reply and save the Provider Out Of Office settings
+
+    Examples:
+      | Email Address      | Password   | Out Of Office Message         | RRP Option                          | V1 Portal | Patient Email        | Patient Password      | RRP Location And Provider  | RRP Blocked Notice |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& | MSG0405 Out of Office_RANDOM | Do not allow patient to request RRP | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | Automation1_Loc1;Gp2White | out of office      |

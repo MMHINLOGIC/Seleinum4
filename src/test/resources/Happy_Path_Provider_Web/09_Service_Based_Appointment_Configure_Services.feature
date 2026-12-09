@@ -232,3 +232,105 @@ Feature: Configure Services - Service Based Appointments
     And I create the service with the details "&SVC01_26_SERVICE_DATA&"
     When I enable the service "&SVC01_26_SERVICE_DATA&"
     Then I should see the service "&SVC01_26_SERVICE_DATA&" enabled on the Configure Services page
+
+  # ------------------------------------------------------------------
+  # Group SVC: PP-SVC-02.01 to PP-SVC-02.03 "Service booking end to end"
+  # (checklist: Patient Book Appointment -> Services tab -> select service ->
+  # route -> slot -> Confirm; Provider My Appointments -> search; expected
+  # "Booking created and visible in MMH and PMS").
+  # The Background signs in the ALEX admin; these flows use the Automation1
+  # practice data contract of batch svc02 (SVC02_* keys, patient
+  # PATIENT_USER_LOGIN, provider EMAIL FOR DOCTOR), so each scenario signs the
+  # ALEX admin out first. Each scenario creates its own automation-owned
+  # category / service fixture. PMS visibility cannot be checked from the web
+  # portal (gap); MMH visibility is asserted in the provider My Appointments grid.
+  # ------------------------------------------------------------------
+
+  @PP-SVC-02.01
+  Scenario: PP-SVC-02.01 - Service booking end to end - Favourite service
+    Given I log out of the Provider portal
+    And As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to Configure Services page
+    And I add the service category "&SVC02_01_CATEGORY_NAME&" and set it visible to patients
+    And I create the service with the details "&SVC02_01_SERVICE_DATA&"
+    And I enable the Favourite Service toggle for the service "&SVC02_01_SERVICE_DATA&"
+    And I should see the Favourite Service enabled for the service "&SVC02_01_SERVICE_DATA&"
+    And I enable the service "&SVC02_01_SERVICE_DATA&"
+    And I should see the service "&SVC02_01_SERVICE_DATA&" enabled on the Configure Services page
+    When As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on Patient HomePage
+    And I navigate to the "Book Appointment" page
+    And I enter the Service Based appointment details selecting the favourite service on the Services tab "&SVC02_01_BOOK_SERVICE_APPOINTMENT&"
+    And I click confirm button
+    And I should see details of created Alex appointment "&SVC02_01_APPOINTMENT_DETAILS&" "&FUTURE_DATE&"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And I should see booked Flexible Slot appointment displayed under the future tab "&SVC02_01_APPOINTMENT_SUMMARY&"
+    Then As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And As a Provider I am on HomePage and navigate to My Appointment page
+    And I should see View Appointments details in My appointments grid based on the search "&SVC02_01_MY_APPOINTMENT_SEARCH&"
+
+  @PP-SVC-02.02
+  Scenario: PP-SVC-02.02 - Service booking end to end - Categorised service
+    Given I log out of the Provider portal
+    And As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to Configure Services page
+    And I add the service category "&SVC02_02_CATEGORY_NAME&" and set it visible to patients
+    And I create the service with the details "&SVC02_02_SERVICE_DATA&"
+    And I enable the service "&SVC02_02_SERVICE_DATA&"
+    And I should see the service "&SVC02_02_SERVICE_DATA&" enabled on the Configure Services page
+    When As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on Patient HomePage
+    And I navigate to the "Book Appointment" page
+    And I enter the Service Based appointment details selecting the service by category on the Services tab "&SVC02_02_BOOK_SERVICE_APPOINTMENT&"
+    And I click confirm button
+    And I should see details of created Alex appointment "&SVC02_02_APPOINTMENT_DETAILS&" "&FUTURE_DATE&"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And I should see booked Flexible Slot appointment displayed under the future tab "&SVC02_02_APPOINTMENT_SUMMARY&"
+    Then As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And As a Provider I am on HomePage and navigate to My Appointment page
+    And I should see View Appointments details in My appointments grid based on the search "&SVC02_02_MY_APPOINTMENT_SEARCH&"
+
+  @PP-SVC-02.03
+  Scenario: PP-SVC-02.03 - Service booking end to end - Service without category
+    Given I log out of the Provider portal
+    And As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to Configure Services page
+    And I create the service without a category with the details "&SVC02_03_SERVICE_DATA&"
+    And I should see the service created with the details "&SVC02_03_SERVICE_DATA&" on the Configure Services page
+    And I enable the service "&SVC02_03_SERVICE_DATA&"
+    And I should see the service "&SVC02_03_SERVICE_DATA&" enabled on the Configure Services page
+    When As a user Launch the "&URL&"
+    And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on Patient HomePage
+    And I navigate to the "Book Appointment" page
+    And I enter the Service Based appointment details selecting the service without a category on the Services tab "&SVC02_03_BOOK_SERVICE_APPOINTMENT&"
+    And I click confirm button
+    And I should see details of created Alex appointment "&SVC02_03_APPOINTMENT_DETAILS&" "&FUTURE_DATE&"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And I should see booked Flexible Slot appointment displayed under the future tab "&SVC02_03_APPOINTMENT_SUMMARY&"
+    Then As a user I am on MMH login Page
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
+    And I click Provider SignIn button
+    And As a Provider I am on HomePage and navigate to My Appointment page
+    And I should see View Appointments details in My appointments grid based on the search "&SVC02_03_MY_APPOINTMENT_SEARCH&"

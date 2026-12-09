@@ -1167,4 +1167,49 @@ public class RRPScriptFeeSettingsPage extends BasePage {
 
 
 
+
+    // ==================================================================
+    // Group SVC addition: location-wise RRP fee setup Yes / No
+    // (precondition of PP-RRP-01.12 / 01.17 / 02.06, enabled for 02.05 / 02.07,
+    // restored to No at the end of those scenarios).
+    // LOCATOR NOTE: IsRRPFeeLocationEnabled is the verified formcontrolname; the
+    // Yes / No label is matched by text. Pending certification.
+    // ==================================================================
+
+    protected String rdoLocationWiseFeeOption = "(//mat-radio-group[@formcontrolname='IsRRPFeeLocationEnabled']//label[normalize-space(.)='<<OPTION>>']"
+            + " | (//mat-radio-group[@formcontrolname='IsRRPFeeLocationEnabled']//following::label[normalize-space(.)='<<OPTION>>'])[1])[1]";
+
+    protected String elmntFeeSetupMenu = "(//span[contains(text(),'RRP Script Instructions Fee Setup') or contains(text(),'RRP Script Fee Settings')"
+            + " or contains(text(),'Repeat Script Fee Settings')])[1]";
+
+    protected String txtFeeSavedSuccessfully = "//*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'saved successfully')"
+            + " or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'updated successfully')]";
+
+    /** Opens the RRP fee setup sub menu when it is offered, then Edit -> Yes / No -> Save. */
+    public boolean setLocationWiseFeeSetup(String strOption) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            java.util.List<WebElement> lstMenu = driver.findElements(By.xpath(elmntFeeSetupMenu));
+            if (!lstMenu.isEmpty() && lstMenu.get(0).isDisplayed()) {
+                jsClick(lstMenu.get(0));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
+            clickEditButton();
+            WebElement elmntOption = waitForElement(By.xpath(rdoLocationWiseFeeOption.replace("<<OPTION>>", strOption.trim())));
+            jsScrollIntoView(elmntOption);
+            jsClick(elmntOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            jsScrollIntoView(elmntRRPScriptInstructionsSaveButton);
+            jsClick(elmntRRPScriptInstructionsSaveButton);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = waitForElementToAppear(driver, By.xpath(txtFeeSavedSuccessfully), 20)
+                    || verifyElement(elmntRRPScriptInstructionsEditButton);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Location-wise RRP fee setup not changed to >>> :: " + strOption);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

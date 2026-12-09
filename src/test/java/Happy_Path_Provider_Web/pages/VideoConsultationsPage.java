@@ -93,4 +93,80 @@ public class VideoConsultationsPage extends BasePage {
         }
         return blresult;
     }
+
+    // ==================================================================
+    // Group SVC addition: PP-VCS-03.03 "Join from My Appointments".
+    // Precondition: a video appointment for today (MMH booking or PMS invite).
+    // LOCATOR NOTE: authored without a live DOM session; pending certification.
+    // ==================================================================
+
+    protected String elmntVcSpinner = "//mat-progress-spinner[@role='progressbar']";
+
+    /** Join control inside the My Appointments / Video Consultations row of the patient. */
+    protected String elmntJoinForPatient = "(//*[self::tr or self::mat-row or self::mat-card][.//*[contains(translate(normalize-space(text()),"
+            + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'<<REPLACEMENT>>')]]"
+            + "//*[self::button or self::a or self::span or self::mat-icon][contains(translate(normalize-space(.),'JOIN','join'),'join')"
+            + " or contains(translate(@mattooltip,'JOIN','join'),'join') or normalize-space(text())='videocam'])[1]";
+
+    /** Video call screen markers (video element, call controls or the waiting room text). */
+    protected String elmntVideoCallScreen = "//video | //iframe[contains(@src,'video') or contains(@src,'vc') or contains(@src,'meet')]"
+            + " | //*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'end call')"
+            + " or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'leave')"
+            + " or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'waiting for')]";
+
+    protected static int inVcWindowsBeforeJoin = 1;
+
+    /** Clicks Join on today's video appointment of the patient. */
+    public boolean clickJoinForPatientVideoAppointment(String strPatientName) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, org.openqa.selenium.By.xpath(elmntVcSpinner));
+            inVcWindowsBeforeJoin = driver.getWindowHandles().size();
+            WebElement elmntJoin = waitForElement(org.openqa.selenium.By.xpath(elmntJoinForPatient
+                    .replace("<<REPLACEMENT>>", strPatientName.trim().toLowerCase())));
+            jsScrollIntoView(elmntJoin);
+            jsClick(elmntJoin);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Join not available for the patient video appointment >>> :: " + strPatientName);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** The provider video call opened (new window/tab or in-page call screen). */
+    public boolean verifyProviderVideoCallOpened() {
+        boolean blResult = false;
+        try {
+            waitForSeconds(5);
+            int inWindows = driver.getWindowHandles().size();
+            if (inWindows > inVcWindowsBeforeJoin) {
+                focusWindow(inWindows);
+            }
+            blResult = waitForElementToAppear(driver, org.openqa.selenium.By.xpath(elmntVideoCallScreen), 60)
+                    || driver.getCurrentUrl().toLowerCase().contains("video");
+            System.out.println("Provider video call url >>> " + driver.getCurrentUrl());
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Provider video call did not open >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Closes the call window (when a new one opened) and returns to the provider portal window. */
+    public boolean closeVideoCallAndReturnToProviderPortal() {
+        boolean blResult = false;
+        try {
+            int inWindows = driver.getWindowHandles().size();
+            if (inWindows > inVcWindowsBeforeJoin) {
+                closeWindow(inWindows);
+            }
+            focusWindow(1);
+            blResult = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

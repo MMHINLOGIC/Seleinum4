@@ -68,7 +68,18 @@ Feature: Simple Mode
     Then the standard dashboard is displayed
 
 
-  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.03 @HP-DSH-03.07
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.07
+  Scenario: HP-DSH-03.07 - Simple Mode Get help & support link opens the support page
+
+    Given the patient is on the standard dashboard
+    When the patient turns on Simple Mode from the Dashboard
+    And the patient opens Get help & support and the support page with URL containing "&SM_SUPPORT_URL&" opens
+    Then the patient closes the support page and is back on the Simple Mode dashboard
+    When the patient turns off Simple Mode from the Dashboard
+    Then the standard dashboard is displayed
+
+
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path @HP-DSH-03.03
   Scenario Template: <Test Case ID> - Open the <Card> card from Recent activity
 
     Given the patient is on the standard dashboard

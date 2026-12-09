@@ -88,6 +88,15 @@ public class ProviderPageContainer {
     public PracticeDirectoryPage practiceDirectoryPage;
 
     public ProviderPatientRecordsPages providerPatientRecordsPages;
+    public ApptConfigPatientViewPage apcPatientViewPage;
+    public ProviderTwoStepVerificationPage providerTwoStepVerificationPage;
+    public ProviderSupportCentrePage providerSupportCentrePage;
+    public ProviderSessionTimeoutPage providerSessionTimeoutPage;
+    public SecureMessagingComposeCheckPage secureMessagingComposeCheckPage;
+    public ProviderSettingsPatientImpactPage providerSettingsPatientImpactPage;
+    public GroupMessageEmailPage groupMessageEmailPage;
+    public ReferralHubPage referralHubPage;
+    public Happy_Path_Patient_Web_and_MR.pages.RepeatPrescription patientRepeatPrescription;
 
 
 
@@ -157,6 +166,15 @@ public class ProviderPageContainer {
         reportAdminPage = new ReportAdminPage(driver);
         providerPatientSearchPage = new ProviderPatientSearchPage(driver);
         providerPatientRecordsPages = new ProviderPatientRecordsPages(driver);
+        apcPatientViewPage = new ApptConfigPatientViewPage(driver);
+        providerTwoStepVerificationPage = new ProviderTwoStepVerificationPage(driver);
+        providerSupportCentrePage = new ProviderSupportCentrePage(driver);
+        providerSessionTimeoutPage = new ProviderSessionTimeoutPage(driver);
+        secureMessagingComposeCheckPage = new SecureMessagingComposeCheckPage(driver);
+        providerSettingsPatientImpactPage = new ProviderSettingsPatientImpactPage(driver);
+        groupMessageEmailPage = new GroupMessageEmailPage(driver);
+        referralHubPage = new ReferralHubPage(driver);
+        patientRepeatPrescription = new Happy_Path_Patient_Web_and_MR.pages.RepeatPrescription(driver);
     }
 
     @After("@WEB")

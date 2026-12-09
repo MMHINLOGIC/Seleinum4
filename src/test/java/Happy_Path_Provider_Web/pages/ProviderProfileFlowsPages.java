@@ -533,6 +533,117 @@ public class ProviderProfileFlowsPages extends BasePage {
         return !driver.findElements(By.xpath("//*[normalize-space(text())=" + literal(strText) + "]")).isEmpty();
     }
 
+    // ------------------------------------------------------------------
+    // PP-PRF-01.02 Change Email Address
+    // NOT VERIFIED LIVE: the provider "Change Email" entry point and its form.
+    // Entry is tried in order: My Account side menu item containing "Email",
+    // the header Profile > Profile sub-menu item containing "Email", then the
+    // Navigation Search. The form fields are found by type/placeholder; the
+    // 6-digit code comes from cap.utilities.EmailOtp when the mailbox is
+    // configured (it must receive the code for the new address), otherwise
+    // from the fixed &PROVIDER_OTP& test data.
+    // ------------------------------------------------------------------
+    protected String elmntMyAccountItemContains = "//a[contains(@class,'test-anchor')][.//span[contains(translate(normalize-space(.),"
+            + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'email')]]";
+    protected String elmntHeaderProfile = "//mat-toolbar//button[normalize-space(.)='Profile']";
+    protected String elmntMenuItemContainsEmail = "//div[contains(@class,'mat-mdc-menu-panel')]//*[self::button or self::a]"
+            + "[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'email')]";
+    protected String txtNewEmail = "(//form//input[@type='email' or contains(translate(@placeholder,'EMAIL','email'),'email')"
+            + " or contains(translate(@formcontrolname,'EMAIL','email'),'email')][not(@readonly) and not(@disabled)])[1]";
+    protected String txtConfirmEmail = "(//form//input[@type='email' or contains(translate(@placeholder,'EMAIL','email'),'email')"
+            + " or contains(translate(@formcontrolname,'EMAIL','email'),'email')][not(@readonly) and not(@disabled)])[2]";
+    protected String txtCurrentPassword = "(//form//input[@type='password'])[1]";
+    protected String txtEmailChangeCode = "//input[contains(translate(@placeholder,'CODE','code'),'code') or @maxlength='6' or @autocomplete='one-time-code']";
+    protected String elmntButtonContains = "//button[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'<<REPLACEMENT>>')]";
+
+    /** Opens the provider Change Email form. */
+    public boolean openChangeEmail() {
+        try {
+            waitForSpinner();
+            if (driver.findElements(By.xpath(elmntMyAccountItemContains)).isEmpty()
+                    || !driver.findElements(By.xpath(elmntMyAccountItemContains)).get(0).isDisplayed()) {
+                jsClick(waitForElementClickable(elmntMyAccountMenu));
+                waitForSeconds(1);
+            }
+            List<WebElement> item = driver.findElements(By.xpath(elmntMyAccountItemContains));
+            if (item.isEmpty()) {
+                jsClick(waitForElementClickable(By.xpath(elmntHeaderProfile)));
+                waitForSeconds(1);
+                List<WebElement> profile = driver.findElements(By.xpath(
+                        "//div[contains(@class,'mat-mdc-menu-panel')]//button[normalize-space(.)='Profile']"));
+                if (!profile.isEmpty()) {
+                    jsClick(profile.get(0));
+                    waitForSeconds(1);
+                }
+                item = driver.findElements(By.xpath(elmntMenuItemContainsEmail));
+            }
+            if (item.isEmpty()) {
+                return openFromNavigationSearch("Change Email")
+                        || fail("The Change Email entry was not found in My Account, the Profile menu or the Navigation Search");
+            }
+            jsClick(item.get(0));
+            waitForSpinner();
+            waitForElement(By.xpath(txtNewEmail), 30);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return fail("Change Email did not open: " + e.getMessage());
+        }
+    }
+
+    /** Enters the new email twice and the password, saves, enters the 6-digit code and waits for the success message. */
+    public boolean changeEmailAddress(String strNewEmail, String strPassword) {
+        try {
+            java.time.Instant codeRequestedAfter = java.time.Instant.now();
+            typeInto(txtNewEmail, strNewEmail);
+            if (!driver.findElements(By.xpath(txtConfirmEmail)).isEmpty()) {
+                typeInto(txtConfirmEmail, strNewEmail);
+            }
+            if (!driver.findElements(By.xpath(txtCurrentPassword)).isEmpty()) {
+                typeInto(txtCurrentPassword, strPassword);
+            }
+            if (!clickFirstButtonContaining("save") && !clickFirstButtonContaining("change")
+                    && !clickFirstButtonContaining("update") && !clickFirstButtonContaining("submit")) {
+                return fail("No Save / Change button on the Change Email form");
+            }
+            if (waitForElementToAppear(driver, By.xpath(txtEmailChangeCode), 60)) {
+                String code = cap.utilities.EmailOtp.isConfigured()
+                        ? cap.utilities.EmailOtp.fetchLatestCode(codeRequestedAfter)
+                        : cap.utilities.TestDataUtil.getValue("&PROVIDER_OTP&");
+                driver.findElement(By.xpath(txtEmailChangeCode)).sendKeys(code);
+                if (!clickFirstButtonContaining("verify") && !clickFirstButtonContaining("confirm")
+                        && !clickFirstButtonContaining("submit")) {
+                    clickFirstButtonContaining("continue");
+                }
+            }
+            boolean saved = waitForElementToAppear(driver, By.xpath(elmntSuccessToastMessage + " | //h4[contains(text(),'Success')]"), 60);
+            clickFirstButtonContaining("ok");
+            System.out.println("Provider email changed to " + strNewEmail + " >>> :: " + saved);
+            return saved || fail("No success message after changing the email to " + strNewEmail);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return fail("Changing the email failed: " + e.getMessage());
+        }
+    }
+
+    private void typeInto(String strXpath, String strValue) {
+        WebElement input = waitForElement(By.xpath(strXpath), 30);
+        focusField(input);
+        input.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        input.sendKeys(strValue);
+    }
+
+    private boolean clickFirstButtonContaining(String strText) {
+        for (WebElement button : driver.findElements(By.xpath(xpath(elmntButtonContains, strText)))) {
+            if (button.isDisplayed() && button.isEnabled()) {
+                jsClick(button);
+                waitForSpinner();
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String literal(String text) {
         if (!text.contains("'")) {
             return "'" + text + "'";

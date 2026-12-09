@@ -2,6 +2,16 @@
 Feature: Logged-in provider portal footer links and copyright
 
 
+  # PP-ACT-02.02 is a login-page (signed-out) footer link, so it runs before the sign in below.
+  # "As a user I am on MMH login Page" clears the browser session; @LOGIN_PAGE makes the After hook
+  # close the opened destination window and refocus the login window.
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @LOGIN_PAGE @PP-ACT-02.02
+  Scenario: PP-ACT-02.02 - Login page footer Business Terms & Conditions
+    Given As a user I am on MMH login Page
+    And the provider login footer is opened using "&URL&"
+    When I open provider login footer link "Business Terms & Conditions"
+    Then the provider login footer destination matches "&LOGIN_PAGE_BUSINESS_TERMS_URL&" and displays "&LOGIN_PAGE_BUSINESS_TERMS_TEXT&"
+
   @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 

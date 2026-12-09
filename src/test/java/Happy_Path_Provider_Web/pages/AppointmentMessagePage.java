@@ -743,4 +743,155 @@ public class AppointmentMessagePage extends BasePage {
         return blresult;
     }
 
+
+    /* =====================================================================================
+     * PP-APC-06.03 / 06.04 / 06.07 / 06.08 / 06.09 additions.
+     * ===================================================================================== */
+
+    protected static String apcLc(String strExpression) {
+        return "translate(" + strExpression + ",'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+    }
+
+    protected static String apcLiteral(String strValue) {
+        if (!strValue.contains("'")) {
+            return "'" + strValue + "'";
+        }
+        return "concat('" + strValue.replace("'", "',\"'\",'") + "')";
+    }
+
+    protected WebElement apcFindVisible(String strXpath, int inSeconds) {
+        long lnEnd = System.currentTimeMillis() + inSeconds * 1000L;
+        do {
+            try {
+                for (WebElement element : driver.findElements(By.xpath(strXpath))) {
+                    if (element.isDisplayed()) {
+                        return element;
+                    }
+                }
+            } catch (Exception e) {
+                // stale element - retry
+            }
+            waitForSeconds(1);
+        } while (System.currentTimeMillis() < lnEnd);
+        return null;
+    }
+
+    /** Patient Portal (Mobile Apps) banner radio: Yes = 7th label after the easyBookingBanner group, No = 8th (Web uses 4th/5th). */
+    protected WebElement apcMobileBannerRadio(String strYesNo) {
+        int inIndex = strYesNo.trim().equalsIgnoreCase("yes") ? 7 : 8;
+        WebElement byIndex = apcFindVisible("(//mat-radio-group[@formcontrolname='easyBookingBanner']//following::label)[" + inIndex + "]", 10);
+        if (byIndex != null && byIndex.getText().trim().equalsIgnoreCase(strYesNo.trim())) {
+            return byIndex;
+        }
+        /* Fallback: the radio group that follows the 'Mobile' banner heading text. */
+        return apcFindVisible("(//*[contains(" + apcLc("normalize-space(text())") + ",'mobile')])[1]/following::mat-radio-group[1]//label["
+                + apcLc("normalize-space(.)") + "=" + apcLiteral(strYesNo.trim().toLowerCase()) + "]", 10);
+    }
+
+    /** Selects the health centre and sets the Patient Portal (Mobile Apps) banner to Yes or No. */
+    public boolean setMobileAppsBannerAPC(String strHealthCentre, String strYesNo) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (!selectHealthCentre(strHealthCentre)) {
+                return false;
+            }
+            WebElement radio = apcMobileBannerRadio(strYesNo);
+            jsScrollIntoView(radio);
+            jsClick(radio);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to set the Mobile Apps banner >>> :: " + strYesNo);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Saves the Appointment Message form and waits for the success message when one is shown. */
+    public boolean saveAppointmentMessageAPC() {
+        boolean blResult = clickUpdateButton();
+        WebElement message = apcFindVisible("//*[contains(" + apcLc("normalize-space(.)") + ",'success')][not(*)]", 15);
+        System.out.println(">>> APC appointment message saved, success message shown :: " + (message != null));
+        return blResult;
+    }
+
+    /** Re-opens the health centre and checks the saved Mobile Apps banner state (and heading when Yes). */
+    public boolean verifyMobileAppsBannerSavedAPC(String strHealthCentre, String strYesNo, String strHeading) {
+        boolean blResult = false;
+        try {
+            refreshPage();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (!selectHealthCentre(strHealthCentre)) {
+                return false;
+            }
+            WebElement radio = apcMobileBannerRadio(strYesNo);
+            WebElement radioButton = radio.findElement(By.xpath("./ancestor::mat-radio-button[1]"));
+            String strClass = String.valueOf(radioButton.getAttribute("class"));
+            boolean blChecked = strClass.contains("checked");
+            if (!blChecked) {
+                for (WebElement input : radioButton.findElements(By.xpath(".//input"))) {
+                    blChecked = input.isSelected();
+                }
+            }
+            boolean blHeading = true;
+            if (strYesNo.trim().equalsIgnoreCase("yes") && strHeading != null && !strHeading.trim().isEmpty()) {
+                String strExpected = TestDataUtil.getValue(strHeading).concat(strExecutionID);
+                blHeading = strExpected.equals(elmntMobileAppsBannerHeading.getAttribute("value"));
+            }
+            System.out.println(">>> APC mobile banner '" + strYesNo + "' saved :: " + blChecked + " | heading :: " + blHeading);
+            blResult = blChecked && blHeading;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Mobile Apps banner >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * Fills a field inside an Appointment Message section, e.g. section 'General Instructions for Appointment booking',
+     * field 'Enrolment Question'. The value is saved with the execution id appended (as the other banner fields are).
+     */
+    public boolean setSectionFieldAPC(String strSection, String strField, String strValue) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strSectionCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strSection.toLowerCase().trim()) + ")";
+            String strFieldCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strField.toLowerCase().trim()) + ")";
+            String strSectionXpath = "(//*[" + strSectionCondition + "][not(*[" + strSectionCondition + "])])[1]";
+            String strFieldLabel = "(" + strSectionXpath + "/following::*[" + strFieldCondition + "][not(*[" + strFieldCondition + "])])[1]";
+            String strFieldXpath = strFieldLabel + "/following::*[self::input[not(@type='radio') and not(@type='checkbox') and not(@type='hidden')]"
+                    + " or self::textarea or self::iframe[contains(@class,'k-iframe')]][1]";
+            WebElement field = apcFindVisible(strFieldXpath, 20);
+            if (field == null) {
+                /* Section heading not found as a separate element - use the field label alone. */
+                field = apcFindVisible("(//*[" + strFieldCondition + "][not(*[" + strFieldCondition + "])])[1]/following::*[self::input[not(@type='radio')"
+                        + " and not(@type='checkbox') and not(@type='hidden')] or self::textarea or self::iframe[contains(@class,'k-iframe')]][1]", 10);
+            }
+            jsScrollIntoView(field);
+            String strText = TestDataUtil.getValue(strValue).concat(strExecutionID);
+            if (field.getTagName().equalsIgnoreCase("iframe")) {
+                driver.switchTo().frame(field);
+                try {
+                    WebElement body = waitForElement(By.xpath("//div[contains(@class,'ProseMirror')] | //body"));
+                    body.click();
+                    body.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
+                    body.sendKeys(strText);
+                } finally {
+                    driver.switchTo().defaultContent();
+                }
+            } else {
+                field.click();
+                field.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
+                field.sendKeys(strText);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println(">>> APC appointment message '" + strSection + " / " + strField + "' set to :: " + strText);
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to set the appointment message field >>> :: " + strSection + " / " + strField);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

@@ -72,3 +72,23 @@ Feature: Video Consultations
     Examples:
       | My_Appointment_Details   |
       | &MY_APPOINTMENT_DETAILS& |
+
+  # ===================== Group SVC: PP-VCS-03.03 =====================
+  # Precondition: the patient has a video appointment booked for today with the provider (see the report).
+
+  @WEB @PROVIDER_HAPPY_PATH @VIDEO_CONSULTATIONS @PP-VCS-03.03
+  Scenario Template:S5-Provider joins the patient video consultation from My Appointments
+
+    Given As a user I am on MMH login Page
+    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
+    And I click Provider SignIn button
+    And I should see user successfully logs in to the MMH portal
+    And As a Provider I am on HomePage and navigate to My Appointment page
+    When I search the provider My Appointments for the video appointments of today "<Search_Details>"
+    And I click Join on the provider My Appointments video appointment of the patient "<Patient_Name>"
+    Then I should see the provider video consultation call opened
+    And I close the provider video consultation call window
+
+    Examples:
+      | Provider_Email     | Provider_Password | Search_Details                           | Patient_Name      |
+      | &EMAIL FOR DOCTOR& | &PASSWORD&        | Automation1_HC1;Automation1_Loc1;GP2WHITE | AUTO AUTOCHRISC1 |

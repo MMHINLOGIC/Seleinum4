@@ -523,4 +523,34 @@ enterValue(EnterVM03Location2TextValue,textboxdata);
 
 
 
+
+    /* =====================================================================================
+     * PP-APC-07.01 / 07.02 - tick / untick the Phone Appointments checkbox of a location.
+     * ===================================================================================== */
+
+    /** Sets the location's phone appointment checkbox to the wanted state; returns true when the state matches afterwards. */
+    public boolean setPhoneAppointmentLocationAPC(String strLocation, boolean blEnabled) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strLocationText = TestDataUtil.getValue(strLocation).trim();
+            String strCheckbox = "(//*[self::span or self::label][normalize-space(.)='" + strLocationText + "']/preceding::input[@type='checkbox'][1])[1]"
+                    + " | //mat-checkbox[.//*[normalize-space(.)='" + strLocationText + "']]//input[@type='checkbox']";
+            WebElement checkbox = waitForElement(By.xpath(strCheckbox));
+            boolean blChecked = checkbox.isSelected() || "true".equals(checkbox.getAttribute("aria-checked"));
+            System.out.println(">>> APC phone appointments for " + strLocationText + " currently :: " + blChecked);
+            if (blChecked != blEnabled) {
+                jsClick(checkbox);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(1);
+                checkbox = waitForElement(By.xpath(strCheckbox));
+                blChecked = checkbox.isSelected() || "true".equals(checkbox.getAttribute("aria-checked"));
+            }
+            blResult = blChecked == blEnabled;
+        } catch (Exception e) {
+            System.out.println("Failed to set the phone appointment location checkbox >>> :: " + strLocation);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

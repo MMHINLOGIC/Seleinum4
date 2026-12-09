@@ -79,7 +79,7 @@ Feature: Patient Profile
 #    400:Navigate to profile & click on View Profile - & click on Access Information
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.05 @HP-ACC-03.01 @HP-ACC-03.03 @HP-ACC-02.02
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.05 @HP-ACC-03.01 @HP-ACC-03.03
   Scenario Template: S3- Existing Patient change the Phone Number - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change Phone number in the My Profile
@@ -230,7 +230,7 @@ Feature: Patient Profile
       | &VERIFY_ACCESS_INFORMATION& |
 
 
-  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02 @HP-ACC-01 @HP-ACC-02.02
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02
 
   Scenario Template: S3- Update profile and CSC/HUHC card details
 
@@ -243,3 +243,37 @@ Feature: Patient Profile
       | Details                      |
       | &PROFILE_ACCESS_INFORMATION& |
 
+  @WEB @PROFILE @New_Happy_Path @HP-ACC-01
+  Scenario Template: HP-ACC-01 - Update profile and check CSC/HUHC card details, changes shown after re-login - Profile Module
+
+    Given As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
+    When the patient opens View Profile
+    And the patient updates the Work Phone with prefix "<Work Phone Prefix>"
+    Then the profile card "<Card>" shows the details "<Card Details>"
+    When the patient signs out of the portal
+    And As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
+    Then the updated Work Phone is shown on the profile
+    Examples:
+      | Email Address     | Password   | Work Phone Prefix | Card                    | Card Details                                  |
+      | &EMAIL_CSC_CARD&  | &PASSWORD& | 09                | Community Services Card | Card Holder;Card Number;Start Date;Expiry Date |
+      | &EMAIL_HUHC_CARD& | &PASSWORD& | 09                | High Use Health Card    | Card Holder;Card Number;Start Date;Expiry Date |
+
+
+  # Changes the email to CHANGE_EMAIL_NEW, logs in with it, then changes it back to CHANGE_EMAIL_USER so the account is reusable.
+  # Fill CHANGE_EMAIL_USER / CHANGE_EMAIL_PASSWORD / CHANGE_EMAIL_NEW in testdata sheet 2; both addresses must reach the Email OTP mailbox.
+  @WEB @PROFILE @New_Happy_Path @HP-ACC-02.02
+  Scenario Template: HP-ACC-02.02 - Change Email Address and log in with the new email - Profile Module
+
+    Given As a user I am on MMH login Page
+    And Email OTP is configured
+    And I enter "<Email Address>" and "<Password>" on the login page
+    And I sign in, complete the verification code and choose "ASK FOR A CODE EVERY TIME"
+    When the patient changes the email address to "<New Email Address>" using password "<Password>"
+    And the patient signs out of the portal
+    Then As a user I am on MMH login Page
+    And I enter "<New Email Address>" and "<Password>" on the login page
+    And I sign in, complete the verification code and choose "ASK FOR A CODE EVERY TIME"
+    And the patient changes the email address to "<Email Address>" using password "<Password>"
+    Examples:
+      | Email Address       | Password                | New Email Address  |
+      | &CHANGE_EMAIL_USER& | &CHANGE_EMAIL_PASSWORD& | &CHANGE_EMAIL_NEW& |

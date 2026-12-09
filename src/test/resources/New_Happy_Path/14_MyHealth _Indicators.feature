@@ -19,7 +19,7 @@ Feature:MyHealth_Indicators
       | Email Address | Password   |
       | &EMAIL&   | &PASSWORD& |
 
-  @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1 @HP-HI-01.01 @HP-DOC-01.02 @HP-DOC-01.03 @HP-DOC-01.04
+  @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1 @HP-HI-01.01
   Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view - MyHealth_Indicators Module
 
     Given As a Existing user I am on HomePage and I click the My Health Indicators

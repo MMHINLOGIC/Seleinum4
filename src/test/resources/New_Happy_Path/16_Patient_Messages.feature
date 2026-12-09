@@ -32,6 +32,25 @@ Feature: Patient Messages
       | &PM_COMPOSE_MESSAGE& |
 
 
+  # HP-MSG-01.03 | Compose | Compose and send a message with attachment | Paid message service
+  # Precondition (Excel): Messaging enabled. Set <Paid Service> in Compose Details to a message service that has a fee for
+  # Automation1_HC1 / Automation1_Loc1, and the amount in Payment Details (first value) to that fee.
+  @WEB @PATIENT_MESSAGES  @New_Happy_Path @HP-MSG-01.03
+  Scenario Template: HP-MSG-01.03 - Compose and send a paid message with attachment - Patient Messages Module
+
+    Given the patient opens Compose from the Messages Inbox
+    When the patient writes the message "<Compose Details>"
+    And the patient attaches the file in "<Compose Details>"
+    And the patient accepts the Terms & Conditions in the Information popup
+    And the patient sends the message
+    And I enter the card details and confirm payment "<Payment Details>"
+    Then the sent message "<Compose Details>" is listed in Sent with the recipient read status
+
+    Examples:
+      | Compose Details                                                                                                         | Payment Details |
+      | Automation1_HC1;Automation1_Loc1;Paid Message Service;Clinical Staff;Gp2White;Patient Paid Msg_RANDOM;Patient Paid Msg Body_RANDOM;MMHtest.jpg | &CARD_DETAILS&  |
+
+
   # HP-MSG-02 | Inbox | Receive, read and download an attachment | Single path
   # Precondition (Excel): Provider sent a message
   @WEB @PATIENT_MESSAGES  @New_Happy_Path @HP-MSG-02

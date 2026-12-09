@@ -5113,4 +5113,1148 @@ public class ProviderWebSteps {
         providerPageContainer.homePage.clickProviderSignInButton();
 
     }
+
+    // ===== SEC group (merged) =====
+// IMPORTS: (none new - uses Happy_Path_Provider_Web.ProviderPageContainer, cap.utilities.TestDataUtil, org.testng.Assert, java.util.List, io.cucumber.java.en.* already imported in ProviderWebSteps)
+// SEC group (PP-LOG two-step verification, PP-PRF-01.02 change email, PP-HLP Support Centre / pamphlets,
+// PP-OUT-01.03 session timeout, PP-CON-01.03-.05 Get in touch). Container fields used:
+// providerTwoStepVerificationPage, providerSupportCentrePage, providerSessionTimeoutPage (new, see SEC_container.txt),
+// providerProfileFlowsPages, connectedServicesPage (existing).
+// Data arguments go through TestDataUtil.getValue / getListOfValue, so they may be &KEY& placeholders or plain inline values.
+
+    // ======================= SEC: Two-step verification (PP-LOG-02.xx / 03.xx) =======================
+
+    @When("the provider enters {string} and {string} on the provider login page")
+    public void theProviderEntersAndOnTheProviderLoginPage(String strEmail, String strPassword) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.enterCredentials(
+                TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Provider credentials not entered");
+    }
+
+    @When("the provider signs in with two-step verification and chooses {string}")
+    public void theProviderSignsInWithTwoStepVerificationAndChooses(String strTrustChoice) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInWithVerification(
+                TestDataUtil.getValue(strTrustChoice)), "Provider sign in with two-step verification failed");
+    }
+
+    @When("the provider signs in with the {string} verification code and chooses {string}")
+    public void theProviderSignsInWithTheVerificationCodeAndChooses(String strMethod, String strTrustChoice) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInExpectingMethod(
+                        TestDataUtil.getValue(strMethod), TestDataUtil.getValue(strTrustChoice)),
+                "Provider sign in did not ask for and accept the " + strMethod + " verification code");
+    }
+
+    @Then("the provider verification code used at the last sign in was {string}")
+    public void theProviderVerificationCodeUsedAtTheLastSignInWas(String strMethod) {
+        String strExpected = TestDataUtil.getValue(strMethod).toLowerCase().contains("authenticator") ? "AUTHENTICATOR" : "EMAIL";
+        Assert.assertEquals(providerPageContainer.providerTwoStepVerificationPage.getLastOtpType(), strExpected,
+                "The provider sign in did not use the expected verification method");
+    }
+
+    @When("the provider signs out of the provider portal")
+    public void theProviderSignsOutOfTheProviderPortal() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signOut(), "Provider sign out failed");
+    }
+
+    @Then("signing in again as the provider with {string} and {string} goes to the Dashboard without a verification code")
+    public void signingInAgainAsTheProviderWithAndGoesToTheDashboardWithoutAVerificationCode(String strEmail, String strPassword) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.enterCredentials(
+                TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Provider credentials not entered");
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInWithoutVerification(),
+                "A verification code was asked on the trusted browser");
+    }
+
+    @Then("signing in again as the provider with {string} and {string} asks for the {string} verification code")
+    public void signingInAgainAsTheProviderWithAndAsksForTheVerificationCode(String strEmail, String strPassword, String strMethod) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.enterCredentials(
+                TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Provider credentials not entered");
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInExpectingMethod(
+                        TestDataUtil.getValue(strMethod), "ASK FOR A CODE EVERY TIME"),
+                "The " + strMethod + " verification code was not asked and accepted at sign in");
+    }
+
+    @Then("the provider lands on the Two-Step Verification page after the first sign in")
+    public void theProviderLandsOnTheTwoStepVerificationPageAfterTheFirstSignIn() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.verifyLandedOnTwoStepSettings(),
+                "The provider did not land on the Two-Step Verification (Security) page after the first sign in");
+    }
+
+    @When("the provider opens the Two-Step Verification settings from the header Profile menu")
+    public void theProviderOpensTheTwoStepVerificationSettingsFromTheHeaderProfileMenu() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.openTwoStepSettings(),
+                "Two-Step Verification settings not opened from the header Profile menu");
+    }
+
+    @When("the provider revokes the current trusted device")
+    public void theProviderRevokesTheCurrentTrustedDevice() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.revokeCurrentTrustedDevice(),
+                "The current trusted device was not revoked");
+    }
+
+    @When("the provider switches the two-step verification method to {string} and saves")
+    public void theProviderSwitchesTheTwoStepVerificationMethodToAndSaves(String strMethod) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.switchVerificationMethod(TestDataUtil.getValue(strMethod)),
+                "The two-step verification method was not switched to " + strMethod);
+    }
+
+    @Then("the provider Two-Step Verification settings show {string} as the preferred method")
+    public void theProviderTwoStepVerificationSettingsShowAsThePreferredMethod(String strMethod) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.isMethodPreferred(TestDataUtil.getValue(strMethod)),
+                strMethod + " is not shown as the preferred two-step verification method");
+    }
+
+    @Then("the provider cannot disable the last two-step verification method")
+    public void theProviderCannotDisableTheLastTwoStepVerificationMethod() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.verifyLastMethodCannotBeDisabled(),
+                "The portal allowed the last two-step verification method to be disabled");
+    }
+
+    // ======================= SEC: Change Email Address (PP-PRF-01.02) =======================
+
+    @When("the provider opens Change Email and changes the email to {string} using the password {string}")
+    public void theProviderOpensChangeEmailAndChangesTheEmailToUsingThePassword(String strNewEmail, String strPassword) {
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.openChangeEmail(),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+        Assert.assertTrue(providerPageContainer.providerProfileFlowsPages.changeEmailAddress(
+                        TestDataUtil.getValue(strNewEmail), TestDataUtil.getValue(strPassword)),
+                providerPageContainer.providerProfileFlowsPages.getLastFailure());
+    }
+
+    // ======================= SEC: Support Centre and Order MMH Pamphlets (PP-HLP-01.xx / 02) =======================
+
+    @Given("the provider opens {string} from the provider left menu")
+    public void theProviderOpensFromTheProviderLeftMenu(String strMenu) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.openLeftMenu(TestDataUtil.getValue(strMenu)),
+                "Left menu " + strMenu + " not opened");
+    }
+
+    @When("the provider opens the Support Centre section {string}")
+    public void theProviderOpensTheSupportCentreSection(String strSection) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.openSection(TestDataUtil.getValue(strSection)),
+                "Support Centre section " + strSection + " not opened");
+    }
+
+    @Then("each provider help guide in {string} opens as a PDF in a new window")
+    public void eachProviderHelpGuideInOpensAsAPdfInANewWindow(String strGuides) {
+        List<String> lstGuides = TestDataUtil.getListOfValue(strGuides);
+        for (String strGuide : lstGuides) {
+            Assert.assertTrue(providerPageContainer.providerSupportCentrePage.openGuideAsPdfInNewWindow(strGuide.trim()),
+                    "Help guide '" + strGuide.trim() + "' did not open as a PDF in a new window");
+        }
+    }
+
+    @Then("the provider Support Centre FAQs show the topics {string}")
+    public void theProviderSupportCentreFaqsShowTheTopics(String strTopics) {
+        for (String strTopic : TestDataUtil.getListOfValue(strTopics)) {
+            Assert.assertTrue(providerPageContainer.providerSupportCentrePage.isTopicDisplayed(strTopic.trim()),
+                    "FAQ topic '" + strTopic.trim() + "' is not displayed");
+        }
+    }
+
+    @Then("the provider can play, pause, forward, rewind and full screen the first training video")
+    public void theProviderCanPlayPauseForwardRewindAndFullScreenTheFirstTrainingVideo() {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.exerciseFirstTrainingVideo(),
+                "The training video controls (play, pause, forward, back, full screen) did not all work");
+    }
+
+    @Then("the provider Explore all training videos lists the role videos {string}")
+    public void theProviderExploreAllTrainingVideosListsTheRoleVideos(String strRoles) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.exploreAllVideosListsRoles(TestDataUtil.getListOfValue(strRoles)),
+                "Explore all did not list the training videos of every role " + strRoles);
+    }
+
+    @Then("the provider pamphlet requests grid shows the columns {string}")
+    public void theProviderPamphletRequestsGridShowsTheColumns(String strColumns) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.gridShowsColumns(TestDataUtil.getListOfValue(strColumns)),
+                "The previous pamphlet requests grid does not show the columns " + strColumns);
+    }
+
+    @When("the provider opens the pamphlet order form with {string}")
+    public void theProviderOpensThePamphletOrderFormWith(String strButton) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.openOrderForm(TestDataUtil.getValue(strButton)),
+                "The pamphlet order form did not open");
+    }
+
+    @When("the provider completes the mandatory pamphlet order fields with quantity {string} and comments {string} and submits")
+    public void theProviderCompletesTheMandatoryPamphletOrderFieldsWithQuantityAndCommentsAndSubmits(String strQuantity, String strComments) {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.completeMandatoryFieldsAndSubmit(
+                        TestDataUtil.getValue(strQuantity), TestDataUtil.getValue(strComments)),
+                "The pamphlet order was not submitted with a success toaster");
+    }
+
+    @Then("the new pamphlet request is listed in the provider pamphlet requests grid")
+    public void theNewPamphletRequestIsListedInTheProviderPamphletRequestsGrid() {
+        Assert.assertTrue(providerPageContainer.providerSupportCentrePage.verifyNewRequestInGrid(),
+                "The new pamphlet request (ID, today's date, type) is not listed in the grid");
+    }
+
+    // ======================= SEC: Session timeout keep me logged in (PP-OUT-01.03) =======================
+
+    @When("the provider stays idle on the Dashboard until the session expiry pop-up is shown within {string} seconds")
+    public void theProviderStaysIdleOnTheDashboardUntilTheSessionExpiryPopUpIsShownWithinSeconds(String strSeconds) {
+        Assert.assertTrue(providerPageContainer.providerSessionTimeoutPage.openDashboard(), "Dashboard not opened before the idle wait");
+        Assert.assertTrue(providerPageContainer.providerSessionTimeoutPage.waitIdleForSessionExpiryPopup(
+                        Integer.parseInt(TestDataUtil.getValue(strSeconds).trim())),
+                "The session expiry pop-up was not shown within " + strSeconds + " seconds of idle time");
+    }
+
+    @When("the provider clicks Yes on the session expiry pop-up")
+    public void theProviderClicksYesOnTheSessionExpiryPopUp() {
+        Assert.assertTrue(providerPageContainer.providerSessionTimeoutPage.clickYesToKeepWorking(),
+                "Yes was not clicked on the session expiry pop-up");
+    }
+
+    @Then("the provider session continues without logging out")
+    public void theProviderSessionContinuesWithoutLoggingOut() {
+        Assert.assertTrue(providerPageContainer.providerSessionTimeoutPage.verifySessionContinues(10),
+                "The provider was logged out after choosing to keep the session");
+    }
+
+    // ======================= SEC: Connected Services Get in touch (PP-CON-01.03 / 01.04 / 01.05) =======================
+
+    @When("I click Get in touch for the provider connected service {string}")
+    public void iClickGetInTouchForTheProviderConnectedService(String strProvider) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickGetInTouchForService(TestDataUtil.getValue(strProvider)),
+                "Get in touch not clicked for the connected service " + strProvider);
+    }
+
+    @Then("the provider Get in touch form shows the First Name, Phone number and Email auto-filled")
+    public void theProviderGetInTouchFormShowsTheFirstNamePhoneNumberAndEmailAutoFilled() {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyGetInTouchContactDetailsAutoFilled(),
+                "First Name, Phone number and Email are not all auto-filled on the Get in touch form");
+    }
+
+    @Then("I submit the provider Get in touch request with the comments {string} after accepting data sharing and see the success toaster")
+    public void iSubmitTheProviderGetInTouchRequestWithTheCommentsAfterAcceptingDataSharingAndSeeTheSuccessToaster(String strComments) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.submitGetInTouchRequest(TestDataUtil.getValue(strComments)),
+                "The Get in touch request was not submitted with a success toaster");
+    }
+
+    @Then("the Get in touch official contact page {string} opens for the provider connected service")
+    public void theGetInTouchOfficialContactPageOpensForTheProviderConnectedService(String strUrlPart) {
+        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyGetInTouchContactPage(TestDataUtil.getValue(strUrlPart)),
+                "Get in touch did not open the official contact page " + strUrlPart);
+    }
+
+    // ===== MSG group (merged) =====
+// IMPORTS: none beyond the existing ProviderWebSteps imports (java.util.List, cap.utilities.TestDataUtil, org.testng.Assert, io.cucumber.java.en.*, static cap.utilities.SharedDriver.strExecutionID)
+// CONTAINER FIELDS USED: providerMessagesPage, setupServicesPage (existing), secureMessagingComposeCheckPage (new, see MSG_container.txt)
+
+    // ===================== PP-MSG (MSG group) — Provider Inbox: drafts, archive, bulk actions, filters, search =====================
+
+    @When("the provider sends the opened provider Draft message")
+    public void theProviderSendsTheOpenedProviderDraftMessage() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.sendOpenedProviderDraftMessage(),
+                "The opened provider Draft must be sent with the 'Message sent successfully' confirmation");
+    }
+
+    @Then("the provider message {string} should be in Sent and removed from the provider Draft folder")
+    public void theProviderMessageShouldBeInSentAndRemovedFromTheProviderDraftFolder(String strMessageDetails) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToSentItems(), "The provider Sent folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifySentMessages(strSubject),
+                "The sent Draft '" + strSubject + "' must be listed in Sent");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder("Draft"), "The provider Draft folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessageListed(strSubject, false),
+                "The sent Draft '" + strSubject + "' must be removed from Draft");
+    }
+
+    @When("the provider deletes all messages in the provider Draft folder")
+    public void theProviderDeletesAllMessagesInTheProviderDraftFolder() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder("Draft"), "The provider Draft folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.clickProviderMessageAction("delete all"),
+                "Delete All must be clicked (and confirmed) in the provider Draft folder");
+    }
+
+    @Then("the provider Draft folder should be cleared")
+    public void theProviderDraftFolderShouldBeCleared() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderDraftFolderEmpty(),
+                "The provider Draft folder must be empty after Delete All");
+    }
+
+    @Given("the provider navigates to the provider Inbox messages list")
+    public void theProviderNavigatesToTheProviderInboxMessagesList() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage(), "The provider home page must be displayed");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToInboxMessageForDoctor(), "The provider Inbox must open");
+    }
+
+    @When("the provider archives the provider Inbox message {string} using the archive icon")
+    public void theProviderArchivesTheProviderInboxMessageUsingTheArchiveIcon(String strMessageDetails) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder("Inbox"), "The provider Inbox folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.archiveProviderMessageByIcon(strSubject),
+                "The Inbox message '" + strSubject + "' must be archived with the archive icon");
+    }
+
+    @Then("the provider should see the message {string} in the provider {string} folder")
+    public void theProviderShouldSeeTheMessageInTheProviderFolder(String strMessageDetails, String strFolder) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder(strFolder), "The provider " + strFolder + " folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessageListed(strSubject, true),
+                "The message '" + strSubject + "' must be listed in the provider " + strFolder + " folder");
+    }
+
+    @Then("the provider should not see the message {string} in the provider {string} folder")
+    public void theProviderShouldNotSeeTheMessageInTheProviderFolder(String strMessageDetails, String strFolder) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder(strFolder), "The provider " + strFolder + " folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessageListed(strSubject, false),
+                "The message '" + strSubject + "' must not be listed in the provider " + strFolder + " folder");
+    }
+
+    @When("the provider selects the message {string} in the provider {string} folder and clicks {string}")
+    public void theProviderSelectsTheMessageInTheProviderFolderAndClicks(String strMessageDetails, String strFolder, String strAction) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder(strFolder), "The provider " + strFolder + " folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderMessageCheckbox(strSubject),
+                "The message '" + strSubject + "' must be selected in the provider " + strFolder + " folder");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.clickProviderMessageAction(strAction.toLowerCase()),
+                "The provider message action '" + strAction + "' must be applied");
+    }
+
+    @When("the provider selects the messages {string} and {string} in the provider {string} folder and clicks {string}")
+    public void theProviderSelectsTheMessagesAndInTheProviderFolderAndClicks(String strFirstMessage, String strSecondMessage, String strFolder, String strAction) {
+        String strFirstSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strFirstMessage).get(5));
+        String strSecondSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strSecondMessage).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder(strFolder), "The provider " + strFolder + " folder must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderMessageCheckbox(strFirstSubject),
+                "The message '" + strFirstSubject + "' must be selected");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.selectProviderMessageCheckbox(strSecondSubject),
+                "The message '" + strSecondSubject + "' must be selected");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.clickProviderMessageAction(strAction.toLowerCase()),
+                "The provider bulk action '" + strAction + "' must be applied");
+    }
+
+    @Then("the provider messages {string} and {string} should be shown as {string} in the provider Inbox")
+    public void theProviderMessagesAndShouldBeShownAsInTheProviderInbox(String strFirstMessage, String strSecondMessage, String strReadState) {
+        List<String> lstSubjects = new java.util.ArrayList<>();
+        lstSubjects.add(TestDataUtil.getValue(TestDataUtil.getListOfValue(strFirstMessage).get(5)));
+        lstSubjects.add(TestDataUtil.getValue(TestDataUtil.getListOfValue(strSecondMessage).get(5)));
+        boolean blExpectUnread = "unread".equalsIgnoreCase(strReadState.trim());
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessagesReadState(lstSubjects, blExpectUnread),
+                "The provider Inbox messages " + lstSubjects + " must be shown as " + strReadState);
+    }
+
+    @When("the provider opens the provider {string} message folder")
+    public void theProviderOpensTheProviderMessageFolder(String strFolder) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.openProviderMessageFolder(strFolder), "The provider " + strFolder + " folder must open");
+    }
+
+    @Then("the provider message type filter should be {string} by default")
+    public void theProviderMessageTypeFilterShouldBeByDefault(String strFilter) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessageTypeFilterSelected(strFilter),
+                "The provider message type filter must default to '" + strFilter + "'");
+    }
+
+    @Then("the provider applies the provider message type filter {string} and only matching messages are shown")
+    public void theProviderAppliesTheProviderMessageTypeFilterAndOnlyMatchingMessagesAreShown(String strFilter) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.applyProviderMessageTypeFilter(strFilter),
+                "The provider message type filter '" + strFilter + "' must be applied");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessagesMatchFilter(strFilter),
+                "Only '" + strFilter + "' messages must be listed");
+    }
+
+    @When("the provider searches the provider messages for the subject of {string}")
+    public void theProviderSearchesTheProviderMessagesForTheSubjectOf(String strMessageDetails) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.searchProviderMessages(strSubject),
+                "The provider messages search for '" + strSubject + "' must run");
+    }
+
+    @Then("the provider message search results should show the message {string}")
+    public void theProviderMessageSearchResultsShouldShowTheMessage(String strMessageDetails) {
+        String strSubject = TestDataUtil.getValue(TestDataUtil.getListOfValue(strMessageDetails).get(5));
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderMessageListed(strSubject, true),
+                "The matching message '" + strSubject + "' must be shown in the search results");
+    }
+
+    // ===================== PP-MSG-03.01 (MSG group) — Inbox Settings: Session settings =====================
+
+    @When("the provider sets the Inbox Session Settings keep me logged in option to {string}")
+    public void theProviderSetsTheInboxSessionSettingsKeepMeLoggedInOptionTo(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.setProviderKeepMeLoggedIn(strOption),
+                "The Session Settings keep me logged in option must be set to '" + strOption + "'");
+    }
+
+    @And("the provider saves the Inbox Settings and verifies the changes are saved")
+    public void theProviderSavesTheInboxSettingsAndVerifiesTheChangesAreSaved() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.saveProviderOutOfOfficeSettings(),
+                "The Inbox Settings must be saved with the 'Changes saved successfully' confirmation");
+    }
+
+    @Then("the provider Inbox Session Settings keep me logged in option should be saved as {string}")
+    public void theProviderInboxSessionSettingsKeepMeLoggedInOptionShouldBeSavedAs(String strOption) {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage(), "The provider home page must be displayed");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToDoctorMessageSetting(), "The Message Settings page must open");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyProviderKeepMeLoggedIn(strOption),
+                "The Session Settings keep me logged in option must be saved as '" + strOption + "'");
+    }
+
+    // ===================== PP-MSG-04.x (MSG group) — Provider Out Of Office: restore + patient RRP block =====================
+
+    @And("I disable the Provider Out Of Office reply and save the Provider Out Of Office settings")
+    public void iDisableTheProviderOutOfOfficeReplyAndSaveTheProviderOutOfOfficeSettings() {
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.disableProviderOutOfOfficeReply(),
+                "The Provider Out Of Office reply must be switched off");
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.saveProviderOutOfOfficeSettings(),
+                "The Provider Out Of Office settings must be saved");
+    }
+
+    @When("the patient selects the RRP location and out of office provider {string} on the Request New Script page")
+    public void thePatientSelectsTheRRPLocationAndOutOfOfficeProviderOnTheRequestNewScriptPage(String strDetails) {
+        Assert.assertTrue(providerPageContainer.secureMessagingComposeCheckPage.selectRrpLocationAndProvider(strDetails),
+                "The patient must select the RRP location and the out of office provider");
+    }
+
+    @Then("the patient should see the RRP request blocked by the provider out of office notice {string}")
+    public void thePatientShouldSeeTheRRPRequestBlockedByTheProviderOutOfOfficeNotice(String strNotice) {
+        Assert.assertTrue(providerPageContainer.secureMessagingComposeCheckPage.verifyRrpBlockedByOutOfOffice(strNotice),
+                "The RRP request must be blocked with the provider out of office notice");
+    }
+
+    // ===================== PP-MSG-05.x (MSG group) — Setup Services (Secure Messaging) =====================
+
+    @And("I click the Add new Button then create the provider Secure Messaging service {string} with the options {string}")
+    public void iClickTheAddNewButtonThenCreateTheProviderSecureMessagingServiceWithTheOptions(String strServiceData, String strOptions) {
+        List<String> lstServiceData = TestDataUtil.getListOfValue(strServiceData);
+        System.out.println("Secure Messaging service base data >>> :: " + lstServiceData);
+        Assert.assertTrue(providerPageContainer.setupServicesPage.createSecureMessagingService(lstServiceData, strOptions, strExecutionID),
+                "The Secure Messaging service must be created with the options " + strOptions);
+    }
+
+    @And("I remember the created provider Secure Messaging service as {string}")
+    public void iRememberTheCreatedProviderSecureMessagingServiceAs(String strAlias) {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.rememberLastCreatedServiceAs(strAlias),
+                "A created Secure Messaging service must exist to remember as " + strAlias);
+    }
+
+    @When("I select the health centre {string} on the provider Setup Services list")
+    public void iSelectTheHealthCentreOnTheProviderSetupServicesList(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.selectHealthCentreOnServicesList(strHealthCentre),
+                "The health centre must be selected on the Setup Services list");
+    }
+
+    @Then("the provider Setup Services list should show the services with Active and Inactive status, description and terms")
+    public void theProviderSetupServicesListShouldShowTheServicesWithActiveAndInactiveStatusDescriptionAndTerms() {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.verifyServicesListWithStatusDescriptionAndTerms(),
+                "The Setup Services list must show the services with status, description and terms");
+    }
+
+    @When("I open the provider Secure Messaging service {string} for edit from the Setup Services list")
+    public void iOpenTheProviderSecureMessagingServiceForEditFromTheSetupServicesList(String strAlias) {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.openServiceForEditByAlias(strAlias),
+                "The Secure Messaging service '" + strAlias + "' must open for edit");
+    }
+
+    @And("I set the opened provider Secure Messaging service to Inactive and save it")
+    public void iSetTheOpenedProviderSecureMessagingServiceToInactiveAndSaveIt() {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.setServiceActiveState(false), "The service must be set to Inactive");
+        Assert.assertTrue(providerPageContainer.setupServicesPage.saveEditedService(), "The edited service must be saved");
+    }
+
+    @And("I rename the opened provider Secure Messaging service with the suffix {string} and save it")
+    public void iRenameTheOpenedProviderSecureMessagingServiceWithTheSuffixAndSaveIt(String strSuffix) {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.editServiceNameWithSuffix(strSuffix), "The service name must be edited");
+        Assert.assertTrue(providerPageContainer.setupServicesPage.saveEditedService(), "The edited service must be saved");
+    }
+
+    @Then("I should see the provider Secure Messaging service {string} on the Setup Services list")
+    public void iShouldSeeTheProviderSecureMessagingServiceOnTheSetupServicesList(String strAlias) {
+        String strName = providerPageContainer.setupServicesPage.getServiceNameByAlias(strAlias);
+        Assert.assertTrue(providerPageContainer.setupServicesPage.verifyServiceListedOnServicesList(strName),
+                "The service '" + strName + "' must be listed on the Setup Services list");
+    }
+
+    @Then("the opened provider Secure Messaging service should have the Message reply time limit saved as {string}")
+    public void theOpenedProviderSecureMessagingServiceShouldHaveTheMessageReplyTimeLimitSavedAs(String strSetting) {
+        Assert.assertTrue(providerPageContainer.setupServicesPage.verifyMessageReplyTimeLimitSaved(strSetting),
+                "The Message reply time limit must be saved as '" + strSetting + "'");
+    }
+
+    @Then("the Compose Service Name list for {string} should offer the provider Secure Messaging service {string}")
+    public void theComposeServiceNameListForShouldOfferTheProviderSecureMessagingService(String strHcAndLocation, String strAlias) {
+        List<String> lstHcLocation = TestDataUtil.getListOfValue(strHcAndLocation);
+        String strName = providerPageContainer.setupServicesPage.getServiceNameByAlias(strAlias);
+        Assert.assertTrue(providerPageContainer.secureMessagingComposeCheckPage.verifyComposeServiceOffered(
+                        lstHcLocation.get(0), lstHcLocation.size() > 1 ? lstHcLocation.get(1) : "", strName, true),
+                "Compose must offer the service '" + strName + "' for " + lstHcLocation);
+    }
+
+    @Then("the Compose Service Name list for {string} should not offer the provider Secure Messaging service {string}")
+    public void theComposeServiceNameListForShouldNotOfferTheProviderSecureMessagingService(String strHcAndLocation, String strAlias) {
+        List<String> lstHcLocation = TestDataUtil.getListOfValue(strHcAndLocation);
+        String strName = providerPageContainer.setupServicesPage.getServiceNameByAlias(strAlias);
+        Assert.assertTrue(providerPageContainer.secureMessagingComposeCheckPage.verifyComposeServiceOffered(
+                        lstHcLocation.get(0), lstHcLocation.size() > 1 ? lstHcLocation.get(1) : "", strName, false),
+                "Compose must not offer the service '" + strName + "' for " + lstHcLocation);
+    }
+
+    @Then("the patient Compose should show the cost {string} and terms {string} for the provider Secure Messaging service {string}")
+    public void thePatientComposeShouldShowTheCostAndTermsForTheProviderSecureMessagingService(String strCost, String strTerms, String strAlias) {
+        String strName = providerPageContainer.setupServicesPage.getServiceNameByAlias(strAlias);
+        Assert.assertTrue(providerPageContainer.secureMessagingComposeCheckPage.verifyChargeableServiceCostAndTermsShown(strName, strCost, strTerms),
+                "The patient Compose must show the cost and terms of the chargeable service '" + strName + "'");
+    }
+
+    // ===== SVC group (merged) =====
+// IMPORTS: none new (uses TestDataUtil, Assert, List, java.util.ArrayList via fully qualified name, and the existing static import cap.utilities.SharedDriver.strExecutionID already present in ProviderWebSteps)
+// GROUP SVC: PP-SVC-02.x (reuse only), PP-VCS-01.05/01.06/01.10/01.11/03.03, PP-RRP-01.12/01.17/02.05/02.06/02.07,
+// PP-PAY-02.03/02.04, PP-SSR-04.02/04.03/04.04, PP-COM-02.02/02.03, PP-REF-01.01/02.01/03.01.
+// Container fields used: videoConsultationsSettingPage, videoConsultationsPage, repeatScriptSettingPage, rrpScriptFeeSettingsPage,
+// onlinePaymentsSettingPage, recallSettingPage, providerHomePage, appointmentsPage (existing) and the NEW
+// providerSettingsPatientImpactPage, groupMessageEmailPage, referralHubPage, patientRepeatPrescription (see SVC_container.txt).
+
+    // ===================== Group SVC — Video Consultation Settings (PP-VCS-01.05 / 01.06 / 01.10 / 01.11) =====================
+
+    /** Resolves every ';' item; "Label|Value" items keep the label and resolve the value (&KEY& / _RANDOM). */
+    private List<String> svcResolveLabelValuePairs(String strPairs) {
+        List<String> lstResolved = new java.util.ArrayList<String>();
+        for (String strPair : TestDataUtil.getListOfValue(strPairs)) {
+            String[] arrPair = strPair.split("\\|", 2);
+            if (arrPair.length == 2) {
+                lstResolved.add(arrPair[0].trim() + "|" + TestDataUtil.getValue(arrPair[1].trim()));
+            } else if (!strPair.trim().isEmpty()) {
+                lstResolved.add(TestDataUtil.getValue(strPair.trim()));
+            }
+        }
+        return lstResolved;
+    }
+
+    @When("I configure the provider Video Consultation settings for health centre {string} with the values {string}")
+    public void iConfigureTheProviderVideoConsultationSettingsForHealthCentreWithTheValues(String strHealthCentre, String strPairs) {
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.configureVideoConsultationFields(
+                TestDataUtil.getValue(strHealthCentre), svcResolveLabelValuePairs(strPairs)),
+                "The Video Consultation settings must be entered for the health centre");
+    }
+
+    @Then("I should see the provider Video Consultation settings for health centre {string} saved with the values {string}")
+    public void iShouldSeeTheProviderVideoConsultationSettingsForHealthCentreSavedWithTheValues(String strHealthCentre, String strPairs) {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultatonsSettingPage());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.verifyVideoConsultationFields(
+                TestDataUtil.getValue(strHealthCentre), svcResolveLabelValuePairs(strPairs)),
+                "The saved Video Consultation settings must show the configured values");
+    }
+
+    @And("I restore the provider Video Consultation settings changed by this scenario")
+    public void iRestoreTheProviderVideoConsultationSettingsChangedByThisScenario() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultatonsSettingPage());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.restoreVideoConsultationFields(),
+                "The original Video Consultation settings must be restored and saved");
+    }
+
+    @Then("I should see the provider Video Consultation details {string} on the patient appointment confirmation")
+    public void iShouldSeeTheProviderVideoConsultationDetailsOnThePatientAppointmentConfirmation(String strPairs) {
+        List<String> lstTexts = new java.util.ArrayList<String>();
+        for (String strPair : svcResolveLabelValuePairs(strPairs)) {
+            String[] arrPair = strPair.split("\\|", 2);
+            lstTexts.add(arrPair.length == 2 ? arrPair[1] : arrPair[0]);
+        }
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.verifyVideoConsultationDetailsOnConfirmation(lstTexts),
+                "About VC, when to use / not use and the VC T&Cs must be shown to the patient at confirmation");
+    }
+
+    @And("I select the provider SMS video invite web form option {string}")
+    public void iSelectTheProviderSmsVideoInviteWebFormOption(String strOption) {
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.selectSmsInviteWebFormOption(TestDataUtil.getValue(strOption)),
+                "The SMS invite web form option must be selected");
+    }
+
+    @Then("I should see the provider SMS video invite web form option {string} saved for health centre {string}")
+    public void iShouldSeeTheProviderSmsVideoInviteWebFormOptionSavedForHealthCentre(String strOption, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultatonsSettingPage());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickSMSVideoInviteSettingstab());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickEditButton());
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(strHealthCentre)));
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.verifySmsInviteWebFormOptionSelected(TestDataUtil.getValue(strOption)),
+                "The saved SMS invite web form option must be selected");
+    }
+
+    @And("I restore the provider SMS video invite web form option for health centre {string}")
+    public void iRestoreTheProviderSmsVideoInviteWebFormOptionForHealthCentre(String strHealthCentre) {
+        String strOriginal = providerPageContainer.videoConsultationsSettingPage.getOriginalSmsInviteWebFormOption();
+        if (strOriginal == null || strOriginal.isEmpty()) {
+            System.out.println("No original SMS invite web form option was recorded; nothing to restore");
+            return;
+        }
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.selectSmsInviteWebFormOption(strOriginal));
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.clickVideoConsultationSaveButton(),
+                "The original SMS invite web form option must be saved for " + TestDataUtil.getValue(strHealthCentre));
+    }
+
+    // ===================== Group SVC — Video Consultations join (PP-VCS-03.03) =====================
+
+    @When("I search the provider My Appointments for the video appointments of today {string}")
+    public void iSearchTheProviderMyAppointmentsForTheVideoAppointmentsOfToday(String strSearch) {
+        List<String> lstSearch = TestDataUtil.getListOfValue(strSearch);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(lstSearch.get(0))));
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(lstSearch.get(1))));
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectProviderName(TestDataUtil.getValue(lstSearch.get(2))));
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectSearch(), "My Appointments search must run");
+    }
+
+    @And("I click Join on the provider My Appointments video appointment of the patient {string}")
+    public void iClickJoinOnTheProviderMyAppointmentsVideoAppointmentOfThePatient(String strPatient) {
+        Assert.assertTrue(providerPageContainer.videoConsultationsPage.clickJoinForPatientVideoAppointment(TestDataUtil.getValue(strPatient)),
+                "Join must be available on today's video appointment of the patient");
+    }
+
+    @Then("I should see the provider video consultation call opened")
+    public void iShouldSeeTheProviderVideoConsultationCallOpened() {
+        Assert.assertTrue(providerPageContainer.videoConsultationsPage.verifyProviderVideoCallOpened(), "The provider must join the call");
+    }
+
+    @And("I close the provider video consultation call window")
+    public void iCloseTheProviderVideoConsultationCallWindow() {
+        Assert.assertTrue(providerPageContainer.videoConsultationsPage.closeVideoCallAndReturnToProviderPortal());
+    }
+
+    // ===================== Group SVC — Repeat Script / RRP fee settings (PP-RRP-01.12 / 01.17 / 02.05 / 02.06 / 02.07) =====================
+
+    @And("I set the provider RRP location-wise fee setup to {string}")
+    public void iSetTheProviderRrpLocationWiseFeeSetupTo(String strOption) {
+        Assert.assertTrue(providerPageContainer.rrpScriptFeeSettingsPage.setLocationWiseFeeSetup(TestDataUtil.getValue(strOption)),
+                "The location-wise RRP fee setup must be saved as " + strOption);
+    }
+
+    @And("I click the edit button and set the provider RRP reason as non-mandatory {string}")
+    public void iClickTheEditButtonAndSetTheProviderRrpReasonAsNonMandatory(String strDetail) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strDetail);
+        providerPageContainer.providerHomePage.clickEditButton();
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectHealthCentreLocation(TestDataUtil.getValue(lstDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(TestDataUtil.getValue(lstDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryNoButton(), "Reason for RRP must be set to No (optional)");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData(), "Repeat Script Settings must be saved");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+    }
+
+    @And("I click the edit button and set the provider RRP reason as mandatory {string}")
+    public void iClickTheEditButtonAndSetTheProviderRrpReasonAsMandatory(String strDetail) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strDetail);
+        providerPageContainer.providerHomePage.clickEditButton();
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectHealthCentreLocation(TestDataUtil.getValue(lstDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(TestDataUtil.getValue(lstDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton(), "Reason for RRP must be set back to Yes");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData(), "Repeat Script Settings must be saved");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+    }
+
+    @And("I click the edit button and set the provider RRP Under 14 charges {string} and Under 14 fee {string} for {string}")
+    public void iClickTheEditButtonAndSetTheProviderRrpUnder14ChargesAndUnder14FeeFor(String strOption, String strFee, String strDetail) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strDetail);
+        providerPageContainer.providerHomePage.clickEditButton();
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectHealthCentreLocation(TestDataUtil.getValue(lstDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(TestDataUtil.getValue(lstDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14ChargesOption(TestDataUtil.getValue(strOption)),
+                "Under 14 charges must be set to " + strOption);
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.updateUnder14StandardFeeIfDisplayed(TestDataUtil.getValue(strFee)));
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData(), "Repeat Script Settings must be saved");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+    }
+
+    @When("I fill the patient New RRP request location, provider and script instruction {string}")
+    public void iFillThePatientNewRrpRequestLocationProviderAndScriptInstruction(String strDetail) {
+        List<String> lstDetails = TestDataUtil.getListOfValue(strDetail);
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectHealthCentreLocation(TestDataUtil.getValue(lstDetails.get(0))));
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectDoctor(TestDataUtil.getValue(lstDetails.get(1))));
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectInstructions(TestDataUtil.getValue(lstDetails.get(2))));
+    }
+
+    @Then("I should see the patient New RRP script urgency fees {string}")
+    public void iShouldSeeThePatientNewRrpScriptUrgencyFees(String strFees) {
+        List<String> lstFees = new java.util.ArrayList<String>();
+        for (String strFee : TestDataUtil.getListOfValue(strFees)) {
+            lstFees.add(TestDataUtil.getValue(strFee.trim()));
+        }
+        boolean blFees = providerPageContainer.patientRepeatPrescription.verifyScriptUrgencyPrice(lstFees);
+        providerPageContainer.providerSettingsPatientImpactPage.closeOpenDropdownOverlay();
+        Assert.assertTrue(blFees, "The patient New RRP script urgencies must show the fees " + lstFees);
+    }
+
+    @And("I select the patient New RRP script urgency containing {string}")
+    public void iSelectThePatientNewRrpScriptUrgencyContaining(String strUrgency) {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.selectRrpScriptUrgencyContaining(TestDataUtil.getValue(strUrgency)));
+    }
+
+    @And("I select the patient New RRP delivery address {string}")
+    public void iSelectThePatientNewRrpDeliveryAddress(String strAddress) {
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectAddress(TestDataUtil.getValue(strAddress)));
+    }
+
+    @Then("I should see the patient New RRP fee {string} displayed")
+    public void iShouldSeeThePatientNewRrpFeeDisplayed(String strFee) {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.isTextDisplayed(TestDataUtil.getValue(strFee), 20),
+                "The configured RRP fee must be shown to the patient");
+    }
+
+    @Then("I should see the patient New RRP reason field is optional")
+    public void iShouldSeeThePatientNewRrpReasonFieldIsOptional() {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.verifyRrpReasonFieldIsOptional(),
+                "The RRP reason must be optional for the patient");
+    }
+
+    @And("I submit the patient New RRP for the medication {string} without a reason and pay at the health centre")
+    public void iSubmitThePatientNewRrpForTheMedicationWithoutAReasonAndPayAtTheHealthCentre(String strMedication) {
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectMedicationsToRepeat(TestDataUtil.getValue(strMedication)));
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.selectTermsAndCondition());
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.clickPayAtHealthCentre());
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.clickYesButton(), "The RRP request must be submitted");
+        Assert.assertTrue(providerPageContainer.patientRepeatPrescription.verifyTheSuccessAndNavigateToViewHistory());
+    }
+
+    // ===================== Group SVC — Online Payment Settings RRP (PP-PAY-02.03 / 02.04) =====================
+
+    @And("I enable Online Payments for RRP with the payment terms {string} and save for the health centre {string}")
+    public void iEnableOnlinePaymentsForRrpWithThePaymentTermsAndSaveForTheHealthCentre(String strTerms, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickEditButton());
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(strHealthCentre)));
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.EnableYesOnlinePaymentsforRRP(), "RRP online payments must be set to Yes");
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.enterOnlinePaymentTermsAndConditions(TestDataUtil.getValue(strTerms)));
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.ClickSaveButton(), "Online Payment Settings must be saved");
+    }
+
+    @And("I disable Online Payments for RRP with the payment terms {string} and save for the health centre {string}")
+    public void iDisableOnlinePaymentsForRrpWithThePaymentTermsAndSaveForTheHealthCentre(String strTerms, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickEditButton());
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(strHealthCentre)));
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.EnableNoOnlinePaymentsforRRP(), "RRP online payments must be set to No");
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.enterOnlinePaymentTermsAndConditions(TestDataUtil.getValue(strTerms)));
+        Assert.assertTrue(providerPageContainer.onlinePaymentsSettingPage.ClickSaveButton(), "Online Payment Settings must be saved");
+    }
+
+    // ===================== Group SVC — Recall Settings (PP-SSR-04.02 / 04.03 / 04.04) =====================
+
+    @And("I save the Recall Settings with recall reminders disabled")
+    public void iSaveTheRecallSettingsWithRecallRemindersDisabled() {
+        Assert.assertTrue(providerPageContainer.recallSettingPage.saveRecallSettingsWithoutReminderDays(), "Recall Settings must be saved");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+    }
+
+    @Then("I should see the Recall Settings recall reminders disabled for the health centre {string}")
+    public void iShouldSeeTheRecallSettingsRecallRemindersDisabledForTheHealthCentre(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.recallSettingPage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.recallSettingPage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.recallSettingPage.clickRecallSetting());
+        Assert.assertTrue(providerPageContainer.recallSettingPage.verifyRecallRemindersDisabled(TestDataUtil.getValue(strHealthCentre)),
+                "Recall reminders must be saved as disabled");
+        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
+    }
+
+    @Then("I should not see the recall reminder message {string} in the patient Inbox")
+    public void iShouldNotSeeTheRecallReminderMessageInThePatientInbox(String strSubject) {
+        Assert.assertFalse(providerPageContainer.providerSettingsPatientImpactPage.isInboxMessageDisplayed(TestDataUtil.getValue(strSubject), 10),
+                "No recall reminder message must reach the patient Inbox while reminders are disabled");
+    }
+
+    @Then("I should see the recall reminder message {string} in the patient Inbox")
+    public void iShouldSeeTheRecallReminderMessageInThePatientInbox(String strSubject) {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.isInboxMessageDisplayed(TestDataUtil.getValue(strSubject), 30),
+                "The recall reminder message must be shown in the patient Inbox");
+    }
+
+    @When("I open the recall reminder message {string} in the patient Inbox")
+    public void iOpenTheRecallReminderMessageInThePatientInbox(String strSubject) {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.openInboxMessage(TestDataUtil.getValue(strSubject)),
+                "The patient must be able to read the recall reminder message");
+    }
+
+    @And("I click Book Appointment from the opened recall reminder message")
+    public void iClickBookAppointmentFromTheOpenedRecallReminderMessage() {
+        Assert.assertTrue(providerPageContainer.providerSettingsPatientImpactPage.clickBookAppointmentFromOpenedMessage(),
+                "Book Appointment must open from the recall reminder message");
+    }
+
+    // ===================== Group SVC — Group Message - Email (PP-COM-02.02 / 02.03) =====================
+
+    @And("I enter the provider Group Message email age range {string}")
+    public void iEnterTheProviderGroupMessageEmailAgeRange(String strAgeRange) {
+        List<String> lstAge = TestDataUtil.getListOfValue(strAgeRange);
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.enterAgeRange(TestDataUtil.getValue(lstAge.get(0)), TestDataUtil.getValue(lstAge.get(1))));
+    }
+
+    @Then("I should see the provider Group Message email matching patient count")
+    public void iShouldSeeTheProviderGroupMessageEmailMatchingPatientCount() {
+        int inCount = providerPageContainer.groupMessageEmailPage.getMatchingPatientCount();
+        Assert.assertTrue(inCount >= 0, "The matching patient count must be displayed, found " + inCount);
+    }
+
+    @And("I attach the file {string} to the provider Group Message email")
+    public void iAttachTheFileToTheProviderGroupMessageEmail(String strFileName) {
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.attachFile(TestDataUtil.getValue(strFileName)), "The file must be attached");
+    }
+
+    @When("I send the provider Group Message email and see the sent successfully message")
+    public void iSendTheProviderGroupMessageEmailAndSeeTheSentSuccessfullyMessage() {
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.sendAndVerifySent(), "The group message must be sent");
+    }
+
+    /** Same subject value the reused compose step typed (MessagesPage.enterGroupSubject appends strExecutionID). */
+    private String svcGroupMessageSubject(String strSubject) {
+        return TestDataUtil.getValue(strSubject.concat(strExecutionID));
+    }
+
+    @Then("I should see the provider Group Message email {string} in the Sent tab")
+    public void iShouldSeeTheProviderGroupMessageEmailInTheSentTab(String strSubject) {
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.openSentTabAndFindSubject(svcGroupMessageSubject(strSubject)),
+                "The sent group message must be listed in the Sent tab");
+    }
+
+    @And("I should see the recipient read count of the provider Group Message email {string} is at least {int}")
+    public void iShouldSeeTheRecipientReadCountOfTheProviderGroupMessageEmailIsAtLeast(String strSubject, int inMinimum) {
+        int inCount = providerPageContainer.groupMessageEmailPage.openMoreInfoAndGetReadCount(svcGroupMessageSubject(strSubject));
+        Assert.assertTrue(inCount >= inMinimum, "The recipient read count must be at least " + inMinimum + ", found " + inCount);
+    }
+
+    @And("I open the provider Group Message email {string} and download its attachment")
+    public void iOpenTheProviderGroupMessageEmailAndDownloadItsAttachment(String strSubject) {
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.openSentSubject(svcGroupMessageSubject(strSubject)));
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.downloadAttachmentAndVerify(), "The attachment must download");
+    }
+
+    @And("I use Next and Previous on the opened provider Group Message email")
+    public void iUseNextAndPreviousOnTheOpenedProviderGroupMessageEmail() {
+        Assert.assertTrue(providerPageContainer.groupMessageEmailPage.clickNextAndPrevious());
+    }
+
+    // ===================== Group SVC — Referral Hub (PP-REF-01.01 / 02.01 / 03.01) =====================
+
+    @When("I open the Referral Hub New Referrals")
+    public void iOpenTheReferralHubNewReferrals() {
+        Assert.assertTrue(providerPageContainer.referralHubPage.openNewReferrals(), "Referral Hub New Referrals must open");
+    }
+
+    @Then("I should see the PMS submitted referral {string} under Referral Hub New Referrals")
+    public void iShouldSeeThePmsSubmittedReferralUnderReferralHubNewReferrals(String strReferral) {
+        Assert.assertTrue(providerPageContainer.referralHubPage.verifyReferralListed(TestDataUtil.getValue(strReferral)),
+                "The submitted referral must be displayed under New Referrals");
+    }
+
+    @And("I download the Referral Hub referral {string} and the referral PDF is downloaded")
+    public void iDownloadTheReferralHubReferralAndTheReferralPdfIsDownloaded(String strReferral) {
+        Assert.assertTrue(providerPageContainer.referralHubPage.downloadReferralPdf(TestDataUtil.getValue(strReferral)),
+                "The referral PDF must download");
+    }
+
+    @When("I click Edit on the Referral Hub referral {string}")
+    public void iClickEditOnTheReferralHubReferral(String strReferral) {
+        Assert.assertTrue(providerPageContainer.referralHubPage.editReferral(TestDataUtil.getValue(strReferral)));
+    }
+
+    @And("I tick Acknowledge Referral and click Acknowledge then I see the Referral Hub success toaster")
+    public void iTickAcknowledgeReferralAndClickAcknowledgeThenISeeTheReferralHubSuccessToaster() {
+        Assert.assertTrue(providerPageContainer.referralHubPage.acknowledgeReferral(), "The acknowledge success toaster must be shown");
+    }
+
+    @When("I open the Referral Hub Acknowledged Referrals")
+    public void iOpenTheReferralHubAcknowledgedReferrals() {
+        Assert.assertTrue(providerPageContainer.referralHubPage.openAcknowledgedReferrals(), "The Acknowledged tab must open");
+    }
+
+    @And("I filter the Referral Hub Acknowledged Referrals by {string} and click Search")
+    public void iFilterTheReferralHubAcknowledgedReferralsByAndClickSearch(String strFilter) {
+        Assert.assertTrue(providerPageContainer.referralHubPage.filterAndSearch(TestDataUtil.getValue(strFilter)));
+    }
+
+    @Then("I should see the Referral Hub Acknowledged Referrals matching {string} with the columns {string}")
+    public void iShouldSeeTheReferralHubAcknowledgedReferralsMatchingWithTheColumns(String strFilter, String strColumns) {
+        Assert.assertTrue(providerPageContainer.referralHubPage.verifyFilteredResults(TestDataUtil.getListOfValue(strColumns), TestDataUtil.getValue(strFilter)),
+                "Matching records must be shown with all columns");
+    }
+
+    @And("I clear the Referral Hub Acknowledged Referrals filter and the results are reset")
+    public void iClearTheReferralHubAcknowledgedReferralsFilterAndTheResultsAreReset() {
+        Assert.assertTrue(providerPageContainer.referralHubPage.clearFilterAndVerifyReset(), "Clear must reset the filter");
+    }
+
+    // ===== APC group (merged) =====
+// IMPORTS: none beyond the ones ProviderWebSteps already has (TestDataUtil, Assert, List, And/Given/When/Then).
+//          AppointmentSettingPage and java.util.Arrays are referenced fully qualified below.
+// CONTAINER FIELD used: providerPageContainer.apcPatientViewPage (see APC_container.txt)
+// ---------------------------------------------------------------------------------------------
+// PP-APC (Appointment Configuration) step definitions - paste inside class ProviderWebSteps.
+// ---------------------------------------------------------------------------------------------
+
+    /* ======================= Appointment Settings (provider) ======================= */
+
+    @And("I save the provider APC Appointment Settings and see the changes saved message")
+    public void apcISaveTheProviderAppointmentSettingsAndSeeTheChangesSavedMessage() {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.saveAppointmentSettingsAPC(),
+                "Appointment Settings were not saved (no 'saved successfully' message)");
+    }
+
+    @And("I apply the APC appointment setting {string} {string} {string} for health centre {string} and save")
+    public void apcIApplyTheAppointmentSettingForHealthCentreAndSave(String strKind, String strSetting, String strValue, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(strHealthCentre)),
+                "Health centre could not be selected on Appointment Settings: " + strHealthCentre);
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.applyAppointmentSettingAPC(strKind, strSetting, strValue),
+                "Appointment setting could not be applied: " + strKind + " | " + strSetting + " | " + strValue);
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.saveAppointmentSettingsAPC(),
+                "Appointment Settings were not saved after applying: " + strSetting);
+    }
+
+    @And("I capture the APC appointment Terms and Conditions {string} for health centre {string}")
+    public void apcICaptureTheAppointmentTermsAndConditionsForHealthCentre(String strLabel, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(strHealthCentre)),
+                "Health centre could not be selected on Appointment Settings: " + strHealthCentre);
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.captureAppointmentTermsAPC(strLabel),
+                "Appointment Terms and Conditions text could not be read (label: " + strLabel + ")");
+    }
+
+    @Then("I should see the APC Turn-Off Appointments audit row for {string} with activity {string} by {string}")
+    public void apcIShouldSeeTheTurnOffAppointmentsAuditRow(String strHealthCentre, String strActivity, String strStaff) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.verifyTurnOffAuditRowAPC(
+                        TestDataUtil.getValue(strHealthCentre), TestDataUtil.getValue(strActivity), TestDataUtil.getValue(strStaff)),
+                "No Turn-Off Appointments audit row for today with " + strHealthCentre + " / " + strActivity + " / " + strStaff);
+    }
+
+    // Data: HealthCentre;Location;Provider;StartTime;EndTime;StartDay;EndDay  (days are DateUtil keywords e.g. AFTER_THREE_DAYS)
+    @And("I block online appointments in APC Block Appointments for Provider {string} and see the setting saved message")
+    public void apcIBlockOnlineAppointmentsInBlockAppointmentsForProvider(String strBlockData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strBlockData);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.clickBlockAppointmentsForProvider(), "Block Appointments for Provider page not opened");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(lstData.get(0))), "Block - health centre not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectLocation(TestDataUtil.getValue(lstData.get(1))), "Block - location not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectStaff(TestDataUtil.getValue(lstData.get(2))), "Block - provider not selected");
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.selectBlockDateAPC(1, TestDataUtil.getValue(lstData.get(5))), "Block - start date not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectStartTime(TestDataUtil.getValue(lstData.get(3))), "Block - start time not selected");
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.selectBlockDateAPC(2, TestDataUtil.getValue(lstData.get(6))), "Block - end date not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectEndTime(TestDataUtil.getValue(lstData.get(4))), "Block - end time not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectSaveButton(), "Block - 'Setting saved successfully' not shown");
+    }
+
+    // Data: HealthCentre;Provider;StartDay
+    @And("I unblock the provider in the APC Blocked Appointments grid {string}")
+    public void apcIUnblockTheProviderInTheBlockedAppointmentsGrid(String strUnblockData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strUnblockData);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.clickBlockAppointmentsForProvider(), "Block Appointments for Provider page not opened");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.ProviderselectHealthCenter(TestDataUtil.getValue(lstData.get(0))), "Unblock - health centre not selected");
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.unblockProviderAPC(TestDataUtil.getValue(lstData.get(1)), TestDataUtil.getValue(lstData.get(2))),
+                "Provider could not be unblocked: " + lstData.get(1));
+    }
+
+    @And("I set APC Phone Appointments for location {string} to {string} in Phone Appt Settings and save")
+    public void apcISetPhoneAppointmentsForLocationAndSave(String strLocation, String strOnOff) {
+        boolean blEnabled = strOnOff.trim().equalsIgnoreCase("on") || strOnOff.trim().equalsIgnoreCase("yes") || strOnOff.trim().equalsIgnoreCase("enable");
+        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.setPhoneAppointmentLocationAPC(strLocation, blEnabled),
+                "Phone appointment checkbox for " + strLocation + " could not be set to " + strOnOff);
+        Assert.assertTrue(providerPageContainer.phoneAppointmentSettingPage.clickSaveButton(), "Phone Appointment Settings not saved");
+    }
+
+    /* ======================= Appointment Message (provider) ======================= */
+
+    @And("I select Health Center {string} and I set the APC Patient Portal Mobile Apps Banner Message to {string}")
+    public void apcISelectHealthCenterAndISetThePatientPortalMobileAppsBannerMessageTo(String strHealthCentre, String strYesNo) {
+        Assert.assertTrue(providerPageContainer.appointmentMessagePage.setMobileAppsBannerAPC(strHealthCentre, strYesNo),
+                "Patient Portal (Mobile Apps) banner could not be set to " + strYesNo);
+    }
+
+    @And("I save the APC Appointment Message settings")
+    public void apcISaveTheAppointmentMessageSettings() {
+        Assert.assertTrue(providerPageContainer.appointmentMessagePage.saveAppointmentMessageAPC(), "Appointment Message settings not saved");
+    }
+
+    @Then("the APC Appointment Message Mobile Apps banner for health centre {string} is saved as {string} with heading {string}")
+    public void apcTheAppointmentMessageMobileAppsBannerIsSavedAs(String strHealthCentre, String strYesNo, String strHeading) {
+        Assert.assertTrue(providerPageContainer.appointmentMessagePage.verifyMobileAppsBannerSavedAPC(strHealthCentre, strYesNo, strHeading),
+                "Patient Portal (Mobile Apps) banner is not saved as " + strYesNo);
+    }
+
+    @And("I set the APC Appointment Message section {string} field {string} to {string}")
+    public void apcISetTheAppointmentMessageSectionFieldTo(String strSection, String strField, String strValue) {
+        Assert.assertTrue(providerPageContainer.appointmentMessagePage.setSectionFieldAPC(strSection, strField, strValue),
+                "Appointment Message field could not be set: " + strSection + " / " + strField);
+    }
+
+    /* ======================= Patient portal - Book Appointment ======================= */
+
+    // Data (';' separated, optional parts): HealthCentre;Location;AppointmentIsFor
+    @And("I select the APC patient booking health centre, location and patient {string}")
+    public void apcISelectThePatientBookingHealthCentreLocationAndPatient(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(lstData.get(0))), "Health centre not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        if (lstData.size() > 1) {
+            Assert.assertTrue(providerPageContainer.appointmentsPage.selectLocation(TestDataUtil.getValue(lstData.get(1))), "Location not selected");
+            Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        }
+        if (lstData.size() > 2) {
+            Assert.assertTrue(providerPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstData.get(2))), "'Appointment is for' not selected");
+        }
+    }
+
+    // Visit-format data: HealthCentre;Location;AppointmentIsFor;Reason;Type;Time;Provider;Day
+    @And("I fill the APC patient booking form up to the reason {string}")
+    public void apcIFillThePatientBookingFormUpToTheReason(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        apcISelectThePatientBookingHealthCentreLocationAndPatient(strData);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstData.get(3))), "Reason not entered");
+    }
+
+    // Visit-format data: HealthCentre;Location;AppointmentIsFor;Reason;Type;Time;Provider;Day (Type Phone uses the phone tab)
+    @And("I fill the APC patient booking form up to the date {string}")
+    public void apcIFillThePatientBookingFormUpToTheDate(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        apcIFillThePatientBookingFormUpToTheReason(strData);
+        String strType = TestDataUtil.getValue(lstData.get(4));
+        if (strType.equalsIgnoreCase("Phone")) {
+            Assert.assertTrue(providerPageContainer.appointmentsPage.selectTypeOfPhoneAppointment(strType), "Phone appointment type not selected");
+        } else {
+            Assert.assertTrue(providerPageContainer.appointmentsPage.selectTypeOfAppointment(strType), "Appointment type not selected: " + strType);
+        }
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstData.get(6))), "Provider not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstData.get(7))), "Date not selected");
+    }
+
+    // Visit-format data; every field except the reason is filled, the slot is selected and Continue is attempted.
+    @And("I fill the APC patient booking form without a reason and try to continue {string}")
+    public void apcIFillThePatientBookingFormWithoutAReasonAndTryToContinue(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        apcISelectThePatientBookingHealthCentreLocationAndPatient(strData);
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstData.get(4))), "Appointment type not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstData.get(6))), "Provider not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstData.get(7))), "Date not selected");
+        Assert.assertTrue(providerPageContainer.appointmentsPage.selectAvialableSlotDateTime(TestDataUtil.getValue(lstData.get(5))), "Slot not selected");
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.tryClickContinue());
+    }
+
+    @Then("the APC patient booking shows the reason required validation")
+    public void apcThePatientBookingShowsTheReasonRequiredValidation() {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyReasonRequiredValidation(),
+                "Booking continued without a reason although the reason is mandatory");
+    }
+
+    @Then("the APC patient booking slot {string} is displayed")
+    public void apcThePatientBookingSlotIsDisplayed(String strTime) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifySlotTimeDisplayed(TestDataUtil.getValue(strTime), true),
+                "Slot " + strTime + " is not offered");
+    }
+
+    @Then("the APC patient booking slot {string} is not displayed")
+    public void apcThePatientBookingSlotIsNotDisplayed(String strTime) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifySlotTimeDisplayed(TestDataUtil.getValue(strTime), false),
+                "Slot " + strTime + " is still offered");
+    }
+
+    @Then("the APC patient booking appointment type {string} is displayed")
+    public void apcThePatientBookingAppointmentTypeIsDisplayed(String strType) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyAppointmentTypeDisplayed(strType, true),
+                "Appointment type " + strType + " is not offered");
+    }
+
+    @Then("the APC patient booking appointment type {string} is not displayed")
+    public void apcThePatientBookingAppointmentTypeIsNotDisplayed(String strType) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyAppointmentTypeDisplayed(strType, false),
+                "Appointment type " + strType + " is still offered");
+    }
+
+    // Visit-format data for the location; passes when the Phone tab is hidden or the Phone tab offers no slot.
+    @Then("the APC patient booking for {string} shows no Phone appointment slots")
+    public void apcThePatientBookingShowsNoPhoneAppointmentSlots(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        apcIFillThePatientBookingFormUpToTheReason(strData);
+        if (providerPageContainer.apcPatientViewPage.isAppointmentTypeDisplayed("Phone")) {
+            Assert.assertTrue(providerPageContainer.appointmentsPage.selectTypeOfPhoneAppointment("Phone"), "Phone tab could not be opened");
+            providerPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstData.get(6)));
+            providerPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstData.get(7)));
+            Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyAnySlotDisplayed(false),
+                    "Phone slots are still offered for " + lstData.get(1));
+        }
+    }
+
+    @Then("the APC patient booking confirmation offers only the payment option {string} and not {string}")
+    public void apcThePatientBookingConfirmationOffersOnlyThePaymentOption(String strOption, String strNotOffered) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyOnlyPaymentOption(TestDataUtil.getValue(strOption), TestDataUtil.getListOfValue(strNotOffered)),
+                "Payment options are not limited to " + strOption);
+    }
+
+    @Then("the APC patient appointment Terms and Conditions show the captured provider text")
+    public void apcThePatientAppointmentTermsAndConditionsShowTheCapturedProviderText() {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyTermsAndConditionsText(
+                        Happy_Path_Provider_Web.pages.AppointmentSettingPage.strApcCapturedTerms),
+                "Appointment Terms and Conditions do not show the provider text");
+    }
+
+    @Then("the APC patient reason list offers the reason {string}")
+    public void apcThePatientReasonListOffersTheReason(String strReason) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyReasonOffered(strReason, true),
+                "Reason " + strReason + " is not offered for the selected health centre");
+    }
+
+    @Then("the APC patient reason list does not offer the reason {string}")
+    public void apcThePatientReasonListDoesNotOfferTheReason(String strReason) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyReasonOffered(strReason, false),
+                "Reason " + strReason + " is offered although it belongs to another health centre");
+    }
+
+    /* ======================= generic page text ======================= */
+
+    @Then("the APC page shows the text {string}")
+    public void apcThePageShowsTheText(String strText) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyTextDisplayed(TestDataUtil.getValue(strText)),
+                "Text not displayed: " + strText);
+    }
+
+    @Then("the APC page does not show the text {string}")
+    public void apcThePageDoesNotShowTheText(String strText) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyTextNotDisplayed(TestDataUtil.getValue(strText)),
+                "Text is displayed: " + strText);
+    }
+
+    @Then("the APC page shows the entered APC text {string}")
+    public void apcThePageShowsTheEnteredText(String strText) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEnteredTextDisplayed(strText),
+                "Entered text (with execution id) not displayed: " + strText);
+    }
+
+    /* ======================= Easy Booking (signed out) ======================= */
+
+    @And("I enter the APC Easy Booking reason {string} and appointment type {string}")
+    public void apcIEnterTheEasyBookingReasonAndAppointmentType(String strReason, String strType) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.enterEasyBookingReasonAndType(TestDataUtil.getValue(strReason), TestDataUtil.getValue(strType)),
+                "Easy Booking reason / type could not be selected");
+    }
+
+    @Then("the APC Easy Booking page offers the providers {string}")
+    public void apcTheEasyBookingPageOffersTheProviders(String strProviders) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEasyBookingProviders(TestDataUtil.getListOfValue(strProviders), true),
+                "Easy Booking does not offer all of: " + strProviders);
+    }
+
+    @Then("the APC Easy Booking page does not offer the providers {string}")
+    public void apcTheEasyBookingPageDoesNotOfferTheProviders(String strProviders) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEasyBookingProviders(TestDataUtil.getListOfValue(strProviders), false),
+                "Easy Booking offers one of: " + strProviders);
+    }
+
+    @Then("the APC Easy Booking page shows available slots")
+    public void apcTheEasyBookingPageShowsAvailableSlots() {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEasyBookingSlotsAvailable(), "Easy Booking shows no slots");
+    }
+
+    @And("I select the first APC Easy Booking provider slot and continue")
+    public void apcISelectTheFirstEasyBookingProviderSlotAndContinue() {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.selectFirstEasyBookingSlotAndContinue(), "Easy Booking slot could not be selected");
+    }
+
+    @And("I answer {string} to the APC Easy Booking question entered as {string}")
+    public void apcIAnswerToTheEasyBookingQuestionEnteredAs(String strAnswer, String strQuestion) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.answerEasyBookingEnteredQuestion(strAnswer, strQuestion),
+                "Easy Booking question could not be answered: " + strQuestion);
+    }
+
+    @Then("the APC Easy Booking booking form is available")
+    public void apcTheEasyBookingBookingFormIsAvailable() {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEasyBookingFormAvailable(), "Easy Booking booking form is not available");
+    }
+
+    @Then("the APC Easy Booking for location {string} is unavailable")
+    public void apcTheEasyBookingForLocationIsUnavailable(String strLocation) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyEasyBookingUnavailable(strLocation),
+                "Easy Booking is still available for " + strLocation);
+    }
 }

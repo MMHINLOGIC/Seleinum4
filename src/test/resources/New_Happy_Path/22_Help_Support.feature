@@ -48,6 +48,52 @@ Feature: Help & Support
       | &HS_FAQ_OPTION& |
 
 
+  # HP-HS-02.01 | Help & Support | Virtual assistant and support request | Answer helped (no CRM ticket created)
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path @HP-HS-02.01
+  Scenario Template: HP-HS-02.01 - Virtual assistant - the answer helped - Help Support Module
+
+    Given the patient opens Help & Support from the left menu
+    And the patient selects the support option "<Support Option>"
+    When the patient asks the virtual assistant "<Question>"
+    And the patient clicks the virtual assistant button "Yes, it helped"
+    Then the virtual assistant shows "glad we could help"
+    And the patient clicks the virtual assistant button "Go to Dashboard"
+
+    Examples:
+      | Support Option        | Question                          |
+      | Help with MMH        | How do I book an appointment?    |
+
+
+  # HP-HS-02.02 / HP-HS-02.03 | Help & Support | Virtual assistant and support request | Still need help - with / without file (CRM ticket created)
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path
+  Scenario Template: <Test Case ID> - Virtual assistant - still need help - Submit Support Request <Attachment> - Help Support Module
+
+    Given the patient opens Help & Support from the left menu
+    And the patient selects the support option "<Support Option>"
+    When the patient asks the virtual assistant "<Question>"
+    And the patient clicks the virtual assistant button "No, I still need help"
+    And the patient submits a support request "<Support Request>"
+    Then the virtual assistant shows "Support Request Submitted"
+
+    @HP-HS-02.02
+    Examples: With file
+      | Test Case ID | Attachment | Support Option        | Question                       | Support Request                                                  |
+      | HP-HS-02.02  | with file  | Help with MMH        | How do I book an appointment? | Automation test - unable to book an appointment;MMHtest.jpg |
+
+    @HP-HS-02.03
+    Examples: Without file
+      | Test Case ID | Attachment   | Support Option        | Question                       | Support Request                                 |
+      | HP-HS-02.03  | without file | Help with MMH        | How do I book an appointment? | Automation test - unable to book an appointment |
+
+
+  # HP-HS-03.06 | Help & Support | FAQs, help videos and footer links | Footer: Terms of Use > Code of Conduct
+  @WEB @PATIENT_HELP_SUPPORT @New_Happy_Path @HP-HS-03.06
+  Scenario: HP-HS-03.06 - Footer Terms of Use - Code of Conduct page opens - Help Support Module
+
+    Given As a Existing user I am on HomePage and navigate to Dashboard Page
+    Then the patient opens Code of Conduct from the footer and the page with URL containing "code-of-conduct" opens
+
+
   # HP-HS-03.09 | Help & Support | FAQs, help videos and footer links | Support link before sign-in
   # Precondition (Excel): Logged in. The scenario signs out first; the next feature file logs in again.
   @WEB @PATIENT_HELP_SUPPORT @HP_HS_03_09 @New_Happy_Path @HP-HS-03.09
@@ -61,39 +107,6 @@ Feature: Help & Support
       | Support Link            |
       | &HS_TECHNICAL_SUPPORT& |
 
-
-  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.02
-  Scenario Template: HP-HS-02.02 - Virtual assistant and support request -Virtual assistant and support request
-
-    Given the patient is signed out and on the Sign In page
-    When the patient clicks the Sign In page link in "<Support Link>"
-    Then the support page in "<Support Link>" opens without sign-in or two-step verification
-
-    Examples:
-      | Support Link            |
-      | &HS_TECHNICAL_SUPPORT& |
-
-  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.03
-  Scenario Template: HP-HS-02.02 - Virtual assistant and support request -Still need help – without file
-
-    Given the patient is signed out and on the Sign In page
-    When the patient clicks the Sign In page link in "<Support Link>"
-    Then the support page in "<Support Link>" opens without sign-in or two-step verification
-
-    Examples:
-      | Support Link            |
-      | &HS_TECHNICAL_SUPPORT& |
-
-  @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.01
-  Scenario Template: HP-HS-02.01 - Virtual assistant and support request
-
-    Given the patient is signed out and on the Sign In page
-    When the patient clicks the Sign In page link in "<Support Link>"
-    Then the support page in "<Support Link>" opens without sign-in or two-step verification
-
-    Examples:
-      | Support Link            |
-      | &HS_TECHNICAL_SUPPORT& |
 
   @WEB @PATIENT_HELP_SUPPORT  @New_Happy_Path @HP-HS-02.06
   Scenario Template: HP-HS-02.02 - FAQs, help videos and footer links– without file
