@@ -36,7 +36,7 @@ public class HealthIndicatorValueSteps {
         this.demoScreenContainer = demoScreenContainer;
     }
 
-    @Given("I am on the signed-in MMH Home screen for health indicators")
+    @Given("I am on the signed-in MMH Home screen for health indicator values")
     public void iAmOnTheSignedInHomeScreen() {
         screen().verifySignedInHome(value(HOME_TILE_KEY));
     }

@@ -20,7 +20,7 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
 
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_02
   Scenario: HP-HI-01.02 - View, add and chart an alcohol health indicator value
-    Given I am on the signed-in MMH Home screen for health indicators
+    Given I am on the signed-in MMH Home screen for health indicator values
     When I open "&HP_HI_TILE&" from the MMH Home screen
     And I open the health indicator "&HP_HI_ALCOHOL_INDICATOR&" in category "&HP_HI_CATEGORY_MENTAL_HEALTH&"
     And I add the health indicator value "&HP_HI_ALCOHOL_VALUE&" with comment "&HP_HI_ALCOHOL_NOTE&"
