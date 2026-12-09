@@ -91,17 +91,19 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
   # prefix plus a generated run id, which attributes the saved entry to
   # exactly this run even next to entries left over from earlier runs.
 
-  # HP-HI-01.07 notes: PHASE-1 ASSUMPTION (device-free prep per f201) — the
-  # Depression Severity form is a PHQ-9-style questionnaire like the GAD-7
-  # anxiety form of HP-HI-01.03: per-question answers, a running score, and no
-  # comment field. The scenario therefore follows the 01.03 pattern: every
-  # question is answered with the same option, the running score is asserted
-  # after each answer, and the saved entry is attributed to this run by an
-  # entry-count increase (exactly one more card measured today than the
-  # baseline noted before the questionnaire) instead of a note. The form title,
-  # question count, answer caption, score caption and entry card format come
-  # from the workbook, chosen by analogy with the live-verified anxiety keys,
-  # and are confirmed on the device by the phase-2 probe.
+  # HP-HI-01.07 notes: the Depression form is a questionnaire (probe-confirmed,
+  # hi0107p1/hi0107p2): per-question answers, a running score, no comment field.
+  # Unlike the GAD-7 form of HP-HI-01.03, its pages stop publishing question and
+  # answer texts to the accessibility tree after the first questions and its
+  # question cards sit at a different horizontal offset per page, so the entry
+  # is answered through the page's own published text when available and
+  # otherwise through answer rows located from the rendered page, with every
+  # answer positively proven through the running score (row two must move the
+  # score away from the expected label, row one must return it exactly) and
+  # every page advance proven through the drawn question ink. The saved entry
+  # is attributed to this run by an entry-count increase (exactly one more card
+  # measured today than the baseline noted before the questionnaire) instead
+  # of a note, because the form carries no comment field.
   # Stage-15 graph checks are excluded from this scenario per user decision
   # facts f185/f187 (2026-12-09): "View graph by time period", the chart
   # line/bar toggle and the "graph" clause of the expected result are out of
@@ -126,7 +128,7 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     And I open the health indicator "&HP_HI_DEPRESSION_INDICATOR&" in category "&HP_HI_CATEGORY_MENTAL_HEALTH&"
     And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
     And I note the health indicator entries measured today
-    And I complete the add value form "&HP_HI_DEPRESSION_FORM_TITLE&" by answering "&HP_HI_DEPRESSION_ANSWER&" to every question scoring "&HP_HI_DEPRESSION_SCORE&" over "&HP_HI_DEPRESSION_QUESTIONS&" questions
+    And I complete the depression add value form "&HP_HI_DEPRESSION_FORM_TITLE&" by answering "&HP_HI_DEPRESSION_ANSWER&" to every question scoring "&HP_HI_DEPRESSION_SCORE&" over "&HP_HI_DEPRESSION_QUESTIONS&" questions
     And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
     Then the newest health indicator entry shows value "&HP_HI_DEPRESSION_VALUE&" unit "&HP_HI_DEPRESSION_UNIT&" measured today
     And the health indicator entries measured today have increased by one

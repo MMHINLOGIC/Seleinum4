@@ -134,6 +134,24 @@ public class HealthIndicatorValueSteps {
     }
 
     /**
+     * HP-HI-01.07 (Depression form): completes a questionnaire whose pages
+     * stop publishing their question and answer texts to the accessibility
+     * tree and whose answer rows move with each question, by answering
+     * through the page's own published text when available and otherwise
+     * through rows located from the rendered page, with every answer proven
+     * through the running score. Binds the depression scenario to the
+     * drawn-row questionnaire method; the GAD-7 scenario keeps its own step.
+     */
+    @When("I complete the depression add value form {string} by answering {string} to every question scoring {string} over {string} questions")
+    public void iCompleteTheDepressionAddValueFormByAnswering(String formTitleKey, String answerKey,
+                                                              String scoreKey, String questionsKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        int questions = Integer.parseInt(value(questionsKey));
+        Assert.assertTrue(questions > 0, "The questionnaire must have at least one question");
+        screen().answerDrawnQuestionnaire(value(formTitleKey), value(answerKey), value(scoreKey), questions);
+    }
+
+    /**
      * Saves one blood pressure value (systolic over diastolic) and marks the
      * entry with this run's note: the workbook prefix plus a generated run id,
      * which keeps the run's record identifiable next to any earlier run's

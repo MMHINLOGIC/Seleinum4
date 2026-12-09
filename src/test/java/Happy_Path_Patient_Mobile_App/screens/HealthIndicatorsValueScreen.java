@@ -82,6 +82,32 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     private static final int ANSWER_FIRST_ROW_Y = 888;
     private static final int ANSWER_PROBE_Y = 1000;
 
+    // HP-HI-01.07 (Depression form) layout geometry, calibrated from the
+    // probe dumps hi0107p1-form-q*.png / hi0107p2-q*.png (2026-12-09): the
+    // form is a horizontal card carousel whose cards sit at a different x
+    // offset per question, and each question's text height shifts its answer
+    // rows vertically (row spacing stays exactly 126 px). The rows are
+    // therefore located per page from the rendered label ink: a dark-pixel
+    // projection over the label zone, banded and chained by the row spacing.
+    private static final int INK_SCAN_LEFT = 300;
+    private static final int INK_SCAN_RIGHT = 1040;
+    private static final int INK_SCAN_TOP = 600;
+    private static final int INK_SCAN_BOTTOM = 1600;
+    private static final int INK_DARK_LIMIT = 128;
+    private static final int INK_MIN_PER_LINE = 8;
+    private static final int INK_MIN_BAND_HEIGHT = 20;
+    private static final int ROW_SPACING_MIN = 115;
+    private static final int ROW_SPACING_MAX = 135;
+
+    // The question card's first text lines, hashed to prove the carousel
+    // moved to another question after Next (the collapsed accessibility
+    // tree publishes the same skeleton on every page, so only the drawn
+    // ink can show the page changed).
+    private static final int QUESTION_SIG_LEFT = 40;
+    private static final int QUESTION_SIG_TOP = 700;
+    private static final int QUESTION_SIG_RIGHT = 1040;
+    private static final int QUESTION_SIG_BOTTOM = 840;
+
     private final java.util.Map<String, String> labels;
 
     private String signInEmail;
@@ -385,12 +411,6 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             Assert.assertNotNull(waitForTextContaining(formTitle),
                     "The questionnaire closed before question " + question + " was answered. Visible: "
                             + visibleTexts());
-            // Diagnostics (HP-HI-01.07, lead instruction 2026-12-09): log the
-            // page title and every visible text on each question page, so a
-            // walk that sticks shows exactly where it stopped. Logging only;
-            // no assertion depends on it.
-            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
-                    + visibleTexts());
             By answerLocator = byText(answer);
             WebElement choice = waitForElementWithin(answerLocator, 10);
             if (choice != null) {
@@ -444,6 +464,267 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
         wait.until(ignored -> waitForText(label("entriesTab")) != null);
         System.out.println("Answered '" + answer + "' to all " + questions + " questions; score shown as '"
                 + scoreLabel + "'");
+    }
+
+    /**
+     * HP-HI-01.07 (Depression form): completes a questionnaire whose pages
+     * stop publishing their question and answer texts to the accessibility
+     * tree after the first questions and whose question cards sit at a
+     * different x offset per page, so no fixed row coordinate can reach the
+     * answers.
+     *
+     * <p>Every question is answered through the page's own published answer
+     * text when the tree still carries it, and otherwise through the answer
+     * rows located from the rendered label ink of that page (the row band
+     * projection), scrolling when the rows sit below the scanned band. The
+     * running score in the app bar — always published — proves positively
+     * that each answer registered: the second row is selected first and the
+     * score must leave the expected label, then the first row is selected and
+     * the score must return to it exactly. A missed tap can never satisfy
+     * that pair of checks. After Next, the drawn question ink must change,
+     * which proves the carousel really advanced; a page that does not move
+     * is re-answered and Next is retried before the step fails.</p>
+     *
+     * <p>These forms carry no comment field, so the saved entry is identified
+     * by its value and today's measured date instead of a note.</p>
+     */
+    public void answerDrawnQuestionnaire(String formTitle, String answer, String scoreLabel, int questions) {
+        openForm(formTitle);
+        for (int question = 1; question <= questions; question++) {
+            Assert.assertNotNull(waitForTextContaining(formTitle),
+                    "The questionnaire closed before question " + question + " was answered. Visible: "
+                            + visibleTexts());
+            // Diagnostics (lead instruction 2026-12-09): the page title and
+            // every published text on each question page, so a walk that
+            // sticks shows exactly where it stopped. Logging only.
+            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
+                    + visibleTexts());
+            answerCurrentQuestion(formTitle, answer, scoreLabel, question);
+            Assert.assertNotNull(waitForTextContaining(scoreLabel),
+                    "The questionnaire score did not stay at '" + scoreLabel + "' after question "
+                            + question + ". Visible: " + visibleTexts());
+            By nextLocator = byText(label("next"));
+            By finishLocator = byText(label("finished"));
+            if (waitForElementWithin(nextLocator, 10) == null) {
+                // The last step of the questionnaire carries a finish button
+                // instead of Next.
+                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
+                        "Question " + question + " offers neither " + label("next") + " nor "
+                                + label("finished") + ". Visible: " + visibleTexts());
+                tap(finishLocator);
+                break;
+            }
+            long settledPage = settledQuestionSignature();
+            tap(nextLocator);
+            if (!waitForQuestionChange(settledPage)) {
+                // The page did not move: the answer may not have registered
+                // or the Next tap was lost. Re-answer (the score-proven path)
+                // and tap Next again before giving up on this question.
+                for (int attempt = 1; attempt <= 2 && !waitForQuestionChange(settledPage); attempt++) {
+                    System.out.println("Question " + question + " did not advance after "
+                            + label("next") + "; re-answering and retrying (attempt " + attempt + ")");
+                    answerCurrentQuestion(formTitle, answer, scoreLabel, question);
+                    settledPage = settledQuestionSignature();
+                    tap(nextLocator);
+                }
+                Assert.assertTrue(waitForQuestionChange(settledPage),
+                        "Question " + question + " did not advance to the next question page. Visible: "
+                                + visibleTexts());
+            }
+        }
+        // The submit can be lost while the page repaints, so it is retried
+        // while the form is still open (the 01.03-proven tail).
+        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
+            if (!tryTap(byText(label("finished")))) {
+                tryTap(byText(label("next")));
+            }
+            waitForSecond(3);
+        }
+        Assert.assertNull(waitForTextContaining(formTitle),
+                "The questionnaire did not submit back to the indicator summary. Visible: "
+                        + visibleTexts());
+        wait.until(ignored -> waitForText(label("entriesTab")) != null);
+        System.out.println("Answered '" + answer + "' to all " + questions + " questions; score shown as '"
+                + scoreLabel + "'");
+    }
+
+    /**
+     * Answers the questionnaire page currently on screen. The published
+     * answer text is tapped when the accessibility tree still carries it
+     * (the first pages); otherwise the page's drawn answer rows are located
+     * and the answer is proven through the running score.
+     */
+    private void answerCurrentQuestion(String formTitle, String answer, String scoreLabel, int question) {
+        WebElement choice = waitForElementWithin(byText(answer), 10);
+        if (choice != null) {
+            tap(choice);
+            return;
+        }
+        String scorePrefix = scoreLabel.substring(0, scoreLabel.indexOf(':') + 1);
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            List<Integer> rows = drawnAnswerRows(currentScreenshot());
+            if (rows.size() < 2) {
+                // The rows may sit below the scanned band on a tall question;
+                // scroll the page and read the drawn rows again.
+                swipePageUp();
+                waitForSecond(1);
+                rows = drawnAnswerRows(currentScreenshot());
+            }
+            Assert.assertFalse(rows.isEmpty(),
+                    "Question " + question + " of '" + formTitle + "' draws no answer rows. Visible: "
+                            + visibleTexts());
+            if (rows.size() < 2) {
+                continue;
+            }
+            int rowOne = rows.get(0);
+            int rowTwo = rows.get(1);
+            // Select the second row first: the score must leave the expected
+            // label, which proves the taps reach the live rows of THIS page.
+            tapAt(ANSWER_X, rowTwo);
+            waitForSecond(1);
+            String moved = scoreCaption(scorePrefix);
+            if (moved == null || moved.equals(scoreLabel)) {
+                System.out.println("Question " + question + ": the row tap at y=" + rowTwo
+                        + " did not move the score (read '" + moved + "'); locating the rows again");
+                continue;
+            }
+            // Select the first row: the score must return to the expected
+            // label exactly, which proves the intended answer registered.
+            tapAt(ANSWER_X, rowOne);
+            waitForSecond(1);
+            String restored = scoreCaption(scorePrefix);
+            if (restored != null && restored.equals(scoreLabel)) {
+                System.out.println("Question " + question + " answered through the drawn rows at y="
+                        + rowOne + "; score shown as '" + restored + "'");
+                return;
+            }
+            System.out.println("Question " + question + ": the row tap at y=" + rowOne
+                    + " left the score at '" + restored + "'; retrying");
+        }
+        Assert.fail("The drawn answer rows of question " + question + " could not be selected: the score"
+                + " never returned to '" + scoreLabel + "'. Visible: " + visibleTexts());
+    }
+
+    /**
+     * The running score caption published in the form's app bar (for example
+     * "Score: 2"), or null when no caption is published. The prefix comes
+     * from the workbook score label, so no page text is hardcoded here.
+     */
+    private String scoreCaption(String scorePrefix) {
+        By locator = By.xpath("//*[starts-with(@text," + xpathLiteral(scorePrefix) + ")]");
+        for (WebElement element : driver.findElements(locator)) {
+            if (isDisplayed(element)) {
+                return safeText(element);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The y centres of the answer rows drawn on the questionnaire page in the
+     * screenshot: the dark label ink of the zone below the question card is
+     * projected per screen line, banded, and the bands are chained by the
+     * answer-row spacing. A one-line question's text band joins the chain
+     * ahead of the four rows, so the chain's last four bands are the rows.
+     */
+    private List<Integer> drawnAnswerRows(BufferedImage image) {
+        List<Integer> bands = new ArrayList<>();
+        int[] run = null;
+        int scanBottom = Math.min(INK_SCAN_BOTTOM, image.getHeight());
+        int scanRight = Math.min(INK_SCAN_RIGHT, image.getWidth());
+        for (int y = INK_SCAN_TOP; y < scanBottom; y++) {
+            int dark = 0;
+            for (int x = INK_SCAN_LEFT; x < scanRight; x += 2) {
+                if ((image.getRGB(x, y) & 0xFF) < INK_DARK_LIMIT) {
+                    dark++;
+                }
+            }
+            if (dark >= INK_MIN_PER_LINE) {
+                if (run == null) {
+                    run = new int[]{y, y};
+                } else {
+                    run[1] = y;
+                }
+            } else if (run != null) {
+                if (run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
+                    bands.add((run[0] + run[1]) / 2);
+                }
+                run = null;
+            }
+        }
+        if (run != null && run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
+            bands.add((run[0] + run[1]) / 2);
+        }
+        List<Integer> chain = new ArrayList<>();
+        for (int start = 0; start < bands.size(); start++) {
+            List<Integer> candidate = new ArrayList<>();
+            candidate.add(bands.get(start));
+            for (int next = start + 1; next < bands.size(); next++) {
+                int spacing = bands.get(next) - candidate.get(candidate.size() - 1);
+                if (spacing >= ROW_SPACING_MIN && spacing <= ROW_SPACING_MAX) {
+                    candidate.add(bands.get(next));
+                } else if (spacing > ROW_SPACING_MAX) {
+                    break;
+                }
+            }
+            if (candidate.size() > chain.size()) {
+                chain = candidate;
+            }
+        }
+        if (chain.size() > 4) {
+            chain = new ArrayList<>(chain.subList(chain.size() - 4, chain.size()));
+        }
+        return chain;
+    }
+
+    /**
+     * The signature of the question card's first text lines, taken twice and
+     * returned once two consecutive captures agree, so a signature is never
+     * read while the card is mid-render.
+     */
+    private long settledQuestionSignature() {
+        long previous = questionRegionSignature(currentScreenshot());
+        for (int attempt = 0; attempt < 4; attempt++) {
+            pause(2);
+            long current = questionRegionSignature(currentScreenshot());
+            if (current == previous) {
+                return current;
+            }
+            previous = current;
+        }
+        return previous;
+    }
+
+    /**
+     * Waits until the question card's drawn ink changes from the given
+     * signature, which proves the carousel moved to another question page.
+     */
+    private boolean waitForQuestionChange(long signature) {
+        long deadline = System.currentTimeMillis() + 12000;
+        while (System.currentTimeMillis() < deadline) {
+            waitForSecond(2);
+            if (questionRegionSignature(currentScreenshot()) != signature) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * A hash over the question card's first text lines. Every question page
+     * draws its own question there, so the signature changes exactly when
+     * the carousel shows another question.
+     */
+    private long questionRegionSignature(BufferedImage image) {
+        long hash = 1125899906842597L;
+        int bottom = Math.min(QUESTION_SIG_BOTTOM, image.getHeight());
+        int right = Math.min(QUESTION_SIG_RIGHT, image.getWidth());
+        for (int y = QUESTION_SIG_TOP; y < bottom; y += 2) {
+            for (int x = QUESTION_SIG_LEFT; x < right; x += 2) {
+                hash = 31 * hash + image.getRGB(x, y);
+            }
+        }
+        return hash;
     }
 
     /**
