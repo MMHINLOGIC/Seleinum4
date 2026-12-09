@@ -32,7 +32,7 @@ public class LoginScreen extends BaseScreen {
     protected WebElement logoSignOut;
 
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='YES']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='Yes']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoSignOutYesButton;
 
