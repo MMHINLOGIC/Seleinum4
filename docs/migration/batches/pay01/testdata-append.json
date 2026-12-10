@@ -1,0 +1,63 @@
+{
+  "_comment": "Append-only row proposals for config/testdata/testdata.xlsx, worksheet 'Happy_Path_Provider_Web' (columns KEY|UAT|PROD|PREPROD). To be appended by the single workbook writer after the last occupied content row, per docs/migration/PLAN.md rule 4 and guidelines section 6. No credential values are included anywhere in this file. Batch pay01 (PP-PAY-01.01-.04, Merchant Account Setup), authored 2026-12-03.",
+  "reused_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Admin provider login for the Background step; existing key, entity/role/environment match (same provider admin used by all Happy_Path_Provider_Web scenarios)."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Admin provider login password for the Background step; existing key, entity/role/environment match. Value never printed."
+    },
+    {
+      "key": "LOCATION",
+      "reason": "Location X. Semantics match exactly: the health centre used by the OnlinePaymentSettings module flows on the same Setup Online Payments configuration area (UAT: Automation1_HC1). Reused for PP-PAY-01.01/.03."
+    }
+  ],
+  "rows": [
+    {
+      "key": "PP_PAY_01_LOCATION_Y",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "purpose": "Location Y (second health centre) for the merchant account per-location variants.",
+      "source": "No existing worksheet key carries a second UAT health centre for the payment configuration area; the single writer must identify/provision the second health centre for the automation practice before execution.",
+      "testcase_ids": ["PP-PAY-01.02", "PP-PAY-01.04"],
+      "schema": "scalar health centre name (same value domain as LOCATION)"
+    },
+    {
+      "key": "PP_PAY_01_MERCHANT_ACCOUNT_X",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "purpose": "Merchant account details for Location X (trading name, Windcave customer ID, PxPay user ID and key) per checklist PP-PAY-01 step 2.",
+      "source": "Windcave merchant credentials are secrets; values must be injected by the single workbook writer from the approved UAT sandbox merchant account. Never printed, committed or logged. Blank until then - execution is blocked for this key.",
+      "testcase_ids": ["PP-PAY-01.01", "PP-PAY-01.03"],
+      "schema": "semicolon list consumed by MerchantAccountSetupPage.enterMerchantAccountDetails: index 0 = trading name; index 1 = Windcave customer ID; index 2 = PxPay user ID; index 3 = PxPay key"
+    },
+    {
+      "key": "PP_PAY_01_MERCHANT_ACCOUNT_Y",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "purpose": "Merchant account details for Location Y (trading name, Windcave customer ID, PxPay user ID and key) per checklist PP-PAY-01 step 2.",
+      "source": "Windcave merchant credentials are secrets; values must be injected by the single workbook writer from the approved UAT sandbox merchant account for the second health centre. Never printed, committed or logged. Blank until then - execution is blocked for this key.",
+      "testcase_ids": ["PP-PAY-01.02", "PP-PAY-01.04"],
+      "schema": "semicolon list consumed by MerchantAccountSetupPage.enterMerchantAccountDetails: index 0 = trading name; index 1 = Windcave customer ID; index 2 = PxPay user ID; index 3 = PxPay key"
+    },
+    {
+      "key": "PP_PAY_01_ACCOUNT_VALIDATED_MSG",
+      "uat": "PxPay and PxPost account validated",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "purpose": "Expected merchant account activation success message asserted after Activate - Submit Request.",
+      "source": "Verbatim from the approved checklist row 237 expected result (\"'PxPay and PxPost account validated'; activation success\"). Exact on-screen wording must be certified against the live portal before execution; adjust in the workbook (append a corrected new key if needed, never rewrite history).",
+      "testcase_ids": ["PP-PAY-01.01", "PP-PAY-01.02"],
+      "schema": "scalar expected message text"
+    }
+  ]
+}

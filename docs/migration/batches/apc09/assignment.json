@@ -1,0 +1,36 @@
+[
+ {
+  "row": 148,
+  "id": "PP-APC-09.01",
+  "parent": "PP-APC-09",
+  "stage": "7. Appointment Configuration",
+  "module": "Alternative Appointment Providers",
+  "scenario": "Enable alternative (external) providers",
+  "variant": "Enable",
+  "preconditions": "Admin provider",
+  "steps": "1. Alternative Providers → enable external practices → Save\n2. Patient: Book Appointment → alternate provider → consent → select practice",
+  "expected": "External practices and consent form shown; patient redirected",
+  "integration": "External practices, Patient Portal",
+  "patient_link": "HP-APT-08",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 149,
+  "id": "PP-APC-09.02",
+  "parent": "PP-APC-09",
+  "stage": "7. Appointment Configuration",
+  "module": "Alternative Appointment Providers",
+  "scenario": "Enable alternative (external) providers",
+  "variant": "Disable",
+  "preconditions": "Admin provider",
+  "steps": "1. Alternative Providers → disable → Save\n2. Patient: Book Appointment",
+  "expected": "No alternate provider option",
+  "integration": "External practices, Patient Portal",
+  "patient_link": "HP-APT-08",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

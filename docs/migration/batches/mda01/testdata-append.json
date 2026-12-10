@@ -1,0 +1,197 @@
+{
+  "_schema": "Proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns A KEY / B UAT / C PROD / D PREPROD). Appended after the last occupied content row; no existing row is inserted, moved, sorted or edited. Values below carry no credentials; blank cells mean NOT_VERIFIED and must be filled by the single workbook writer from the target environment before execution. The member-fixture keys (MDA01_MEMBER_*, MDA01_VIEW_REASON, MDA01_INCIDENT_DESCRIPTION, MDA01_UPDATE_*) are LIVE MUTATION inputs against a real MedicAlert member record: execution requires an authorized automation-owned member fixture, never a real pre-existing member.",
+  "batch": "mda01",
+  "source_checklist": "config/excel/MMH_Provider_Portal_Happy_Path_Checklist_V9_3_2_FINAL.xlsx, sheet Happy Path Checklist, rows 442-450",
+  "reused_existing_keys": [
+    {
+      "key": "EMAIL",
+      "reason": "Provider with MedicAlert access login user for the Background step (checklist precondition 'Provider with MedicAlert access'); same provider role/environment contract as every existing provider scenario."
+    },
+    {
+      "key": "PASSWORD",
+      "reason": "Provider login password for the Background step; existing key, value not reproduced here."
+    }
+  ],
+  "append_rows": [
+    {
+      "key": "MDA01_MEMBER_NUMBER",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "MedicAlert number of the automation-owned MedicAlert member fixture (row 442 steps: 'MedicAlert number -> Search; Select reason to view'). Must reference an existing MedicAlert member the automation is authorized to open and (for .04/.05) read and mutate; a real pre-existing member must never be targeted. Not fabricated.",
+      "testcase": "PP-MDA-01.01, PP-MDA-01.04, PP-MDA-01.05"
+    },
+    {
+      "key": "MDA01_VIEW_REASON",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Reason selected in the 'reason to view' dialog before a member record opens (row 442 step 2: 'Select reason to view'). Must name an approved reason option that exists in the target environment (e.g. an emergency/care-related reason approved for automation). Not fabricated.",
+      "testcase": "PP-MDA-01.01, PP-MDA-01.04, PP-MDA-01.05"
+    },
+    {
+      "key": "MDA01_MEMBER_VERIFY",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Member identifier (name or MedicAlert number as rendered in the opened member record) that must be displayed once the record opens (row 442 expected: 'Member record opens'). Must match how the automation-owned member fixture renders in the record view.",
+      "testcase": "PP-MDA-01.01, PP-MDA-01.04, PP-MDA-01.05"
+    },
+    {
+      "key": "MDA01_MEMBER_NHI",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "NHI of the automation-owned MedicAlert member fixture (row 443 steps: 'Search Members -> NHI -> Search', expected 'Member found'). Serves as both the search input and the exact-match result-row verification identifier; must reference a member the automation is authorized to look up. Not fabricated.",
+      "testcase": "PP-MDA-01.02"
+    },
+    {
+      "key": "MDA01_ADV_NAME",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Name criterion of the MedicAlert Advanced search (row 444 steps: 'name, age, DOB, gender, city, suburb'). Must match the automation-owned member fixture so the expected 'Matching members' grid is non-empty. A blank value is safely skipped by MedicAlertPage.enterAdvancedSearchAndSearch.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_ADV_AGE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Age criterion of the Advanced search (row 444). Must match the automation-owned member fixture. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_ADV_DOB",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Date-of-birth criterion of the Advanced search (row 444). Must match the automation-owned member fixture and the target environment's date format. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_ADV_GENDER",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Gender dropdown option of the Advanced search (row 444). Must be an option that exists in the target environment's gender mat-select and match the automation-owned member fixture. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_ADV_CITY",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "City criterion of the Advanced search (row 444). Must match the automation-owned member fixture. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_ADV_SUBURB",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Suburb criterion of the Advanced search (row 444). Must match the automation-owned member fixture. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.03"
+    },
+    {
+      "key": "MDA01_MEMBER_TABS",
+      "uat": "Allergies;Conditions;Transactions;Doctors;Emergency;Audit Trail;Incident Report",
+      "prod": "Allergies;Conditions;Transactions;Doctors;Emergency;Audit Trail;Incident Report",
+      "preprod": "Allergies;Conditions;Transactions;Doctors;Emergency;Audit Trail;Incident Report",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Semicolon list of the member record tab names, taken verbatim from row 445 steps ('Open Allergies, Conditions, Transactions, Doctors, Emergency, Audit Trail, Incident Report -> sort and paginate'). Fixed UI tab labels, not environment-specific. The fixture member must have data on every listed tab for the 'Each tab's data shown' assertion.",
+      "testcase": "PP-MDA-01.04"
+    },
+    {
+      "key": "MDA01_INCIDENT_DESCRIPTION",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Incident description entered in the Add Incident form (row 446 steps: 'Incident Report -> Add Incident', expected 'Incident saved'). LIVE MUTATION TARGET: the incident is written to the automation-owned member fixture's record only; execution requires an authorized automation-owned member fixture and an approved incident description. Not fabricated.",
+      "testcase": "PP-MDA-01.05"
+    },
+    {
+      "key": "MDA01_REFERRAL_DOWNLOAD",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Referral identifier of an existing referral in the MT32 e-Referrals grid whose row-level Download Referral action is executed (row 447 steps: 'MT32 e-Referrals -> grid -> Download Referral', expected 'Referral downloads'). Must reference a referral the automation is authorized to download. Not fabricated.",
+      "testcase": "PP-MDA-01.06"
+    },
+    {
+      "key": "MDA01_PMS_REFERRAL_VERIFY",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Referral identifier of the new referral sent from the external PMS (row 447 step 2: 'PMS: send new referral -> check MMH', expected 'new PMS referral appears'). The PMS send itself is an external-system precondition performed before the run; this key names that referral so its row can be verified in the refreshed MMH e-Referrals grid. Not fabricated.",
+      "testcase": "PP-MDA-01.06"
+    },
+    {
+      "key": "MDA01_EXPORT_FROM_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Start of the CSV exports & Reports date range (row 448 steps: 'dates -> New Enrolment ... -> Export to CSV'). Must cover the period containing enrolment/sale/donation records so the 'Grids shown' assertions pass. A blank value is safely skipped by MedicAlertPage.setExportDates.",
+      "testcase": "PP-MDA-01.07"
+    },
+    {
+      "key": "MDA01_EXPORT_TO_DATE",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "End of the CSV exports & Reports date range (row 448). Same verification requirement as MDA01_EXPORT_FROM_DATE. A blank value is safely skipped.",
+      "testcase": "PP-MDA-01.07"
+    },
+    {
+      "key": "MDA01_EXPORT_REPORTS",
+      "uat": "New Enrolment;New Sale;Donations",
+      "prod": "New Enrolment;New Sale;Donations",
+      "preprod": "New Enrolment;New Sale;Donations",
+      "status": "APPROVED_LITERAL",
+      "value_source": "Semicolon list of the report names, taken verbatim from row 448 steps ('New Enrolment (personal, emergency contacts, doctors, conditions, allergies, medications), New Sale, Donations -> Export to CSV'). Fixed UI report labels (British 'Enrolment' per the source), not environment-specific. Each listed report must have grid data in the set date range.",
+      "testcase": "PP-MDA-01.07"
+    },
+    {
+      "key": "MDA01_UPDATE_MEMBER_ID",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Member ID entered on the Update Email page (row 450 steps: 'Update Email -> Member ID, email, new email -> Check -> Update', expected 'Username/email updated'). LIVE MUTATION TARGET: must be the automation-owned member fixture whose email update is authorized, never a real member. Not fabricated.",
+      "testcase": "PP-MDA-01.09"
+    },
+    {
+      "key": "MDA01_UPDATE_CURRENT_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "Current email of the automation-owned member fixture entered on the Update Email page (row 450). Non-secret identifier of an automation-owned fixture account only; never a real member's email. Not fabricated.",
+      "testcase": "PP-MDA-01.09"
+    },
+    {
+      "key": "MDA01_UPDATE_NEW_EMAIL",
+      "uat": "",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED",
+      "value_source": "New email applied by the live member email update (row 450). LIVE MUTATION TARGET: must be a dedicated automation-owned mailbox/identifier on the automation-owned member fixture, with the post-update value recorded and the update authorized; never a real member's new email. Not fabricated.",
+      "testcase": "PP-MDA-01.09"
+    }
+  ]
+}

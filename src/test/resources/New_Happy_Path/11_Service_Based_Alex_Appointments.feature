@@ -50,7 +50,8 @@ Feature: Service_Based_Alex_Appointments
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.08 @HP-APT-06.01 @HP-APT-06.05
+
   Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -65,7 +66,7 @@ Feature: Service_Based_Alex_Appointments
       | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.02 @HP-APT-06.06
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -80,7 +81,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_VIDEO_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.03 @HP-APT-06.07
   Scenario Template: S3 - Patient Booking Appointment - Phone Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -96,7 +97,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_PHONE_APPOINTMENT& | &SB_ALEX_PHONE_APPOINTMENT_DETAILS& | &SB_ALEX_PHONE_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.11 @HP-APT-06.09
   Scenario Template: S4 - Patient Booking Appointment - Using Card Payment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on HomePage
@@ -111,7 +112,7 @@ Feature: Service_Based_Alex_Appointments
       | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.11 @HP-APT-06.09
   Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Service_Based_Alex_Appointments Module
 
     And I accept the Alex payment dialog and see the payment page
@@ -123,6 +124,37 @@ Feature: Service_Based_Alex_Appointments
     Examples:
       | Payment_Details | Appointment_Summary              |
       | &CARD_DETAILS&  | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& |
+
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.08
+  Scenario Template: HP-APT-06.08 - Patient Booking Appointment - By Location - Category & service - Service_Based_Alex_Appointments Module
+
+    Given As a user I am on Patient HomePage
+    And I navigate to the "<Appointment>" page
+    When the patient books the service based ALEX appointment "<Appointment_Details>" up to the Confirm step
+    Then the Confirm step shows the appointment details "<Details_For_Appointment>"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And the booked appointment is listed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                                | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
+      | Book Appointment | &BOOK_SERVICE_BASED_VISIT_APPOINTMENT_BY_LOCATION& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
+
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.10
+  Scenario Template: HP-APT-06.10 - Patient Booking Appointment - My Usual Provider - Pay Now with Account to Account - Service_Based_Alex_Appointments Module
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" page
+    When the patient books the service based ALEX appointment "<Appointment_Details>" up to the Confirm step
+    Then the Confirm step shows the appointment details "<Details_For_Appointment>"
+    And I accept the terms & conditions and confirm my Alex booking using Pay Now
+    And I accept the Alex payment dialog and see the payment page
+    When I enter the Account details on the Payment Page "<Payment_Details>"
+    Then I should see online payment has been processed successfully with appointment details
+    And the booked appointment is listed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                              | Details_For_Appointment             | Payment_Details      | Appointment_Summary                 | Future_Date   |
+      | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &ACCOUNT TO ACCOUNT& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
   Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - CSC Card - Service_Based_Alex_Appointments Module
@@ -140,7 +172,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-13.03
   Scenario Template: S6 - Patient Cancel Appointment - Service_Based_Alex_Appointments Module
 
     And I navigate to the "<Appointment>" Future Appointments page

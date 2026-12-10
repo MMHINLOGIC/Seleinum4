@@ -514,4 +514,36 @@ public class OnlinePaymentSettingsPage extends BasePage {
         return blResult;
     }
 
+
+    // ==================================================================
+    // Group SVC addition: PP-PAY-02.03 / 02.04 payment terms and conditions.
+    // LOCATOR NOTE: rich text editor or textarea located by the label text
+    // 'Terms'. Pending certification.
+    // ==================================================================
+
+    protected String txtPaymentTerms = "(//*[contains(translate(normalize-space(text()),'TERMS','terms'),'terms')]"
+            + "/following::*[self::textarea or (self::div and contains(@class,'ProseMirror')) or self::input[@type='text']][1])[1]";
+
+    /** Enters the online payment terms and conditions (edit mode must be open). */
+    public boolean enterOnlinePaymentTermsAndConditions(String strTerms) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntTerms = waitForElement(By.xpath(txtPaymentTerms));
+            jsScrollIntoView(elmntTerms);
+            click(elmntTerms);
+            if (elmntTerms.getTagName().equalsIgnoreCase("div")) {
+                driver.switchTo().activeElement().clear();
+                driver.switchTo().activeElement().sendKeys(strTerms);
+            } else {
+                elmntTerms.clear();
+                elmntTerms.sendKeys(strTerms);
+            }
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Online payment terms and conditions not entered >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

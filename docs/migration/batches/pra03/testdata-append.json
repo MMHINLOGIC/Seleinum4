@@ -1,0 +1,56 @@
+{
+  "_comment": "Append-only proposal for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web (columns: A=KEY, B=UAT, C=PROD, D=PREPROD). The commander / single workbook writer appends these rows after the last occupied content row without touching any existing row (workbook itself is NOT edited by the batch). Blank value = NOT_VERIFIED for that environment; execution for that environment stays blocked until verified.",
+  "batch": "pra03",
+  "testcase_ids": ["PP-PRA-03.01"],
+  "rows": [
+    {
+      "key": "MANAGE_PROVIDERS_PP_PRA_03_01_STAFF_DETAILS",
+      "uat": "Automation1_HC1;Automation1_Loc3;Gp4 White;GP4",
+      "prod": "",
+      "preprod": "",
+      "schema": "Semicolon list, exact field order for the proposed bindings: 0=health centre (ProviderselectHealthCenter), 1=location (ProviderselectLocation), 2=staff name used as the grid search text (selectSearchTextBox) and row match, 3=staff code used as the row match. Bindings consume fields 0-3 only.",
+      "value_source": "UAT value copied from existing key MANAGE_PROVIDERS_DETAILS (worksheet row 196, UAT column) fields 0-3: same automation-owned staff fixture (Gp4 White / GP4 at Automation1_HC1 / Automation1_Loc3) already used by the existing Manage Providers provider-type scenario.",
+      "status": {
+        "uat": "EXISTS",
+        "prod": "NOT_VERIFIED - existing MANAGE_PROVIDERS_DETAILS PROD value references a different staff entity (VM07 HC Evo Prod / Dr B Beta) and has no staff-code field, so the entity match for this key's 4-field contract is unverified.",
+        "preprod": "NOT_VERIFIED - existing MANAGE_PROVIDERS_DETAILS PREPROD value references a different staff entity (GP2WHITE at Test Pre-Prod City Health Centre) with no staff-code field."
+      }
+    },
+    {
+      "key": "MANAGE_PROVIDERS_PP_PRA_03_01_PROVIDER_TYPE",
+      "uat": "Doctor",
+      "prod": "Doctor",
+      "preprod": "Doctor",
+      "schema": "Scalar. Angular Material label text of the provider-type option in the 'Edit provider type' panel (mirrors the verified 'Nurse' label locator //label[contains(text(),'Nurse')] in ManageProvidersPage). UI label, environment-independent.",
+      "value_source": "Convention-based UI label mirroring the verified Nurse label locator; pending live certification in each environment.",
+      "status": {
+        "uat": "NOT_VERIFIED - label authored by convention, no live session available in this batch.",
+        "prod": "NOT_VERIFIED - label authored by convention.",
+        "preprod": "NOT_VERIFIED - label authored by convention."
+      }
+    }
+  ],
+  "reused_keys": [
+    {
+      "key": "MANAGE_PROVIDERS_DETAILS",
+      "worksheet_row": 196,
+      "usage": "Existing key of the pre-existing provider-side S1 scenario (mapped to PP-PRA-03.02); fields 0-3 were the source for the new staff-details key above."
+    },
+    {
+      "key": "EDIT_MANAGE_PROVIDERS_DETAILS",
+      "worksheet_row": 197,
+      "usage": "Existing key of the pre-existing provider-side S1 scenario (mapped to PP-PRA-03.02)."
+    },
+    {
+      "key": "ENABLED_PROVIDER_DATA",
+      "worksheet_row": 198,
+      "usage": "UAT value is the staff name (Gp4 White) whose RRP availability is checked. Reused unchanged by the new PP-PRA-03.01 patient step, which asserts the same staff IS offered in the patient Repeat Prescription doctor dropdown after the provider type is set to Doctor."
+    },
+    {
+      "key": "DATA FOR PATIENT TO COLLECT TO PRESCRIPTION NURSE",
+      "worksheet_row": 199,
+      "usage": "Existing key reused unchanged by the new PP-PRA-03.01 patient step; only field 0 (patient RRP location, Automation1_Loc3) is consumed, same as the pre-existing nurse-absence step."
+    }
+  ],
+  "credential_note": "No credential, token or secret values are proposed here. Login keys (EMAIL FOR DOCTOR, PASSWORD, PATIENT_USER_LOGIN, PASSWORD FOR DOCTOR, URL) are existing keys referenced by feature steps only."
+}

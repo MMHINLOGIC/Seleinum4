@@ -2160,4 +2160,56 @@ public class RepeatScriptSettingPage extends BasePage {
         return blResult;
     }
 
+
+    // ==================================================================
+    // Group SVC additions: PP-RRP-02.06 / 02.07 "Under 14 charges - No".
+    // LOCATOR NOTE: authored without a live DOM session; the Under 14 radio
+    // group is located by its label text. Pending certification.
+    // ==================================================================
+
+    protected String rdoUnder14ChargesOption = "(//*[contains(translate(normalize-space(text()),'UNDERCHAGS','underchags'),'under 14')"
+            + " or contains(translate(normalize-space(text()),'UNDERCHAGS','underchags'),'under 14 charge')]"
+            + "/following::mat-radio-group[1]//label[normalize-space(.)='<<OPTION>>'])[1]";
+
+    protected String rdoUnder14ChargesChecked = "(//*[contains(translate(normalize-space(text()),'UNDER','under'),'under 14')]"
+            + "/following::mat-radio-group[1]//mat-radio-button[contains(@class,'checked')]//label[normalize-space(.)='<<OPTION>>'])[1]";
+
+    /** Selects Yes / No for the Under 14 charges question. */
+    public boolean selectUnder14ChargesOption(String strOption) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntOption = waitForElement(By.xpath(rdoUnder14ChargesOption.replace("<<OPTION>>", strOption.trim())));
+            jsScrollIntoView(elmntOption);
+            jsClick(elmntOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(By.xpath(rdoUnder14ChargesChecked.replace("<<OPTION>>", strOption.trim())))
+                    || verifyElement(elmntOption);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Under 14 charges option not selected >>> :: " + strOption);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /** Updates the first Under 14 standard fee when the Under 14 fee row is displayed. */
+    public boolean updateUnder14StandardFeeIfDisplayed(String strFee) {
+        boolean blResult = false;
+        try {
+            if (isElementDisplayed(txtUnder14FirstServiceOptionFeeSTD, 5)) {
+                jsScrollIntoView(txtUnder14FirstServiceOptionFeeSTD);
+                txtUnder14FirstServiceOptionFeeSTD.clear();
+                txtUnder14FirstServiceOptionFeeSTD.sendKeys(strFee);
+                System.out.println("Under 14 standard fee updated >>> " + strFee);
+            } else {
+                System.out.println("Under 14 fee row not displayed for this option; nothing to update");
+            }
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Under 14 fee not updated >>> :: " + strFee);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

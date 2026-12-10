@@ -203,11 +203,11 @@ public class AppointmentsPage extends BasePage {
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locationCenter']")
     protected WebElement elmntLocationCenter;
-    @FindAll({
-            @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']"),
-            @FindBy(how = How.XPATH, using = "//mat-select[@formcontolname='locations']")
-    })
 
+    // LIVE-CERTIFIED (diag-manage-providers.html): the location filter on the
+    // Manage Providers page is formcontrolname='locations' (plural; the legacy
+    // 'location'-singular and typo'd 'formcontolname' locators never matched).
+    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locations']")
     protected WebElement elmntProviderLocationCenter;
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='provider']")
@@ -353,10 +353,14 @@ public class AppointmentsPage extends BasePage {
     protected String elmntPhoneBookingType = new StringBuilder().append("(//span[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[2]").toString();
 
-    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback. */
+    /* Provider chip: since app 9.4.0 the name is in <div class="profile">...<p class="first">; older layout kept as fallback.
+     * LIVE-OBSERVED (UAT, 09 Dec 2026): the hidden header Notifications panel lists messages whose text names the
+     * provider (div.notifications-subject / div.notifications-msg-subcontent). They come first in the page, so the
+     * fallback excludes them; otherwise [1] is a hidden notification and the visibility wait times out. */
     protected String elmntSelectProvider = new StringBuilder()
             .append("(//div[contains(@class,'profile')]//p[contains(normalize-space(),'<<REPLACEMENT>>')]")
-            .append(" | //div[contains(text(),'<<REPLACEMENT>>')])[1]").toString();
+            .append(" | //div[contains(text(),'<<REPLACEMENT>>')][not(contains(@class,'notifications'))]")
+            .append("[not(ancestor::*[contains(@class,'notifications')])])[1]").toString();
 
 
     protected String elmntSelectNonAlexProvider = new StringBuilder()
@@ -1654,6 +1658,9 @@ public class AppointmentsPage extends BasePage {
             waitForElement(elmntSlotTimes);
 
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // LIVE-OBSERVED: the slot chips can render several seconds after the date click; reading them
+            // at once returned an empty list, so wait for the first chip before reading.
+            waitForElementToAppear(driver, By.xpath("(//div[@class='slot-start-time']//mat-chip-list[@class='ng-star-inserted']//mat-chip//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label']//span)[1]"), 30);
             List<WebElement> lstAvailableSlots = driver.findElements(By.xpath("//div[@class='slot-start-time']//mat-chip-list[@class='ng-star-inserted']//mat-chip//span[@class='mdc-evolution-chip__text-label mat-mdc-chip-action-label']//span"));
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -6404,4 +6411,184 @@ public class AppointmentsPage extends BasePage {
         return blResult;
     }
 
+    // ------------------------------------------------------------------
+    // svc02 additions (batch svc02, PP-SVC-02.01 to PP-SVC-02.03): the
+    // patient "Book Appointment -> Services tab" service selection of the
+    // service-based booking flow. APPEND-ONLY additions of this batch; no
+    // existing method or locator above is modified.
+    //
+    // LOCATOR NOTE: every new locator below is convention-based, pending
+    // live certification. The service/category/route entries reuse this
+    // page's verified exact div-text entry convention (see elmntServiceCategory);
+    // the favourites heading uses @FindAll alternatives (the page's
+    // established uncertainty convention) covering the Favourite/Favorite
+    // spellings and the span/h2/div heading elements of the Angular
+    // Material portal.
+    // ------------------------------------------------------------------
+
+    // Convention-based favourites/patient-visible surface heading on the
+    // Services tab; unverified.
+    @FindAll({
+            @FindBy(how = How.XPATH, using = "//span[contains(text(),'Favourite')]"),
+            @FindBy(how = How.XPATH, using = "//h2[contains(text(),'Favourite')]"),
+            @FindBy(how = How.XPATH, using = "//div[contains(text(),'Favourite')]"),
+            @FindBy(how = How.XPATH, using = "//span[contains(text(),'Favorite')]"),
+            @FindBy(how = How.XPATH, using = "//h2[contains(text(),'Favorite')]")
+    })
+    protected WebElement elmntFavouriteServicesHeading;
+
+    // Exact-text Services-tab entry (service, category or booking-route
+    // option), mirroring the verified elmntServiceCategory div-text
+    // convention; normalize-space guards against padding-only variants.
+    protected String strServiceEntryByName = new StringBuilder()
+            .append("//div[normalize-space()='")
+            .append("<<NAME>>").append("']").toString();
+
+    /**
+     * PP-SVC-02.01-.03: verify the Services tab is displayed on the V3
+     * Book Appointment page (" Service " tab header).
+     */
+    public boolean verifyServicesTabDisplayed() {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(verifyServiceText);
+            blResult = verifyElement(verifyServiceText);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-SVC-02.01: verify the favourite service appears on the
+     * favourites/patient-visible surface of the Services tab: a
+     * Favourite heading must be displayed and the service entry must be
+     * displayed by its exact test-owned name. Convention-based; pending
+     * live certification.
+     */
+    public boolean verifyFavouriteServiceDisplayed(String strServiceName) {
+        boolean blResult = false;
+        try {
+            if (strServiceName == null || strServiceName.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing service name; refusing to verify the favourite service");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(elmntFavouriteServicesHeading);
+            boolean blHeadingDisplayed = verifyElement(elmntFavouriteServicesHeading);
+            WebElement serviceEntry = waitForElementFewSeconds(
+                    By.xpath(strServiceEntryByName.replace("<<NAME>>", strServiceName.trim())));
+            waitForElement(serviceEntry);
+            blResult = blHeadingDisplayed && verifyElement(serviceEntry);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the favourite service on the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-SVC-02.03: verify a service without a category is displayed
+     * directly on the Services tab by its exact test-owned name.
+     * Convention-based; pending live certification.
+     */
+    public boolean verifyServiceDisplayedOnServicesTab(String strServiceName) {
+        boolean blResult = false;
+        try {
+            if (strServiceName == null || strServiceName.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing service name; refusing to verify the service");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement serviceEntry = waitForElementFewSeconds(
+                    By.xpath(strServiceEntryByName.replace("<<NAME>>", strServiceName.trim())));
+            waitForElement(serviceEntry);
+            blResult = verifyElement(serviceEntry);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the service on the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-SVC-02.02: select a service category entry by its exact
+     * test-owned name on the Services tab; the services of the category
+     * then appear (verified "search for an appointment" surface).
+     */
+    public boolean selectServiceCategoryEntry(String strCategoryName) {
+        boolean blResult = false;
+        try {
+            if (strCategoryName == null || strCategoryName.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing service category name; refusing to select the category");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement categoryEntry = waitForElementFewSeconds(
+                    By.xpath(strServiceEntryByName.replace("<<NAME>>", strCategoryName.trim())));
+            jsScrollIntoView(categoryEntry);
+            waitForElement(categoryEntry);
+            jsClick(categoryEntry);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(verifysearchforanappointmenttext);
+            blResult = verifyElement(verifysearchforanappointmenttext);
+        } catch (Exception e) {
+            System.out.println("Failed to select the service category on the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-SVC-02.01/.03: select a service directly by its exact test-owned
+     * name on the Services tab (favourite or uncategorised service). The
+     * booking-route surface that must appear next is asserted by
+     * selectBookingRoute in the same binding chain.
+     */
+    public boolean selectServiceEntryByName(String strServiceName) {
+        boolean blResult = false;
+        try {
+            if (strServiceName == null || strServiceName.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing service name; refusing to select the service");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement serviceEntry = waitForElementFewSeconds(
+                    By.xpath(strServiceEntryByName.replace("<<NAME>>", strServiceName.trim())));
+            jsScrollIntoView(serviceEntry);
+            waitForElement(serviceEntry);
+            jsClick(serviceEntry);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to select the service on the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * PP-SVC-02.01-.03: select the booking-route option (e.g. My usual
+     * provider) by its exact label on the Services tab. The wait for the
+     * route entry also proves the service selection advanced the flow to
+     * the route surface. Convention-based; pending live certification.
+     */
+    public boolean selectBookingRoute(String strRouteOption) {
+        boolean blResult = false;
+        try {
+            if (strRouteOption == null || strRouteOption.trim().isEmpty()) {
+                throw new IllegalArgumentException("Missing booking route option; refusing to select the route");
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement routeEntry = waitForElement(
+                    By.xpath(strServiceEntryByName.replace("<<NAME>>", strRouteOption.trim())));
+            jsScrollIntoView(routeEntry);
+            waitForElement(routeEntry);
+            jsClick(routeEntry);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to select the booking route on the Services tab >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

@@ -179,7 +179,11 @@ Assertions are primarily TestNG `Assert` calls. Step definitions retrieve page o
 The page/screen containers create page objects with a shared driver and expose them to step classes:
 
 - `DemoPageContainer` initializes patient web page objects.
+<<<<<<< HEAD
+- `ProviderPageContainer` initializes provider page objects, including `LoginPage` through its public `loginPage` field in `initPages()`.
+=======
 - `ProviderPageContainer` initializes provider page objects.
+>>>>>>> 87d8b7a129b95926da14152d57bd7844b45e4e7b
 - `DemoScreenContainer` initializes mobile screen objects.
 - `ProdDemoPageContainer` supports production execution.
 
@@ -190,6 +194,11 @@ The containers also implement Cucumber hooks:
 - Web/provider hooks attach a screenshot when a scenario fails.
 - Mobile hooks attach screenshots and contain application-state/relaunch handling.
 
+<<<<<<< HEAD
+New modules extend these existing containers; they do not introduce a module-specific container. Login bindings are in `Happy_Path_Provider_Web/stepDefinitions/ProviderWebSteps.java` and use its constructor-injected `ProviderPageContainer`. `LoginPageCukes` selects `Login_Page.feature` / `@LOGIN_PAGE` with `Happy_Path_Provider_Web` glue, which includes the existing provider hooks. The provider `@WEB` after hook performs its normal reporting and failure screenshot first, then restores windows opened by tagged Login scenarios in a `finally` block. Browser creation and shutdown remain owned by `SharedDriver`. This same integration rule applies to MCP-generated code: migrate generated bindings and page registration into the existing suite owners and remove duplicate containers/hooks before accepting the output.
+
+=======
+>>>>>>> 87d8b7a129b95926da14152d57bd7844b45e4e7b
 ### Page and screen layer
 
 All web page objects extend `BasePage`. Native mobile screen objects extend `BaseScreen`.
@@ -527,9 +536,15 @@ Follow this framework-native sequence:
 2. Reuse existing login and navigation steps where possible.
 3. Add only missing step definitions to the suite's existing step class.
 4. Add locators and actions to the owning page/screen object.
+<<<<<<< HEAD
+5. Register a new page object in the existing suite container only when a new page class is introduced. For provider pages, add a public field and initialize it with the existing driver in `ProviderPageContainer.initPages()`. Do not create a separate container for a module or generated script.
+6. Use `TestDataUtil` placeholders for environment-dependent data.
+7. Add a scenario tag selected by the intended runner. Include the existing container package in runner glue so its hooks execute; keep cleanup in those hooks rather than duplicating it in module steps.
+=======
 5. Register a new page object in the appropriate container only when a new class is introduced.
 6. Use `TestDataUtil` placeholders for environment-dependent data.
 7. Add a scenario tag selected by the intended runner.
+>>>>>>> 87d8b7a129b95926da14152d57bd7844b45e4e7b
 8. Compile with `mvn test-compile` and execute the targeted runner/tag.
 9. Review Extent, Cucumber and Surefire outputs, including failure screenshots.
 

@@ -994,16 +994,7 @@ public class MyHealthRecordsPage extends BasePage {
     public boolean selectMyEntriesRadioButton() {
         boolean blResult = false;
         try {
-//            waitForSeconds(2);
-//            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            waitForSeconds(2);
-//            waitForElementClickable(elmntFilterdropPrescriptions);
-//            waitForSeconds(2);
-//            jsClick(elmntFilterdropPrescriptions);
-//            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyDrop.replace("<<REPLACEMENT>>", strFamilyMember)));
-//            jsClick(elmntEntriesFromHealthCentre);
-//            jsClick(elmntMyEntriesRadioButton);
-//            doubleClick(driver,elmntMyEntriesRadioButton);
+
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementToAppear(driver, By.xpath(elmntSpinner));

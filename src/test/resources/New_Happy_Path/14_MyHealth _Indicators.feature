@@ -16,8 +16,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
   @WEB @MY_HEALTH_INDICATORS1 @New_Happy_Path1
   Scenario:S1-Patient can view all the Active & Inactive My Health Indicators Records in the card view - MyHealth_Indicators Module
@@ -52,7 +52,6 @@ Feature:MyHealth_Indicators
       | &EDIT_ALCOHOL_MY_ENTRIES_DATA& | &EDIT_ALCOHOL_DETAILS& |
 
 
-
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S3-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Anxiety Severity Details - MyHealth_Indicators Module
 
@@ -83,8 +82,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S5-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Blood Pressure Details - MyHealth_Indicators Module
@@ -107,7 +106,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                             | Records                 |
       | &EDIT_BLOOD_PRESSURE_MY_ENTRIES_DATA& | &EDIT_SYSTOLIC_DETAILS& |
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -139,9 +137,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
-
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template: S8-Existing Patient Verify Medicine details and validate Add, edit, delete, change status, set reminder,privacy settings in My entries Depression Details - MyHealth_Indicators Module
@@ -164,7 +161,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                         | Records                   |
       | &EDIT_DEPRESSION_MY_ENTRIES_DATA& | &EDIT_DEPRESSION_DETAILS& |
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -219,8 +215,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -268,6 +264,7 @@ Feature:MyHealth_Indicators
       | Edit Icon                  | Records            |
       | &EDIT_LDL_MY_ENTRIES_DATA& | &EDIT_LDL_DETAILS& |
 
+
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
   Scenario Template:Pref- User Successfully logs in to the beta v2 Portal - MyHealth_Indicators Module
     Given As a user I am on beta MMH login Page
@@ -275,8 +272,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -300,8 +297,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                        | Records                  |
       | &EDIT_PEAK_FLOW_MY_ENTRIES_DATA& | &EDIT_PEAK_FLOW_DETAILS& |
-
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -333,10 +328,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
-
-
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -360,8 +353,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                                | Records                          |
       | &EDIT_TOTAL_CHOLESTEROL_MY_ENTRIES_DATA& | &EDIT_TOTAL_CHOLESTEROL_DETAILS& |
-
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -393,9 +384,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
-
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -419,7 +409,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                         | Records                   |
       | &EDIT_WAIST_SIZE_MY_ENTRIES_DATA& | &EDIT_WAIST_SIZE_DETAILS& |
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -452,9 +441,8 @@ Feature:MyHealth_Indicators
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
     Examples:
-      | Email Address | Password   |
-      | &EMAIL&   | &PASSWORD& |
-
+      | Email Address | Password              |
+      | &EMAIL_MMH&   | &PASSWORD_FOR_HEALTH& |
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path
@@ -476,7 +464,6 @@ Feature:MyHealth_Indicators
     Examples:
       | Edit Icon                          | Records                    |
       | &EDIT_HEIGHT_CARD_MY_ENTRIES_DATA& | &EDIT_HEIGHT_CARD_DETAILS& |
-
 
 
   @WEB @MY_HEALTH_INDICATORS @New_Happy_Path

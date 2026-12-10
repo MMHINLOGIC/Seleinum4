@@ -1,0 +1,24 @@
+{
+  "comment": "pat06 testdata append proposal (batch did NOT edit the workbook). Reused existing keys, verified present in worksheet 'Happy_Path_Provider_Web' at authoring time (openpyxl read-only): EMAIL (row 3, provider login), PASSWORD (row 4), PATIENT_USER_LOGIN (row 7, patient login = autochrisc1@mmh-demo.com = the patient 'Auto/AUTO AUTOCHRISC1' searched by this scenario), RECEIVED_MESSAGE_DETAILS (row 63, effective duplicate-key row 177 semantics — its 8-field schema healthCentre;location;serviceName;role;to;subject;body;attachment is mirrored by the new PAT06_SEND_MESSAGE_DETAILS key so the reused verification bindings, which read field 5 (subject), resolve identically). The attachment value 'MMHtest.jpg' reuses the automation-owned file already present in config/Images (verified on disk). No credential values are recorded here. The search-patient field values mirror the Sanity suite's PROFILE_ACCESS_INFORMATION row (Sanity_Patient_Web sheet, healthCentre;searchOrder;patientName = Automation1_HC1;First Name Last Name;Auto) — same health centre and same patient entity as this worksheet's flows; they are convention-based pending live certification, so PROD/PREPROD are left blank (NOT_VERIFIED). Subject/body are new test-authored inputs following the existing '… Msg Testing' / 'Body : … Message Testing' naming style; the expected result is asserted by reusing the SAME key for compose and both verifications, not by a fabricated expected value.",
+  "schema": "Each proposed row: KEY (unique, uppercase), UAT, PROD, PREPROD — appended after the last occupied content row of the Happy_Path_Provider_Web worksheet without touching existing rows. Field order for PAT06_SEND_MESSAGE_DETAILS (semicolon list, mirrors RECEIVED_MESSAGE_DETAILS row 63): 0=healthCentre; 1=location; 2=serviceName; 3=role; 4=to; 5=subject; 6=body; 7=attachment. The Send-a-Message modal consumes fields 1,2,5,6,7; field 5 is also consumed by the reused 'I navigate to Sent items and verify the Sent {string}' and 'I verify received {string} in the Patient Inbox' bindings. Field order for PAT06_SEARCH_PATIENT: 0=healthCentre; 1=searchOrder; 2=patientName.",
+  "rows": [
+    {
+      "KEY": "PAT06_SEARCH_PATIENT",
+      "UAT": "Automation1_HC1;First Name Last Name;Auto",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "VALUE_MIRRORED_FROM_SANITY_PROFILE_ACCESS_INFORMATION_CONVENTION_NOT_LIVE_CERTIFIED",
+      "source": "Search Patients form inputs (health centre combobox, search-order option, patient name) for PP-PAT-06.20; values mirror the verified Sanity PROFILE_ACCESS_INFORMATION row (same health centre/patient as this worksheet's flows); patient 'Auto' = PATIENT_USER_LOGIN entity",
+      "consumers": "As I enter the Search Patient details {string} and I open the Patient record from the search results (PP-PAT-06.20)"
+    },
+    {
+      "KEY": "PAT06_SEND_MESSAGE_DETAILS",
+      "UAT": "Automation1_HC1;Automation1_Loc1;Internal Communication;Patient;Auto;Search Patient Msg Testing;Body : Search Patient Message Testing;MMHtest.jpg",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "FIELDS_0_TO_4_COPIED_FROM_RECEIVED_MESSAGE_DETAILS_ROW_63_UAT_SAME_ENTITY_ROLE_ENV; SUBJECT_AND_BODY_NEW_TEST_AUTHORED_INPUT; ATTACHMENT_EXISTING_AUTOMATION_FILE; PROD_PREPROD_NOT_VERIFIED",
+      "source": "Send-a-Message modal inputs (location;serviceName;subject;body;attachment) for PP-PAT-06.20; fields 0-4 (healthCentre;location;serviceName;role;to) copied from RECEIVED_MESSAGE_DETAILS row 63 UAT — 'to' = Auto = the searched patient; attachment MMHtest.jpg exists in config/Images",
+      "consumers": "I select the Location, Service Name, Subject, Body and Attach file {string}; I navigate to Sent items and verify the Sent {string}; I verify received {string} in the Patient Inbox (PP-PAT-06.20)"
+    }
+  ]
+}

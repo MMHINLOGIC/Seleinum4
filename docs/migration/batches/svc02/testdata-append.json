@@ -1,0 +1,159 @@
+{
+  "_comment": "svc02 — proposed append-only rows for the Happy_Path_Provider_Web worksheet of config/testdata/testdata.xlsx (columns A=KEY, B=UAT, C=PROD, D=PREPROD). The workbook itself is NOT edited by this batch; the commander applies these appends after the last occupied content row, preserving all existing rows/cells. New keys follow the <MODULE>_<SOURCE_CASE_ID>_<PURPOSE> convention. The runner loads ONLY this worksheet (-Dapp=Happy_Path_Provider_Web), so every key referenced by Service_Booking_E2E.feature must exist here; the ALEX-flavoured booking keys of the patient/New_Happy_Path/Alex worksheets are NOT visible to this runner and are not reused as data. COPY TOKENS (values deliberately not printed here; replace at append time): {{COPY_FROM:KEY:UAT}} = whole UAT value of the existing key; {{COPY_FROM_FIELD:KEY:INDEX:UAT}} = single semicolon-field (0-based) of the UAT value of the existing key — extension of the svc01b token convention for field-level copies from the same automation-practice entity/role/environment (permitted by PLAN rule 4). Sources: LOCATION (row 189, health centre name), HEALTH_CENTRE (row 210, 0 health centre; 1 location), MY_APPOINTMENT_DETAILS (row with the automation patient's display name at field 4 and usual provider at field 5 — same patient account as PATIENT_USER_LOGIN, same practice as the Background &EMAIL& provider). CROSS-KEY CONSTRAINTS: field 0 of every SVC02_XX_SERVICE_DATA equals the same scenario's SVC02_XX_CATEGORY_NAME scalar (SVC02_03: field 0 is EMPTY by design — category-less fixture); field 1 of every SVC02_XX_SERVICE_DATA equals field 4 of the same scenario's SVC02_XX_BOOK_SERVICE_APPOINTMENT; SVC02_XX_SERVICE_DATA field 5 (duration 15) matches SVC02_XX_APPOINTMENT_DETAILS field 2 (\"15 minutes\"); booking payload field 8 (AFTER_THREE_DAYS) matches SVC02_XX_APPOINTMENT_SUMMARY field 2 and MUST stay AFTER_THREE_DAYS because the reused provider grid search binding VerifyMyAppointmentTableData hardcodes the AFTER_THREE_DAYS formatted date in its row assertion. Reused existing keys (not re-appended): EMAIL, PASSWORD (provider Background AND patient login, the committed Notice_Board pattern), PATIENT_USER_LOGIN, FUTURE_DATE. KNOWN PLACEHOLDER: SVC02_XX_MY_APPOINTMENT_SEARCH field 3 (fee \"0\") — the services carry no configured fees (no fee step exists in the source rows), so the My Appointments grid fee cell content is unknown; NOT_VERIFIED until a live run shows the rendered fee text (workbook-value-only fix, no code change). Business labels (Myself / A new issue / WheelChair / My usual provider / In-person / Approved / Pay at Health Centre / AFTER_THREE_DAYS / TODAY / AFTER_FIVE_DAYS) mirror the values of the verified existing booking keys of the same portal surfaces. All rows: PROD/PREPROD blank, status NOT_VERIFIED until the commander approves an authorized automation-practice run.",
+  "worksheet": "Happy_Path_Provider_Web",
+  "rows": [
+    {
+      "key": "SVC02_01_CATEGORY_NAME",
+      "testcase": "PP-SVC-02.01",
+      "schema": "scalar: service category name (fixture; created visible to patients)",
+      "uat": "Automation_SVC02_Category_01",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_01_SERVICE_DATA",
+      "testcase": "PP-SVC-02.01",
+      "schema": "semicolon list: 0 category (must equal SVC02_01_CATEGORY_NAME); 1 service name (must equal SVC02_01_BOOK_SERVICE_APPOINTMENT field 4); 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes, matches SVC02_01_APPOINTMENT_DETAILS field 2)",
+      "uat": "Automation_SVC02_Category_01;Automation_SVC02_Service_01;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_01_BOOK_SERVICE_APPOINTMENT",
+      "testcase": "PP-SVC-02.01",
+      "schema": "semicolon list: 0 appointment is for; 1 reason for booking; 2 additional requirements; 3 service category (EMPTY for the favourite variant); 4 service name (must equal SVC02_01_SERVICE_DATA field 1); 5 booking route option; 6 location name; 7 provider name; 8 future date token (must stay AFTER_THREE_DAYS — see comment header); 9 consultation type option",
+      "uat": "Myself;A new issue;WheelChair;;Automation_SVC02_Service_01;My usual provider;{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;In-person",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_01_APPOINTMENT_DETAILS",
+      "testcase": "PP-SVC-02.01",
+      "schema": "semicolon list: 0 consultation type; 1 reason for booking; 2 duration as displayed on the booking confirmation popup (matches SVC02_01_SERVICE_DATA field 5)",
+      "uat": "In-person;A new issue;15 minutes",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_01_APPOINTMENT_SUMMARY",
+      "testcase": "PP-SVC-02.01",
+      "schema": "semicolon list: 0 appointment status; 1 provider name (same source as the booking payload field 7); 2 future date token (must stay AFTER_THREE_DAYS); 3 reason | additional requirements",
+      "uat": "Approved;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;A new issue | WheelChair",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_01_MY_APPOINTMENT_SEARCH",
+      "testcase": "PP-SVC-02.01",
+      "schema": "semicolon list: 0 health centre name; 1 location name; 2 search to-date token; 3 fee as displayed in the My Appointments grid row (PLACEHOLDER '0' — fee-less service booking, adjust after live certification); 4 patient display name; 5 provider name; 6 reason; 7 payment option; 8 search from-date token (the reused binding selects day-after-tomorrow internally)",
+      "uat": "{{COPY_FROM:LOCATION:UAT}};{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};AFTER_FIVE_DAYS;0;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:4:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};A new issue;Pay at Health Centre;TODAY",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_CATEGORY_NAME",
+      "testcase": "PP-SVC-02.02",
+      "schema": "scalar: service category name (fixture; created visible to patients)",
+      "uat": "Automation_SVC02_Category_02",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_SERVICE_DATA",
+      "testcase": "PP-SVC-02.02",
+      "schema": "semicolon list: 0 category (must equal SVC02_02_CATEGORY_NAME); 1 service name (must equal SVC02_02_BOOK_SERVICE_APPOINTMENT field 4); 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes, matches SVC02_02_APPOINTMENT_DETAILS field 2)",
+      "uat": "Automation_SVC02_Category_02;Automation_SVC02_Service_02;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_BOOK_SERVICE_APPOINTMENT",
+      "testcase": "PP-SVC-02.02",
+      "schema": "semicolon list: 0 appointment is for; 1 reason for booking; 2 additional requirements; 3 service category (must equal SVC02_02_CATEGORY_NAME); 4 service name (must equal SVC02_02_SERVICE_DATA field 1); 5 booking route option; 6 location name; 7 provider name; 8 future date token (must stay AFTER_THREE_DAYS — see comment header); 9 consultation type option",
+      "uat": "Myself;A new issue;WheelChair;Automation_SVC02_Category_02;Automation_SVC02_Service_02;My usual provider;{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;In-person",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_APPOINTMENT_DETAILS",
+      "testcase": "PP-SVC-02.02",
+      "schema": "semicolon list: 0 consultation type; 1 reason for booking; 2 duration as displayed on the booking confirmation popup (matches SVC02_02_SERVICE_DATA field 5)",
+      "uat": "In-person;A new issue;15 minutes",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_APPOINTMENT_SUMMARY",
+      "testcase": "PP-SVC-02.02",
+      "schema": "semicolon list: 0 appointment status; 1 provider name (same source as the booking payload field 7); 2 future date token (must stay AFTER_THREE_DAYS); 3 reason | additional requirements",
+      "uat": "Approved;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;A new issue | WheelChair",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_02_MY_APPOINTMENT_SEARCH",
+      "testcase": "PP-SVC-02.02",
+      "schema": "semicolon list: 0 health centre name; 1 location name; 2 search to-date token; 3 fee as displayed in the My Appointments grid row (PLACEHOLDER '0' — fee-less service booking, adjust after live certification); 4 patient display name; 5 provider name; 6 reason; 7 payment option; 8 search from-date token",
+      "uat": "{{COPY_FROM:LOCATION:UAT}};{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};AFTER_FIVE_DAYS;0;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:4:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};A new issue;Pay at Health Centre;TODAY",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_03_SERVICE_DATA",
+      "testcase": "PP-SVC-02.03",
+      "schema": "semicolon list: 0 category (EMPTY by design — category-less fixture, validated empty by createServiceWithoutCategory); 1 service name (must equal SVC02_03_BOOK_SERVICE_APPOINTMENT field 4); 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes, matches SVC02_03_APPOINTMENT_DETAILS field 2)",
+      "uat": ";Automation_SVC02_Service_03;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_03_BOOK_SERVICE_APPOINTMENT",
+      "testcase": "PP-SVC-02.03",
+      "schema": "semicolon list: 0 appointment is for; 1 reason for booking; 2 additional requirements; 3 service category (EMPTY for the uncategorised variant); 4 service name (must equal SVC02_03_SERVICE_DATA field 1); 5 booking route option; 6 location name; 7 provider name; 8 future date token (must stay AFTER_THREE_DAYS — see comment header); 9 consultation type option",
+      "uat": "Myself;A new issue;WheelChair;;Automation_SVC02_Service_03;My usual provider;{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;In-person",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_03_APPOINTMENT_DETAILS",
+      "testcase": "PP-SVC-02.03",
+      "schema": "semicolon list: 0 consultation type; 1 reason for booking; 2 duration as displayed on the booking confirmation popup (matches SVC02_03_SERVICE_DATA field 5)",
+      "uat": "In-person;A new issue;15 minutes",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_03_APPOINTMENT_SUMMARY",
+      "testcase": "PP-SVC-02.03",
+      "schema": "semicolon list: 0 appointment status; 1 provider name (same source as the booking payload field 7); 2 future date token (must stay AFTER_THREE_DAYS); 3 reason | additional requirements",
+      "uat": "Approved;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};AFTER_THREE_DAYS;A new issue | WheelChair",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC02_03_MY_APPOINTMENT_SEARCH",
+      "testcase": "PP-SVC-02.03",
+      "schema": "semicolon list: 0 health centre name; 1 location name; 2 search to-date token; 3 fee as displayed in the My Appointments grid row (PLACEHOLDER '0' — fee-less service booking, adjust after live certification); 4 patient display name; 5 provider name; 6 reason; 7 payment option; 8 search from-date token",
+      "uat": "{{COPY_FROM:LOCATION:UAT}};{{COPY_FROM_FIELD:HEALTH_CENTRE:1:UAT}};AFTER_FIVE_DAYS;0;{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:4:UAT}};{{COPY_FROM_FIELD:MY_APPOINTMENT_DETAILS:5:UAT}};A new issue;Pay at Health Centre;TODAY",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[
+ {
+  "row": 74,
+  "id": "PP-PRA-03.01",
+  "parent": "PP-PRA-03",
+  "stage": "6. Practice Setup",
+  "module": "Manage Providers",
+  "scenario": "Set provider type (Doctor / Nurse)",
+  "variant": "Provider type: Doctor",
+  "preconditions": "Admin provider",
+  "steps": "1. Setup Practice → Manage Providers → health centre, location → search staff\n2. Edit → select Doctor → Update\n3. Patient: open Repeat Prescription",
+  "expected": "'Provider type updated successfully'; doctor offered in RRP",
+  "integration": "Patient Portal RRP",
+  "patient_link": "HP-RRP-01",
+  "priority": "P2",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 75,
+  "id": "PP-PRA-03.02",
+  "parent": "PP-PRA-03",
+  "stage": "6. Practice Setup",
+  "module": "Manage Providers",
+  "scenario": "Set provider type (Doctor / Nurse)",
+  "variant": "Provider type: Nurse",
+  "preconditions": "Admin provider",
+  "steps": "1. Setup Practice → Manage Providers → health centre, location → search staff\n2. Edit → select Nurse → Update\n3. Patient: open Repeat Prescription",
+  "expected": "'Provider type updated successfully'; nurse not offered in RRP",
+  "integration": "Patient Portal RRP",
+  "patient_link": "HP-RRP-01",
+  "priority": "P2",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

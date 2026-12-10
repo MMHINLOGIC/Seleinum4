@@ -1,0 +1,78 @@
+{
+  "comment": "msg07 testdata append proposal (batch did NOT edit the workbook). Reused existing keys, verified present in worksheet 'Happy_Path_Provider_Web' as committed by batch msg04 (commit 305550c; no credential values recorded here): EMAIL FOR DOCTOR (provider login), PASSWORD (provider portal password), URL (patient V1 portal base URL), PATIENT_USER_LOGIN + PASSWORD FOR DOCTOR (patient login), COMPOSE_MESSAGE (8-field semicolon list healthCentre;location;serviceName;role;to;subject;body;attachment consumed by the committed 'I enter the {string} to compose an email' binding and, fields 0-4, by the committed 'I select the out of office provider {string}' binding; 'to' targets Gp2White, the same provider as &EMAIL FOR DOCTOR& in UAT), DATA FOR PATIENT TO COLLECT TO PRESCRIPTION (duplicate key, effective row 73, 6-field list location;doctor;instructions;urgency;medication;message consumed by the committed 'I select the Medication details{string}' and 'I request a Repeat Prescription with the Medication details {string}' bindings) and VERIFICATION DATA FOR PATIENT TO COLLECT PRESCRIPTION (row 42, consumed by the committed 'I see the status for Patient to collect the Prescription{string}' binding). The msg04 keys MSG04_OOO_WORK_HOURS_NOTICE and MSG04_RRP_BLOCKED_NOTICE were NOT reused for the 07 patient notices: those keys certify the provider-level Out of Office notice strings, while the 07 notices come from the practice-level out-of-hours rules — a different rule source whose exact portal strings are independently unknown; if live certification shows identical strings, the commander may collapse the MSG07_* notice keys onto the MSG04_* values. New rule-option values are taken verbatim from the approved manual checklist variants (assignment.json rows 293-297) under the same convention msg04 used (radio-label text); the three notice-text keys are left blank (NOT_VERIFIED) because their exact portal strings are unknown without a live session — filling them with invented business text is forbidden (guidelines 6.2.5).",
+  "schema": "Each proposed row: KEY (unique, uppercase), UAT, PROD, PREPROD — appended after the last occupied content row of the Happy_Path_Provider_Web worksheet without touching existing rows (and after any rows appended for other batches, e.g. msg04).",
+  "rows": [
+    {
+      "KEY": "MSG07_SECURE_MESSAGE_RULE_ALLOW",
+      "UAT": "Secure messages outside hours – allow",
+      "PROD": "Secure messages outside hours – allow",
+      "PREPROD": "Secure messages outside hours – allow",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 293 variant text; Out of Office Rules rule-option label — if the live label differs, correct this VALUE (data fix, not a locator fix)",
+      "consumers": "I select the Out of Office Rules secure message outside hours option {string} (PP-MSG-07.01)"
+    },
+    {
+      "KEY": "MSG07_SECURE_MESSAGE_RULE_RESTRICT",
+      "UAT": "Secure messages outside hours – restrict",
+      "PROD": "Secure messages outside hours – restrict",
+      "PREPROD": "Secure messages outside hours – restrict",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 294 variant text; Out of Office Rules rule-option label — if the live label differs, correct this VALUE (data fix, not a locator fix)",
+      "consumers": "I select the Out of Office Rules secure message outside hours option {string} (PP-MSG-07.02)"
+    },
+    {
+      "KEY": "MSG07_SECURE_MESSAGE_RULE_SCHEDULE",
+      "UAT": "Schedule message for regular work hours",
+      "PROD": "Schedule message for regular work hours",
+      "PREPROD": "Schedule message for regular work hours",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 295 variant text; Out of Office Rules rule-option label — if the live label differs, correct this VALUE (data fix, not a locator fix)",
+      "consumers": "I select the Out of Office Rules secure message outside hours option {string} (PP-MSG-07.03)"
+    },
+    {
+      "KEY": "MSG07_RRP_RULE_ALLOW",
+      "UAT": "RRP while out of office – allow",
+      "PROD": "RRP while out of office – allow",
+      "PREPROD": "RRP while out of office – allow",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 296 variant text; Out of Office Rules rule-option label — if the live label differs, correct this VALUE (data fix, not a locator fix)",
+      "consumers": "I select the Out of Office Rules RRP while out of office option {string} (PP-MSG-07.04)"
+    },
+    {
+      "KEY": "MSG07_RRP_RULE_RESTRICT",
+      "UAT": "RRP while out of office – restrict",
+      "PROD": "RRP while out of office – restrict",
+      "PREPROD": "RRP while out of office – restrict",
+      "status": "VALUE_FROM_APPROVED_CHECKLIST_VARIANT",
+      "source": "checklist row 297 variant text; Out of Office Rules rule-option label — if the live label differs, correct this VALUE (data fix, not a locator fix)",
+      "consumers": "I select the Out of Office Rules RRP while out of office option {string} (PP-MSG-07.05)"
+    },
+    {
+      "KEY": "MSG07_SECURE_MESSAGE_BLOCKED_NOTICE",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "NOT_VERIFIED",
+      "source": "exact patient-portal block-notice text for 'Patient blocked with notice' under the practice out-of-hours restrict rule (checklist row 294 expected result) is unknown without a live session; fill after live certification. May collapse to the MSG04 notice values if live certification shows identical strings.",
+      "consumers": "I should see the out of hours secure message block notice {string} on the Patient Compose Message page (PP-MSG-07.02) — runtime-blocked until filled"
+    },
+    {
+      "KEY": "MSG07_SCHEDULE_WORK_HOURS_NOTICE",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "NOT_VERIFIED",
+      "source": "exact patient-portal warning text for 'Warning shown; delivered in work hours' under the practice schedule rule (checklist row 295 expected result) is unknown without a live session; fill after live certification. May collapse to MSG04_OOO_WORK_HOURS_NOTICE if live certification shows identical strings.",
+      "consumers": "I should see the message will be delivered in regular work hours notice {string} (committed msg04 binding; PP-MSG-07.03) — runtime-blocked until filled"
+    },
+    {
+      "KEY": "MSG07_RRP_BLOCKED_NOTICE",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "status": "NOT_VERIFIED",
+      "source": "exact patient-portal block-notice text for 'RRP blocked' under the practice out-of-hours RRP restrict rule (checklist row 297 expected result) is unknown without a live session; fill after live certification. May collapse to MSG04_RRP_BLOCKED_NOTICE if live certification shows identical strings.",
+      "consumers": "I should see the Repeat Prescription request is blocked with the out of office notice {string} (committed msg04 binding; PP-MSG-07.05) — runtime-blocked until filled"
+    }
+  ]
+}

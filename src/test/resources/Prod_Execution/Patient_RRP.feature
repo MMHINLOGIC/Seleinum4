@@ -13,7 +13,7 @@ Feature: Patient Repeat Request Prescription
 #      | Email Address | Password   |
 #      | &EMAIL&       | &PASSWORD& |
 
-  @WEB @Mobile @RRP @Jenkins
+  @WEB @Mobile @RRP @Jenkins @TC-013
   Scenario Outline: S2- Patient to collect the Prescription
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription

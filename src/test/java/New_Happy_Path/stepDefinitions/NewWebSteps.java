@@ -140,7 +140,7 @@ public class NewWebSteps {
     // The health centre allows 4 bookings per patient per day, so each scenario books its own day (DateUtil token, e.g. PLUS05).
     @When("the patient books the zero fee service appointment {string} on {string} up to the Confirm step")
     public void patientBooksTheZeroFeeServiceAppointmentUpToTheConfirmStep(String strBookingData, String strBookingDate) {
-        List<String> lstBooking = new java.util.ArrayList<>(TestDataUtil.getListOfValue(strBookingData));
+        List<String> lstBooking = new ArrayList<>(TestDataUtil.getListOfValue(strBookingData));
         lstBooking.set(8, TestDataUtil.getValue(strBookingDate));
         Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
                 "Details step could not be completed");
@@ -852,6 +852,101 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.selfCheckIn.verifyYourDetailsPage());
     }
 
+    /* Self Check-in data is ';' separated and may be an &KEY& from the test data sheet or the values themselves.
+       Patient: first name;last name (RANDOM = new random patient);dob dd/mm/yyyy;mobile
+       Casual details: title;assigned sex;gender;country of birth;town/city of birth;primary ethnicity;street;suburb;city;country;postal code
+       Contact details: email (RANDOM = <last name>@mmh-demo.com);emergency first name;emergency last name;relationship;contact phone
+       Injury details: scene of injury;location of injury;injured body part;what were you doing;how was the injury caused */
+
+    @When("the patient enters Your Details {string} on Self Check-in")
+    public void patientEntersYourDetailsOnSelfCheckIn(String strPatient) {
+        List<String> lstPatient = getSelfCheckInData(strPatient);
+        Assert.assertTrue(newPageContainer.selfCheckIn.enterYourDetails(lstPatient.get(0), lstPatient.get(1), lstPatient.get(2), lstPatient.get(3)),
+                "Your Details lookup did not finish");
+    }
+
+    @Then("Self Check-in shows We couldn't find your details")
+    public void selfCheckInShowsWeCouldNotFindYourDetails() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyDetailsNotFound());
+    }
+
+    @Then("Self Check-in shows We've found your details")
+    public void selfCheckInShowsWeHaveFoundYourDetails() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyDetailsFound());
+    }
+
+    @And("the patient accepts the practice terms on Self Check-in")
+    public void patientAcceptsThePracticeTermsOnSelfCheckIn() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.acceptPracticeTerms());
+    }
+
+    @When("the patient answers {string} to the accident or injury question")
+    public void patientAnswersToTheAccidentOrInjuryQuestion(String strAnswer) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.answerAccidentOrInjury(TestDataUtil.getValue(strAnswer)));
+    }
+
+    @And("the patient answers {string} to the previously treated question")
+    public void patientAnswersToThePreviouslyTreatedQuestion(String strAnswer) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.answerPreviouslyTreated(TestDataUtil.getValue(strAnswer)));
+    }
+
+    @Then("Self Check-in shows the {string} page")
+    public void selfCheckInShowsThePage(String strTitle) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyStepPage(TestDataUtil.getValue(strTitle)));
+    }
+
+    @When("the patient fills the Casual Patient Details {string}")
+    public void patientFillsTheCasualPatientDetails(String strDetails) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.fillCasualPatientDetails(getSelfCheckInData(strDetails)));
+    }
+
+    @And("the patient fills the Contact Details {string}")
+    public void patientFillsTheContactDetails(String strDetails) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.fillContactDetails(getSelfCheckInData(strDetails)));
+    }
+
+    @And("the patient completes the Authority page and submits")
+    public void patientCompletesTheAuthorityPageAndSubmits() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.completeAuthorityAndSubmit());
+    }
+
+    @And("the patient completes the ACC Injury Claim first page {string}")
+    public void patientCompletesTheAccInjuryClaimFirstPage(String strDetails) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.completeAccInjuryClaimFirstPage(getSelfCheckInData(strDetails)));
+    }
+
+    @And("the patient completes the ACC Injury Claim second page and submits")
+    public void patientCompletesTheAccInjuryClaimSecondPageAndSubmits() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.completeAccInjuryClaimSecondPageAndSubmit());
+    }
+
+    @Then("Self Check-in shows Check-in Complete")
+    public void selfCheckInShowsCheckInComplete() {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyCheckInComplete());
+    }
+
+    @Then("Self Check-in shows the popup message {string}")
+    public void selfCheckInShowsThePopupMessage(String strMessage) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyPopupMessage(TestDataUtil.getValue(strMessage)));
+    }
+
+    @Then("Self Check-in shows the message {string}")
+    public void selfCheckInShowsTheMessage(String strMessage) {
+        Assert.assertTrue(newPageContainer.selfCheckIn.verifyMessageShown(TestDataUtil.getValue(strMessage)));
+    }
+
+    /* &KEY& values come from the test data sheet; anything else is used as the ';' separated values themselves. */
+    private List<String> getSelfCheckInData(String strData) {
+        if (strData.matches("&(.*)&")) {
+            return TestDataUtil.getListOfValue(strData);
+        }
+        List<String> lstData = new ArrayList<>();
+        for (String strValue : strData.split(";")) {
+            lstData.add(strValue.trim());
+        }
+        return lstData;
+    }
+
     /* ======================= ALEX Health Records (HP-HR-03) ======================= */
     /* ALEX record data (';' separated): record name (ANY = any record);badge text
        Info frame data (';' separated): info frame label;max hours since last received */
@@ -936,6 +1031,230 @@ public class NewWebSteps {
     @Then("the ALEX provider signs out")
     public void alexProviderSignsOut() {
         Assert.assertTrue(newPageContainer.alexProviderSettings.signOut(), "Provider session not ended");
+    }
+
+    /* ---------------- Two-step verification (HP-LOG-02.02 / 06.x / 07.x) ---------------- */
+
+    @When("I enter {string} and {string} on the login page")
+    public void iEnterCredentialsOnTheLoginPage(String strEmail, String strPassword) {
+        Assert.assertTrue(newPageContainer.twoStepVerification.enterCredentials(TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Credentials not entered");
+    }
+
+    @When("I sign in, complete the verification code and choose {string}")
+    public void iSignInCompleteVerificationAndChoose(String strTrustChoice) {
+        Assert.assertTrue(newPageContainer.twoStepVerification.signInWithVerification(TestDataUtil.getListOfValue(strTrustChoice).get(0)), "Sign in with verification failed");
+    }
+
+    @Then("the patient Dashboard page is displayed")
+    public void patientDashboardPageIsDisplayed() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.verifyDashboardDisplayed(), "Dashboard page not displayed");
+    }
+
+    @When("the patient signs out of the portal")
+    public void patientSignsOutOfThePortal() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.signOut(), "Sign out failed");
+    }
+
+    @Then("signing in again with {string} and {string} goes to the Dashboard without a verification code")
+    public void signingInAgainWithoutVerification(String strEmail, String strPassword) {
+        Assert.assertTrue(newPageContainer.twoStepVerification.enterCredentials(TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Credentials not entered");
+        Assert.assertTrue(newPageContainer.twoStepVerification.signInWithoutVerification(), "Verification page shown for a trusted device");
+    }
+
+    @Then("signing in again with {string} and {string} asks for the {string} verification code")
+    public void signingInAgainAsksForVerification(String strEmail, String strPassword, String strMethod) {
+        Assert.assertTrue(newPageContainer.twoStepVerification.enterCredentials(TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Credentials not entered");
+        Assert.assertTrue(newPageContainer.twoStepVerification.signInExpectingVerification(TestDataUtil.getListOfValue(strMethod).get(0)), "Verification code was not asked");
+    }
+
+    @Then("the patient lands on the Security page to set up two-step verification")
+    public void patientLandsOnTheSecurityPage() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.verifyLandedOnSecurityPage(), "Security page not shown after first sign in");
+    }
+
+    @When("the patient opens Two-Step Verification from the Profile menu")
+    public void patientOpensTwoStepVerification() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.openSecuritySettings(), "Two-Step Verification page not opened");
+    }
+
+    @When("the patient opens Security settings")
+    public void patientOpensSecuritySettings() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.openSecuritySettings(), "Security settings not opened");
+    }
+
+    @When("the patient revokes the current trusted device")
+    public void patientRevokesTheCurrentTrustedDevice() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.revokeCurrentTrustedDevice(), "Trusted device not revoked");
+    }
+
+    @When("the patient switches the verification method to {string}")
+    public void patientSwitchesTheVerificationMethod(String strMethod) {
+        Assert.assertTrue(newPageContainer.twoStepVerification.switchVerificationMethod(TestDataUtil.getListOfValue(strMethod).get(0)), "Verification method not switched");
+    }
+
+    /* ---------------- Profile (HP-ACC-01 / HP-ACC-02.02) ---------------- */
+
+    @When("the patient opens View Profile")
+    public void patientOpensViewProfile() {
+        Assert.assertTrue(newPageContainer.patientProfile.openViewProfile(), "View Profile not opened");
+    }
+
+    @Then("the profile card {string} shows the details {string}")
+    public void profileCardShowsTheDetails(String strCard, String strLabels) {
+        Assert.assertTrue(newPageContainer.patientProfile.verifyCardDetails(TestDataUtil.getListOfValue(strCard).get(0), TestDataUtil.getListOfValue(strLabels)), "Profile card details missing");
+    }
+
+    @When("the patient updates the Work Phone with prefix {string}")
+    public void patientUpdatesTheWorkPhone(String strPrefix) {
+        Assert.assertTrue(newPageContainer.patientProfile.updateWorkPhone(TestDataUtil.getListOfValue(strPrefix).get(0)), "Work Phone not updated");
+    }
+
+    @Then("the updated Work Phone is shown on the profile")
+    public void updatedWorkPhoneIsShown() {
+        Assert.assertTrue(newPageContainer.patientProfile.openViewProfile(), "View Profile not opened");
+        Assert.assertTrue(newPageContainer.patientProfile.verifySavedWorkPhone(), "Updated Work Phone not shown");
+    }
+
+    @When("the patient changes the email address to {string} using password {string}")
+    public void patientChangesTheEmailAddress(String strNewEmail, String strPassword) {
+        Assert.assertTrue(newPageContainer.patientProfile.changeEmailAddress(TestDataUtil.getValue(strNewEmail), TestDataUtil.getValue(strPassword)), "Email address not changed");
+    }
+
+    /* ---------------- Add to Calendar (HP-APT-10.02 / 10.03 / 10.04) ---------------- */
+
+    @When("the patient opens Add to Calendar on a {string} appointment")
+    public void patientOpensAddToCalendar(String strStatus) {
+        Assert.assertTrue(newPageContainer.appointmentCalendar.openAddToCalendar(TestDataUtil.getListOfValue(strStatus).get(0)), "Add to Calendar not opened");
+    }
+
+    /* Data: calendar option;expected URL part;appointment location */
+    @Then("the appointment is added to the online calendar {string}")
+    public void appointmentIsAddedToTheOnlineCalendar(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(newPageContainer.appointmentCalendar.addToOnlineCalendar(lstData.get(0), lstData.get(1), lstData.get(2)), "Online calendar event not opened with the appointment details");
+    }
+
+    /* Data: calendar option;appointment location */
+    @Then("the appointment is downloaded as a calendar file {string}")
+    public void appointmentIsDownloadedAsCalendarFile(String strData) throws Exception {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(newPageContainer.appointmentCalendar.addToIcsCalendar(lstData.get(0), lstData.get(1)), "Calendar file not downloaded with the appointment details");
+    }
+
+    /* ---------------- Health Documents (HP-DOC-01.01 - 01.04) ---------------- */
+
+    @When("the patient filters Health Documents by {string}")
+    public void patientFiltersHealthDocuments(String strFilter) {
+        Assert.assertTrue(newPageContainer.healthDocuments.filterDocuments(TestDataUtil.getListOfValue(strFilter).get(0)), "No documents listed for the filter");
+    }
+
+    @Then("the patient can download the first document")
+    public void patientCanDownloadTheFirstDocument() {
+        Assert.assertTrue(newPageContainer.healthDocuments.downloadFirstDocument(), "Document not downloaded");
+    }
+
+    /* ---------------- Connected Services (HP-CS-02.01 - 02.03) ---------------- */
+
+    @When("the patient clicks Get in touch for the provider {string}")
+    public void patientClicksGetInTouch(String strHref) {
+        Assert.assertTrue(newPageContainer.connectedServices.clickGetInTouch(TestDataUtil.getListOfValue(strHref).get(0)), "Get in touch not opened");
+    }
+
+    @Then("the contact details are auto-filled")
+    public void contactDetailsAreAutoFilled() {
+        Assert.assertTrue(newPageContainer.connectedServices.verifyContactDetailsAutoFilled(), "Contact details not auto-filled");
+    }
+
+    @Then("the patient submits the Get in touch request {string}")
+    public void patientSubmitsGetInTouch(String strComments) {
+        Assert.assertTrue(newPageContainer.connectedServices.submitGetInTouch(TestDataUtil.getListOfValue(strComments).get(0)), "Get in touch request not submitted");
+    }
+
+    @Then("the provider contact page with URL containing {string} opens")
+    public void providerContactPageOpens(String strUrlPart) {
+        Assert.assertTrue(newPageContainer.connectedServices.verifyContactPageOpened(TestDataUtil.getListOfValue(strUrlPart).get(0)), "Provider contact page not opened");
+    }
+
+    /* ---------------- Pharmacy favourites (HP-RRP-06.01 / 06.03) ---------------- */
+
+    /* Data: location;doctor;instruction;urgency;pharmacy type */
+    @When("the patient starts a Send script to pharmacy request {string}")
+    public void patientStartsSendScriptToPharmacyRequest(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectHealthCentreLocation(lstData.get(0)), "Location not selected");
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectDoctor(lstData.get(1)), "Doctor not selected");
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectInstructions(lstData.get(2)), "Instruction not selected");
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectUrgency(lstData.get(3)), "Urgency not selected");
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectPharmacyTypeForSentScript(lstData.get(4)), "Pharmacy type not selected");
+    }
+
+    @When("the patient finds the pharmacy {string} and adds it to favourites")
+    public void patientAddsPharmacyToFavourites(String strPharmacy) {
+        Assert.assertTrue(newPageContainer.pharmacyFavourites.findPharmacyAndAddToFavourites(TestDataUtil.getListOfValue(strPharmacy).get(0)), "Pharmacy not added to favourites");
+    }
+
+    @Then("the pharmacy {string} is listed in the saved pharmacies")
+    public void pharmacyIsListedInSavedPharmacies(String strPharmacy) {
+        Assert.assertTrue(newPageContainer.pharmacyFavourites.verifyPharmacyInSavedList(TestDataUtil.getListOfValue(strPharmacy).get(0), true), "Pharmacy not in the saved list");
+    }
+
+    @When("the patient removes the pharmacy {string} from favourites")
+    public void patientRemovesPharmacyFromFavourites(String strPharmacy) {
+        Assert.assertTrue(newPageContainer.pharmacyFavourites.removePharmacyFromFavourites(TestDataUtil.getListOfValue(strPharmacy).get(0)), "Pharmacy not removed from favourites");
+    }
+
+    @Then("the pharmacy {string} is not listed in the saved pharmacies")
+    public void pharmacyIsNotListedInSavedPharmacies(String strPharmacy) {
+        Assert.assertTrue(newPageContainer.pharmacyFavourites.verifyPharmacyInSavedList(TestDataUtil.getListOfValue(strPharmacy).get(0), false), "Pharmacy still in the saved list");
+    }
+
+    /* ---------------- Virtual assistant / Code of Conduct (HP-HS-02.01 - 02.03 / HP-HS-03.06) ---------------- */
+
+    @When("the patient asks the virtual assistant {string}")
+    public void patientAsksTheVirtualAssistant(String strQuestion) {
+        Assert.assertTrue(newPageContainer.helpSupport.askVirtualAssistant(TestDataUtil.getListOfValue(strQuestion).get(0)), "Question not sent to the virtual assistant");
+    }
+
+    @When("the patient clicks the virtual assistant button {string}")
+    public void patientClicksTheVirtualAssistantButton(String strButton) {
+        Assert.assertTrue(newPageContainer.helpSupport.clickAssistantButton(TestDataUtil.getListOfValue(strButton).get(0)), "Virtual assistant button not clicked");
+    }
+
+    @Then("the virtual assistant shows {string}")
+    public void virtualAssistantShows(String strText) {
+        Assert.assertTrue(newPageContainer.helpSupport.verifyTextShown(TestDataUtil.getListOfValue(strText).get(0)), "Expected text not shown");
+    }
+
+    /* Data: problem description;attachment file name in config/Images */
+    @Then("the patient submits a support request {string}")
+    public void patientSubmitsASupportRequest(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(newPageContainer.helpSupport.submitSupportRequest(lstData.get(0), lstData.size() > 1 ? lstData.get(1) : ""), "Support request not submitted");
+    }
+
+    @Then("the patient opens Code of Conduct from the footer and the page with URL containing {string} opens")
+    public void patientOpensCodeOfConduct(String strUrlPart) {
+        Assert.assertTrue(newPageContainer.helpSupport.openCodeOfConductFromFooter(TestDataUtil.getListOfValue(strUrlPart).get(0)), "Code of Conduct page not opened");
+    }
+
+    /* ---------------- Visit booking with two reasons (HP-APT-01.05) ---------------- */
+
+    /* Data: health centre;location;appointment is for;reason 1;reason 2;type;slot time;provider;date */
+    @And("I enter the visit appointment details with two reasons {string}")
+    public void iEnterTheVisitAppointmentDetailsWithTwoReasons(String strData) {
+        List<String> lstData = TestDataUtil.getListOfValue(strData);
+        Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(lstData.get(0))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectLocation(TestDataUtil.getValue(lstData.get(1))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstData.get(2))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstData.get(3))), "First reason not selected");
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstData.get(4))), "Second reason not selected");
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstData.get(5))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstData.get(7))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstData.get(8))));
+        Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTime(TestDataUtil.getValue(lstData.get(6))));
     }
 
 }

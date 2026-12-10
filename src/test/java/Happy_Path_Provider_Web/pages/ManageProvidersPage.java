@@ -168,4 +168,89 @@ waitForSeconds(2);
 
         return blResult;
     }
+
+    // ---- pra03 batch additions (PP-PRA-03.01): parameterised provider type selection.
+    // Locators mirror the verified conventions above (Angular Material labels and
+    // the verified Manage Providers grid row structure); they are convention-based
+    // pending live certification. See docs/migration/batches/pra03/REPORT.md.
+
+    protected String strProviderTypeOptionLabel = new StringBuilder()
+            .append("//label[contains(text(),'")
+            .append("<<REPLACEMENT>>").append("')]").toString();
+
+    // Same verified grid structure as strMyAppointmentContentLocator, with the
+    // provider-type cell replaced by a plain following cell so the edit icon can
+    // be opened without assuming the staff member's current provider type.
+    protected String strProviderRowByNameAndCode = new StringBuilder()
+            .append("//td[contains(text(),'")
+            .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
+            .append("<<REPLACEMENT2>>").append("')]//following::td//following::td//following::td//i").toString();
+
+    // Verified grid structure up to the provider-type cell, without the edit icon.
+    protected String strProviderRowByNameCodeAndType = new StringBuilder()
+            .append("//td[contains(text(),'")
+            .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
+            .append("<<REPLACEMENT2>>").append("')]//following::td//following::td[contains(text(),'")
+            .append("<<REPLACEMENT3>>").append("')]").toString();
+
+    public boolean openProviderTypeEditorForStaff(String strStaffName, String strStaffCode) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntProviderRowEditIcon = waitForElementFewSeconds(By.xpath(strProviderRowByNameAndCode
+                    .replace("<<REPLACEMENT1>>", strStaffName)
+                    .replace("<<REPLACEMENT2>>", strStaffCode)));
+            waitForElement(elmntProviderRowEditIcon);
+            verifyElement(elmntProviderRowEditIcon);
+            jsClick(elmntProviderRowEditIcon);
+            waitForSeconds(2);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(verifyEditProviderTypeHeader);
+            blResult = verifyElement(verifyEditProviderTypeHeader);
+        } catch (Exception e) {
+            System.out.println("Failed to open the Edit provider type editor for the staff >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean selectProviderType(String strProviderType) {
+        boolean blResult = false;
+        try {
+            waitForSeconds(2);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForElement(verifyEditProviderTypeHeader);
+            verifyElement(verifyEditProviderTypeHeader);
+            WebElement elmntProviderTypeOption = waitForElement(By.xpath(strProviderTypeOptionLabel
+                    .replace("<<REPLACEMENT>>", strProviderType)));
+            jsClick(elmntProviderTypeOption);
+            waitForElement(clickUpdateButton);
+            blResult = verifyElement(clickUpdateButton);
+        } catch (Exception e) {
+            System.out.println("Failed to select the provider type >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    public boolean verifyProviderTypeInGrid(String strStaffName, String strStaffCode, String strProviderType) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement elmntProviderRowType = waitForElementFewSeconds(By.xpath(strProviderRowByNameCodeAndType
+                    .replace("<<REPLACEMENT1>>", strStaffName)
+                    .replace("<<REPLACEMENT2>>", strStaffCode)
+                    .replace("<<REPLACEMENT3>>", strProviderType)));
+            waitForElement(elmntProviderRowType);
+            blResult = verifyElement(elmntProviderRowType);
+        } catch (Exception e) {
+            System.out.println("Failed to verify the provider type in the Manage Providers grid >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

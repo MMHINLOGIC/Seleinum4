@@ -1,0 +1,64 @@
+[
+  {
+    "comment": "con02 proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web. Columns are the existing A:D contract (KEY/UAT/PROD/PREPROD). Append after the last occupied content row at append time (at con02 read time it was row 1129, MSG04_RRP_BLOCKED_NOTICE; con01 proposes 21 rows appended before these, so the commander must place this batch's rows after whatever is the last occupied row then). Do not insert, sort or touch existing rows. The workbook itself is NOT edited by this batch; the single writer performs the append. The Seek My Health section labels and article search term are environment-agnostic UI data; the share destinations are public sites, identical in every environment.",
+    "rows": [
+      {
+        "key": "PP_CON_02_03_SECTIONS",
+        "uat": "Home;Diseases & Conditions;Nutrition;Wellness",
+        "prod": "Home;Diseases & Conditions;Nutrition;Wellness",
+        "preprod": "Home;Diseases & Conditions;Nutrition;Wellness",
+        "value_source": "Authored verbatim from the PP-CON-02.03 source row step 1 (Use Home, Diseases & Conditions, Nutrition, Wellness) - the section names are the source row's own labels, not invented. Consumed with TestDataUtil.getListOfValue.",
+        "schema": "ordered semicolon list, 4 fields: section 1;section 2;section 3;section 4 - field order and count fixed per the source row step 1",
+        "testcase": "PP-CON-02.03",
+        "status": "AUTHORED_FROM_SOURCE_ROW"
+      },
+      {
+        "key": "PP_CON_SMH_ARTICLE_SEARCH_TERM",
+        "uat": "Diabetes",
+        "prod": "Diabetes",
+        "preprod": "Diabetes",
+        "value_source": "Authored non-secret search input. The source rows (PP-CON-02.03/.04/.05) say 'Search the article' without naming one; the term must match an existing Seek My Health article and is asserted dynamically (the opened article heading must contain the term). 'Diabetes' is a core health-library topic; live-certify that a matching article exists before a run.",
+        "schema": "single value (article search term)",
+        "testcase": "PP-CON-02.03, PP-CON-02.04, PP-CON-02.05 (one key shared: same 'search the article and open it' semantics in all three rows)",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_02_05_FACEBOOK_URL",
+        "uat": "https://www.facebook.com/",
+        "prod": "https://www.facebook.com/",
+        "preprod": "https://www.facebook.com/",
+        "value_source": "Domain-level expected value for the source expected result 'When click Facebook --> It navigate to Facebook URL to share the article'. The exact share path (e.g. sharer) is not evidenced in the repository, so the stable domain is stored; the assertion is a contains check. Live-certify the actual share URL if a stricter check is wanted.",
+        "schema": "single value (Facebook share destination URL; asserted with a contains check)",
+        "testcase": "PP-CON-02.05",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_02_05_WHATSAPP_URL",
+        "uat": "",
+        "prod": "",
+        "preprod": "",
+        "value_source": "Deliberately left blank: WhatsApp share buttons target either web.whatsapp.com or the wa.me short domain, and neither is evidenced in the repository. Per guidelines 6.2 rule 5 no URL is fabricated; the commander must live-certify the actual destination and fill this row before PP-CON-02.05 can run.",
+        "schema": "single value (Whatsapp share destination URL; asserted with a contains check)",
+        "testcase": "PP-CON-02.05",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PP_CON_02_05_LINKEDIN_URL",
+        "uat": "https://www.linkedin.com/",
+        "prod": "https://www.linkedin.com/",
+        "preprod": "https://www.linkedin.com/",
+        "value_source": "Domain-level expected value for the source expected result 'When click LinkedIn --> It navigate to LinkedIn to share the article'. The exact share path is not evidenced in the repository, so the stable domain is stored; the assertion is a contains check.",
+        "schema": "single value (LinkedIn share destination URL; asserted with a contains check)",
+        "testcase": "PP-CON-02.05",
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "reused_existing_keys_no_append": [
+      "URL (row 2) - provider portal base URL used by the Background login binding",
+      "EMAIL (row 3) - Background provider login",
+      "PASSWORD (row 4) - Background provider login",
+      "PP_CON_SMH_URL - proposed by the con01 batch (docs/migration/batches/con01/testdata-append.json); reused here as the Seek My Health SSO destination expectation for PP-CON-02.01 to PP-CON-02.05"
+    ],
+    "notes": "The share cases navigate only to the public share URLs of Facebook, Whatsapp and LinkedIn, per the source expected result; the feature does not interact with those sites. The Copy Link expected value (the article URL) is captured at runtime from the opened article (page field articleUrl), not from a data key. No credential values appear in this file."
+  }
+]

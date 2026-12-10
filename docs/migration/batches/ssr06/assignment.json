@@ -1,0 +1,36 @@
+[
+ {
+  "row": 402,
+  "id": "PP-SSR-06.01",
+  "parent": "PP-SSR-06",
+  "stage": "16. Patient Self-Service Setup",
+  "module": "Care Kiosk",
+  "scenario": "Care Kiosk setup",
+  "variant": "Enable Care Kiosk",
+  "preconditions": "Admin provider",
+  "steps": "1. Setup Modules → Care Kiosk → open\n2. Verify Proper Kiosk Facility ID & Health Centre should mapped\n3. Enable Kiosk toggle → Save",
+  "expected": "1. Care Kiosk setup opens\n2. Patient portal → Care Kiosk Menu should display→ QR code should generated",
+  "integration": "Patient Portal",
+  "patient_link": "-",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ },
+ {
+  "row": 403,
+  "id": "PP-SSR-06.02",
+  "parent": "PP-SSR-06",
+  "stage": "16. Patient Self-Service Setup",
+  "module": "Care Kiosk",
+  "scenario": "Care Kiosk setup",
+  "variant": "Disable Care Kiosk",
+  "preconditions": "Admin provider",
+  "steps": "1. Setup Modules → Care Kiosk → open\n2. Verify Proper Kiosk Facility ID & Health Centre should mapped\n3. Disable Kiosk toggle → Save",
+  "expected": "1. Care Kiosk setup opens\n2. Patient portal → Care Kiosk Menu should not display",
+  "integration": "Patient Portal",
+  "patient_link": "-",
+  "priority": "P3",
+  "channel": "Web",
+  "baseline": "Verified – Team"
+ }
+]

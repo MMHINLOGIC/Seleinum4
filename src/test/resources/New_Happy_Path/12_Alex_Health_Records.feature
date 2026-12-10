@@ -21,7 +21,7 @@ Feature: Alex Health Records
       | Email Address        | Password        |
       | &ALEX_PATIENT_EMAIL& | &ALEX_PASSWORD& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @New_Happy_Path @HP-HR-01.01
   Scenario Template:S1-Patient to View Health Records & Verify the Prescription Entries from Health Centre Medicine Details - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -40,7 +40,7 @@ Feature: Alex Health Records
   # HP-HR-03 ALEX records: instant update, refresh, New badge, last-received time
   # Precondition: the record is updated in ALEX for the ALEX patient (&ALEX_PATIENT_EMAIL&) within the last 24 hours.
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.01
   Scenario Template: HP-HR-03.01 - ALEX record Prescriptions shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -53,7 +53,7 @@ Feature: Alex Health Records
       | Prescription  | Record                         | InfoFrame            |
       | Prescriptions | &ALEX_HR_PRESCRIPTIONS_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.02
   Scenario Template: HP-HR-03.02 - ALEX record Allergies shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -66,7 +66,7 @@ Feature: Alex Health Records
       | Allergies | Record                     | InfoFrame            |
       | Allergies | &ALEX_HR_ALLERGIES_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.03
   Scenario Template: HP-HR-03.03 - ALEX record Immunisations shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -79,7 +79,7 @@ Feature: Alex Health Records
       | Immunisations | Record                         | InfoFrame            |
       | Immunisations | &ALEX_HR_IMMUNISATIONS_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.04
   Scenario Template: HP-HR-03.04 - ALEX record Classification shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -92,7 +92,7 @@ Feature: Alex Health Records
       | Conditions | Record                          | InfoFrame            |
       | Conditions | &ALEX_HR_CLASSIFICATION_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.05
   Scenario Template: HP-HR-03.05 - ALEX record Lab Results shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -105,7 +105,7 @@ Feature: Alex Health Records
       | Record                       | InfoFrame            |
       | &ALEX_HR_LAB_RESULTS_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.06
   Scenario Template: HP-HR-03.06 - ALEX record Recalls shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage
@@ -118,7 +118,7 @@ Feature: Alex Health Records
       | Record                   | InfoFrame            |
       | &ALEX_HR_RECALLS_RECORD& | &ALEX_HR_INFO_FRAME& |
 
-  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path
+  @WEB @Mobile @ALEX_HEALTH_RECORDS @HP-HR-03 @New_Happy_Path @HP-HR-03.07
   Scenario Template: HP-HR-03.07 - ALEX record Clinician Notes shows the New badge and last received time after Refresh - Alex Health Records Module
 
     Given As a user I am on HomePage

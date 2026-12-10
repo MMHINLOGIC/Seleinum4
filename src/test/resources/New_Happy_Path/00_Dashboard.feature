@@ -1,6 +1,6 @@
 Feature: Dashboard
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
@@ -22,7 +22,7 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01 @HP-DSH-02.02 @HP-DSH-02.03 @HP-DSH-02.04 @HP-DSH-02.06 @HP-DSH-02.07 @HP-DSH-02.08
   Scenario: Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -42,7 +42,7 @@ Feature: Dashboard
     #  15	Dashboard	View patient connected Health Centre list in My Health Centre card
 #  16	Dashboard	Navigate to Connect health centre page by clicking Connect Health Centre option(text) in My Health Centres card
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-OUT-01.02 @HP-DSH-01 @HP-DSH-02.08
   Scenario Outline: View patient connected Health Centre - Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -116,7 +116,7 @@ Feature: Dashboard
 #  18	Dashboard	Navigate to Request Medication page by Clicking on New Repeat Prescription option(Text) in Repeat Prescription card
 #  19	Dashboard	Navigate to view history page and View Specified Requested RRP Details by clicking any Request From Repeat Prescription card
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-OUT-01.02 @HP-DSH-01 @HP-DSH-02.04 @HP-DSH-02.05
   Scenario: View My Repeat Prescription in Repeat Prescription card Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -179,7 +179,7 @@ Feature: Dashboard
 #  14	Dashboard	Check Unread message count in New Messages Card
 
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.03
   Scenario: View latest three New messages received in new message card Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -222,7 +222,7 @@ Feature: Dashboard
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-PRV-01.01
   Scenario Template: S0 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
@@ -273,7 +273,7 @@ Feature: Dashboard
 
 
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01
   Scenario: View patient Appointments Records Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard

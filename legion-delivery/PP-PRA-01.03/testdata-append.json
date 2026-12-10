@@ -1,0 +1,27 @@
+{
+  "testcase_id": "PP-PRA-01.03",
+  "source": "Provider Portal Happy Path V9.3.2, Happy Path Checklist row PP-PRA-01.03 (Delete Staff)",
+  "worksheet": "Happy_Path_Provider_Web",
+  "append_after_row": 210,
+  "policy": "Append only. Never modify or replace existing keys. Values are non-secret runtime inputs; leave unavailable values blank and block execution for that environment.",
+  "rows": [
+    {
+      "KEY": "PP_PRA_01_03_DELETE_STAFF",
+      "UAT": "",
+      "PROD": "",
+      "PREPROD": "",
+      "purpose": "Exact-match identifier of the dedicated automation-owned staff fixture that PP-PRA-01.03 deletes. Must be a unique, case-prefixed automation-owned name so the delete never targets a pre-existing person.",
+      "list_schema": "scalar",
+      "status": "BLOCKED",
+      "comment": "Value intentionally left blank: the automation-owned staff fixture does not exist yet and destructive deletion remains execution-pending. Populate the UAT value only after the authorized setup creates the fixture. PROD/PREPROD remain blank. Never point this key at a pre-existing staff record."
+    }
+  ],
+  "observations": [
+    {
+      "type": "application_data",
+      "testcase_id": "PP-PRA-01.03",
+      "status": "NOT_VERIFIED",
+      "comment": "No authenticated Practice Directory inspection was performed (provider login requires credentials plus a two-step verification code that this session does not expose). No existing/updated/deleted staff observation is claimed."
+    }
+  ]
+}

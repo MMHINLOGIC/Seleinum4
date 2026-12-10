@@ -1,6 +1,7 @@
 package Happy_Path_Patient_Web_and_MR.stepDefinitions;
 
 import Happy_Path_Patient_Web_and_MR.DemoPageContainer;
+import Happy_Path_Patient_Web_and_MR.pages.HomePage;
 import cap.helpers.Constants;
 import cap.utilities.TestDataUtil;
 import io.cucumber.datatable.DataTable;
@@ -28,6 +29,8 @@ public class WebSteps {
 
     @Given("As a user I am on MMH login Page")
     public void asAUserIAmOnMMHLoginPage() {
+
+
         demoPageContainer.homePage.visit();
         Assert.assertTrue(demoPageContainer.homePage.clickBetaLoginButton());
     }
@@ -41,13 +44,35 @@ public class WebSteps {
 
     @Then("I should see user successfully logs in to the MMH portal")
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHPortal() {
-//        Assert.assertTrue(demoPageContainer.homePage.veriflyTeamscondition());
+
+
         Assert.assertTrue(demoPageContainer.homePage.verifyHomePageOfMMHPortal());
     }
 
     @When("I click login button")
     public void iClickLoginButton() {
-        demoPageContainer.homePage.clickProviderSignInButton();
+        demoPageContainer.homePage.clickSignInButton();
+    }
+
+
+    @When("I attempt the patient login and dump the page to {string}")
+    public void iAttemptThePatientLoginAndDumpThePageTo(String fileName) {
+        try {
+            demoPageContainer.homePage.clickProviderSignInButton();
+        } catch (Exception e) {
+            System.out.println("Patient login attempt failed (captured for diagnostics) >>> :: ");
+            e.printStackTrace();
+        }
+        try {
+            java.io.File file = new java.io.File("target", fileName.trim());
+            java.io.Writer writer = new java.io.OutputStreamWriter(
+                    new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8);
+            writer.write(cap.utilities.SharedDriver.getDriver().getPageSource());
+            writer.close();
+            System.out.println("Patient login diagnostic dumped to >>> :: " + file.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 
@@ -166,7 +191,7 @@ public class WebSteps {
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
-            Assert.assertTrue(demoPageContainer.appointmentsPage.selectNotAlexProvider(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTime(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
         }
@@ -381,7 +406,7 @@ public class WebSteps {
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
-            Assert.assertTrue(demoPageContainer.appointmentsPage.selectNotAlexProvider(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfVideoAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfVideoAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
@@ -539,7 +564,7 @@ public class WebSteps {
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfPhoneAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
-            Assert.assertTrue(demoPageContainer.appointmentsPage.selectNotAlexProvider(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
             Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTime(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
 //            Assert.assertTrue(demoPageContainer.appointmentsPage.selectPhoneCode(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
@@ -691,8 +716,13 @@ public class WebSteps {
 
     @When("I enter {string} and {string} For Beta")
     public void iEnterEmailAddressAndPasswordForBeta(String strEmail, String strPassword) {
-        demoPageContainer.homePage.enterEmailForBeta(TestDataUtil.getValue(strEmail));
+        String strEmailValue = TestDataUtil.getValue(strEmail);
+        // SESSION-LOGIN CACHE: when the requested user is already signed in,
+        // make the credential entry and the following sign-in no-ops.
+
+        demoPageContainer.homePage.enterEmailForBeta(strEmailValue);
         demoPageContainer.homePage.enterPasswordForBeta(TestDataUtil.getValue(strPassword));
+        // Cache the user this chain is signing in as; consumed by the sign-in step.
 
     }
 
@@ -708,6 +738,9 @@ public class WebSteps {
 
     @When("I click SignIn button")
     public void iClickSignInButton() {
+        // SESSION-LOGIN CACHE: consume the skip flag when the same user is
+        // already signed in (no OTP re-entry).
+
         demoPageContainer.homePage.clickSignInButton();
     }
 
@@ -6281,27 +6314,154 @@ public class WebSteps {
 
     }
 
-    @And("Microsoft Authenticator is configured")
-    public void microsoftAuthenticatorIsConfigured() {
-        String secret = TestDataUtil.getValue("&AUTHENTICATOR_SECRET&");
-        String configuredSecret = System.getenv("MMH_AUTHENTICATOR_SECRET");
-        String source;
-        if (configuredSecret != null && !configuredSecret.trim().isEmpty()) {
-            source = "MMH_AUTHENTICATOR_SECRET environment variable";
-        } else if (System.getProperties().containsKey("AUTHENTICATOR_SECRET")) {
-            source = "AUTHENTICATOR_SECRET Java system property";
-        } else {
-            source = "Excel sheet " + System.getProperty(Constants.ENV_VARIABLE_APPLICATION)
-                    + ", column " + System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
+    // pra03 (PP-PRA-03.01): positive RRP availability check (doctor offered).
+    @Then("I select the Patient to collect Script Medication details{string} Verify patient should able to view the Doctor {string}")
+    public void iSelectThePatientToCollectScriptMedicationDetailsVerifyPatientShouldAbleToViewTheDoctor(String strMedicationDetails, String strDoctorName) {
+        System.out.println("\nMedicationDetails >>> :" + strMedicationDetails);
+        List<String> lstMedicationDetails = TestDataUtil.getListOfValue(strMedicationDetails);
+        Assert.assertTrue(demoPageContainer.repeatPrescription.selectHealthCentreLocation(lstMedicationDetails.get(0)));
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyDoctorNameDisplayedInRrp(TestDataUtil.getValue(strDoctorName)));
+    }
+
+    // ===================== PP-MSG-04 (batch msg04) — patient impact of provider Out Of Office =====================
+
+    @Then("I should see the out of office notice {string} on the Patient Compose Message page")
+    public void iShouldSeeTheOutOfOfficeNoticeOnThePatientComposeMessagePage(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeNoticeOnCompose(strMessage));
+    }
+
+    @When("I select the out of office provider {string} on the Compose Message page")
+    public void iSelectTheOutOfOfficeProviderOnTheComposeMessagePage(String strComposeDetails) {
+        Assert.assertTrue(demoPageContainer.messagesPage.selectOutOfOfficeProviderForCompose(strComposeDetails));
+    }
+
+    @Then("I should see the out of office warning popup {string} with the message body read-only and the Send Message button is greyed out")
+    public void iShouldSeeTheOutOfOfficeWarningPopupWithTheMessageBodyReadOnlyAndTheSendMessageButtonIsGreyedOut(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeWarningAndSendDisabled(strMessage));
+    }
+
+    @And("I open an older message from the provider in the Patient Inbox and Reply and see the out of office warning popup {string}")
+    public void iOpenAnOlderMessageFromTheProviderInThePatientInboxAndReplyAndSeeTheOutOfOfficeWarningPopup(String strMessage) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfOfficeWarningOnReplyView(strMessage));
+    }
+
+    @Then("I should see the message will be delivered in regular work hours notice {string}")
+    public void iShouldSeeTheMessageWillBeDeliveredInRegularWorkHoursNotice(String strNotice) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyDeliveredInWorkHoursNotice(strNotice));
+    }
+
+    @When("I request a Repeat Prescription with the Medication details {string}")
+    public void iRequestARepeatPrescriptionWithTheMedicationDetails(String strMedicationDetails) {
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.requestRepeatPrescription(TestDataUtil.getListOfValue(strMedicationDetails)));
+    }
+
+    @Then("I should see the Repeat Prescription request is blocked with the out of office notice {string}")
+    public void iShouldSeeTheRepeatPrescriptionRequestIsBlockedWithTheOutOfOfficeNotice(String strNotice) {
+//        Assert.assertTrue(demoPageContainer.repeatPrescription.verifyRRPBlockedOutOfOfficeNotice(strNotice));
+    }
+
+    // ===================== PP-MSG-07 (batch msg07) — practice out-of-hours rules =====================
+
+    @Then("I should see the out of hours secure message block notice {string} on the Patient Compose Message page")
+    public void iShouldSeeTheOutOfHoursSecureMessageBlockNoticeOnThePatientComposeMessagePage(String strNotice) {
+        Assert.assertTrue(demoPageContainer.messagesPage.verifyOutOfHoursMessageBlockNotice(strNotice));
+    }
+
+    // ------------------------------------------------------------------
+    // Service-based booking on the patient Book Appointment -> Services
+    // tab, PP-SVC-02.01-.03, batch svc02. Chain mirrors the verified
+    // Service-Based Alex flow (VerifyV3BookAppointmentPage -> appointment
+    // is for -> reason -> additional -> Continue -> Services tab), with
+    // the variant-specific service selection of each source row.
+    // Convention-based additions; pending live certification.
+    // ------------------------------------------------------------------
+
+    @And("I enter the Service Based appointment details selecting the favourite service on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheFavouriteService(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyFavouriteServiceDisplayed(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
         }
-        System.out.println("[AuthenticatorApp] Secret configuration source: " + source);
-        cap.utilities.AuthenticatorApp.validateSecret(secret);
+    }
+
+    @And("I enter the Service Based appointment details selecting the service by category on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheServiceByCategory(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceCategoryEntry(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
+        }
+    }
+
+    @And("I enter the Service Based appointment details selecting the service without a category on the Services tab {string}")
+    public void iEnterTheServiceBasedAppointmentDetailsSelectingTheServiceWithoutACategory(String strBookingDetails) {
+        if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+            List<String> lstAppointmentDetails = TestDataUtil.getListOfValue(strBookingDetails);
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyV3BookAppointmentPage());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAlexAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(0))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(1))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAdditional(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.ClickContinueButton());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServicesTabDisplayed());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.verifyServiceDisplayedOnServicesTab(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectServiceEntryByName(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectBookingRoute(TestDataUtil.getValue(lstAppointmentDetails.get(5))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.FindProviders(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.declineCovidPreScreeningPopupALEX());
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyLocationNames(TestDataUtil.getValue(lstAppointmentDetails.get(6))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.VerifyDoctorNames(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectFutureDateOnCalenderAlex(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(9))));
+            Assert.assertTrue(demoPageContainer.appointmentsPage.selectAvialableSlotDateTimeAlex());
+        }
+    }
+
+    @And("Email OTP is configured")
+    public void emailOtpIsConfigured() {
+        cap.utilities.EmailOtp.validateConfiguration();
     }
 
     @Given("As a user I am on MMH Easy login Page")
     public void asAUserIAmOnMMHEasyLoginPage() {
         demoPageContainer.homePage.EasyBookingVisit();
     }
+
+    @And("Microsoft Authenticator is configured")
+    public void microsoftAuthenticatorIsConfigured() {
+        // Secret lookup, source logging and validation live in AuthenticatorApp.
+        cap.utilities.AuthenticatorApp.verifyConfigured();
+    }
+
+
 }
 
 

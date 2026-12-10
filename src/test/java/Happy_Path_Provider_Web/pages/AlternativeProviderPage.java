@@ -326,4 +326,52 @@ public class AlternativeProviderPage extends BasePage {
         }
         return blResult;
     }
+
+    /**
+     * PP-APC-09.01 (batch apc09): verifies the patient is redirected off the MMH patient
+     * portal to the external alternative (CareHQ) practice booking page after accepting the
+     * alternative-provider consent form. The consent YES click is performed by the existing
+     * patient binding (AppointmentsPage.verifyAlternativeProvider); this method then asserts
+     * that the focused window's URL no longer contains the patient portal host
+     * (mirrors the same-window getCurrentUrl() convention used by that method).
+     * Convention-based locator/expectation pending live certification.
+     */
+    public boolean verifyPatientRedirectedToExternalProvider(String strPortalUrl) {
+        boolean blResult = false;
+        try {
+            String strPortalHost = strPortalUrl.trim();
+            int intProtocolIndex = strPortalHost.indexOf("://");
+            if (intProtocolIndex >= 0) {
+                strPortalHost = strPortalHost.substring(intProtocolIndex + 3);
+            }
+            int intPathIndex = strPortalHost.indexOf('/');
+            if (intPathIndex >= 0) {
+                strPortalHost = strPortalHost.substring(0, intPathIndex);
+            }
+            int intPortIndex = strPortalHost.indexOf(':');
+            if (intPortIndex >= 0) {
+                strPortalHost = strPortalHost.substring(0, intPortIndex);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            final String host = strPortalHost;
+            // LIVE-OBSERVED: after consent the external booking page can open in
+            // a NEW window while the original tab stays on the MMH portal, so the
+            // redirect is proven if ANY open window leaves the portal host.
+            blResult = wait.until(current -> {
+                for (String handle : current.getWindowHandles()) {
+                    current.switchTo().window(handle);
+                    String url = current.getCurrentUrl();
+                    if (url != null && !url.contains(host) && !url.equals("about:blank")
+                            && !url.startsWith("data:")) {
+                        return true;
+                    }
+                }
+                return Boolean.FALSE;
+            });
+        } catch (Exception e) {
+            System.out.println("Failed to verify patient redirect to external alternative provider >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }

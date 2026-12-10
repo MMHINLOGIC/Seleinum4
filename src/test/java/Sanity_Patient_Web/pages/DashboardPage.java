@@ -462,7 +462,7 @@ click(elmntMyHealthCentre);
             waitForElement(elmntAppointmentPanel);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = verifyElement(elmntAppointmentPanel);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
 
         } catch (Exception e) {
             System.out.println("Failed to navigate To Book Appointment Page >>> :: ");
@@ -483,7 +483,7 @@ click(elmntMyHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtInboxPatient);
             blResult = verifyElement(txtInboxPatient);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
 
         } catch (Exception e) {
             System.out.println("Failed to navigate To Messages Page >>> :: ");
@@ -505,7 +505,7 @@ click(elmntMyHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtRequestNewScript);
             blResult = verifyElement(txtRequestNewScript);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(2);
             System.out.println("Navigated To Request Medication >>>>");
@@ -529,7 +529,7 @@ click(elmntMyHealthCentre);
             waitForSeconds(3);
             waitForElement(elmntMyHealthCentresHeader);
             blResult = verifyElement(elmntMyHealthCentresHeader);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
         } catch (Exception e) {
@@ -746,7 +746,7 @@ click(elmntMyHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntWelcomeMessage);
             blResult = verifyElement(elmntWelcomeMessage);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
         } catch (Exception e) {
@@ -801,7 +801,7 @@ click(elmntMyHealthCentre);
             waitForElement(elmntAppointmentPanel);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = verifyElement(elmntAppointmentPanel);
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
 
         } catch (Exception e) {
             System.out.println("Failed to navigate To Book Appointment Page >>> :: ");
@@ -831,7 +831,7 @@ click(elmntMyHealthCentre);
             waitForElement(txtViewPreviousRequests);
             isVerified = verifyElement(txtViewPreviousRequests);
 
-            takeScreenshotSanity(driver);
+//            takeScreenshotSanity(driver);
         } catch (Exception e) {
             e.printStackTrace();
         }

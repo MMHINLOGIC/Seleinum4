@@ -1,0 +1,114 @@
+{
+  "_comment": "svc01a — proposed append-only rows for the Happy_Path_Provider_Web worksheet of config/testdata/testdata.xlsx (columns A=KEY, B=UAT, C=PROD, D=PREPROD). The workbook itself is NOT edited by this batch; the commander applies these appends after the last occupied content row, preserving all existing rows/cells. New keys follow the <MODULE>_<SOURCE_CASE_ID>_<PURPOSE> convention. Payload keys are semicolon lists resolved with TestDataUtil.getListOfValue; field order documented per key. Reused existing keys: EMAIL, PASSWORD (Background provider login). Not reused: SETUP_SERVICE_DATA (Secure Messaging payload, different business object), HEALTH_CENTRE/LOCATION (no location selection in these flows). Values are automation-owned synthetic labels for the ALEX automation practice; PROD/PREPROD are left blank and every row is NOT_VERIFIED until the commander approves an authorized automation-practice run. Icon option labels and consultation mode/booking route labels are taken from the manual source rows and must be certified against the live DOM before execution.",
+  "worksheet": "Happy_Path_Provider_Web",
+  "rows": [
+    {
+      "key": "SVC01_02_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.02",
+      "schema": "scalar: service category name",
+      "uat": "Automation_SVC01_Category_02",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_03_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.03",
+      "schema": "scalar: service category name (created with visible-to-patients enabled)",
+      "uat": "Automation_SVC01_Category_03",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_04_CREATE_SERVICE_DATA",
+      "testcase": "PP-SVC-01.04",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_04;Automation_SVC01_Service_04;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_05_CONSULTATION_MODE_VISIT",
+      "testcase": "PP-SVC-01.05",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 consultation mode option (single)",
+      "uat": "Automation_SVC01_Category_05;Automation_SVC01_Service_05;Automation service subtitle;Automation service description;heart;15;Visit",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_06_CONSULTATION_MODE_PHONE",
+      "testcase": "PP-SVC-01.06",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 consultation mode option (single)",
+      "uat": "Automation_SVC01_Category_06;Automation_SVC01_Service_06;Automation service subtitle;Automation service description;heart;15;Phone",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_07_CONSULTATION_MODE_VIDEO",
+      "testcase": "PP-SVC-01.07",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 consultation mode option (single)",
+      "uat": "Automation_SVC01_Category_07;Automation_SVC01_Service_07;Automation service subtitle;Automation service description;heart;15;Video",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_08_CONSULTATION_MODE_ALL",
+      "testcase": "PP-SVC-01.08",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 consultation mode options, '|'-separated (Visit|Video|Phone for the All variant)",
+      "uat": "Automation_SVC01_Category_08;Automation_SVC01_Service_08;Automation service subtitle;Automation service description;heart;15;Visit|Video|Phone",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_09_BOOKING_ROUTE_MY_USUAL_PROVIDER",
+      "testcase": "PP-SVC-01.09",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 booking route option label",
+      "uat": "Automation_SVC01_Category_09;Automation_SVC01_Service_09;Automation service subtitle;Automation service description;heart;15;My Usual Provider",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_10_BOOKING_ROUTE_BY_PROVIDER",
+      "testcase": "PP-SVC-01.10",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 booking route option label",
+      "uat": "Automation_SVC01_Category_10;Automation_SVC01_Service_10;Automation service subtitle;Automation service description;heart;15;By Provider",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_11_BOOKING_ROUTE_EARLIEST_AVAILABLE",
+      "testcase": "PP-SVC-01.11",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 booking route option label",
+      "uat": "Automation_SVC01_Category_11;Automation_SVC01_Service_11;Automation service subtitle;Automation service description;heart;15;Earliest Available",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_12_BOOKING_ROUTE_BY_LOCATION",
+      "testcase": "PP-SVC-01.12",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 booking route option label",
+      "uat": "Automation_SVC01_Category_12;Automation_SVC01_Service_12;Automation service subtitle;Automation service description;heart;15;By Location",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_13_BOOKING_ROUTE_USUAL_LOCATION",
+      "testcase": "PP-SVC-01.13",
+      "schema": "semicolon list: 0 category; 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 booking route option label",
+      "uat": "Automation_SVC01_Category_13;Automation_SVC01_Service_13;Automation service subtitle;Automation service description;heart;15;Usual Location",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}

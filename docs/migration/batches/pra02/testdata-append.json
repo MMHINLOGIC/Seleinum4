@@ -1,0 +1,53 @@
+[
+  {
+    "comment": "pra02 proposed append-only rows for config/testdata/testdata.xlsx, worksheet Happy_Path_Provider_Web. Columns are the existing A:D contract (KEY/UAT/PROD/PREPROD). Append after the last occupied content row in column A (currently row 1026, LOGIN_PAGE_COPYRIGHT_TEXT); do not insert, sort or touch existing rows (E136 and the duplicate-key rows must be preserved unchanged). The workbook itself is NOT edited by this batch; the single writer performs the append.",
+    "rows": [
+      {
+        "key": "PRACTICE_TERMS_HEALTH_CENTRE",
+        "uat": "Automation1_HC1",
+        "prod": "VM07 HC Evo Prod",
+        "preprod": "Test Pre-Prod City Health Centre",
+        "value_source": "Copied from existing key HEALTH_CENTRE (row 210), first element of its semicolon list (health centre name) per environment column. Same automation practice health centre entity, admin-provider role and environment as the existing consumers of row 210.",
+        "schema": "single value (health centre name)",
+        "testcase": "PP-PRA-02.01, PP-PRA-02.02, PP-PRA-02.03, PP-PRA-02.04",
+        "status": "COPIED_FROM_EXISTING_KEY_HEALTH_CENTRE_ROW_210_ELEM0"
+      },
+      {
+        "key": "PRACTICE_TERMS_FINAL_TEXT",
+        "uat": "Automation practice terms - final update by PP-PRA-02.01",
+        "prod": "Automation practice terms - final update by PP-PRA-02.01",
+        "preprod": "Automation practice terms - final update by PP-PRA-02.01",
+        "value_source": "Authored non-secret test input text entered into the practice terms editor; environment-agnostic. No existing workbook key holds this semantic (suite search found no practice-terms editor text key).",
+        "schema": "single value (terms editor text)",
+        "testcase": "PP-PRA-02.01",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PRACTICE_TERMS_DRAFT_TEXT",
+        "uat": "Automation practice terms - draft update by PP-PRA-02.02",
+        "prod": "Automation practice terms - draft update by PP-PRA-02.02",
+        "preprod": "Automation practice terms - draft update by PP-PRA-02.02",
+        "value_source": "Authored non-secret test input text entered into the practice terms editor; environment-agnostic. No existing workbook key holds this semantic.",
+        "schema": "single value (terms editor text)",
+        "testcase": "PP-PRA-02.02",
+        "status": "NOT_VERIFIED"
+      },
+      {
+        "key": "PRACTICE_TERMS_PUBLISH_TEXT",
+        "uat": "Automation practice terms - published update by PP-PRA-02.03",
+        "prod": "Automation practice terms - published update by PP-PRA-02.03",
+        "preprod": "Automation practice terms - published update by PP-PRA-02.03",
+        "value_source": "Authored non-secret test input text entered into the practice terms editor and later asserted on the patient My Health Centre side; environment-agnostic. No existing workbook key holds this semantic.",
+        "schema": "single value (terms editor text)",
+        "testcase": "PP-PRA-02.03",
+        "status": "NOT_VERIFIED"
+      }
+    ],
+    "reused_existing_keys_no_append": [
+      "EMAIL (row 3) - Background provider login",
+      "PASSWORD (row 4) - Background provider login and reused patient login binding",
+      "PATIENT_USER_LOGIN (row 7) - reused patient portal login binding in PP-PRA-02.03"
+    ],
+    "notes": "No semicolon-list payloads are introduced by this batch; all four proposed rows are scalar. Credential values are deliberately absent from this file."
+  }
+]

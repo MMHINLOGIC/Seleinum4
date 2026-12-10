@@ -13,7 +13,71 @@ public final class AuthenticatorApp {
     private static final int CODE_DIGITS = 6;
     private static final long TIME_STEP_SECONDS = 30;
 
+    /** Minimum seconds a generated code must stay valid while it is typed and submitted. */
+    private static final long MIN_VALID_SECONDS = 10;
+
+    private static final String ENV_SECRET = "MMH_AUTHENTICATOR_SECRET";
+    private static final String PROPERTY_SECRET = "AUTHENTICATOR_SECRET";
+    private static final String TEST_DATA_SECRET = "&AUTHENTICATOR_SECRET&";
+    private static final String TEST_DATA_FIXED_OTP = "&AUTHENTICATOR_OTP&";
+
     private AuthenticatorApp() { }
+
+    // ------------------------------------------------------------------
+    // Configuration: where the enrolled secret comes from
+    // ------------------------------------------------------------------
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    /**
+     * The enrolled Base32 secret, in order: MMH_AUTHENTICATOR_SECRET environment
+     * variable, -DAUTHENTICATOR_SECRET, then the AUTHENTICATOR_SECRET test-data key
+     * (sheet of -Dapp, column of -Denv). Returns null when none is configured.
+     */
+    public static String resolveSecret() {
+        String secret = System.getenv(ENV_SECRET);
+        if (isBlank(secret)) {
+            secret = System.getProperty(PROPERTY_SECRET);
+        }
+        if (isBlank(secret)) {
+            String testData = TestDataUtil.getValue(TEST_DATA_SECRET);
+            secret = (testData == null || testData.contains("AUTHENTICATOR_SECRET")) ? null : testData;
+        }
+        return isBlank(secret) ? null : secret.trim();
+    }
+
+    /** Human-readable source of the secret, for the run log (never the secret itself). */
+    public static String describeSecretSource() {
+        if (!isBlank(System.getenv(ENV_SECRET))) {
+            return ENV_SECRET + " environment variable";
+        }
+        if (!isBlank(System.getProperty(PROPERTY_SECRET))) {
+            return PROPERTY_SECRET + " Java system property";
+        }
+        return "Excel sheet " + System.getProperty("app") + ", column " + System.getProperty("env");
+    }
+
+    /** Step "Microsoft Authenticator is configured": logs the source and validates the secret. */
+    public static void verifyConfigured() {
+        System.out.println("[AuthenticatorApp] Secret configuration source: " + describeSecretSource());
+        validateSecret(resolveSecret());
+    }
+
+    /**
+     * Code for the Authenticator App verification page: the current TOTP of the
+     * enrolled secret, or the fixed AUTHENTICATOR_OTP test-data value when no
+     * secret is configured.
+     */
+    public static String currentCode() {
+        String secret = resolveSecret();
+        if (secret == null) {
+            System.out.println("[AuthenticatorApp] No authenticator secret configured; using the fixed test-data value " + TEST_DATA_FIXED_OTP);
+            return TestDataUtil.getValue(TEST_DATA_FIXED_OTP);
+        }
+        return generateCode(secret);
+    }
 
     /** Validate the configured enrollment secret without generating or printing a code. */
     public static void validateSecret(String base32Secret) {
@@ -29,7 +93,7 @@ public final class AuthenticatorApp {
             long epochSeconds = generatedAt.getEpochSecond();
             long validForSeconds = TIME_STEP_SECONDS - (epochSeconds % TIME_STEP_SECONDS);
             // Leave enough time to type the code and submit it before its time window closes.
-            if (validForSeconds <= 5) {
+            if (validForSeconds <= MIN_VALID_SECONDS) {
                 try {
                     Thread.sleep(validForSeconds * 1_000L + 250L);
                 } catch (InterruptedException e) {

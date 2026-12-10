@@ -16,7 +16,7 @@ Feature: Patient Profile
 #    389:Navigate to profile & click on Change password - Enter current password, new password & confirm new password & click on change
 #    These test Case Covered The Scenario NO: S1
 #  }
-  @WEB @PROFILE  @New_Happy_Path1
+  @WEB @PROFILE  @New_Happy_Path1 @HP-ACC-02.01
   Scenario Template: S1- Existing Patient change the password Profile Page
 
     Given As a Existing user I am on HomePage and I navigate to change password in the My Profile
@@ -29,7 +29,7 @@ Feature: Patient Profile
       | Current Password       | Password                   |
       | &PASSWORD_FOR_PROFILE& | &NEW_PASSWORD_FOR_PROFILE& |
 
-  @WEB @PROFILE  @New_Happy_Path1
+  @WEB @PROFILE  @New_Happy_Path1 @HP-ACC-02.01
   Scenario Template: S1- Existing Patient Login with new password Profile Page
 
     Given As a user I am on beta MMH login Page
@@ -58,7 +58,7 @@ Feature: Patient Profile
 #    391:Navigate to profile & click on Change address - Enter New address details accordingly & click on update
 #    These test Case Covered The Scenario NO: S2
 #  }
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.04
   Scenario Template: S2- Existing Patient change the Address - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change address in the My Profile
@@ -79,7 +79,7 @@ Feature: Patient Profile
 #    400:Navigate to profile & click on View Profile - & click on Access Information
 #    These test Case Covered The Scenario NO: S3
 #  }
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-02.05 @HP-ACC-03.01 @HP-ACC-03.03
   Scenario Template: S3- Existing Patient change the Phone Number - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to change Phone number in the My Profile
@@ -124,7 +124,7 @@ Feature: Patient Profile
 #  409:Add Category in calendar settings- update Category /Cancel
 #  These test Case Covered The Scenario NO: S5
 #  }
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-04
   Scenario Template: S5- Existing Patient view the Calendar and calendar setting - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -138,7 +138,7 @@ Feature: Patient Profile
       | Details                     |
       | &CALENDAR_GENERAL_SETTINGS& |
 
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-04
   Scenario Template: S5- Existing Patient Add Category in calendar settings- update Category /Cancel - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -157,7 +157,7 @@ Feature: Patient Profile
 #  411:Delete Event in Calendar
 #  These test Case Covered The Scenario NO: S6
 #  }
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-04
   Scenario Template: S6- Existing Patient Add Event in calendar and Delete the Event - Profile Module
 
     Given As a Existing user I am on HomePage and I navigate to Calendar in the Profile module
@@ -195,7 +195,7 @@ Feature: Patient Profile
       | V1 Portal | Email Address      | Password              |
       | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02
   Scenario Template: S3- Preparation for Profile Access- Profile Module
 
     Given As a user I am on Doctor portal homepage and Navigate to Search Patient
@@ -220,7 +220,7 @@ Feature: Patient Profile
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @PROFILE  @New_Happy_Path
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02 @HP-ACC-03.03
   Scenario Template: S3- Verify for Profile Access - Profile Module
 
     Given I navigate to View Profile and I see Access Information
@@ -229,3 +229,51 @@ Feature: Patient Profile
       | Details                     |
       | &VERIFY_ACCESS_INFORMATION& |
 
+
+  @WEB @PROFILE  @New_Happy_Path @HP-ACC-03.02
+
+  Scenario Template: S3- Update profile and CSC/HUHC card details
+
+    Given As a user I am on Doctor portal homepage and Navigate to Search Patient
+    And As I enter the Search Patient "<Details>"
+    When I Click the Search button and verify result
+    Then I navigate to view goals
+    And I log out from Doctor Portal
+    Examples:
+      | Details                      |
+      | &PROFILE_ACCESS_INFORMATION& |
+
+  @WEB @PROFILE @New_Happy_Path @HP-ACC-01
+  Scenario Template: HP-ACC-01 - Update profile and check CSC/HUHC card details, changes shown after re-login - Profile Module
+
+    Given As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
+    When the patient opens View Profile
+    And the patient updates the Work Phone with prefix "<Work Phone Prefix>"
+    Then the profile card "<Card>" shows the details "<Card Details>"
+    When the patient signs out of the portal
+    And As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
+    Then the updated Work Phone is shown on the profile
+    Examples:
+      | Email Address     | Password   | Work Phone Prefix | Card                    | Card Details                                  |
+      | &EMAIL_CSC_CARD&  | &PASSWORD& | 09                | Community Services Card | Card Holder;Card Number;Start Date;Expiry Date |
+      | &EMAIL_HUHC_CARD& | &PASSWORD& | 09                | High Use Health Card    | Card Holder;Card Number;Start Date;Expiry Date |
+
+
+  # Changes the email to CHANGE_EMAIL_NEW, logs in with it, then changes it back to CHANGE_EMAIL_USER so the account is reusable.
+  # Fill CHANGE_EMAIL_USER / CHANGE_EMAIL_PASSWORD / CHANGE_EMAIL_NEW in testdata sheet 2; both addresses must reach the Email OTP mailbox.
+  @WEB @PROFILE @New_Happy_Path @HP-ACC-02.02
+  Scenario Template: HP-ACC-02.02 - Change Email Address and log in with the new email - Profile Module
+
+    Given As a user I am on MMH login Page
+    And Email OTP is configured
+    And I enter "<Email Address>" and "<Password>" on the login page
+    And I sign in, complete the verification code and choose "ASK FOR A CODE EVERY TIME"
+    When the patient changes the email address to "<New Email Address>" using password "<Password>"
+    And the patient signs out of the portal
+    Then As a user I am on MMH login Page
+    And I enter "<New Email Address>" and "<Password>" on the login page
+    And I sign in, complete the verification code and choose "ASK FOR A CODE EVERY TIME"
+    And the patient changes the email address to "<Email Address>" using password "<Password>"
+    Examples:
+      | Email Address       | Password                | New Email Address  |
+      | &CHANGE_EMAIL_USER& | &CHANGE_EMAIL_PASSWORD& | &CHANGE_EMAIL_NEW& |

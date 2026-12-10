@@ -1,0 +1,267 @@
+{
+  "_comment": "svc01b — proposed append-only rows for the Happy_Path_Provider_Web worksheet of config/testdata/testdata.xlsx (columns A=KEY, B=UAT, C=PROD, D=PREPROD). The workbook itself is NOT edited by this batch; the commander applies these appends after the last occupied content row, preserving all existing rows/cells. New keys follow the <MODULE>_<SOURCE_CASE_ID>_<PURPOSE> convention. Payload keys extend the svc01a create payload (fields 0..5 = category; service name; subtitle; description; icon option label; duration (minutes)); the reused svc01a create binding consumes only fields 0..5, the svc01b bindings consume the documented suffix fields (see ConfigureServicesPage). CROSS-KEY CONSTRAINT: field 0 of every SVC01_XX_SERVICE_DATA / SVC01_XX_CREATE_SERVICE_DATA key must equal the value of the same testcase's SVC01_XX_CATEGORY_NAME scalar (SVC01_16: field 0 of BOTH service payloads must equal SVC01_16_CATEGORY_1_NAME). COPY TOKENS: {{COPY_FROM:LOCATION:UAT}} and {{COPY_FROM:AUTOMATION_PRACTICE1_DOCTOR_NAMES:UAT:JOIN_WITH_PIPE}} must be replaced at append time with the current UAT value of the existing keys LOCATION (row 189) and AUTOMATION_PRACTICE1_DOCTOR_NAMES (row 119, its list values joined with '|') — same automation-practice entity/role/environment, so the copy is permitted by PLAN rule 4; values are deliberately not printed here. Reused existing keys: EMAIL, PASSWORD (Background provider login). Values are automation-owned synthetic labels for the ALEX automation practice; PROD/PREPROD are left blank and every row is NOT_VERIFIED until the commander approves an authorized automation-practice run. Fee amounts, icon labels, duration and slot values are placeholders pending live DOM/business certification, like the svc01a baseline.",
+  "worksheet": "Happy_Path_Provider_Web",
+  "rows": [
+    {
+      "key": "SVC01_14_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.14",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_14",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_14_SERVICE_DATA",
+      "testcase": "PP-SVC-01.14",
+      "schema": "semicolon list: 0 category (must equal SVC01_14_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 registered fee; 7 casual fee; 8 weekend fee; 9 after hours fee",
+      "uat": "Automation_SVC01_Category_14;Automation_SVC01_Service_14;Automation service subtitle;Automation service description;heart;15;50;40;45;55",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_15_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.15",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_15_SERVICE_DATA",
+      "testcase": "PP-SVC-01.15",
+      "schema": "semicolon list: 0 category (must equal SVC01_15_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_15;Automation_SVC01_Service_15;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_16_CATEGORY_1_NAME",
+      "testcase": "PP-SVC-01.16",
+      "schema": "scalar: first service category name (holds both fixture services; drag target)",
+      "uat": "Automation_SVC01_Category_16A",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_16_CATEGORY_2_NAME",
+      "testcase": "PP-SVC-01.16",
+      "schema": "scalar: second service category name (empty category; dragged above the first)",
+      "uat": "Automation_SVC01_Category_16B",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_16_SERVICE_1_DATA",
+      "testcase": "PP-SVC-01.16",
+      "schema": "semicolon list: 0 category (must equal SVC01_16_CATEGORY_1_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_16A;Automation_SVC01_Service_16A;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_16_SERVICE_2_DATA",
+      "testcase": "PP-SVC-01.16",
+      "schema": "semicolon list: 0 category (must equal SVC01_16_CATEGORY_1_NAME — same category as service 1 so the drag reorders within the category); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_16A;Automation_SVC01_Service_16B;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_17_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.17",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_17",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_17_SERVICE_DATA",
+      "testcase": "PP-SVC-01.17",
+      "schema": "semicolon list: 0 category (must equal SVC01_17_CATEGORY_NAME); 1 service name; 2 subtitle (clone comparison field); 3 description (clone comparison field); 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_17;Automation_SVC01_Service_17;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_18_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.18",
+      "schema": "scalar: original service category name (fixture)",
+      "uat": "Automation_SVC01_Category_18",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_18_CATEGORY_NEW_NAME",
+      "testcase": "PP-SVC-01.18",
+      "schema": "scalar: new service category name after the edit",
+      "uat": "Automation_SVC01_Category_18R",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_18_CREATE_SERVICE_DATA",
+      "testcase": "PP-SVC-01.18",
+      "schema": "semicolon list: 0 category (must equal SVC01_18_CATEGORY_NAME); 1 original service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_18;Automation_SVC01_Service_18;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_18_EDIT_SERVICE_DATA",
+      "testcase": "PP-SVC-01.18",
+      "schema": "semicolon list: 0 new service name; 1 new subtitle; 2 new description; 3 new icon option label; 4 new duration (minutes)",
+      "uat": "Automation_SVC01_Service_18R;Automation service subtitle revised;Automation service description revised;star;20",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_19_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.19",
+      "schema": "scalar: service category name (fixture; not deleted by the case)",
+      "uat": "Automation_SVC01_Category_19",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_19_SERVICE_DATA",
+      "testcase": "PP-SVC-01.19",
+      "schema": "semicolon list: 0 category (must equal SVC01_19_CATEGORY_NAME); 1 automation-owned service name (created then deleted by this case; deletion is guarded by an exact-match check); 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_19;Automation_SVC01_Service_19;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_20_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.20",
+      "schema": "scalar: automation-owned service category name (created then deleted by this case — net-zero mutation; deletion is guarded by an exact-match check)",
+      "uat": "Automation_SVC01_Category_20",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_21_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.21",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_21",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_21_SERVICE_DATA",
+      "testcase": "PP-SVC-01.21",
+      "schema": "semicolon list: 0 category (must equal SVC01_21_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 pricing source type (Locations or Services, exactly as displayed); 7 pricing source name (copy from existing key LOCATION at append time); 8 optional expected fee after the copy (append only when the source location's fee is known; omit the field otherwise)",
+      "uat": "Automation_SVC01_Category_21;Automation_SVC01_Service_21;Automation service subtitle;Automation service description;heart;15;Locations;{{COPY_FROM:LOCATION:UAT}}",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_22_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.22",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_22",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_22_SERVICE_DATA",
+      "testcase": "PP-SVC-01.22",
+      "schema": "semicolon list: 0 category (must equal SVC01_22_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 duration type (Slot); 7 optional slot size (append only when the live form requires a value)",
+      "uat": "Automation_SVC01_Category_22;Automation_SVC01_Service_22;Automation service subtitle;Automation service description;heart;15;Slot",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_23_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.23",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_23",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_23_SERVICE_DATA",
+      "testcase": "PP-SVC-01.23",
+      "schema": "semicolon list: 0 category (must equal SVC01_23_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 duration type (Minutes)",
+      "uat": "Automation_SVC01_Category_23;Automation_SVC01_Service_23;Automation service subtitle;Automation service description;heart;15;Minutes",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_24_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.24",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_24",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_24_SERVICE_DATA",
+      "testcase": "PP-SVC-01.24",
+      "schema": "semicolon list: 0 category (must equal SVC01_24_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 location name (copy from existing key LOCATION at append time); 7 provider names, '|'-separated within the field (copy from existing key AUTOMATION_PRACTICE1_DOCTOR_NAMES at append time, joining its list values with '|')",
+      "uat": "Automation_SVC01_Category_24;Automation_SVC01_Service_24;Automation service subtitle;Automation service description;heart;15;{{COPY_FROM:LOCATION:UAT}};{{COPY_FROM:AUTOMATION_PRACTICE1_DOCTOR_NAMES:UAT:JOIN_WITH_PIPE}}",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_25_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.25",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_25",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_25_SERVICE_DATA",
+      "testcase": "PP-SVC-01.25",
+      "schema": "semicolon list: 0 category (must equal SVC01_25_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes); 6 location names, '|'-separated within the field (copy from existing key LOCATION at append time)",
+      "uat": "Automation_SVC01_Category_25;Automation_SVC01_Service_25;Automation service subtitle;Automation service description;heart;15;{{COPY_FROM:LOCATION:UAT}}",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_26_CATEGORY_NAME",
+      "testcase": "PP-SVC-01.26",
+      "schema": "scalar: service category name (fixture)",
+      "uat": "Automation_SVC01_Category_26",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    },
+    {
+      "key": "SVC01_26_SERVICE_DATA",
+      "testcase": "PP-SVC-01.26",
+      "schema": "semicolon list: 0 category (must equal SVC01_26_CATEGORY_NAME); 1 service name; 2 subtitle; 3 description; 4 icon option label; 5 duration (minutes)",
+      "uat": "Automation_SVC01_Category_26;Automation_SVC01_Service_26;Automation service subtitle;Automation service description;heart;15",
+      "prod": "",
+      "preprod": "",
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}

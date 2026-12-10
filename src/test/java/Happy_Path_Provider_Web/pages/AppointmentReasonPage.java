@@ -2,7 +2,11 @@ package Happy_Path_Provider_Web.pages;
 
 import cap.common.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
@@ -81,6 +85,7 @@ public class AppointmentReasonPage extends BasePage {
             System.out.printf("elmntEntriesFromHealthCentre" + elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            closeOpenOverlays();
             blresult = verifyElement(elmtAppointmentReasonHealthcentre);
         } catch (Exception e) {
             System.out.println("Failed to click Health Center Location >>> :: ");
@@ -118,6 +123,50 @@ public class AppointmentReasonPage extends BasePage {
         return blResult;
     }
 
+    /**
+     * Types into the reason box. A native click can be intercepted by the overlay above the box,
+     * so it is centred in the viewport first and focused through JS when the click is blocked.
+     */
+    /**
+     * LIVE-OBSERVED: selecting the health centre through a JS click can leave the mat-select's
+     * transparent cdk-overlay-backdrop open, which intercepts clicks on the reason box and Save.
+     * Presses Escape until no backdrop is left.
+     */
+    private void closeOpenOverlays() {
+        By backdrop = By.xpath("//div[contains(@class,'cdk-overlay-backdrop')]");
+        for (int attempt = 0; attempt < 3 && !driver.findElements(backdrop).isEmpty(); attempt++) {
+            new Actions(driver).sendKeys(Keys.ESCAPE).perform();
+            waitForSeconds(1);
+        }
+        if (!driver.findElements(backdrop).isEmpty()) {
+            System.out.println("An overlay backdrop is still open after Escape >>> :: ");
+        }
+    }
+
+    /** Clicks a form button after closing any open overlay; falls back to a JS click when still intercepted. */
+    private void clickFormButton(WebElement button) {
+        closeOpenOverlays();
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", button);
+        try {
+            button.click();
+        } catch (ElementClickInterceptedException intercepted) {
+            jsClick(button);
+        }
+    }
+
+    private void typeAppointmentReason(String strValue) {
+        closeOpenOverlays();
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", elmtAppointmentReason);
+        try {
+            elmtAppointmentReason.click();
+        } catch (ElementClickInterceptedException intercepted) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].focus();", elmtAppointmentReason);
+        }
+        elmtAppointmentReason.clear();
+        waitForSeconds(1);
+        elmtAppointmentReason.sendKeys(strValue);
+    }
+
     public boolean EnterAppointmentReason(String Strdata) {
         boolean blresult = false;
         try {
@@ -125,7 +174,7 @@ public class AppointmentReasonPage extends BasePage {
             waitForElement(elmtAppointmentReason);
             jsClick(elmtAppointmentReason);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmtAppointmentReason, Data);
+            typeAppointmentReason(Data);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = verifyElement(elmtAppointmentReason);
         } catch (Exception e) {
@@ -142,7 +191,7 @@ public class AppointmentReasonPage extends BasePage {
             waitForElement(elmtAppointmentReason);
             jsClick(elmtAppointmentReason);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmtAppointmentReason, Data);
+            typeAppointmentReason(Data);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = verifyElement(elmtAppointmentReason);
         } catch (Exception e) {
@@ -173,7 +222,7 @@ public class AppointmentReasonPage extends BasePage {
         try {
             waitForElement(elmtsaveButton);
             verifyElement(elmtsaveButton);
-            click(elmtsaveButton);
+            clickFormButton(elmtsaveButton);
             waitForElement(elmtSavedPopup);
             blresult = verifyElement(elmtSavedPopup);
         } catch (Exception e) {
@@ -189,7 +238,7 @@ public class AppointmentReasonPage extends BasePage {
         try {
             waitForElement(elmtUpdateButton);
             verifyElement(elmtUpdateButton);
-            click(elmtUpdateButton);
+            clickFormButton(elmtUpdateButton);
             waitForElement(elmtUpdatePopup);
             blresult = verifyElement(elmtUpdatePopup);
         } catch (Exception e) {

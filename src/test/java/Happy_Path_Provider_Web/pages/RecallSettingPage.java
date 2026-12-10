@@ -270,4 +270,33 @@ public class RecallSettingPage extends BasePage {
     }
 
 
+
+    // ==================================================================
+    // Group SVC addition: PP-SSR-04.02 save / verify recall reminders disabled.
+    // ==================================================================
+
+    protected String rdoRecallReminderNoChecked = "//mat-radio-group[@formcontrolname='enablecallremainders']"
+            + "//mat-radio-button[contains(@class,'checked')][.//label[normalize-space(.)='No']]";
+
+    /** Saves the Recall Settings (no reminder-days entry: the field is not used when reminders are off). */
+    public boolean saveRecallSettingsWithoutReminderDays() {
+        return clickSaveButton();
+    }
+
+    /** Re-opens Edit for the health centre and checks the recall reminders No option is selected. */
+    public boolean verifyRecallRemindersDisabled(String strHealthCentre) {
+        boolean blResult = false;
+        try {
+            clickEditButton();
+            clickHealthCenterLocation(strHealthCentre);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = verifyElement(By.xpath(rdoRecallReminderNoChecked))
+                    || !isElementDisplayed(elmntRecallReminderTextbox, 3);
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Recall reminders not shown as disabled >>> :: ");
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 }
