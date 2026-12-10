@@ -190,6 +190,30 @@ public class NewWebSteps {
                 "Confirm step not reached (daily booking limit on every day tried from " + lstBooking.get(8) + ", or no slot)");
     }
 
+    /* HP-APT-06.06: Details and Service from the booking data, then By provider: each provider (provider;location;...)
+       moves the location above the calendar to that provider's mapped location. */
+    @When("the patient checks the location follows the selected provider {string} for the service based ALEX appointment {string}")
+    public void patientChecksLocationFollowsProvider(String strCheckData, String strBookingData) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBookingData);
+        Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
+                "Details step could not be completed");
+        Assert.assertTrue(newPageContainer.appointmentFees.selectService(lstBooking.get(4), lstBooking.get(5)));
+        Assert.assertTrue(newPageContainer.appointmentFees.verifyLocationFollowsProvider(TestDataUtil.getListOfValue(strCheckData)),
+                "Location above the calendar did not follow the selected provider: " + strCheckData);
+    }
+
+    /* HP-APT-06.08: Details and Service from the booking data, then By location: each location (location;provider|provider;...)
+       lists only its mapped providers, each once, and the list changes with the location. */
+    @When("the patient checks only the providers mapped to each location are listed {string} for the service based ALEX appointment {string}")
+    public void patientChecksProvidersListedPerLocation(String strCheckData, String strBookingData) {
+        List<String> lstBooking = TestDataUtil.getListOfValue(strBookingData);
+        Assert.assertTrue(newPageContainer.appointmentFees.enterAppointmentDetails(lstBooking.get(1), lstBooking.get(2), lstBooking.get(10)),
+                "Details step could not be completed");
+        Assert.assertTrue(newPageContainer.appointmentFees.selectService(lstBooking.get(4), lstBooking.get(5)));
+        Assert.assertTrue(newPageContainer.appointmentFees.verifyProvidersListedForLocations(TestDataUtil.getListOfValue(strCheckData)),
+                "Provider list is not specific to the selected location: " + strCheckData);
+    }
+
     /* Summary data (';' separated): status;provider;date token;reason. The date token is replaced by the booked date. */
     @Then("the booked appointment is listed under the future tab {string}")
     public void bookedAppointmentIsListedUnderTheFutureTab(String strSummary) {

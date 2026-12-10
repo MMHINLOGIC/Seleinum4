@@ -41,7 +41,6 @@ Feature: Patient Profile
       | &EMAIL_FOR_PROFILE& | &PASSWORD_FOR_PROFILE& |
 
 
-
   @WEB @PROFILE  @New_Happy_Path
   Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See Profile Page
 
@@ -254,9 +253,9 @@ Feature: Patient Profile
     And As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
     Then the updated Work Phone is shown on the profile
     Examples:
-      | Email Address     | Password   | Work Phone Prefix | Card                    | Card Details                                  |
-      | &EMAIL_CSC_CARD&  | &PASSWORD& | 09                | Community Services Card | Card Holder;Card Number;Start Date;Expiry Date |
-      | &EMAIL_HUHC_CARD& | &PASSWORD& | 09                | High Use Health Card    | Card Holder;Card Number;Start Date;Expiry Date |
+      | Email Address     | Password   | Work Phone Prefix | Card                    | Card Details                               |
+      | &EMAIL_CSC_CARD&  | &PASSWORD& | 09                | Community Services Card | CSCCard;0000010756046008;10/12/26;12/12/27 |
+      | &EMAIL_HUHC_CARD& | &PASSWORD& | 09                | High Use Health Card    | HUSCCard Holder;525454;10/12/26;12/12/27   |
 
 
   # Changes the email to CHANGE_EMAIL_NEW, logs in with it, then changes it back to CHANGE_EMAIL_USER so the account is reusable.
@@ -277,3 +276,7 @@ Feature: Patient Profile
     Examples:
       | Email Address       | Password                | New Email Address  |
       | &CHANGE_EMAIL_USER& | &CHANGE_EMAIL_PASSWORD& | &CHANGE_EMAIL_NEW& |
+
+
+
+

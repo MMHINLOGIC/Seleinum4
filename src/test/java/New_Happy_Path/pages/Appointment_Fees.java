@@ -167,9 +167,95 @@ public class Appointment_Fees extends BasePage {
 
     /** Selects the service category and then the service on the Service step. */
     public boolean selectService(String strCategory, String strService) {
-        clickByText(elmntServiceOrCategory, strCategory);
+        // Service without category (HP-APT-06.07): category given as blank or NONE, only the service is clicked.
+        if (!strCategory.trim().isEmpty() && !strCategory.trim().equalsIgnoreCase("NONE")) {
+            clickByText(elmntServiceOrCategory, strCategory);
+        }
         clickByText(elmntServiceOrCategory, strService);
         return true;
+    }
+
+    /* ---------- HP-APT-06.06 / 06.08 checks on the Find and Date & Time steps ---------- */
+
+    /* Stepper header of the Find step (clickable to go back) and a visible Back button, used to change the choice. */
+    protected String elmntFindStepHeader = "//mat-step-header[contains(normalize-space(),'Find')]";
+    protected String elmntBackButton = "//button[normalize-space()='Back' or normalize-space()='arrow_back' or .//*[normalize-space()='arrow_back']]";
+
+    /**
+     * By provider: for each pair (provider;location) selects the provider and checks the location shown above the
+     * calendar is that provider's mapped location, going back to the Find step before the next provider.
+     */
+    public boolean verifyLocationFollowsProvider(List<String> lstProviderLocation) {
+        clickByText(elmntFindOption, "By provider");
+        boolean blAll = true;
+        for (int i = 0; i + 1 < lstProviderLocation.size(); i += 2) {
+            String strProvider = lstProviderLocation.get(i).trim();
+            String strLocation = lstProviderLocation.get(i + 1).trim();
+            if (i > 0) {
+                returnToFindStep(strProvider);
+            }
+            clickByText(elmntFindPanelItem, strProvider);
+            declinePreScreeningIfShown();
+            boolean blShown = waitForElementToAppear(driver, By.xpath(elmntSelectedLocation.replace("<<REPLACEMENT>>", strLocation)), 30);
+            System.out.println(">>> By provider :: " + strProvider + " -> location " + strLocation + " shown = " + blShown);
+            blAll &= blShown;
+        }
+        return blAll;
+    }
+
+    /**
+     * By location: for each pair (location;provider|provider...) selects the location and checks the Date & Time
+     * provider list holds exactly those providers, each once, going back to the Find step before the next location.
+     */
+    public boolean verifyProvidersListedForLocations(List<String> lstLocationProviders) {
+        clickByText(elmntFindOption, "By location");
+        boolean blAll = true;
+        for (int i = 0; i + 1 < lstLocationProviders.size(); i += 2) {
+            String strLocation = lstLocationProviders.get(i).trim();
+            List<String> lstExpected = new java.util.ArrayList<>();
+            for (String strName : lstLocationProviders.get(i + 1).split("\\|")) {
+                if (!strName.trim().isEmpty()) {
+                    lstExpected.add(strName.trim());
+                }
+            }
+            if (i > 0) {
+                returnToFindStep(strLocation);
+            }
+            clickByText(elmntFindPanelItem, strLocation);
+            declinePreScreeningIfShown();
+            jsClick(waitForElementClickable(drpLocationProviders));
+            waitForElementToAppear(driver, By.xpath("//mat-option"), 15);
+            List<String> lstListed = new java.util.ArrayList<>();
+            for (WebElement option : driver.findElements(By.xpath("//mat-option"))) {
+                String strText = option.getText().trim();
+                if (!strText.isEmpty() && !strText.toLowerCase().contains("all healthcare providers")) {
+                    lstListed.add(strText);
+                }
+            }
+            new org.openqa.selenium.interactions.Actions(driver).sendKeys(Keys.ESCAPE).perform();
+            boolean blNoDuplicates = lstListed.size() == new java.util.HashSet<>(lstListed).size();
+            boolean blSame = lstListed.size() == lstExpected.size()
+                    && lstExpected.stream().allMatch(e -> lstListed.stream().anyMatch(l -> l.contains(e)));
+            System.out.println(">>> By location :: " + strLocation + " providers listed " + lstListed + " expected " + lstExpected
+                    + " match = " + blSame + " no duplicates = " + blNoDuplicates);
+            blAll &= blSame && blNoDuplicates;
+        }
+        return blAll;
+    }
+
+    /* Goes back from Date & Time to the Find step until the given panel item is visible again. */
+    private void returnToFindStep(String strPanelItem) {
+        By byItem = By.xpath(elmntFindPanelItem.replace("<<REPLACEMENT>>", strPanelItem));
+        for (int inTry = 0; inTry < 2 && !waitForElementToAppear(driver, byItem, 3); inTry++) {
+            List<WebElement> lstHeader = driver.findElements(By.xpath(elmntFindStepHeader));
+            List<WebElement> lstBack = driver.findElements(By.xpath(elmntBackButton));
+            if (!lstHeader.isEmpty()) {
+                jsClick(lstHeader.get(0));
+            } else if (!lstBack.isEmpty()) {
+                jsClick(lstBack.get(0));
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        }
     }
 
     /**

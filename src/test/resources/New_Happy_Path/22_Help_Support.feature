@@ -28,7 +28,7 @@ Feature: Help & Support
     Then the patient sees the message "Message sent successfully"
 
     Examples:
-      | Support Option        | Question              |
+      | Support Option       | Question              |
       | &HS_QUESTION_OPTION& | &HS_QUESTION_MESSAGE& |
 
 
@@ -44,7 +44,7 @@ Feature: Help & Support
     Then the patient lands on the page for the support option "<Support Option>"
 
     Examples:
-      | Support Option   |
+      | Support Option  |
       | &HS_FAQ_OPTION& |
 
 
@@ -60,8 +60,8 @@ Feature: Help & Support
     And the patient clicks the virtual assistant button "Go to Dashboard"
 
     Examples:
-      | Support Option        | Question                          |
-      | Help with MMH        | How do I book an appointment?    |
+      | Support Option | Question                      |
+      | Help with MMH  | How do I book an appointment? |
 
 
   # HP-HS-02.02 / HP-HS-02.03 | Help & Support | Virtual assistant and support request | Still need help - with / without file (CRM ticket created)
@@ -77,13 +77,13 @@ Feature: Help & Support
 
     @HP-HS-02.02
     Examples: With file
-      | Test Case ID | Attachment | Support Option        | Question                       | Support Request                                                  |
-      | HP-HS-02.02  | with file  | Help with MMH        | How do I book an appointment? | Automation test - unable to book an appointment;MMHtest.jpg |
+      | Test Case ID | Attachment | Support Option | Question                      | Support Request                                             |
+      | HP-HS-02.02  | with file  | Help with MMH  | How do I book an appointment? | Automation test - unable to book an appointment;MMHtest.jpg |
 
     @HP-HS-02.03
     Examples: Without file
-      | Test Case ID | Attachment   | Support Option        | Question                       | Support Request                                 |
-      | HP-HS-02.03  | without file | Help with MMH        | How do I book an appointment? | Automation test - unable to book an appointment |
+      | Test Case ID | Attachment   | Support Option | Question                      | Support Request                                 |
+      | HP-HS-02.03  | without file | Help with MMH  | How do I book an appointment? | Automation test - unable to book an appointment |
 
 
   # HP-HS-03.06 | Help & Support | FAQs, help videos and footer links | Footer: Terms of Use > Code of Conduct
@@ -104,7 +104,7 @@ Feature: Help & Support
     Then the support page in "<Support Link>" opens without sign-in or two-step verification
 
     Examples:
-      | Support Link            |
+      | Support Link           |
       | &HS_TECHNICAL_SUPPORT& |
 
 
@@ -116,5 +116,5 @@ Feature: Help & Support
     Then the support page in "<Support Link>" opens without sign-in or two-step verification
 
     Examples:
-      | Support Link            |
+      | Support Link           |
       | &HS_TECHNICAL_SUPPORT& |

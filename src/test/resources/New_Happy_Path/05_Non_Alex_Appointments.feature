@@ -288,8 +288,8 @@ Feature: Appointments
     And I should see booked appointment displayed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                                                                                                       | Details_For_Appointment     | Payment_Option       | Appointment_Summary                                    | Future_Date   |
-      | Book Appointment | Automation1_HC1;Automation1_Loc1;Myself (AUTO AUTOCHRISC1);A new issue;Follow up;Visit;9:00 AM;GP2WHITE;AFTER_THREE_DAYS | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | Pending;GP2WHITE;AFTER_THREE_DAYS;A new issue\|Follow up | &FUTURE_DATE& |
+      | Appointment      | Appointment_Details                        | Details_For_Appointment     | Payment_Option       | Appointment_Summary                       | Future_Date   |
+      | Book Appointment | &BOOK_MULTIPLE_REASON_BOOKING_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | &MULTIPLE_REASON_BOOK_APPOINTMENT_SUMMARY | &FUTURE_DATE& |
 
 
   @WEB @Mobile @APPOINTMENTS @New_Happy_Path
