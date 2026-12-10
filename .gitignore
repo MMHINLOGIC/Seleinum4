@@ -1,2 +1,5 @@
 # Local secrets and machine-specific files
 .env
+
+# Excel owner/lock files must never be tracked (introduced accidentally by a workbook append cycle 2026-12-10; flagged by the 01.16 author)
+~$*
