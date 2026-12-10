@@ -174,3 +174,31 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_DRINKING_VALUE&" unit "&HP_HI_DRINKING_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then no health indicator entry is measured today
+
+  # HP-HI-01.10 notes: PROBE-CONFIRMED (hi0110-probe1/probe2, remoteemulator2) —
+  # the HDL card lives in the Heart health category and its Add form is the
+  # value-form family: one value field labelled with the indicator unit, the
+  # Date entered calendar, the Time entered wheels, the "Select Comments"
+  # radio group (Before breakfast / After lunch / After dinner / "Write my
+  # own comment") and SAVE below the fold. The run's note therefore goes
+  # through the same generic value-with-comment add flow the alcohol and
+  # blood sugar scenarios use, via the "Write my own comment" option. The
+  # note is the workbook prefix plus a generated run id, so every assertion
+  # binds to exactly this run's entry even next to entries left by earlier
+  # runs.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_10
+  Scenario: HP-HI-01.10 - View, add and switch an HDL health indicator value
+    Given I am on the signed-in MMH Home screen for health indicator values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_HDL_INDICATOR&" in category "&HP_HI_CATEGORY_HEART_HEALTH&"
+    And I add the health indicator value "&HP_HI_HDL_VALUE&" with form "&HP_HI_HDL_FORM_TITLE&" and automation note prefix "&HP_HI_HDL_NOTE_PREFIX&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_HDL_VALUE&" unit "&HP_HI_HDL_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_HDL_VALUE&" unit "&HP_HI_HDL_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then the new health indicator entry is not listed with the run's automation note

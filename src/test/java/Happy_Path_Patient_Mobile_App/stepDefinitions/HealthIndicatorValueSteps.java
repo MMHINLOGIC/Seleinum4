@@ -53,6 +53,11 @@ public class HealthIndicatorValueSteps {
     // the blood pressure note so every assertion binds to this run's entry.
     private String bloodSugarNote;
 
+    // The note that marks this run's generic value-form entry (HP-HI-01.10
+    // and any later value-with-comment indicator): the workbook prefix plus a
+    // generated run id, so every assertion binds to exactly this run's entry.
+    private String valueFormNote;
+
     // UI captions used by the health indicator screens, all resolved from the
     // workbook so the screen class holds no page text.
     private static final Map<String, String> LABEL_KEYS = new LinkedHashMap<>();
@@ -254,6 +259,44 @@ public class HealthIndicatorValueSteps {
     public void theNewBloodSugarEntryIsNotListedWithTheAutomationNote() {
         Assert.assertNotNull(bloodSugarNote, "No blood sugar automation note was generated in this run");
         screen().verifyNewEntryNotListed(bloodSugarNote);
+    }
+
+    /**
+     * Saves one value on any value-form indicator whose Add form is one value
+     * field plus the "Select Comments" radio group (HP-HI-01.10's HDL and any
+     * later sibling): the indicator, its form title and the run's note prefix
+     * are all passed in, and the screen method is the shared value-form add
+     * flow the alcohol and blood sugar scenarios use. The note is the
+     * workbook prefix plus a generated run id, so the saved entry stays
+     * identifiable next to any earlier run's entries.
+     */
+    @When("I add the health indicator value {string} with form {string} and automation note prefix {string}")
+    public void iAddTheHealthIndicatorValueWithNotePrefix(String valueKey, String formTitleKey, String notePrefixKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        valueFormNote = value(notePrefixKey) + noteRunId();
+        screen().addValue(indicator, value(formTitleKey), value(valueKey), valueFormNote,
+                value(COMMENT_OPTION_KEY));
+    }
+
+    /**
+     * Asserts the run's saved value-form entry: the value and unit are checked
+     * together with the note this run generated, so an earlier run's record
+     * can never satisfy the assertion.
+     */
+    @Then("the newest health indicator entry shows value {string} unit {string} and the run's automation note")
+    public void theNewestHealthIndicatorEntryShowsTheRunAutomationNote(String valueKey, String unitKey) {
+        Assert.assertNotNull(valueFormNote, "No automation note was generated in this run");
+        screen().verifyNewestEntry(value(valueKey), value(unitKey), valueFormNote);
+    }
+
+    /**
+     * Asserts the filtered list no longer shows this run's value-form entry,
+     * which is the expected outcome outside My Entries.
+     */
+    @Then("the new health indicator entry is not listed with the run's automation note")
+    public void theNewHealthIndicatorEntryIsNotListedWithTheRunAutomationNote() {
+        Assert.assertNotNull(valueFormNote, "No automation note was generated in this run");
+        screen().verifyNewEntryNotListed(valueFormNote);
     }
 
     @When("I show the health indicator entries for entry type {string}")
