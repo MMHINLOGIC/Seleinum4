@@ -581,6 +581,8 @@ public class HomePage extends BasePage {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
             waitForElement(SignInBtn);
+            // Email typed on the login page, read before Sign in: decides how the Email OTP is obtained.
+            String strLoginEmail = verifyElement(txtBoxEmail) ? String.valueOf(txtBoxEmail.getAttribute("value")).trim() : "";
             Instant otpRequestedAfter = Instant.now();
             jsClick(SignInBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -588,7 +590,8 @@ public class HomePage extends BasePage {
             // LIVE-OBSERVED: on UAT the verification page can take longer than 5s to render after Sign in;
             // without this wait both OTP branches are skipped and the login silently never completes.
             waitForElementToAppear(driver, By.xpath("//h4[contains(text(),'Two-Step Verification') or contains(text(),'Authenticator app verification')]"), 30);
-            if (verifyElement(verifyAuthenticatorappOTPPage)) {
+            boolean blAuthenticatorAsked = verifyElement(verifyAuthenticatorappOTPPage);
+            if (blAuthenticatorAsked) {
                 // Same flow as the email OTP page below; the code is the current TOTP from AuthenticatorApp.
                 waitForElement(EnterverifyAuthenticatorappOTPPage);
                 enterValue(EnterverifyAuthenticatorappOTPPage, cap.utilities.AuthenticatorApp.currentCode());
@@ -620,8 +623,18 @@ public class HomePage extends BasePage {
             }
 
             if (verifyElement(OTPPage)) {
+
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PATIENT_OTP&"));
+                String strEmailOtpLogin = TestDataUtil.getValue("&EMAIL_OTP_LOGIN&").trim();
+                if (!strLoginEmail.isEmpty() && strLoginEmail.equalsIgnoreCase(strEmailOtpLogin)) {
+                    // EMAIL_OTP_LOGIN patient: the code is read from the mailbox (fixed value if the mailbox is not configured).
+                    System.out.println(">>> Email OTP from mailbox for :: " + strLoginEmail);
+                    enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PATIENT_OTP&"));
+                } else {
+                    // Every other patient: the fixed test-data code.
+                    System.out.println(">>> Fixed PATIENT_OTP for :: " + strLoginEmail);
+                    enterValue(EnterOTP, TestDataUtil.getValue("&PATIENT_OTP&"));
+                }
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
@@ -648,6 +661,9 @@ public class HomePage extends BasePage {
                     jsClick(elmntDashboard);
                     verifyElement(txtProviderPortalWelcomePage);
                 }
+            } else if (!blAuthenticatorAsked) {
+                // No verification code asked (e.g. trusted device): the patient goes straight to the portal.
+                System.out.println(">>> No OTP asked for :: " + strLoginEmail + " - logged in directly");
             }
         } else if (!verifyElement(SignInBtn)) {
             System.out.println("user already in the home page");
@@ -666,7 +682,8 @@ public class HomePage extends BasePage {
             if (verifyElement(OTPPage)) {
                 System.out.println("Verify OTP Page");
                 waitForElement(EnterOTP);
-                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PROVIDER_OTP&"));
+//                enterValue(EnterOTP, resolveOtpForLogin(otpRequestedAfter, "&PROVIDER_OTP&"));
+                enterValue(EnterOTP, TestDataUtil.getValue("&PROVIDER_OTP&"));
                 waitForSeconds(2);
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
