@@ -202,3 +202,31 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_HDL_VALUE&" unit "&HP_HI_HDL_UNIT&" and the run's automation note
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new health indicator entry is not listed with the run's automation note
+
+  # HP-HI-01.11 notes: PROBE-CONFIRMED (hi0111-probe1 probe run hi0111-probe2,
+  # remoteemulator2) — the Height card lives in the Physical Health category
+  # ("Height | 6 Centimeters | 10 Dec 2026") and its Add form is "Add Height":
+  # one value field labelled "Height (Centimeters) *", the Date entered
+  # calendar (today preselected), the Time entered wheels (now preselected) and
+  # a plain "Comments" text field followed by SAVE and the "Body Height Measure"
+  # info text. Unlike the 01.10 HDL form there is no "Select Comments" radio
+  # group, so the run's note goes straight into the Comments field through the
+  # plain-comment add flow. The note is the workbook prefix plus a generated run
+  # id, so every assertion binds to exactly this run's entry even next to
+  # entries left by earlier runs.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_11
+  Scenario: HP-HI-01.11 - View, add and switch a height health indicator value
+    Given I am on the signed-in MMH Home screen for health indicator values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_HEIGHT_INDICATOR&" in category "&HP_HI_CATEGORY_PHYSICAL_HEALTH&"
+    And I add the health indicator value "&HP_HI_HEIGHT_VALUE&" with form "&HP_HI_HEIGHT_FORM_TITLE&" and a plain comments automation note prefix "&HP_HI_HEIGHT_NOTE_PREFIX&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_HEIGHT_VALUE&" unit "&HP_HI_HEIGHT_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_HEIGHT_VALUE&" unit "&HP_HI_HEIGHT_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then the new health indicator entry is not listed with the run's automation note

@@ -406,6 +406,35 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     }
 
     /**
+     * Opens the "Add value" form, saves one value whose run note goes into the
+     * form's plain Comments field and returns to the indicator summary.
+     *
+     * <p>Some value-form indicators carry no "Select Comments" radio group
+     * (HP-HI-01.11's Height form, probe-confirmed: "Height (Centimeters) *",
+     * Date entered, Time entered and a plain "Comments" text field), so there
+     * is no comment option to reveal the field and the note is typed straight
+     * into the last edit field, exactly like the blood pressure form's note.
+     * The saved entry keeps the form's default measured date and time, which
+     * is the moment of the run, so the entry is identifiable by that date plus
+     * the run's note. Only this new entry is created; existing values are left
+     * untouched.</p>
+     */
+    public void addValueWithPlainComment(String indicator, String formTitle, String value, String comment) {
+        openAddValueForm(formTitle);
+        enterFormValue(value);
+        enterComment(comment);
+        // The probe screenshot (hi0111p1-add-form-top.png) shows SAVE only as its
+        // top strip at the screen's bottom edge, under the navigation area, and
+        // the "Body Height Measure" info text below it. The radio-option flow
+        // reveals SAVE while it scrolls to the comment option; this plain-comment
+        // flow has no such step, so it scrolls once before saving, with the same
+        // right-edge swipe the merged flow uses for below-fold controls.
+        swipePageUp();
+        saveForm();
+        wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
+    }
+
+    /**
      * Completes a questionnaire-style indicator form (for example the GAD-7
      * anxiety form) by answering the same option to every question. The running
      * score shown in the form is asserted after each answer, and the final Next

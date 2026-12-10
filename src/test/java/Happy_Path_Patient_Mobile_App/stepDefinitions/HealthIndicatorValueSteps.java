@@ -299,6 +299,24 @@ public class HealthIndicatorValueSteps {
         screen().verifyNewEntryNotListed(valueFormNote);
     }
 
+    /**
+     * Saves one value on a value-form indicator whose Add form carries a plain
+     * Comments field instead of the "Select Comments" radio group (HP-HI-01.11's
+     * Height form and any later sibling, such as Weight or Waist Size): the
+     * note goes straight into that field through the shared plain-comment add
+     * flow. The step writes the same run note field the value-form assertions
+     * use, so the run's entry is checked with the existing value/unit/run-note
+     * and not-listed steps. The note is the workbook prefix plus a generated
+     * run id, so the saved entry stays identifiable next to earlier runs'.
+     */
+    @When("I add the health indicator value {string} with form {string} and a plain comments automation note prefix {string}")
+    public void iAddTheHealthIndicatorValueWithPlainCommentNotePrefix(String valueKey, String formTitleKey,
+                                                                      String notePrefixKey) {
+        Assert.assertNotNull(indicator, "The health indicator was not opened before adding a value");
+        valueFormNote = value(notePrefixKey) + noteRunId();
+        screen().addValueWithPlainComment(indicator, value(formTitleKey), value(valueKey), valueFormNote);
+    }
+
     @When("I show the health indicator entries for entry type {string}")
     public void iShowTheHealthIndicatorEntriesFor(String entryTypeKey) {
         screen().showEntriesFor(value(entryTypeKey));
