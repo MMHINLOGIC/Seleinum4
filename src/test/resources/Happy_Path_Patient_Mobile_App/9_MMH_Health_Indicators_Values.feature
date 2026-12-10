@@ -329,3 +329,41 @@ Feature: Mobile_Health_Indicators_Value_Scenarios
     Then the newest health indicator entry shows value "&HP_HI_SMOKING_VALUE&" unit "&HP_HI_SMOKING_UNIT&" and the run's automation note
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
     Then the new health indicator entry is not listed with the run's automation note
+
+  # HP-HI-01.15 notes: PROBE-CONFIRMED (hi0115p1 survey and hi0115p2 reveal probe,
+  # logs hi0115-probe1 / hi0115-probe2, remoteemulator2) - the Total Cholesterol
+  # card lives in the Heart health category ("Total Cholesterol | 2 mmol/litre |
+  # 18 Aug 2026") and its Add form is "Add Total Cholesterol": one value field
+  # labelled "Total Cholesterol (mmol/litre) *", the Date entered calendar (today
+  # preselected), the Time entered wheels (now preselected), the "Select Comments"
+  # radio group (Before breakfast / After lunch / After dinner / "Write my own
+  # comment") and SAVE, so the run's note goes through the same value-with-comment
+  # add flow the alcohol, blood sugar, HDL, LDL and Peak Flow scenarios use, via
+  # the "Write my own comment" option (the f225 variant check: this form has the
+  # radios, not a plain Comments field). The SAVE button and the comment option
+  # publish as zero-height placeholders at the screen's bottom edge until the
+  # form is scrolled (the f229 reveal order), and the merged flow scrolls until
+  # SAVE is displayed before it taps the option; the hi0115p2 probe proved the
+  # option then reveals the "Comments" field the note goes into. The form label
+  # and the list unit agree here ("mmol/litre"), so the HP-HI-01.09 HbA1c unit
+  # defect is not repeated for Total Cholesterol; provider-sourced rows on the
+  # same list render "100 mmol/l" (observation only, nothing asserted about
+  # them). The note is the workbook prefix plus a generated run id, so every
+  # assertion binds to exactly this run's entry even next to entries left by
+  # earlier runs.
+  # Stage-15 graph checks are excluded from this scenario per user decision
+  # facts f185/f187 (2026-12-09): "View graph by time period", the chart
+  # line/bar toggle and the "graph" clause of the expected result are out of
+  # scope, so no step below performs them.
+  @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_15
+  Scenario: HP-HI-01.15 - View, add and switch a total cholesterol health indicator value
+    Given I am on the signed-in MMH Home screen for health indicator values
+    When I open "&HP_HI_TILE&" from the MMH Home screen
+    And I open the health indicator "&HP_HI_TOTAL_CHOLESTEROL_INDICATOR&" in category "&HP_HI_CATEGORY_HEART_HEALTH&"
+    And I add the health indicator value "&HP_HI_TOTAL_CHOLESTEROL_VALUE&" with form "&HP_HI_TOTAL_CHOLESTEROL_FORM_TITLE&" and automation note prefix "&HP_HI_TOTAL_CHOLESTEROL_NOTE_PREFIX&"
+    And I show the health indicator entries for entry type "&HP_HI_ENTRY_MY&"
+    Then the newest health indicator entry shows value "&HP_HI_TOTAL_CHOLESTEROL_VALUE&" unit "&HP_HI_TOTAL_CHOLESTEROL_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
+    Then the newest health indicator entry shows value "&HP_HI_TOTAL_CHOLESTEROL_VALUE&" unit "&HP_HI_TOTAL_CHOLESTEROL_UNIT&" and the run's automation note
+    When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
+    Then the new health indicator entry is not listed with the run's automation note
