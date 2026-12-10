@@ -37,4 +37,6 @@ public class NewWebCukes extends AbstractTestNGCucumberTests {
 }
 
 
-//clean test -Dapp=General_Sanity_Provider_Web -Dexecution_type=browser -Drunner=GeneralSanityWebCukes -Dbrowser_name=chrome -Denv=QA "-DargLine=-Dextent.reporter.spark.out=reports/Extent-Report/WebApp-QAResults.html -Dsysteminfo.AppName=Demo-QA"
+
+
+//clean test -Dapp=New_Happy_Path -Dexecution_type=browser -Drunner=NewWebCukes -Dbrowser_name=chrome -Denv=UAT "-DargLine=-Dextent.reporter.spark.out=reports/Extent-Report/WebApp-QAResults.html -Dsysteminfo.AppName=Demo-QA"
