@@ -9,7 +9,7 @@ Feature: Logins_Page_External_Links_Verification
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @Logins  @New_Happy_Path @HP-LOG-01 @HP-LOG-06.02
+  @WEB @Mobile @Logins  @New_Happy_Path @HP-LOG-01
   Scenario Template: User Successfully logs in to the MMH Portal - Logins_Page_External_Links_Verification Module
 
     Given As a user I am on MMH login Page

@@ -57,7 +57,7 @@ Feature: Appointments
       | Payment_Option   | Payment_Details | Appointment_Details        | Future_Date   |
       | &PAYMENT_OPTION& | &CARD_DETAILS&  | &CARD_APPOINTMENT_DETAILS& | &FUTURE_DATE& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-LOG-06.02 @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @HP-PRV-01.01 @HP-OUT-01.01 @HP-APT-01.02
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -289,7 +289,7 @@ Feature: Appointments
 
     Examples:
       | Appointment      | Appointment_Details                                                                                                       | Details_For_Appointment     | Payment_Option       | Appointment_Summary                                    | Future_Date   |
-      | Book Appointment | Automation1_HC1;Automation1_Loc1;Myself (AUTO AUTOCHRISC1);A new issue;Follow up;Visit;9:00 AM;GP2WHITE;AFTER_THREE_DAYS | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | Pending;GP2WHITE;AFTER_THREE_DAYS;A new issue|Follow up | &FUTURE_DATE& |
+      | Book Appointment | Automation1_HC1;Automation1_Loc1;Myself (AUTO AUTOCHRISC1);A new issue;Follow up;Visit;9:00 AM;GP2WHITE;AFTER_THREE_DAYS | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | Pending;GP2WHITE;AFTER_THREE_DAYS;A new issue\|Follow up | &FUTURE_DATE& |
 
 
   @WEB @Mobile @APPOINTMENTS @New_Happy_Path

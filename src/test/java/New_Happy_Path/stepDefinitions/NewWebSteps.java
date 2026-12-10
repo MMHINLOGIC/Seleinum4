@@ -1045,6 +1045,11 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.twoStepVerification.signInWithVerification(TestDataUtil.getListOfValue(strTrustChoice).get(0)), "Sign in with verification failed");
     }
 
+    @Then("the patient Dashboard page is displayed")
+    public void patientDashboardPageIsDisplayed() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.verifyDashboardDisplayed(), "Dashboard page not displayed");
+    }
+
     @When("the patient signs out of the portal")
     public void patientSignsOutOfThePortal() {
         Assert.assertTrue(newPageContainer.twoStepVerification.signOut(), "Sign out failed");
@@ -1065,6 +1070,11 @@ public class NewWebSteps {
     @Then("the patient lands on the Security page to set up two-step verification")
     public void patientLandsOnTheSecurityPage() {
         Assert.assertTrue(newPageContainer.twoStepVerification.verifyLandedOnSecurityPage(), "Security page not shown after first sign in");
+    }
+
+    @When("the patient opens Two-Step Verification from the Profile menu")
+    public void patientOpensTwoStepVerification() {
+        Assert.assertTrue(newPageContainer.twoStepVerification.openSecuritySettings(), "Two-Step Verification page not opened");
     }
 
     @When("the patient opens Security settings")

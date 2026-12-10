@@ -1,6 +1,6 @@
 Feature: Dashboard
 
-  @WEB @DASHBOARD  @New_Happy_Path
+  @WEB @DASHBOARD @New_Happy_Path
   Scenario Template: Changing machines timezone
 
     Given I change Windows "<TimeZone>"
