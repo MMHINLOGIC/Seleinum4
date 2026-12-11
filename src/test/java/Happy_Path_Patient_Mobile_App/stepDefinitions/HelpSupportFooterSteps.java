@@ -29,6 +29,11 @@ public class HelpSupportFooterSteps {
 
     @Given("I am on the signed-in MMH Home screen for the Help and Support footer")
     public void iAmOnTheSignedInHomeScreen() {
+        // The shared first step (LoginScreen.ensureSignedInAsExpectedAccount*)
+        // settles the signed-in Home state — skipping the sign-in when the
+        // expected account is already signed in — before the screen's own Home
+        // verification runs unchanged below.
+        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
         footer().verifySignedInHome();
     }
 

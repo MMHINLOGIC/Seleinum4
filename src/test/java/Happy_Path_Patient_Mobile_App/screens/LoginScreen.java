@@ -259,13 +259,18 @@ public class LoginScreen extends BaseScreen {
 
 
     // ------------------------------------------------------------------
-    // Sign-in skip (SHARED-SIGNIN-SKIP). The -LoginFirst flow used to pay a
-    // full sign-in (sign out + credentials + OTP) before every case even when
-    // the app was already signed in as the expected automation account. The
-    // members below add ONLY that redundant-sign-in skip: signed out, a
-    // different account, or an unidentified screen all take the same sign-in
-    // path as before, and every check the previous flow ran against an
-    // unverified state still runs.
+    // Shared first step for every Android case (SHARED-SIGNIN-SKIP, unparked
+    // per f253). One entry point brings the app to a verified signed-in Home
+    // before a case continues:
+    //   1. activate the app;
+    //   2. Home with the EXPECTED test account -> proceed (the sign-in skip);
+    //   3. sign-in page -> sign in (OTP when prompted);
+    //   4. inner page -> back out to Home;
+    //   5. DIFFERENT account -> sign out and sign in again.
+    // Signed out, a different account, or an unidentified screen all take the
+    // same sign-in path as before; every check the previous flows ran against
+    // an unverified state still runs. The @LOGIN scenario stays the explicit
+    // full-credential sign-in test.
     // ------------------------------------------------------------------
 
     // The app under test; the existing constant pattern (see BaseScreen and
@@ -280,12 +285,13 @@ public class LoginScreen extends BaseScreen {
     private static final By ANDROID_HOME_TAB = By.xpath("//*[@text='home Home']");
     private static final By ANDROID_LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
     private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
+    private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
 
-    // The login leg runs without a forced app relaunch (mobile-run.ps1
-    // -LoginFirst), so the app may open on its last screen from the previous
-    // run. This bounds the whole state classification, including the bounded
+    // Bounds the whole state classification, including the bounded
     // back-navigation used to leave an inner page, before the flow gives up
-    // and fails loudly.
+    // and fails loudly. A cold app start (fresh launch after an emulator
+    // restart, f251) is also covered by this budget: the loop keeps polling
+    // while the app renders and never presses back into a launching app.
     private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 120;
     // How long the current screen is given to settle before the first back
     // press and between back presses.
@@ -293,6 +299,20 @@ public class LoginScreen extends BaseScreen {
     // How long the Home greeting is given to render before the signed-in
     // account is treated as unverifiable (and the flow signs in as before).
     private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
+
+    /**
+     * The shared first step with the account data resolved from the mobile
+     * test-data workbook: the per-device email/password keys (falling back to
+     * the shared EMAIL/PASSWORD keys) and the expected account name key. No
+     * email, password or account name is hardcoded here; only workbook key
+     * names.
+     */
+    public void ensureSignedInAsExpectedAccountFromTestData() {
+        ensureSignedInAsExpectedAccount(
+                TestDataUtil.getValue(resolveDeviceAccountKey("&EMAIL&")),
+                TestDataUtil.getValue(resolveDeviceAccountKey("&PASSWORD&")),
+                TestDataUtil.getValue("&HP_LOGIN_EXPECTED_ACCOUNT_NAME&"));
+    }
 
     /**
      * Ensures the app is signed in as the expected automation account,
@@ -305,7 +325,7 @@ public class LoginScreen extends BaseScreen {
      *   <li>Sign-in screen shown (app signed out or freshly started): the exact
      *       sign-in sequence the @LOGIN steps perform today.</li>
      *   <li>Home shown and the greeting shows the expected account: the sign-in
-     *       is SKIPPED; the scenario's existing Home verification still runs.</li>
+     *       is SKIPPED; the caller's own Home verification still runs.</li>
      *   <li>Home shown but the expected account cannot be verified: sign out
      *       through the app's own logout, then sign in exactly as before.</li>
      *   <li>Unidentified screen after the bounded recovery: the previous
@@ -401,6 +421,14 @@ public class LoginScreen extends BaseScreen {
                 return "home";
             }
             if (System.currentTimeMillis() >= nextBackAt) {
+                if (!appShowsAnyContent()) {
+                    // Cold start (f251): the app is still rendering its first
+                    // screen. A back press here can interrupt the launch and
+                    // push the flow into a bogus recovery; keep waiting within
+                    // the same bounded budget instead.
+                    waitForSecond(2);
+                    continue;
+                }
                 driver.navigate().back();
                 if (!MMH_APP.equals(((AndroidDriver) driver).getCurrentPackage())) {
                     ((AndroidDriver) driver).activateApp(MMH_APP);
@@ -410,6 +438,16 @@ public class LoginScreen extends BaseScreen {
             waitForSecond(2);
         }
         return "unknown";
+    }
+
+    /**
+     * Whether the app currently publishes any visible text at all. An app that
+     * is still launching shows nothing; every settled screen (sign-in, Home,
+     * inner page) shows some text.
+     */
+    private boolean appShowsAnyContent() {
+        return driver.findElements(ANDROID_ANY_TEXT).stream()
+                .anyMatch(LoginScreen.this::isShown);
     }
 
     /**

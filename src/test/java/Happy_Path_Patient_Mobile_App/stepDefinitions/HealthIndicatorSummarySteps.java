@@ -31,6 +31,11 @@ public class HealthIndicatorSummarySteps {
 
     @Given("I am on the signed-in MMH Home screen for health indicators")
     public void iAmOnTheSignedInHomeScreenForHealthIndicators() {
+        // The shared first step (LoginScreen.ensureSignedInAsExpectedAccount*)
+        // settles the signed-in Home state — skipping the sign-in when the
+        // expected account is already signed in — before the screen's own Home
+        // verification runs unchanged below.
+        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
         screen().verifySignedInHome();
     }
 

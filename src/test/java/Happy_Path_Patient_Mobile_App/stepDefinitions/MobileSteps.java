@@ -101,24 +101,6 @@ public class MobileSteps {
                 TestDataUtil.getValue(demoScreenContainer.loginScreen.resolveDeviceAccountKey(strPassword)));
     }
 
-    /**
-     * SHARED-SIGNIN-SKIP: the @LOGIN scenario's sign-in step. When the app is
-     * already signed in as the expected account (verified through the Home
-     * greeting from the test-data workbook), the redundant sign-in is skipped;
-     * signed out, on a different account, or on an unidentified screen, the
-     * sign-in runs exactly as the previous @LOGIN steps did. The account is
-     * selected per RUNNING device exactly like the credential entry step, and
-     * the expected identity value also comes from the workbook.
-     */
-    @Given("the MMH app is signed in as the expected account {string} {string} showing {string}")
-    public void theMmhAppIsSignedInAsTheExpectedAccount(
-            String strUserName, String strPassword, String strExpectedAccountName) {
-        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccount(
-                TestDataUtil.getValue(demoScreenContainer.loginScreen.resolveDeviceAccountKey(strUserName)),
-                TestDataUtil.getValue(demoScreenContainer.loginScreen.resolveDeviceAccountKey(strPassword)),
-                TestDataUtil.getValue(strExpectedAccountName));
-    }
-
     @Then("I should see MMH Home screen")
     public void iShouldSeeMMHHomeScreen() {
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
@@ -128,8 +110,20 @@ public class MobileSteps {
         }
     }
 
+    /**
+     * The shared first step: bring the app to a verified signed-in Home before
+     * the scenario continues (skip when already signed in as the expected
+     * account; sign in when signed out; back out of an inner page; sign out
+     * and in again on a different account). The existing Home assertion below
+     * is unchanged.
+     */
+    private void ensureSignedInAsExpectedAccount() {
+        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
+    }
+
     @Given("I am on MMH Home screen")
     public void iAmOnMMHHomeScreen() {
+        ensureSignedInAsExpectedAccount();
         Assert.assertTrue(demoScreenContainer.homeScreen.gotoAndVerifyMMHHomeScreen());
     }
 
@@ -179,6 +173,7 @@ public class MobileSteps {
 
     @Given("the patient is on the authenticated MMH Home screen")
     public void thePatientIsOnTheAuthenticatedMmhHomeScreen() {
+        ensureSignedInAsExpectedAccount();
         new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver()).verifyAuthenticatedHome();
     }
 
