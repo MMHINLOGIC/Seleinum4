@@ -4,9 +4,17 @@ import cap.common.BaseScreen;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import org.testng.Assert;
 
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class HealthRecordsScreen extends BaseScreen {
@@ -201,5 +209,334 @@ public class HealthRecordsScreen extends BaseScreen {
         }
         takeScreenshot(driver);
         return blResult;
+    }
+
+    // ------------------------------------------------------------------
+    // Stage 14 (HP-HR) - current Health Records UI.
+    //
+    // Surveyed live under the ALEX patient login on remoteemulator2
+    // (emulator-5562) on 2026-12-11 (probes hr0101-probe2/3/5/6/7). The legacy
+    // locators above belong to an older build of this page and stay untouched.
+    //
+    // The pages are web content inside the app's WebView:
+    //  - the Health Records landing lists the record types with an entry count;
+    //  - the Prescriptions list publishes a Health Centre banner, one record row
+    //    (item + date) and a View control;
+    //  - View expands the record in place: Hide + Prescribed By + More
+    //    Information with the record's Item Name / Date Given / Directions /
+    //    Period / Quantity / Dosage / Status lines.
+    // No record selection and no Export/Excel/PDF control exists on these pages
+    // (probe dumps hr0101-probe3..7), so HP-HR-01.01 records those checklist
+    // steps NOT COVERED; nothing below stands in for them.
+    // ------------------------------------------------------------------
+
+    private static final int HR_WAIT_SECONDS = 20;
+    // The WebView attaches the row/link handlers a moment after the labels
+    // render, and a 0 ms down/up tap is sometimes ignored (probe5 vs probe6);
+    // a short hold is the mechanism probe6 proved.
+    private static final int HR_TAP_HOLD_MILLIS = 120;
+
+    private List<String> hrLastMissing = new ArrayList<>();
+
+    /**
+     * The expected texts the last verification could not find (for a precise
+     * assertion message in the step).
+     */
+    public List<String> getLastMissingTexts() {
+        return hrLastMissing;
+    }
+
+    /**
+     * Opens the Health Records tile from Home and waits until the Health
+     * Records landing page is shown (its app-bar control carries the same
+     * caption as the Home tile).
+     */
+    public void openHealthRecordsHome(String tileCaption) {
+        By tile = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(tileCaption) + "]");
+        By landing = By.xpath("//android.widget.Button[@text=" + xpathLiteral(tileCaption) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
+            Assert.assertNotNull(element,
+                    "The MMH Home screen does not show the '" + tileCaption + "' tile");
+            tapCentre(element, HR_TAP_HOLD_MILLIS);
+            if (waitForElementWithin(landing, 10) != null) {
+                return;
+            }
+            System.out.println("The '" + tileCaption + "' page did not open on attempt "
+                    + (attempt + 1) + "; retrying the located tap");
+        }
+        Assert.fail("The '" + tileCaption + "' page did not open. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Verifies the Health Records landing page: its app-bar control and the
+     * requested record type row are both shown.
+     */
+    public boolean verifyHealthRecordsLanding(String landingCaption, String recordType) {
+        WebElement appBar = waitForElementWithin(
+                By.xpath("//android.widget.Button[@text=" + xpathLiteral(landingCaption) + "]"),
+                HR_WAIT_SECONDS);
+        WebElement row = waitForElementWithin(
+                By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]"),
+                HR_WAIT_SECONDS);
+        takeScreenshot(driver);
+        return isShown(appBar) && isShown(row);
+    }
+
+    /**
+     * Opens a record type from the landing page. The opened list is recognised
+     * by its app-bar control carrying the record type caption (the landing's
+     * app bar carries the landing caption), so a tap that is ignored cannot be
+     * mistaken for navigation.
+     */
+    public void openRecordType(String recordType) {
+        By row = By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]");
+        By opened = By.xpath("//android.widget.Button[@text=" + xpathLiteral(recordType) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement label = waitForElementWithin(row, 15);
+            Assert.assertNotNull(label,
+                    "The Health Records landing page does not list '" + recordType + "'");
+            tapCentre(label, HR_TAP_HOLD_MILLIS);
+            if (waitForElementWithin(opened, 10) != null) {
+                return;
+            }
+            System.out.println("The '" + recordType + "' list did not open on attempt "
+                    + (attempt + 1) + "; retrying the located tap");
+        }
+        Assert.fail("The '" + recordType + "' list did not open. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Verifies the Health Centre entries shown on the record-type list:
+     * <ul>
+     *   <li>the page states the entries are uploaded by the health centre
+     *       ({@code sourceFragment});</li>
+     *   <li>the row for {@code itemCaption} / {@code dateCaption} is listed;</li>
+     *   <li>the banner's most-recent-upload date (read between the two text
+     *       anchors) equals the listed record's own date.</li>
+     * </ul>
+     * Every value comes from the app's published text; no date is hardcoded.
+     */
+    public boolean verifyHealthCentreEntries(String sourceFragment, String uploadPrefix,
+                                             String uploadSuffix, String itemCaption,
+                                             String dateCaption) {
+        hrLastMissing = new ArrayList<>();
+        WebElement banner = waitForElementWithin(
+                By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(sourceFragment) + ")]"),
+                HR_WAIT_SECONDS);
+        String bannerDate = null;
+        if (!isShown(banner)) {
+            hrLastMissing.add("the Health Centre upload banner");
+        } else {
+            bannerDate = between(safeText(banner), uploadPrefix, uploadSuffix);
+            if (bannerDate == null) {
+                hrLastMissing.add("the most-recent-upload date in the banner");
+            }
+        }
+        WebElement item = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(item)) {
+            hrLastMissing.add("the record row '" + itemCaption + "'");
+        }
+        WebElement date = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(date)) {
+            hrLastMissing.add("the record date '" + dateCaption + "'");
+        }
+        if (bannerDate != null && !bannerDate.equals(dateCaption.trim())) {
+            hrLastMissing.add("a banner upload date '" + bannerDate + "' equal to the record date '"
+                    + dateCaption + "'");
+        }
+        takeScreenshot(driver);
+        if (!hrLastMissing.isEmpty()) {
+            System.out.println("Health Centre entries: missing " + hrLastMissing);
+        }
+        return hrLastMissing.isEmpty();
+    }
+
+    /**
+     * Expands the record's details through its View control. The expanded state
+     * is recognised by the Hide control the app publishes only when open.
+     */
+    public void openRecordDetails(String itemCaption, String dateCaption, String viewCaption,
+                                  String hideCaption) {
+        By hide = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(hideCaption) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement link = findRecordControl(itemCaption, dateCaption, viewCaption);
+            Assert.assertNotNull(link,
+                    "The '" + viewCaption + "' control for '" + itemCaption + "' was not found");
+            tapCentre(link, HR_TAP_HOLD_MILLIS);
+            if (waitForElementWithin(hide, 10) != null) {
+                return;
+            }
+            System.out.println("The record details did not expand on attempt "
+                    + (attempt + 1) + "; retrying the located tap");
+        }
+        Assert.fail("The record details did not expand (no '" + hideCaption
+                + "' control). Visible: " + visibleTexts());
+    }
+
+    /**
+     * Verifies the expanded record's details: the More Information section, the
+     * prescriber/location fields and every expected detail line. All expected
+     * values come from the mobile test-data workbook.
+     */
+    public boolean verifyMoreInformation(String moreInfoCaption, String prescribedByLabel,
+                                         String prescribedBy, String prescribedLocation,
+                                         List<String> detailLines) {
+        hrLastMissing = new ArrayList<>();
+        List<String> expected = new ArrayList<>();
+        expected.add(moreInfoCaption);
+        expected.add(prescribedByLabel);
+        expected.add(prescribedBy);
+        expected.add(prescribedLocation);
+        expected.addAll(detailLines);
+        for (String text : expected) {
+            WebElement element = waitForElementWithin(
+                    By.xpath("//android.widget.TextView[@text=" + xpathLiteral(text) + "]"), 10);
+            if (!isShown(element)) {
+                hrLastMissing.add(text);
+            }
+        }
+        takeScreenshot(driver);
+        if (!hrLastMissing.isEmpty()) {
+            System.out.println("More Information: missing " + hrLastMissing);
+        }
+        return hrLastMissing.isEmpty();
+    }
+
+    /** The View control that belongs to the record row, located by row bounds. */
+    private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
+        WebElement item = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]"), 10);
+        WebElement date = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]"), 10);
+        if (item == null || date == null) {
+            return null;
+        }
+        Rectangle itemRect = item.getRect();
+        Rectangle dateRect = date.getRect();
+        int top = Math.min(itemRect.getY(), dateRect.getY()) - 30;
+        int bottom = Math.max(itemRect.getY() + itemRect.getHeight(),
+                dateRect.getY() + dateRect.getHeight()) + 30;
+        for (WebElement control : driver.findElements(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(controlCaption) + "]"))) {
+            try {
+                Rectangle rect = control.getRect();
+                int centreY = rect.getY() + rect.getHeight() / 2;
+                if (centreY >= top && centreY <= bottom) {
+                    return control;
+                }
+            } catch (RuntimeException stale) {
+                // The WebView replaced the node; the caller re-locates.
+            }
+        }
+        return null;
+    }
+
+    private WebElement waitForElementWithin(By locator, int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        do {
+            List<WebElement> found = driver.findElements(locator);
+            for (WebElement element : found) {
+                if (isShown(element)) {
+                    return element;
+                }
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        } while (System.currentTimeMillis() < deadline);
+        return null;
+    }
+
+    private boolean isShown(WebElement element) {
+        if (element == null) {
+            return false;
+        }
+        try {
+            return element.isDisplayed();
+        } catch (RuntimeException notPresentOrStale) {
+            return false;
+        }
+    }
+
+    private String safeText(WebElement element) {
+        try {
+            return element.getText();
+        } catch (RuntimeException notPresentOrStale) {
+            return "";
+        }
+    }
+
+    /**
+     * W3C pointer tap at the located element's own bounds centre, with a short
+     * hold; the retired JSON-Wire touch endpoint BaseScreen uses is rejected by
+     * this Appium server.
+     */
+    private void tapCentre(WebElement element, int holdMillis) {
+        Rectangle rect = element.getRect();
+        int x = rect.getX() + rect.getWidth() / 2;
+        int y = rect.getY() + rect.getHeight() / 2;
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence tap = new Sequence(finger, 1);
+        tap.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, y));
+        tap.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        if (holdMillis > 0) {
+            tap.addAction(new org.openqa.selenium.interactions.Pause(finger, Duration.ofMillis(holdMillis)));
+        }
+        tap.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        ((RemoteWebDriver) driver).perform(Collections.singletonList(tap));
+        waitForSecond(1);
+    }
+
+    /** The substring between two anchors, or null when either anchor is absent. */
+    private String between(String text, String startAnchor, String endAnchor) {
+        if (text == null || startAnchor == null || endAnchor == null) {
+            return null;
+        }
+        int from = text.indexOf(startAnchor);
+        if (from < 0) {
+            return null;
+        }
+        int start = from + startAnchor.length();
+        int end = text.indexOf(endAnchor, start);
+        if (end <= start) {
+            return null;
+        }
+        return text.substring(start, end).trim();
+    }
+
+    private String visibleTexts() {
+        List<String> texts = new ArrayList<>();
+        for (WebElement element : driver.findElements(By.xpath("//android.widget.TextView | //android.widget.Button"))) {
+            try {
+                String text = element.getText();
+                if (text != null && !text.trim().isEmpty()) {
+                    texts.add(text.trim());
+                }
+            } catch (RuntimeException notPresentOrStale) {
+                // Ignore nodes replaced mid-read.
+            }
+            if (texts.size() >= 40) {
+                break;
+            }
+        }
+        return texts.toString();
+    }
+
+    private static String xpathLiteral(String value) {
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+        if (!value.contains("\"")) {
+            return "\"" + value + "\"";
+        }
+        return "concat('" + value.replace("'", "',\"'\",'") + "')";
     }
 }

@@ -1,0 +1,130 @@
+package Happy_Path_Patient_Mobile_App.stepDefinitions;
+
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
+import Happy_Path_Patient_Mobile_App.screens.HealthRecordsScreen;
+import cap.utilities.TestDataUtil;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import org.testng.Assert;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Stage 14 Health Records steps (HP-HR cases).
+ *
+ * <p>Stage 14 runs under the ALEX patient account only (user decision f260), so
+ * the first step points the shared first step at the ALEX workbook keys instead
+ * of the default/per-device account. The shared step keeps its own behavior
+ * (skip when the expected account is signed in, sign in when signed out, back
+ * out of inner pages, sign out a different account) and the Home screen's own
+ * verification still runs after it.</p>
+ *
+ * <p>Every caption and value the scenario checks lives in the mobile test-data
+ * workbook; the Java and feature files carry key names only.</p>
+ */
+public class HealthRecordsSteps {
+
+    private final DemoScreenContainer demoScreenContainer;
+    private HealthRecordsScreen healthRecordsScreen;
+
+    public HealthRecordsSteps(DemoScreenContainer demoScreenContainer) {
+        this.demoScreenContainer = demoScreenContainer;
+    }
+
+    /**
+     * The shared first step for Stage 14 with the ALEX account keys (values live
+     * only in the mobile test-data workbook; only key names appear here), then
+     * the unchanged Home verification.
+     */
+    @Given("the patient is on the signed-in MMH Home screen for health records")
+    public void thePatientIsOnTheSignedInHomeScreenForHealthRecords() {
+        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData(
+                "&ALEX_PATIENT_EMAIL&", "&ALEX_PASSWORD&", "&HP_HR_ALEX_ACCOUNT_NAME&");
+        Assert.assertTrue(demoScreenContainer.homeScreen.gotoAndVerifyMMHHomeScreen(),
+                "The signed-in MMH Home screen was not shown for the ALEX account");
+    }
+
+    /** Checklist step 1: My Health Records entry. */
+    @When("I open the {string} tile from the MMH Home screen")
+    public void iOpenTheTileFromTheHomeScreen(String tileKey) {
+        screen().openHealthRecordsHome(value(tileKey));
+    }
+
+    @Then("the Health Records page lists the record type {string}")
+    public void theHealthRecordsPageListsTheRecordType(String recordTypeKey) {
+        Assert.assertTrue(
+                screen().verifyHealthRecordsLanding(value("&HP_HR_TILE&"), value(recordTypeKey)),
+                "The Health Records page did not show its '" + value("&HP_HR_TILE&")
+                        + "' app bar and the '" + value(recordTypeKey) + "' record type");
+    }
+
+    /** Checklist step 1 (continued): My Health Records -> Prescriptions. */
+    @When("I open the record type {string} in Health Records")
+    public void iOpenTheRecordTypeInHealthRecords(String recordTypeKey) {
+        screen().openRecordType(value(recordTypeKey));
+    }
+
+    /**
+     * Checklist step 2: the entries the Health Centre published. The banner is
+     * the app's own statement of the source; the most-recent-upload date it
+     * shows must be the listed record's date.
+     */
+    @Then("the {string} Health Centre entries are listed with the published upload date")
+    public void theHealthCentreEntriesAreListed(String recordTypeKey) {
+        boolean shown = screen().verifyHealthCentreEntries(
+                value("&HP_HR_HC_SOURCE&"),
+                value("&HP_HR_UPLOAD_PREFIX&"),
+                value("&HP_HR_UPLOAD_SUFFIX&"),
+                value("&HP_HR_RECORD_ITEM&"),
+                value("&HP_HR_RECORD_DATE&"));
+        Assert.assertTrue(shown,
+                "The " + value(recordTypeKey) + " Health Centre entries are not shown as published: "
+                        + screen().getLastMissingTexts());
+    }
+
+    /** Checklist step 3: More Info on one record (the record's detail view). */
+    @When("I view the record {string}")
+    public void iViewTheRecord(String itemKey) {
+        screen().openRecordDetails(value(itemKey), value("&HP_HR_RECORD_DATE&"),
+                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    }
+
+    @Then("the record's More Information section shows the published record details")
+    public void theRecordMoreInformationSectionShowsThePublishedRecordDetails() {
+        List<String> detailLines = new ArrayList<>();
+        detailLines.add(value("&HP_HR_DETAIL_ITEM&"));
+        detailLines.add(value("&HP_HR_DETAIL_DATE&"));
+        detailLines.add(value("&HP_HR_DETAIL_DIRECTIONS&"));
+        detailLines.add(value("&HP_HR_DETAIL_PERIOD&"));
+        detailLines.add(value("&HP_HR_DETAIL_QUANTITY&"));
+        detailLines.add(value("&HP_HR_DETAIL_STATUS&"));
+        boolean shown = screen().verifyMoreInformation(
+                value("&HP_HR_MORE_INFORMATION&"),
+                value("&HP_HR_PRESCRIBED_BY_LABEL&"),
+                value("&HP_HR_PRESCRIBED_BY&"),
+                value("&HP_HR_PRESCRIBED_LOCATION&"),
+                detailLines);
+        Assert.assertTrue(shown,
+                "The record's More Information section is missing the published record details: "
+                        + screen().getLastMissingTexts());
+    }
+
+    private HealthRecordsScreen screen() {
+        if (healthRecordsScreen == null) {
+            healthRecordsScreen =
+                    new HealthRecordsScreen(DemoScreenContainer.getMobileDriver());
+        }
+        return healthRecordsScreen;
+    }
+
+    private String value(String key) {
+        Assert.assertTrue(key != null && key.matches("&[A-Z0-9_]+&"), "Expected a mobile test-data key");
+        String resolved = TestDataUtil.getValue(key);
+        Assert.assertTrue(resolved != null && !resolved.trim().isEmpty() && !key.equals(resolved)
+                        && !key.substring(1, key.length() - 1).equals(resolved),
+                "Missing mobile test data for " + key);
+        return resolved;
+    }
+}

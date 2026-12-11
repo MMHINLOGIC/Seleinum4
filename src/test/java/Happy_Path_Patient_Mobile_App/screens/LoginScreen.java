@@ -315,6 +315,22 @@ public class LoginScreen extends BaseScreen {
     }
 
     /**
+     * The shared first step with the account data keys chosen by the caller.
+     * Used by scenarios that must run under a specific account other than the
+     * default/per-device one (Stage 14 Health Records runs under the ALEX
+     * account per the Stage 14 decision). The caller passes workbook key names,
+     * never values; the no-argument overload above keeps the default and
+     * per-device behavior unchanged.
+     */
+    public void ensureSignedInAsExpectedAccountFromTestData(String emailKey, String passwordKey,
+                                                           String expectedAccountNameKey) {
+        ensureSignedInAsExpectedAccount(
+                TestDataUtil.getValue(emailKey),
+                TestDataUtil.getValue(passwordKey),
+                TestDataUtil.getValue(expectedAccountNameKey));
+    }
+
+    /**
      * Ensures the app is signed in as the expected automation account,
      * skipping the sign-in only when that account is already signed in and
      * verifiably shown. The expected identity is the Home greeting value from
