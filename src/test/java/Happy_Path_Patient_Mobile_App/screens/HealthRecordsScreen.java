@@ -5,6 +5,7 @@ import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Rectangle;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
@@ -501,6 +502,46 @@ public class HealthRecordsScreen extends BaseScreen {
                     + (attempt + 1) + "; retrying the located tap");
         }
         Assert.fail("The '" + recordType + "' list did not open. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Expands the single record row of a settling list, tolerating the WebView
+     * replacing its nodes mid-read.
+     *
+     * <p>The Clinician Notes list publishes exactly one record card with one
+     * {@code View} control (survey hr0105-probe1/3), so the control is located
+     * by its visible text on a page whose app bar already names the record type:
+     * there is no second row to disambiguate. On hr0105-v1 the merged
+     * row-bounds resolution read the item node while the WebView replaced it
+     * (StaleElementReferenceException on getRect), so this variant re-locates by
+     * text on every attempt and retries a stale read instead of failing on it.
+     * The expanded state is still proved by the {@code Hide} control the app
+     * publishes only when the record is open.</p>
+     */
+    public void openSingleRowRecordDetails(String viewCaption, String hideCaption) {
+        By view = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(viewCaption) + "]");
+        By hide = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(hideCaption) + "]");
+        StaleElementReferenceException lastStale = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement link = waitForElementWithin(view, 15);
+            Assert.assertNotNull(link,
+                    "The '" + viewCaption + "' control is not shown on the record list");
+            try {
+                tapCentre(link, HR_TAP_HOLD_MILLIS);
+                if (waitForElementWithin(hide, 10) != null) {
+                    return;
+                }
+                System.out.println("The record details did not expand on attempt "
+                        + (attempt + 1) + "; retrying the located tap");
+            } catch (StaleElementReferenceException stale) {
+                lastStale = stale;
+                System.out.println("The record list replaced its nodes on attempt "
+                        + (attempt + 1) + "; re-locating the control");
+            }
+        }
+        Assert.fail("The record details did not expand (no '" + hideCaption + "' control)"
+                + (lastStale == null ? "" : " after a stale read: " + lastStale.getMessage())
+                + ". Visible: " + visibleTexts());
     }
 
     /** The View control that belongs to the record row, located by row bounds. */

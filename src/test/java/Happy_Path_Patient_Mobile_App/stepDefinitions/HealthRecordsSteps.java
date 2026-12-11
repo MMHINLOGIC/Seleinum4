@@ -235,11 +235,10 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
-    /** Checklist step 3 for Clinician Notes: expand one record through its View control. */
-    @When("I expand the clinician notes record {string}")
-    public void iExpandTheClinicianNotesRecord(String itemKey) {
-        screen().openRecordDetailsWhenReady(value(itemKey), value("&HP_HR_CLINICIAN_NOTES_RECORD_DATE&"),
-                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    /** Checklist step 3 for Clinician Notes: expand the listed record through its View control. */
+    @When("I expand the clinician notes record")
+    public void iExpandTheClinicianNotesRecord() {
+        screen().openSingleRowRecordDetails(value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
     }
 
     /**
