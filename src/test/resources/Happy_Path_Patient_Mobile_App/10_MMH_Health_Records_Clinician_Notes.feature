@@ -40,5 +40,5 @@ Feature: Mobile_Health_Records_Clinician_Notes_Scenarios
     Then the Health Records page lists the record type "&HP_HR_TYPE_CLINICIAN_NOTES&"
     When I open the record type "&HP_HR_TYPE_CLINICIAN_NOTES&" in Health Records by its list caption
     Then the "&HP_HR_TYPE_CLINICIAN_NOTES&" entries are listed with their upload date for clinician notes
-    When I expand the clinician notes record
+    When I expand the clinician notes record "&HP_HR_CLINICIAN_NOTES_RECORD_ITEM&"
     Then the expanded clinician notes record shows its published details

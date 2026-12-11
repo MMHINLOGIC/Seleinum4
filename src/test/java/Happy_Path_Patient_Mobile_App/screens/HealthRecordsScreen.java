@@ -505,28 +505,29 @@ public class HealthRecordsScreen extends BaseScreen {
     }
 
     /**
-     * Expands the single record row of a settling list, tolerating the WebView
-     * replacing its nodes mid-read.
+     * Expands the record whose own row publishes {@code itemCaption} /
+     * {@code dateCaption}, tolerating the WebView replacing the row's nodes
+     * mid-read.
      *
-     * <p>The Clinician Notes list publishes exactly one record card with one
-     * {@code View} control (survey hr0105-probe1/3), so the control is located
-     * by its visible text on a page whose app bar already names the record type:
-     * there is no second row to disambiguate. On hr0105-v1 the merged
-     * row-bounds resolution read the item node while the WebView replaced it
-     * (StaleElementReferenceException on getRect), so this variant re-locates by
-     * text on every attempt and retries a stale read instead of failing on it.
-     * The expanded state is still proved by the {@code Hide} control the app
-     * publishes only when the record is open.</p>
+     * <p>Same row-bounds resolution as the merged {@link #openRecordDetails}
+     * (it reuses {@link #findRecordControl}, so the tapped {@code View} is the
+     * one inside that record's row) and the same 120 ms held tap and
+     * {@code Hide} proof; only the retry differs. On hr0105-v1 the merged call
+     * threw StaleElementReferenceException from the row's getRect while the
+     * Clinician Notes list re-rendered, before the control was ever tapped, so
+     * this variant catches that stale read and re-locates the row instead of
+     * failing on it. The app was correct: probes hr0105-probe2/3 expanded the
+     * same record on the second held tap.</p>
      */
-    public void openSingleRowRecordDetails(String viewCaption, String hideCaption) {
-        By view = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(viewCaption) + "]");
+    public void openRecordDetailsForRow(String itemCaption, String dateCaption, String viewCaption,
+                                        String hideCaption) {
         By hide = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(hideCaption) + "]");
         StaleElementReferenceException lastStale = null;
         for (int attempt = 0; attempt < 3; attempt++) {
-            WebElement link = waitForElementWithin(view, 15);
-            Assert.assertNotNull(link,
-                    "The '" + viewCaption + "' control is not shown on the record list");
             try {
+                WebElement link = findRecordControl(itemCaption, dateCaption, viewCaption);
+                Assert.assertNotNull(link, "The '" + viewCaption + "' control for '"
+                        + itemCaption + "' was not found on the record's row");
                 tapCentre(link, HR_TAP_HOLD_MILLIS);
                 if (waitForElementWithin(hide, 10) != null) {
                     return;
@@ -536,7 +537,7 @@ public class HealthRecordsScreen extends BaseScreen {
             } catch (StaleElementReferenceException stale) {
                 lastStale = stale;
                 System.out.println("The record list replaced its nodes on attempt "
-                        + (attempt + 1) + "; re-locating the control");
+                        + (attempt + 1) + "; re-locating the record row");
             }
         }
         Assert.fail("The record details did not expand (no '" + hideCaption + "' control)"
