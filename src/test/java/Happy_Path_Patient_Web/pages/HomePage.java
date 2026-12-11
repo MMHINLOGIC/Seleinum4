@@ -84,8 +84,7 @@ public class HomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-nav-list[@role='navigation']/parent::app-vertical-sidebar")
     protected WebElement elmntSideBar;
 
-    @FindBy(how = How.XPATH, using = "//mat-icon[text()='exit_to_app']")
-    protected WebElement btnExitApp;
+
 
     @FindBy(how = How.XPATH, using = "//input[@id='UserName']")
     protected WebElement txtEmail;
@@ -190,6 +189,9 @@ public class HomePage extends BasePage {
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Megath Raj')]"),
     })
     protected WebElement txtProviderPortalWelcomePage;
+
+    @FindBy(how = How.XPATH, using = "(//div[contains(text(),'Sign out')])[1]")
+    protected WebElement btnExitApp;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Dashboard')]")
     protected WebElement elmntDashboard;

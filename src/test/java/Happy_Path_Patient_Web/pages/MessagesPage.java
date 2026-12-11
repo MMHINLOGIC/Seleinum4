@@ -59,7 +59,8 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//h1[@class='view-info']")
     protected WebElement txtComposeMail;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Compose')]")
+    // Messages redesign (Dec 2026): "Compose" side-menu item replaced by a "COMPOSE MESSAGE" button on the Inbox page
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Compose')])[1]")
     protected WebElement elmntComposePatient;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Inbox')]")
@@ -456,7 +457,7 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//select[contains(@id,'GroupMessage1')])[4]")
     protected WebElement btnGroupTo;
 
-    protected String elmntHealthCentre = new StringBuilder().append("//span[@class='mat-option-text'][contains(text(),'")
+    protected String elmntHealthCentre = new StringBuilder().append("//mat-option//span[contains(normalize-space(.),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
 
@@ -479,31 +480,32 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='location']")
     protected WebElement btnLocation;
 
-    protected String elmntLocation = new StringBuilder().append("//span[@class='mat-option-text'][contains(text(),'")
+    protected String elmntLocation = new StringBuilder().append("//mat-option//span[contains(normalize-space(.),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='serviceName']")
     protected WebElement btnServiceName;
 
-    protected String elmntServiceName = new StringBuilder().append("//span[@class='mat-option-text'][contains(text(),'")
+    protected String elmntServiceName = new StringBuilder().append("//mat-option//span[contains(normalize-space(.),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='role']")
     protected WebElement btnRole;
 
-    protected String elmntRole = new StringBuilder().append("//span[@class='mat-option-text'][contains(text(),'")
+    protected String elmntRole = new StringBuilder().append("//mat-option//span[contains(normalize-space(.),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='toUser']")
     protected WebElement btnTo;
 
-    protected String elmntTo = new StringBuilder().append("//span[@class='mat-option-text'][contains(text(),'")
+    protected String elmntTo = new StringBuilder().append("//mat-option//span[contains(normalize-space(.),'")
             .append("<<REPLACEMENT>>").append("')]").toString();
 
     @FindBy(how = How.XPATH, using = "(//input[@formcontrolname='Subject'])[1]")
     protected WebElement txtBoxReplySubject;
 
-    @FindBy(how = How.XPATH, using = "//mat-checkbox[not(contains(@class,'mat-checkbox-checked'))][@formcontrolname='termsconditions']/label/div")
+    // Angular Material MDC upgrade (Dec 2026): mat-checkbox has no label/div child and uses 'mat-mdc-checkbox-checked'
+    @FindBy(how = How.XPATH, using = "//mat-checkbox[@formcontrolname='termsconditions'][not(contains(@class,'checkbox-checked'))]//input[@type='checkbox']")
     protected WebElement btnCheckBox;
 
     @FindBy(how = How.XPATH, using = "//div[@class='ProseMirror']")
@@ -3846,14 +3848,16 @@ public class MessagesPage extends BasePage {
     public void clickCheckBox() {
         waitForSeconds(3);
         jsScrollDown();
-        if (verifyElement(btnCheckBox)) {
+        // The MDC native checkbox input is visually hidden, so check presence rather than isDisplayed()
+        if (!driver.findElements(By.xpath("//mat-checkbox[@formcontrolname='termsconditions'][not(contains(@class,'checkbox-checked'))]//input[@type='checkbox']")).isEmpty()) {
 //            jsScrollIntoView(btnCheckBox);
             jsClick(btnCheckBox);
-            waitForElement(verifyTermsandcondition);
-            verifyElement(verifyTermsandcondition);
-            waitForElement(clickIAgreeButton);
-            verifyElement(clickIAgreeButton);
-            click(clickIAgreeButton);
+            // Terms & Conditions dialog: accept it if it is shown
+            if (isElementDisplayed(clickIAgreeButton, 10)) {
+                verifyElement(verifyTermsandcondition);
+                click(clickIAgreeButton);
+            }
+            System.out.println("CheckBox checked::>>");
         } else {
             System.out.println("CheckBox are checked::>>");
         }

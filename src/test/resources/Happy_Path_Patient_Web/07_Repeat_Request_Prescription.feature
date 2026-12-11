@@ -155,8 +155,8 @@ Feature: Repeat Request Prescription
     Then I should see user successfully logs in to the MMH portal
 
     Examples:
-      | Email Address    | Password   |
-      | &EMAIL_UNDER_14& | &PASSWORD& |
+      | Email Address    | Password            |
+      | &EMAIL_UNDER_14& | &PASSWORD_UNDER_14& |
 
   @WEB @Mobile @RRP  @New_Happy_Path1 @HP-RRP-03.04
   Scenario Outline: S2- Patient to collect the Prescription & Verify Under 14 Fees Details- Repeat Request Prescription Module
@@ -199,7 +199,7 @@ Feature: Repeat Request Prescription
     Then the pharmacy "<Pharmacy>" is not listed in the saved pharmacies
 
     Examples:
-      | Request Details                                                            | Pharmacy |
+      | Request Details                                                             | Pharmacy |
       | Automation1_Loc2;Gp3 White;Send Script to Pharmacy;48 Hours;Find a pharmacy | Unichem  |
 
 
@@ -214,8 +214,8 @@ Feature: Repeat Request Prescription
     Then I should see the Prescription status for Request by card "<Prescription Verification Details>"
 
     Examples:
-      | Email Address    | Password   | Medication Details                           | Payment Details      | Prescription Verification Details                      |
-      | &EMAIL_CSC_CARD& | &PASSWORD& | &DATA MEDS PAY BY USING ONLINE A2A CSC CARD& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A CSC CARD& |
+      | Email Address    | Password            | Medication Details                           | Payment Details      | Prescription Verification Details                      |
+      | &EMAIL_CSC_CARD& | &PASSWORD_CSC_CARD& | &DATA MEDS PAY BY USING ONLINE A2A CSC CARD& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A CSC CARD& |
 
 
   @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-03.03
@@ -229,8 +229,8 @@ Feature: Repeat Request Prescription
     Then I should see the Prescription status for Request by card "<Prescription Verification Details>"
 
     Examples:
-      | Email Address     | Password   | Medication Details                            | Payment Details      | Prescription Verification Details                       |
-      | &EMAIL_HUHC_CARD& | &PASSWORD& | &DATA MEDS PAY BY USING ONLINE A2A HUHC CARD& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A HUHC CARD& |
+      | Email Address     | Password              | Medication Details                            | Payment Details      | Prescription Verification Details                       |
+      | &EMAIL_HUHC_CARD& | &EMAIL_HUHC_PASSWORD& | &DATA MEDS PAY BY USING ONLINE A2A HUHC CARD& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A HUHC CARD& |
 
 
   # Uses the default A2A medication data; if the Under-14 patient has a different medication list, add an Under-14 A2A data row.
@@ -245,5 +245,5 @@ Feature: Repeat Request Prescription
     Then I should see the Prescription status for Request by card "<Prescription Verification Details>"
 
     Examples:
-      | Email Address    | Password   | Medication Details                  | Payment Details      | Prescription Verification Details             |
-      | &EMAIL_UNDER_14& | &PASSWORD& | &DATA MEDS PAY BY USING ONLINE A2A& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A& |
+      | Email Address    | Password            | Medication Details                  | Payment Details      | Prescription Verification Details             |
+      | &EMAIL_UNDER_14& | &PASSWORD_UNDER_14& | &DATA MEDS PAY BY USING ONLINE A2A& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A& |

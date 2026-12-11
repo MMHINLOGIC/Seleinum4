@@ -38,13 +38,14 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-progress-spinner[@mode='indeterminate']")
     protected WebElement elmntLoadingSpinner;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Request New Script')]")
+    // RRP redesign (Dec 2026): "Request New Script" menu item replaced by a "REQUEST REPEAT PRESCRIPTION" button
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'REQUEST REPEAT PRESCRIPTION')])[1]")
     protected WebElement elmntRequestNewScript;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'View Previous Requests')]")
     protected WebElement elmntViewPreviousRequests;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Request New Script')]")
+    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Request New Script ')]")
     protected WebElement txtRequestNewScript;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'View History')]")
@@ -347,7 +348,7 @@ public class RepeatPrescription extends BasePage {
 
     //span[contains(text(),'Auckland')]
     protected String ddlSelectFileds = new StringBuilder()
-            .append(" //span[contains(text(),'")
+            .append("//b[contains(text(),'")
             .append("<<REPLACEMENT>>")
             .append("')]").toString();
 

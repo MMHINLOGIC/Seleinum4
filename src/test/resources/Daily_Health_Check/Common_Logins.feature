@@ -29,7 +29,7 @@ Feature: Common Logins
 
 
 
-  @WEB @Mobile @Logins @Jenkins1 @TC-002
+  @WEB @Mobile @Logins @Jenkins @TC-002
   Scenario Template: Existing user Log in with Authenticator App (Ask for a code every time (Authenticator App)) - OTP Module
 
     Given As a user I am on MMH login Page
@@ -43,7 +43,7 @@ Feature: Common Logins
       | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& |
 
 
-  @WEB @EmailOTP @Jenkins1  @New_Happy_Path  @HP-LOG-02.01
+  @WEB @EmailOTP @Jenkins  @New_Happy_Path  @HP-LOG-02.01
   Scenario Template: User Successfully logs in using an OTP delivered by email.
 
     Given As a user I am on MMH login Page

@@ -34,6 +34,9 @@ public class MyHealthRecordsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//span[normalize-space(text())='My Health Records'])[1]")
     protected WebElement btnMyHealthRecordsExpand;
 
+    @FindBy(how = How.XPATH, using = "(//span[normalize-space(text())='Health Records'])[1]")
+    protected WebElement btnUATMyHealthRecordsExpand;
+
     @FindBy(how = How.XPATH, using = "//mat-icon[text()='menu']")
     protected WebElement btnMobileMenu;
 
@@ -89,7 +92,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT2>>").append("']//following-sibling::td/div[contains(text(),'")
             .append("<<REPLACEMENT3>>").append("')]//following::td[text()='")
             .append("<<REPLACEMENT4>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"])[1]").toString();
+            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"])[1]").toString();
     protected String strMobilePrescriptionsIconContentLocator = new StringBuilder()
             .append("(//h2[text()='")
             .append("<<REPLACEMENT1>>").append("']//following::p[text()='")
@@ -124,7 +127,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT2>>").append("')]//following-sibling::td/div[contains(text(),'")
             .append("<<REPLACEMENT3>>").append("')]//following::td[text()='")
             .append("<<REPLACEMENT4>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"])[1]").toString();
+            .append("<<REPLACEMENT5>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"])[1]").toString();
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Clinician Notes')]")
     protected WebElement elmntClinicalNotes;
@@ -146,7 +149,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     @FindBy(how = How.XPATH, using = "//span[text()='Allergies']")
     protected WebElement elmntAllergies;
     protected String strAllergiesNotesIconLocator = new StringBuilder()
@@ -154,7 +157,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     protected String strMobileAllergiesIconContentLocator = new StringBuilder()
             .append("(//h2[text()='")
             .append("<<REPLACEMENT1>>").append("']//following::p[text()='")
@@ -166,7 +169,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT2>>").append("']/following-sibling::td[text()='")
             .append("<<REPLACEMENT3>>").append("']/following-sibling::td[text()='")
-            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("']/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Lab Results')])[1]")
     protected WebElement elmntLabResults;
     protected String strLabResultsIconLocator = new StringBuilder()
@@ -174,7 +177,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT2>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT3>>").append("')]/following-sibling::td[contains(.,'")
-            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     protected String strMobileLabResultIconContentLocator = new StringBuilder()
             .append("(//h2[contains(text(),'")
             .append("<<REPLACEMENT1>>").append("')]//following::p[contains(text(),'")
@@ -194,7 +197,7 @@ public class MyHealthRecordsPage extends BasePage {
             .append("<<REPLACEMENT1>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT2>>").append("')]/following-sibling::td[contains(.,'")
             .append("<<REPLACEMENT3>>").append("')]/following-sibling::td[contains(.,'")
-            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-mdc-focus-indicator\"]").toString();
+            .append("<<REPLACEMENT4>>").append("')]/following-sibling::td//following-sibling::span[@class=\"mat-focus-indicator\"]").toString();
     protected String strClinicalNotesDetails = new StringBuilder()
             .append("(//*[contains(text(),'")
             .append("<<REPLACEMENT>>").append("')])[last()]").toString();
@@ -1358,7 +1361,13 @@ public class MyHealthRecordsPage extends BasePage {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForSeconds(5);
 //            waitForElement(btnMyHealthRecordsExpand);
-            jsClick(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
+
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
@@ -1609,8 +1618,12 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenuClassifications(String strdata) {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
 //            waitForElementClickable(elmntConditions);
 //            jsClick(elmntConditions);
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyAllergiesDrop.replace("<<REPLACEMENT>>", strdata)));
@@ -1745,8 +1758,12 @@ public class MyHealthRecordsPage extends BasePage {
     public void clickMyHealthRecordsOptionFromMenuClinicNotes(String strdata) {
 
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
 //            jsScrollIntoView(elmntClinicalNotes);
 //            waitForElementClickable(elmntClinicalNotes);
 //            jsClick(elmntClinicalNotes);
@@ -1795,8 +1812,12 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenuSummary() {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
             waitForElementClickable(elmntSummary);
             jsClick(elmntSummary);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -1953,8 +1974,12 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenuAllergies(String strdata) {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
 //            waitForElementClickable(elmntAllergies);
 //            jsClick(elmntAllergies);
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyAllergiesDrop.replace("<<REPLACEMENT>>", strdata)));
@@ -1991,8 +2016,12 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenuImmunisations(String strdata) {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            jsClick(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
 //            waitForElementClickable(elmntImmunisations);
 //            jsClick(elmntImmunisations);
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyAllergiesDrop.replace("<<REPLACEMENT>>", strdata)));
@@ -2035,8 +2064,12 @@ public class MyHealthRecordsPage extends BasePage {
 
     public void clickMyHealthRecordsOptionFromMenuLabResults() {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
             waitForSeconds(3);
             jsScrollIntoView(elmntLabResults);
             waitForElementClickable(elmntLabResults);
@@ -2427,8 +2460,12 @@ public class MyHealthRecordsPage extends BasePage {
     public void clickMyHealthRecordsOptionFromMenuRecalls() {
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
             waitForSeconds(3);
-            waitForElement(btnMyHealthRecordsExpand);
-            click(btnMyHealthRecordsExpand);
+            if (verifyElement(btnUATMyHealthRecordsExpand)){
+                jsClick(btnUATMyHealthRecordsExpand);
+            }
+            if (verifyElement(btnMyHealthRecordsExpand)){
+                jsClick(btnMyHealthRecordsExpand);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntRecalls);
             waitForSeconds(2);
