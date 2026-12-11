@@ -473,6 +473,36 @@ public class HealthRecordsScreen extends BaseScreen {
         return hrLastMissing.isEmpty();
     }
 
+    /**
+     * Opens a record type whose list app bar publishes the record type with a
+     * different letter case from the landing row. The Clinician Notes landing
+     * row reads "Clinician Notes" (trailing newline) while its list app bar
+     * publishes "Clinician notes" in the accessibility tree - the screenshot
+     * shows "Clinician Notes" (survey hr0105-probe1, 2026-12-11). This is the
+     * merged {@link #openRecordType(String)} flow: the row is located by its own
+     * visible label and the opened list is recognised by the app bar changing
+     * to the record type, compared case-insensitively so the app's own casing
+     * cannot make a correctly opened page look unchanged.
+     */
+    public void openRecordTypeByListCaption(String recordType) {
+        By row = By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]");
+        By opened = By.xpath(
+                "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')="
+                        + xpathLiteral(recordType.toLowerCase()) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement label = waitForElementWithin(row, 15);
+            Assert.assertNotNull(label,
+                    "The Health Records landing page does not list '" + recordType + "'");
+            tapCentre(label, HR_TAP_HOLD_MILLIS);
+            if (waitForElementWithin(opened, 10) != null) {
+                return;
+            }
+            System.out.println("The '" + recordType + "' list did not open on attempt "
+                    + (attempt + 1) + "; retrying the located tap");
+        }
+        Assert.fail("The '" + recordType + "' list did not open. Visible: " + visibleTexts());
+    }
+
     /** The View control that belongs to the record row, located by row bounds. */
     private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
         WebElement item = waitForElementWithin(

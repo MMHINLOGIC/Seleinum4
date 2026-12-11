@@ -206,6 +206,60 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
+    /**
+     * Checklist step 1 for Clinician Notes: the list's app bar publishes the
+     * record type with a different letter case than the landing row, so the
+     * caption is compared case-insensitively (survey hr0105-probe1).
+     */
+    @When("I open the record type {string} in Health Records by its list caption")
+    public void iOpenTheRecordTypeByListCaption(String recordTypeKey) {
+        screen().openRecordTypeByListCaption(value(recordTypeKey));
+    }
+
+    /**
+     * Checklist step 2 for the Clinician Notes list: the entries the health
+     * centre published. The Clinician Notes banner states the upload with its
+     * own wording ("Your records are up to date as of ..."), so the anchors are
+     * the list's own; the listed record belongs to this list.
+     */
+    @Then("the {string} entries are listed with their upload date for clinician notes")
+    public void theClinicianNotesEntriesAreListed(String recordTypeKey) {
+        boolean shown = screen().verifyHealthCentreEntries(
+                value("&HP_HR_CLINICIAN_NOTES_HC_SOURCE&"),
+                value("&HP_HR_CLINICIAN_NOTES_UPLOAD_PREFIX&"),
+                value("&HP_HR_UPLOAD_SUFFIX&"),
+                value("&HP_HR_CLINICIAN_NOTES_RECORD_ITEM&"),
+                value("&HP_HR_CLINICIAN_NOTES_RECORD_DATE&"));
+        Assert.assertTrue(shown,
+                "The " + value(recordTypeKey) + " entries published by the health centre are not shown: "
+                        + screen().getLastMissingTexts());
+    }
+
+    /** Checklist step 3 for Clinician Notes: expand one record through its View control. */
+    @When("I expand the clinician notes record {string}")
+    public void iExpandTheClinicianNotesRecord(String itemKey) {
+        screen().openRecordDetailsWhenReady(value(itemKey), value("&HP_HR_CLINICIAN_NOTES_RECORD_DATE&"),
+                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    }
+
+    /**
+     * Checklist step 3 for Clinician Notes: the expanded record's own published
+     * details (the clinician, the "Visit Information" section and its Visit
+     * Type / Visit Date lines, as observed in probe hr0105-probe3-record-1).
+     */
+    @Then("the expanded clinician notes record shows its published details")
+    public void theExpandedClinicianNotesRecordShowsItsPublishedDetails() {
+        List<String> detailLines = new ArrayList<>();
+        detailLines.add(value("&HP_HR_CLINICIAN_NOTES_CLINICIAN&"));
+        detailLines.add(value("&HP_HR_CLINICIAN_NOTES_VISIT_TYPE&"));
+        detailLines.add(value("&HP_HR_CLINICIAN_NOTES_VISIT_DATE&"));
+        boolean shown = screen().verifyExpandedRecordDetails(
+                value("&HP_HR_CLINICIAN_NOTES_SECTION&"), detailLines);
+        Assert.assertTrue(shown,
+                "The expanded clinician notes record is missing its published details: "
+                        + screen().getLastMissingTexts());
+    }
+
     private HealthRecordsScreen screen() {
         if (healthRecordsScreen == null) {
             healthRecordsScreen =
