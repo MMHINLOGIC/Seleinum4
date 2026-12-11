@@ -6,7 +6,8 @@ import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.CucumberOptions;
 import org.testng.annotations.AfterClass;
 
-import static Happy_Path_Patient_Web_and_MR.pages.HomePage.*;
+import static Happy_Path_Provider_Web.pages.ProviderHomePage.*;
+
 
 @CucumberOptions(features = {"src/test/resources/Happy_Path_Provider_Web"},
         monochrome = true,

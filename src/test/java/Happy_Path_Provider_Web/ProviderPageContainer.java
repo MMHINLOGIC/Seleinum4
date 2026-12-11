@@ -1,9 +1,10 @@
 package Happy_Path_Provider_Web;
 
-import Happy_Path_Patient_Web_and_MR.pages.AppointmentsPage;
-import Happy_Path_Patient_Web_and_MR.pages.HomePage;
+
 import Happy_Path_Provider_Web.pages.*;
-import Sanity_Patient_Web.pages.MyHealthCentresPage;
+import Happy_Path_Patient_Web.pages.AppointmentsPage;
+import Happy_Path_Patient_Web.pages.HomePage;
+import Happy_Path_Patient_Web.pages.MyHealthCentresPage;
 import cap.helpers.Constants;
 import cap.utilities.SharedDriver;
 import io.cucumber.java.After;
@@ -34,6 +35,7 @@ public class ProviderPageContainer {
     public AppointmentsPage appointmentsPage;
     public ProviderMessagesPage providerMessagesPage;
     public AppointmentSettingPage appointmentSettingPage;
+
     public HomePage homePage;
     public PhoneAppointmentSettingPage phoneAppointmentSettingPage;
     public RecallSettingPage recallSettingPage;
@@ -96,7 +98,6 @@ public class ProviderPageContainer {
     public ProviderSettingsPatientImpactPage providerSettingsPatientImpactPage;
     public GroupMessageEmailPage groupMessageEmailPage;
     public ReferralHubPage referralHubPage;
-    public Happy_Path_Patient_Web_and_MR.pages.RepeatPrescription patientRepeatPrescription;
 
 
 
@@ -126,6 +127,7 @@ public class ProviderPageContainer {
 
     private void initPages() {
         loginPage = new LoginPage(driver);
+        homePage = new HomePage(driver);
         providerFooterPage = new ProviderFooterLinkVerificationPages(driver);
         providerProfileFlowsPages = new ProviderProfileFlowsPages(driver);
         providerReportingPages = new ProviderReportingPages(driver);
@@ -174,7 +176,8 @@ public class ProviderPageContainer {
         providerSettingsPatientImpactPage = new ProviderSettingsPatientImpactPage(driver);
         groupMessageEmailPage = new GroupMessageEmailPage(driver);
         referralHubPage = new ReferralHubPage(driver);
-        patientRepeatPrescription = new Happy_Path_Patient_Web_and_MR.pages.RepeatPrescription(driver);
+
+
     }
 
     @After("@WEB")

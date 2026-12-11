@@ -1,7 +1,8 @@
 package cap.common;
 
-import Happy_Path_Patient_Web_and_MR.DemoPageContainer;
+
 //import Sanity_Patient_Web.SanityPageContainer;
+import Happy_Path_Patient_Web.NewPageContainer;
 import cap.helpers.Constants;
 import cap.utilities.WaitTimeUtil;
 import io.appium.java_client.AppiumDriver;
@@ -638,7 +639,7 @@ public class BasePage {
         return blResult;
     }
 
-    public static DemoPageContainer pageContainer;
+    public static NewPageContainer pageContainer;
     /**   This method is used to take screenshots of the current page.*/
     public void takeScreenshot(WebDriver driver) {
         try {
