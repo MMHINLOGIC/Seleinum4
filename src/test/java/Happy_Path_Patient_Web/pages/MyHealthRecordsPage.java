@@ -30,7 +30,8 @@ public class MyHealthRecordsPage extends BasePage {
     static Process pb = null;
 
 
-    @FindBy(how = How.XPATH, using = "//a[@class='menu-header ng-star-inserted']/following::span[contains(text(),'My Health Records')]")
+    // Side menu redesign (Dec 2026): the <a class='menu-header ng-star-inserted'> wrapper no longer exists
+    @FindBy(how = How.XPATH, using = "(//span[normalize-space(text())='My Health Records'])[1]")
     protected WebElement btnMyHealthRecordsExpand;
 
     @FindBy(how = How.XPATH, using = "//mat-icon[text()='menu']")
@@ -131,7 +132,8 @@ public class MyHealthRecordsPage extends BasePage {
     @FindBy(how = How.XPATH, using = " //span[text()='Summary']")
     protected WebElement elmntSummary;
 
-    @FindBy(how = How.XPATH, using = "//i[@class='icon-cent-file-export-files']/following::span[text()='Export']")
+    // Summary page redesign (Dec 2026): single "EXPORT TO PDF" button replaces the Export menu
+    @FindBy(how = How.XPATH, using = "(//span[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'EXPORT TO PDF')])[1]")
     protected WebElement elmntExport;
 
     @FindBy(how = How.XPATH, using = "//img[@class='profile-pic img-fluid']")
@@ -1827,10 +1829,19 @@ public class MyHealthRecordsPage extends BasePage {
     public void clickExportButton() {
         waitForSeconds(3);
         waitForElement(elmntExport);
+        DeleteFile();
         jsClick(elmntExport);
 //        driver.navigate().back();
-        waitForElement(VerifyHealthRecordSummaryPDFDownload);
-        verifyElement(VerifyHealthRecordSummaryPDFDownload);
+        // Accept either the legacy "File downloaded successfully" toast or a file landing in config/Downloads
+        boolean blDownloaded = false;
+        for (int i = 0; i < 30 && !blDownloaded; i++) {
+            File[] downloaded = new File("config/Downloads").listFiles(f -> f.isFile() && !f.getName().endsWith(".crdownload") && !f.getName().endsWith(".tmp"));
+            blDownloaded = (downloaded != null && downloaded.length > 0) || isElementDisplayed(VerifyHealthRecordSummaryPDFDownload, 1);
+            if (!blDownloaded) waitForSeconds(1);
+        }
+        if (!blDownloaded) {
+            throw new AssertionError("Health Summary export: no download toast and no file in config/Downloads");
+        }
         waitForSeconds(3);
         if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILE")) {
             waitForSeconds(5);

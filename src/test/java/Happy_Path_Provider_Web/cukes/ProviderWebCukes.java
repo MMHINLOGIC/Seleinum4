@@ -12,7 +12,7 @@ import static Happy_Path_Provider_Web.pages.ProviderHomePage.*;
 @CucumberOptions(features = {"src/test/resources/Happy_Path_Provider_Web"},
         monochrome = true,
         tags = "@PROVIDER_RRP_SCRIPT_FEE_SETTING",
-        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
+        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",

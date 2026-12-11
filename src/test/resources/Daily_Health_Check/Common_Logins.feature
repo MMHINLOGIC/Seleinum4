@@ -43,7 +43,20 @@ Feature: Common Logins
       | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& |
 
 
-  @WEB @Mobile @Logins @Jenkins1 @TC-002
+  @WEB @EmailOTP @Jenkins1  @New_Happy_Path  @HP-LOG-02.01
+  Scenario Template: User Successfully logs in using an OTP delivered by email.
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    And Email OTP is configured
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address     | Password             | Trust Choice              |
+      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME |
+
+
+  @WEB @Mobile @Logins  @Jenkins @TC-002
   Scenario Template: User Successfully logs in to the MMH Portal.
 
     Given As a user I am on MMH login Page

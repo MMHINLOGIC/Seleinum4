@@ -16,7 +16,7 @@ import static Daily_Health_Check.pages.ProdHomePage.*;
 @CucumberOptions(features = {"src/test/resources/Daily_Health_Check"},
         monochrome = true,
         tags = "@Jenkins",
-        glue = {"Daily_Health_Check","Happy_Path_Patient_Web_and_MR"},
+        glue = {"Daily_Health_Check","Happy_Path_Patient_Web"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",
