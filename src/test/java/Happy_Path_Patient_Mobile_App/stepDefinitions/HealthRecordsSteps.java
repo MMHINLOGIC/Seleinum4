@@ -179,7 +179,7 @@ public class HealthRecordsSteps {
     /** Checklist step 3 for Immunisations: expand one record through its View control. */
     @When("I expand the immunisation record {string}")
     public void iExpandTheImmunisationRecord(String itemKey) {
-        screen().openRecordDetails(value(itemKey), value("&HP_HR_IMMUNISATION_RECORD_DATE&"),
+        screen().openRecordDetailsWhenReady(value(itemKey), value("&HP_HR_IMMUNISATION_RECORD_DATE&"),
                 value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
     }
 

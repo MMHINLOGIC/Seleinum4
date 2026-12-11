@@ -410,6 +410,41 @@ public class HealthRecordsScreen extends BaseScreen {
     }
 
     /**
+     * Expands a record once the row's View control is actually locatable.
+     *
+     * <p>The merged {@link #openRecordDetails} resolves the row and then scans
+     * once for the View; a WebView re-render between the row read and that scan
+     * can leave no matching node (observed once on the immunisations list,
+     * hr0103-v3, right after the list refreshed). This guard waits, bounded, for
+     * the control and then delegates to the merged method unchanged, so the
+     * expansion, the Hide transition and its assertion are exactly the same.</p>
+     */
+    public void openRecordDetailsWhenReady(String itemCaption, String dateCaption,
+                                           String viewCaption, String hideCaption) {
+        long deadline = System.currentTimeMillis() + HR_WAIT_SECONDS * 1000L;
+        boolean reported = false;
+        do {
+            if (findRecordControl(itemCaption, dateCaption, viewCaption) != null) {
+                openRecordDetails(itemCaption, dateCaption, viewCaption, hideCaption);
+                return;
+            }
+            if (!reported) {
+                System.out.println("The '" + viewCaption + "' control for '" + itemCaption
+                        + "' is not rendered yet; waiting for the list to settle");
+                reported = true;
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        } while (System.currentTimeMillis() < deadline);
+        Assert.fail("The '" + viewCaption + "' control for '" + itemCaption
+                + "' never appeared. Visible: " + visibleTexts());
+    }
+
+    /**
      * Verifies the details an expanded record publishes for a record type whose
      * layout differs from the prescriptions block: the section caption and
      * every published line must be shown. The allergies record publishes its
