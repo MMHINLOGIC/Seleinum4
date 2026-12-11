@@ -157,6 +157,55 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
+    /**
+     * Checklist step 2 for the Immunisations list: the entries the health centre
+     * published. The same verification as the other record-type lists, driven by
+     * the immunisation keys (the banner names its own record type and upload,
+     * and the listed record belongs to this list).
+     */
+    @Then("the {string} entries are listed with their upload date for immunisations")
+    public void theImmunisationEntriesAreListed(String recordTypeKey) {
+        boolean shown = screen().verifyHealthCentreEntries(
+                value("&HP_HR_IMMUNISATION_HC_SOURCE&"),
+                value("&HP_HR_UPLOAD_PREFIX&"),
+                value("&HP_HR_UPLOAD_SUFFIX&"),
+                value("&HP_HR_IMMUNISATION_RECORD_ITEM&"),
+                value("&HP_HR_IMMUNISATION_RECORD_DATE&"));
+        Assert.assertTrue(shown,
+                "The " + value(recordTypeKey) + " entries published by the health centre are not shown: "
+                        + screen().getLastMissingTexts());
+    }
+
+    /** Checklist step 3 for Immunisations: expand one record through its View control. */
+    @When("I expand the immunisation record {string}")
+    public void iExpandTheImmunisationRecord(String itemKey) {
+        screen().openRecordDetails(value(itemKey), value("&HP_HR_IMMUNISATION_RECORD_DATE&"),
+                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    }
+
+    /**
+     * Checklist step 3 for Immunisations: the expanded record's own published
+     * details (the immunisation layout: clinician, location, the "Doctor's Note"
+     * section and its lines, as observed in probe hr0103-probe2-record-1).
+     */
+    @Then("the expanded immunisation record shows its published details")
+    public void theExpandedImmunisationRecordShowsItsPublishedDetails() {
+        List<String> detailLines = new ArrayList<>();
+        detailLines.add(value("&HP_HR_IMMUNISATION_CLINICIAN&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_LOCATION&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_OUTCOME&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_NOTES&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_EXPIRY&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_BATCH&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_ROUTE&"));
+        detailLines.add(value("&HP_HR_IMMUNISATION_SITE&"));
+        boolean shown = screen().verifyExpandedRecordDetails(
+                value("&HP_HR_IMMUNISATION_SECTION&"), detailLines);
+        Assert.assertTrue(shown,
+                "The expanded immunisation record is missing its published details: "
+                        + screen().getLastMissingTexts());
+    }
+
     private HealthRecordsScreen screen() {
         if (healthRecordsScreen == null) {
             healthRecordsScreen =
