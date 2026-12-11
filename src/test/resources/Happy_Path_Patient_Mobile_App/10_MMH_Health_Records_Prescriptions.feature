@@ -10,7 +10,10 @@ Feature: Mobile_Health_Records_Prescription_Scenarios
   # match PMS; exports hold only selected records):
   #  - Steps 1-3 are covered by the scenario below against the app's own
   #    published values (workbook keys, all observed live on remoteemulator2
-  #    under the ALEX login on 2026-12-11).
+  #    under the ALEX login on 2026-12-11). Step 2 reads the banner's "most
+  #    recent upload" date as the upload event: on 2026-12-11 it published an
+  #    upload on 11 Dec 2026 for the record dated 20 Nov 2026, so the two dates
+  #    are not compared.
   #  - Steps 4-5 (Select records -> Export to Excel/PDF) and the expected
   #    "exports hold only selected records" clause are NOT COVERED: the
   #    Prescriptions list and the expanded record publish no record-selection

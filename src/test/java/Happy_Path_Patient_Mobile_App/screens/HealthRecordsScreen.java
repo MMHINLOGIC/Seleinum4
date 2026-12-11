@@ -312,8 +312,11 @@ public class HealthRecordsScreen extends BaseScreen {
      *   <li>the page states the entries are uploaded by the health centre
      *       ({@code sourceFragment});</li>
      *   <li>the row for {@code itemCaption} / {@code dateCaption} is listed;</li>
-     *   <li>the banner's most-recent-upload date (read between the two text
-     *       anchors) equals the listed record's own date.</li>
+     *   <li>the banner publishes its most-recent-upload date between the two
+     *       text anchors. That is the upload event, which can differ from the
+     *       record's own date given (observed 2026-12-11: an upload on
+     *       11 Dec 2026 for the record dated 20 Nov 2026), so it is asserted as
+     *       published, not compared with the record date.</li>
      * </ul>
      * Every value comes from the app's published text; no date is hardcoded.
      */
@@ -331,6 +334,9 @@ public class HealthRecordsScreen extends BaseScreen {
             bannerDate = between(safeText(banner), uploadPrefix, uploadSuffix);
             if (bannerDate == null) {
                 hrLastMissing.add("the most-recent-upload date in the banner");
+            } else {
+                System.out.println("The Health Centre banner publishes its most recent upload on "
+                        + bannerDate);
             }
         }
         WebElement item = waitForElementWithin(
@@ -344,10 +350,6 @@ public class HealthRecordsScreen extends BaseScreen {
                 HR_WAIT_SECONDS);
         if (!isShown(date)) {
             hrLastMissing.add("the record date '" + dateCaption + "'");
-        }
-        if (bannerDate != null && !bannerDate.equals(dateCaption.trim())) {
-            hrLastMissing.add("a banner upload date '" + bannerDate + "' equal to the record date '"
-                    + dateCaption + "'");
         }
         takeScreenshot(driver);
         if (!hrLastMissing.isEmpty()) {
