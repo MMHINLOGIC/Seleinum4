@@ -111,6 +111,52 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
+    /**
+     * Checklist step 2 for the Allergies list: the entries the health centre
+     * published. The same verification as the prescriptions list, driven by the
+     * allergies keys instead (the banner names its own record type and upload,
+     * and the listed record belongs to this list).
+     */
+    @Then("the {string} entries published by the health centre are listed with their upload date")
+    public void theEntriesPublishedByTheHealthCentreAreListed(String recordTypeKey) {
+        boolean shown = screen().verifyHealthCentreEntries(
+                value("&HP_HR_ALLERGY_HC_SOURCE&"),
+                value("&HP_HR_UPLOAD_PREFIX&"),
+                value("&HP_HR_UPLOAD_SUFFIX&"),
+                value("&HP_HR_ALLERGY_RECORD_ITEM&"),
+                value("&HP_HR_ALLERGY_RECORD_DATE&"));
+        Assert.assertTrue(shown,
+                "The " + value(recordTypeKey) + " entries published by the health centre are not shown: "
+                        + screen().getLastMissingTexts());
+    }
+
+    /** Checklist step 3 for Allergies: expand one record through its View control. */
+    @When("I expand the allergy record {string}")
+    public void iExpandTheAllergyRecord(String itemKey) {
+        screen().openRecordDetails(value(itemKey), value("&HP_HR_ALLERGY_RECORD_DATE&"),
+                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    }
+
+    /**
+     * Checklist step 3 for Allergies: the expanded record's own published
+     * details (the allergies layout: clinician, location, "Doctor's Note"
+     * section and its lines).
+     */
+    @Then("the expanded allergy record shows its published details")
+    public void theExpandedAllergyRecordShowsItsPublishedDetails() {
+        List<String> detailLines = new ArrayList<>();
+        detailLines.add(value("&HP_HR_ALLERGY_CLINICIAN&"));
+        detailLines.add(value("&HP_HR_ALLERGY_LOCATION&"));
+        detailLines.add(value("&HP_HR_ALLERGY_NOTE&"));
+        detailLines.add(value("&HP_HR_ALLERGY_TYPE&"));
+        detailLines.add(value("&HP_HR_ALLERGY_DATE_RECORDED&"));
+        boolean shown = screen().verifyExpandedRecordDetails(
+                value("&HP_HR_ALLERGY_SECTION&"), detailLines);
+        Assert.assertTrue(shown,
+                "The expanded allergy record is missing its published details: "
+                        + screen().getLastMissingTexts());
+    }
+
     private HealthRecordsScreen screen() {
         if (healthRecordsScreen == null) {
             healthRecordsScreen =

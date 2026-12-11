@@ -409,6 +409,35 @@ public class HealthRecordsScreen extends BaseScreen {
         return hrLastMissing.isEmpty();
     }
 
+    /**
+     * Verifies the details an expanded record publishes for a record type whose
+     * layout differs from the prescriptions block: the section caption and
+     * every published line must be shown. The allergies record publishes its
+     * clinician and location followed by a "Doctor's Note" section and its
+     * lines (survey hr0102-probe1-record-1, 2026-12-11), where the
+     * prescriptions record publishes "Prescribed By" and a "More Information"
+     * list; this is the one detail method for that form type, and the merged
+     * prescriptions method above stays unchanged.
+     */
+    public boolean verifyExpandedRecordDetails(String sectionCaption, List<String> detailLines) {
+        hrLastMissing = new ArrayList<>();
+        List<String> expected = new ArrayList<>();
+        expected.add(sectionCaption);
+        expected.addAll(detailLines);
+        for (String text : expected) {
+            WebElement element = waitForElementWithin(
+                    By.xpath("//android.widget.TextView[@text=" + xpathLiteral(text) + "]"), 10);
+            if (!isShown(element)) {
+                hrLastMissing.add(text);
+            }
+        }
+        takeScreenshot(driver);
+        if (!hrLastMissing.isEmpty()) {
+            System.out.println("Expanded record details: missing " + hrLastMissing);
+        }
+        return hrLastMissing.isEmpty();
+    }
+
     /** The View control that belongs to the record row, located by row bounds. */
     private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
         WebElement item = waitForElementWithin(
