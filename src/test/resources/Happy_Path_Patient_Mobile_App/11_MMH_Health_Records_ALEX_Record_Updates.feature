@@ -49,3 +49,51 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I open the record type "&HP_HR_TYPE_PRESCRIPTIONS&" in Health Records
     Then the "&HP_HR_TYPE_PRESCRIPTIONS&" Health Centre entries are listed with the published upload date
     And the "&HP_HR_TYPE_PRESCRIPTIONS&" banner publishes the health centre received date and time
+
+  # HP-HR-03.02 coverage (checklist row: update an Allergies record in ALEX;
+  # open My Health Records -> Allergies; click Refresh; check the New badge and
+  # the HC info frame date/time; expected: new record shown instantly with New
+  # badge (24 h) and received time):
+  #
+  #  - Step 1 ("Update an Allergies record in ALEX") is NOT COVERED (f290, the
+  #    same ruling as HP-HR-03.01): every reachable provider surface is
+  #    read-only for PMS records — the signed-in ALEX provider portal's complete
+  #    API inventory (774 endpoints captured from the live client) shows every
+  #    PMS record type Get-only (prescriptions, allergies, immunisations, lab
+  #    results, recalls, visits/notes) — and only the ALEX PMS (Medtech) writes
+  #    them; no PMS path exists in this tooling. No stand-in is asserted and
+  #    this scenario writes nothing.
+  #  - Checklist step 3 ("Click Refresh") IS covered for this list, unlike the
+  #    Prescriptions list (f296): the Allergies list still publishes its app-bar
+  #    refresh icon in the current build — on remoteemulator2 on 2026-12-14 the
+  #    accessibility tree shows an android.widget.Image whose content-desc is
+  #    "refresh outline" [367,162][443,241] (hr0302-probe1/2), and the icon
+  #    disappears while the list reloads and returns when it is done
+  #    (hr0302-probe3). The scenario clicks the located control at its own bounds
+  #    (no fixed position, no pull-to-refresh) and compares the published entries
+  #    and received date/time before and after: no new upload occurred, so a
+  #    refresh must not drop or alter them.
+  #  - The expected clause "New record shown instantly with New badge (24 h)" is
+  #    NOT COVERED (f294/f296): a New badge requires a health-centre record
+  #    received within 24 hours, which only a PMS update can produce. No badge
+  #    is asserted, simulated or faked.
+  #  - Checklist step 2, the existing ALEX Allergies record and step 4's
+  #    received-time part ARE covered: the Health Records landing page and the
+  #    Allergies record type, the Health Centre entries (the "Allergies are
+  #    uploaded by your health centre" banner, the record row
+  #    HP_HR_ALLERGY_RECORD_ITEM and its date HP_HR_ALLERGY_RECORD_DATE), and the
+  #    banner's received date/time read at RUN TIME in date-and-time form. The
+  #    received date/time is never cross-checked against the record's own date
+  #    (they legitimately differ, f276).
+  #  - Read-only: this scenario creates, edits and deletes nothing.
+
+  @MOBILE @Mobile_Health_Record @HAPPY_PATH_MOBILE @HP_HR_03_02
+  Scenario: HP-HR-03.02 - Refresh the ALEX allergies and check the Health Centre received date and time
+    Given the patient is on the signed-in MMH Home screen for health records
+    When I open the "&HP_HR_TILE&" tile from the MMH Home screen
+    Then the Health Records page lists the record type "&HP_HR_TYPE_ALLERGIES&"
+    When I open the record type "&HP_HR_TYPE_ALLERGIES&" in Health Records by its list caption
+    Then the "&HP_HR_TYPE_ALLERGIES&" entries published by the health centre are listed with their upload date
+    And the "&HP_HR_TYPE_ALLERGIES&" allergy banner publishes the health centre received date and time
+    When I click Refresh on the "&HP_HR_TYPE_ALLERGIES&" list
+    Then the "&HP_HR_TYPE_ALLERGIES&" list still publishes the same Health Centre entries and received date and time

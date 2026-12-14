@@ -521,6 +521,80 @@ public class HealthRecordsScreen extends BaseScreen {
     }
 
     /**
+     * Clicks the record-type list's own Refresh control.
+     *
+     * <p>The Allergies list publishes the app-bar refresh icon as an
+     * {@code android.widget.Image} whose content-desc is the app's Material icon
+     * caption ("refresh outline", surveys hr0302-probe1/2 on 2026-12-14). Like
+     * the WebView's other captions the node is not clickable and an element
+     * click can be ignored, so the control is located by its published caption
+     * and tapped at its own bounds centre with the same 120 ms hold the list
+     * rows need — no fixed position is used. When the app accepts the click it
+     * removes the icon while the list reloads (observed at 2 s in
+     * hr0302-probe2 and still gone 30 s later in hr0302-probe3), so the icon's
+     * removal is the click's acknowledgement; a click the app ignores leaves the
+     * icon in place and is retried, bounded.</p>
+     *
+     * <p>No stand-in: when the list publishes no such control the step fails
+     * with the visible texts rather than pulling to refresh or tapping a
+     * guessed spot.</p>
+     */
+    public void tapListRefresh(String refreshCaption) {
+        By control = refreshLocator(refreshCaption);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement refresh = waitForElementWithin(control, HR_WAIT_SECONDS);
+            Assert.assertNotNull(refresh,
+                    "The list publishes no '" + refreshCaption + "' control. Visible: " + visibleTexts());
+            System.out.println("Clicking the list's '" + refreshCaption + "' control at its own bounds");
+            tapCentre(refresh, HR_TAP_HOLD_MILLIS);
+            // The app removes the icon while the list reloads (observed on both
+            // surveys and on the device: hr0302-probe2 at 2 s, hr0302-probe3 at
+            // 30 s). That removal is its acknowledgement that the click was
+            // accepted; a click the app ignores leaves the icon in place.
+            if (waitForElementAbsent(control, 10)) {
+                return;
+            }
+            System.out.println("The '" + refreshCaption + "' click was ignored on attempt "
+                    + (attempt + 1) + "; retrying the located tap");
+        }
+        Assert.fail("The '" + refreshCaption + "' click was not acknowledged (the control stayed shown). "
+                + "Visible: " + visibleTexts());
+    }
+
+    /** Waits until no shown element matches {@code locator}. */
+    private boolean waitForElementAbsent(By locator, int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        do {
+            boolean anyShown = false;
+            for (WebElement element : driver.findElements(locator)) {
+                if (isShown(element)) {
+                    anyShown = true;
+                    break;
+                }
+            }
+            if (!anyShown) {
+                return true;
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        } while (System.currentTimeMillis() < deadline);
+        return false;
+    }
+
+    /** The list's Refresh control, published as an icon caption or a button/text caption. */
+    private static By refreshLocator(String caption) {
+        String literal = xpathLiteral(caption);
+        return By.xpath(
+                "//android.widget.Image[@text=" + literal + " or @content-desc=" + literal + "]"
+                        + " | //android.widget.Button[@text=" + literal + " or @content-desc=" + literal + "]"
+                        + " | //android.widget.TextView[@text=" + literal + " or @content-desc=" + literal + "]");
+    }
+
+    /**
      * Expands the record whose own row publishes {@code itemCaption} /
      * {@code dateCaption}, tolerating the WebView replacing the row's nodes
      * mid-read.
