@@ -282,6 +282,37 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
+    /** Checklist step 3 for Conditions: expand the named record through its View control. */
+    @When("I expand the conditions record {string}")
+    public void iExpandTheConditionsRecord(String itemKey) {
+        screen().openRecordDetailsForRow(value(itemKey), value("&HP_HR_CONDITIONS_RECORD_DATE&"),
+                value("&HP_HR_VIEW&"), value("&HP_HR_HIDE&"));
+    }
+
+    /**
+     * Checklist step 3 for Conditions: the expanded record's own published
+     * details (the Conditions layout differs from the other record types: the
+     * prescriber and location, a "Condition Info" section with the Condition
+     * Name / Date Recorded / Is Long Term? lines, then a "Clinician Notes"
+     * section with its note, as observed in probe hr0304-probe1-record-1).
+     */
+    @Then("the expanded conditions record shows its published details")
+    public void theExpandedConditionsRecordShowsItsPublishedDetails() {
+        List<String> detailLines = new ArrayList<>();
+        detailLines.add(value("&HP_HR_CONDITIONS_CLINICIAN&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_LOCATION&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_DETAIL_NAME&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_DETAIL_DATE&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_LONG_TERM&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_NOTE_SECTION&"));
+        detailLines.add(value("&HP_HR_CONDITIONS_NOTE&"));
+        boolean shown = screen().verifyExpandedRecordDetails(
+                value("&HP_HR_CONDITIONS_SECTION&"), detailLines);
+        Assert.assertTrue(shown,
+                "The expanded conditions record is missing its published details: "
+                        + screen().getLastMissingTexts());
+    }
+
     private HealthRecordsScreen screen() {
         if (healthRecordsScreen == null) {
             healthRecordsScreen =
