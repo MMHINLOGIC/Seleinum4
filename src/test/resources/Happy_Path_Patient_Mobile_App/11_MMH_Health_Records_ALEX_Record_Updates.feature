@@ -247,3 +247,49 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     Then the Health Records page lists the record type "&HP_HR_TYPE_RECALLS&"
     When I open the record type "&HP_HR_TYPE_RECALLS&" in Health Records by its list caption
     Then the "&HP_HR_TYPE_RECALLS&" recalls are listed with their published dates
+
+  # HP-HR-03.07 coverage (checklist row: update a Clinician Notes record in ALEX;
+  # open My Health Records -> Clinician Notes; click Refresh; check the New badge
+  # and the HC info frame date/time; expected: new record shown instantly with
+  # New badge (24 h) and received time):
+  #
+  #  - Step 1 ("Update a Clinician Notes record in ALEX") is NOT COVERED (f290,
+  #    the same ruling as the rest of the series): every reachable provider
+  #    surface is read-only for PMS records — the signed-in ALEX provider portal's
+  #    complete API inventory (774 endpoints) shows every PMS record type
+  #    Get-only — and only the ALEX PMS (Medtech) writes them; no PMS path exists
+  #    in this tooling. No stand-in is asserted and this scenario writes nothing.
+  #  - Checklist step 3 ("Click Refresh") IS covered: the Clinician Notes list
+  #    publishes the app-bar "refresh outline" icon only during its own load —
+  #    measured on remoteemulator2 on 2026-12-14 in hr0305-probe2: present at
+  #    1.32 / 1.70 / 2.02 / 2.31 / 2.68 / 3.01 s after the row tap (bounds
+  #    [519,165][595,241]), gone from 3.34 s. The step polls for the control in
+  #    that bounded window, clicks it at its own bounds (no fixed position, no
+  #    pull-to-refresh) and, if the window has already closed, re-opens the list
+  #    once for a fresh window. The published received date/time is then compared
+  #    with the value read before the click: no new upload occurred, so a refresh
+  #    must not drop or alter it.
+  #  - The expected clause "New record shown instantly with New badge (24 h)" is
+  #    NOT COVERED (f294/f290): a New badge requires a health-centre record
+  #    received within 24 hours, which only a PMS update can produce. No badge is
+  #    asserted, simulated or faked (the list published none in hr0305-probe2).
+  #  - Checklist step 2, the existing ALEX Clinician Notes record and step 4's
+  #    received-time part ARE covered: the Health Records landing page and the
+  #    Clinician Notes record type, the merged Clinician Notes Health Centre
+  #    entries step (banner source, upload date, record row
+  #    HP_HR_CLINICIAN_NOTES_RECORD_ITEM and its date), and the banner's received
+  #    date/time read at RUN TIME in date-and-time form. The Clinician Notes
+  #    banner continues after the time with ", please contact ..." (lower case),
+  #    so its own received anchor key is used; the received date/time is never
+  #    cross-checked against the record's own date (f276).
+  #  - Read-only: this scenario creates, edits and deletes nothing.
+
+  @MOBILE @Mobile_Health_Record @HAPPY_PATH_MOBILE @HP_HR_03_07
+  Scenario: HP-HR-03.07 - Refresh the ALEX clinician notes and check the Health Centre received date and time
+    Given the patient is on the signed-in MMH Home screen for health records
+    When I open the "&HP_HR_TILE&" tile from the MMH Home screen
+    Then the Health Records page lists the record type "&HP_HR_TYPE_CLINICIAN_NOTES&"
+    When I open the record type "&HP_HR_TYPE_CLINICIAN_NOTES&" in Health Records by its list caption
+    When I click Refresh on the "&HP_HR_TYPE_CLINICIAN_NOTES&" clinician notes list
+    Then the "&HP_HR_TYPE_CLINICIAN_NOTES&" entries are listed with their upload date for clinician notes
+    And the "&HP_HR_TYPE_CLINICIAN_NOTES&" clinician notes list still publishes the same health centre received date and time
