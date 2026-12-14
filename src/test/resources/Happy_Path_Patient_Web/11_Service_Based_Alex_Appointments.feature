@@ -63,7 +63,7 @@ Feature: Service_Based_Alex_Appointments
 #    And I logout from the application
 
     Examples:
-      | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                              | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.02 @HP-APT-06.06
@@ -77,7 +77,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                    | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_VIDEO_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
@@ -93,7 +93,7 @@ Feature: Service_Based_Alex_Appointments
 
 
     Examples:
-      | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                    | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_PHONE_APPOINTMENT& | &SB_ALEX_PHONE_APPOINTMENT_DETAILS& | &SB_ALEX_PHONE_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
@@ -109,7 +109,7 @@ Feature: Service_Based_Alex_Appointments
 
 
     Examples:
-      | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                              | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.11 @HP-APT-06.09
@@ -122,7 +122,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Payment_Details | Appointment_Summary              |
+      | Payment_Details | Appointment_Summary                 |
       | &CARD_DETAILS&  | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.08
@@ -170,7 +170,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                            | Details_For_Appointment       | Appointment_Summary                  |
+      | Appointment      | Appointment_Details                            | Details_For_Appointment       | Appointment_Summary              |
       | Book Appointment | &SB_SLOT_USUAL_PROVIDER_FAVOURITE_APPOINTMENT& | &SB_SLOT_APPOINTMENT_DETAILS& | &SB_SLOT_USUAL_PROVIDER_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.06
@@ -186,7 +186,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                     | Provider_Location_Check          | Details_For_Appointment       | Appointment_Summary            |
+      | Appointment      | Appointment_Details                    | Provider_Location_Check           | Details_For_Appointment       | Appointment_Summary           |
       | Book Appointment | &SB_SLOT_BY_PROVIDER_CATEGORY_SERVICE& | &SB_SLOT_PROVIDER_LOCATION_CHECK& | &SB_SLOT_APPOINTMENT_DETAILS& | &SB_SLOT_BY_PROVIDER_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.07
@@ -200,7 +200,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                          | Details_For_Appointment       | Appointment_Summary           |
+      | Appointment      | Appointment_Details                    | Details_For_Appointment       | Appointment_Summary        |
       | Book Appointment | &SB_SLOT_EARLIEST_SERVICE_NO_CATEGORY& | &SB_SLOT_APPOINTMENT_DETAILS& | &SB_SLOT_EARLIEST_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.08
@@ -216,7 +216,7 @@ Feature: Service_Based_Alex_Appointments
     And the booked appointment is listed under the future tab "<Appointment_Summary>"
 
     Examples:
-      | Appointment      | Appointment_Details                     | Location_Provider_Check           | Details_For_Appointment       | Appointment_Summary            |
+      | Appointment      | Appointment_Details                    | Location_Provider_Check           | Details_For_Appointment       | Appointment_Summary           |
       | Book Appointment | &SB_SLOT_BY_LOCATION_CATEGORY_SERVICE& | &SB_SLOT_LOCATION_PROVIDER_CHECK& | &SB_SLOT_APPOINTMENT_DETAILS& | &SB_SLOT_BY_LOCATION_SUMMARY& |
 
   @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path
@@ -231,7 +231,7 @@ Feature: Service_Based_Alex_Appointments
 #    And I logout from the application
 
     Examples:
-      | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                              | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
@@ -245,7 +245,7 @@ Feature: Service_Based_Alex_Appointments
     Then I should see the appointment booked in this run cancelled "<Appointment_After_Cancel>"
 
     Examples:
-      | Appointment           | Appointment_Cancel_Button        | Appointment_After_Cancel              |
+      | Appointment           | Appointment_Cancel_Button                | Appointment_After_Cancel                      |
       | Upcoming Appointments | &SB_ALEX_APPOINTMENT_DETAILS_FOR_CANCEL& | &SB_ALEX_APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
   # HUSC Card: taken out of @New_Happy_Path until an ALEX (Rainbow Medical Centre) patient with a HUSC card is set in EMAIL_HUHC_CARD.
@@ -273,65 +273,5 @@ Feature: Service_Based_Alex_Appointments
 #    And I logout from the application
 
     Examples:
-      | Appointment      | Appointment_Details                              | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
+      | Appointment      | Appointment_Details                              | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
-
-  # ---------- ALEX V3 booking Rule B - Visit (HP-APT-05.05 to 05.07) ----------
-  # Kept last: logs in as the patient of the ALEX V3 practice on booking Rule B (ALEX_RULE_B_PATIENT_EMAIL),
-  # so the scenarios above keep running as ALEX_PATIENT_EMAIL.
-  # Booking data uses the same order as the Rule A scenarios in 10_Alex_Appointments.feature, with In-person as the type.
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B
-  Scenario Template: User Successfully logs in to the MMH Portal - ALEX V3 Rule B practice patient - Service_Based_Alex_Appointments Module
-
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
-    Examples:
-      | Email Address               | Password                       |
-      | &ALEX_RULE_B_PATIENT_EMAIL& | &ALEX_RULE_B_PATIENT_PASSWORD& |
-
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.05
-  Scenario Template: HP-APT-05.05 - Patient Booking Appointment - ALEX V3 Rule B - By Usual Doctor - Visit - Service_Based_Alex_Appointments Module
-
-    Given As a user I am on Patient HomePage
-    And I navigate to the "<Appointment>" page
-    And I enter the Alex visit appointment details click My usual Doctor Flow "<Appointment_Details>"
-    When I click confirm button
-    Then I should see details of created Alex appointment "<Details_For_Appointment>" "<Future_Date>"
-    And I accept the terms & conditions and confirm my Alex Appointment booking
-    And I should see booked Flexible Slot appointment displayed under the future tab "<Appointment_Summary>"
-
-    Examples:
-      | Appointment      | Appointment_Details                     | Details_For_Appointment              | Appointment_Summary                         | Future_Date   |
-      | Book Appointment | &ALEX_RULE_B_USUAL_DOCTOR_VISIT_APPOINTMENT& | &ALEX_RULE_B_VISIT_APPOINTMENT_DETAILS& | &ALEX_RULE_B_USUAL_DOCTOR_VISIT_SUMMARY& | &FUTURE_DATE& |
-
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.06
-  Scenario Template: HP-APT-05.06 - Patient Booking Appointment - ALEX V3 Rule B - By Provider - Visit - Service_Based_Alex_Appointments Module
-
-    Given As a user I am on Patient HomePage
-    And I navigate to the "<Appointment>" page
-    And I enter the Alex video appointment details click By Doctor flow "<Appointment_Details>"
-    When I click confirm button "<Appointment_Details>"
-    Then I should see details of created Alex appointment "<Details_For_Appointment>" "<Future_Date>"
-    And I accept the terms & conditions and confirm my Alex Appointment booking
-    And I should see booked Flexible Slot appointment displayed under the future tab "<Appointment_Summary>"
-
-    Examples:
-      | Appointment      | Appointment_Details                       | Details_For_Appointment                 | Appointment_Summary                    | Future_Date   |
-      | Book Appointment | &ALEX_RULE_B_BY_PROVIDER_VISIT_APPOINTMENT& | &ALEX_RULE_B_VISIT_APPOINTMENT_DETAILS& | &ALEX_RULE_B_BY_PROVIDER_VISIT_SUMMARY& | &FUTURE_DATE& |
-
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.07
-  Scenario Template: HP-APT-05.07 - Patient Booking Appointment - ALEX V3 Rule B - By Earliest Available - Visit - Service_Based_Alex_Appointments Module
-
-    Given As a user I am on Patient HomePage
-    And I navigate to the "<Appointment>" page
-    And I enter the Alex phone appointment details click By earliest available flow "<Appointment_Details>"
-    When I click Book button "<Appointment_Details>"
-    Then I should see details of created Alex appointment "<Details_For_Appointment>" "<Future_Date>"
-    And I accept the terms & conditions and confirm my Alex Appointment booking
-    And I should see booked Flexible Slot appointment displayed under the future tab "<Appointment_Summary>"
-
-    Examples:
-      | Appointment      | Appointment_Details                     | Details_For_Appointment                 | Appointment_Summary                  | Future_Date   |
-      | Book Appointment | &ALEX_RULE_B_EARLIEST_VISIT_APPOINTMENT& | &ALEX_RULE_B_VISIT_APPOINTMENT_DETAILS& | &ALEX_RULE_B_EARLIEST_VISIT_SUMMARY& | &FUTURE_DATE& |

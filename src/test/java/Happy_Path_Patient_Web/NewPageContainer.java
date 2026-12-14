@@ -33,6 +33,8 @@ public class NewPageContainer {
     public Self_Check_In selfCheckIn;
     public Alex_Health_Records alexHealthRecords;
     public Alex_Provider_Settings alexProviderSettings;
+    public Service_Based_Appointments serviceBasedAppointments;
+    public AlexHealthRecords alexHealthRecordsPage;
     public Two_Step_Verification twoStepVerification;
     public Patient_Profile patientProfile;
     public Appointment_Calendar appointmentCalendar;
@@ -104,6 +106,8 @@ public class NewPageContainer {
         selfCheckIn = new Self_Check_In(driver);
         alexHealthRecords = new Alex_Health_Records(driver);
         alexProviderSettings = new Alex_Provider_Settings(driver);
+        serviceBasedAppointments = new Service_Based_Appointments(driver);
+        alexHealthRecordsPage = new AlexHealthRecords(driver);
         twoStepVerification = new Two_Step_Verification(driver);
         patientProfile = new Patient_Profile(driver);
         appointmentCalendar = new Appointment_Calendar(driver);

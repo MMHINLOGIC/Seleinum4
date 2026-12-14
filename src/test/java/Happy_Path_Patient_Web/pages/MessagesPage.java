@@ -114,7 +114,7 @@ public class MessagesPage extends BasePage {
     protected WebElement txtSettingSuccessPopUp;
 
     // LIVE-OBSERVED (12/12/26 run): provider v2 side menu keeps the label in a child span, so //a[contains(text(),..)] no longer matches.
-    @FindBy(how = How.XPATH, using = "(//a[contains(text(),'Inbox')] | //span[normalize-space(text())='Inbox'])[1]")
+    @FindBy(how = How.XPATH, using = "(//span[normalize-space(text())='Inbox'])[1]")
     protected WebElement elmntInboxDoctor;
 
     @FindBy(how = How.XPATH, using = "(//a[contains(text(),'Group Message - Email')] | //span[contains(normalize-space(text()),'Group Message - Email')] | //a[contains(text(),'Group Message')] | //span[contains(text(),'Group Message')])[1]")
@@ -3190,10 +3190,11 @@ public class MessagesPage extends BasePage {
 //            waitForElement(elmntsMenu);
 //            waitForElement(elmntPraticeMenuDoctor);
 //            jsClick(elmntPraticeMenuDoctor);
-            waitForSeconds(3);
+            waitForSeconds(5);
             jsScrollIntoView(elmntInboxDoctor);
             waitForElement(elmntInboxDoctor);
             jsClick(elmntInboxDoctor);
+            waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElementClickable(elmntComposeDoctor);
             jsClick(elmntComposeDoctor);
@@ -3240,14 +3241,19 @@ public class MessagesPage extends BasePage {
     public boolean selectHealthCenter(String strHealthCenter) {
         boolean blResult = false;
         try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(2);
-            waitForElement(txtComposeNewMessage);
+            waitForElement(txtCompose);
             waitForElementClickable(drpDownHealthCentre);
-            Select healthCentre = new Select(driver.findElement(By.xpath("//select[contains(@id,'ddlPractice')]")));
-            healthCentre.selectByVisibleText(strHealthCenter);
-            waitForSeconds(1);
+//            Select healthCentre = new Select(driver.findElement(By.xpath("//mat-select[@formcontrolname='healthCenter']")));
+//            healthCentre.selectByVisibleText(strHealthCenterLocation);
+            jsClick(drpDownHealthCentre);
+            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntbyDrop.replace("<<REPLACEMENT>>", strHealthCenter)));
+            System.out.println(">>>>>>>>elmntEntriesFromHealthCentre" + elmntEntriesFromHealthCentre);
+            jsClick(elmntEntriesFromHealthCentre);
 
             blResult = true;
+
             System.out.println("\nSuccessfully selected the health centre >>> :: ");
         } catch (Exception e) {
             System.out.println("\nFailed to select the health centre >>> :: ");

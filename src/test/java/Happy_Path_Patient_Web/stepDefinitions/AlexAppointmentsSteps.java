@@ -211,6 +211,71 @@ public class AlexAppointmentsSteps {
         }
     }
 
+    /**
+     * ALEX provider, Appointment Settings (after Edit and the health centre are selected): selects the booking rule and
+     * saves it, retrying up to 3 times when it does not stick.
+     * Test data: Health centre;Booking rule (e.g. Rule B);Success message
+     */
+    @And("the provider selects the booking rule in {string} and saves it, retrying until it is saved")
+    public void providerSelectsTheBookingRuleAndSavesItRetryingUntilItIsSaved(String strRuleSettings) {
+        List<String> lstSettings = TestDataUtil.getListOfValue(strRuleSettings);
+        Assert.assertTrue(newPageContainer.serviceBasedAppointments.selectBookingRuleAndSave(lstSettings.get(0).trim(),
+                lstSettings.get(1).trim(), lstSettings.get(2).trim(), 3), "Booking rule not saved: " + lstSettings.get(1));
+    }
+
+    /**
+     * Ends whoever is signed in (cookies and browser storage cleared, page refreshed) so the next scenario starts on the
+     * login page, e.g. the ALEX provider logging in again after the patient-side Rule B scenarios.
+     */
+    @And("the current session is ended before the next login")
+    public void theCurrentSessionIsEndedBeforeTheNextLogin() {
+        Assert.assertTrue(newPageContainer.alexProviderSettings.signOut(), "Session not ended");
+    }
+
+    /**
+     * Service based flow: booking rules are not applicable. Verifies 'Enable Service Based Appointments' is on and the
+     * booking rule (field 1, e.g. Rule B) is disabled on Appointment Settings.
+     * Test data: Health centre;Booking rule;Success message
+     */
+    @And("the provider sees the booking rule in {string} is not applicable in the Service Based flow")
+    public void providerSeesTheBookingRuleIsNotApplicableInTheServiceBasedFlow(String strRuleSettings) {
+        List<String> lstSettings = TestDataUtil.getListOfValue(strRuleSettings);
+        Assert.assertTrue(newPageContainer.serviceBasedAppointments.verifyBookingRuleNotApplicableInServiceBasedFlow(lstSettings.get(1).trim()),
+                "Booking rule is not disabled while Service Based Appointments is on: " + lstSettings.get(1));
+    }
+
+    /**
+     * Provider Messages > SENT MESSAGES tab: the message sent in this run is listed (subject + run code).
+     * Test data (compose): Health centre;Location;Service;Role;To;Subject;Body;Attachment (subject = field 5).
+     */
+    @And("I open Sent Messages and verify the message sent in this run {string}")
+    public void iOpenSentMessagesAndVerifyTheMessageSentInThisRun(String strMessageDetails) {
+        List<String> lstMessage = TestDataUtil.getListOfValue(strMessageDetails);
+        String strSubject = newPageContainer.serviceBasedAppointments.getSubjectSentInThisRun(TestDataUtil.getValue(lstMessage.get(5)));
+        Assert.assertTrue(newPageContainer.serviceBasedAppointments.verifyProviderSentMessage(strSubject),
+                "Message sent in this run not listed in Sent Messages: " + strSubject);
+    }
+
+    /**
+     * Patient Dashboard > New Messages card: today's message from the provider with the subject sent in this run.
+     * Test data: Sender;Subject
+     */
+    @And("the patient sees the message sent in this run in the New Messages card {string}")
+    public void thePatientSeesTheMessageSentInThisRunInTheNewMessagesCard(String strDashboardMessage) {
+        List<String> lstMessage = TestDataUtil.getListOfValue(strDashboardMessage);
+        String strSubject = newPageContainer.serviceBasedAppointments.getSubjectSentInThisRun(TestDataUtil.getValue(lstMessage.get(1)));
+        Assert.assertTrue(newPageContainer.serviceBasedAppointments.verifyDashboardNewMessage(lstMessage.get(0), strSubject),
+                "Message sent in this run not shown in the Dashboard New Messages card: " + strSubject);
+    }
+
+    /** Reloads Appointment Settings and verifies the saved booking rule is selected for the health centre. */
+    @And("the provider sees the booking rule in {string} saved")
+    public void providerSeesTheBookingRuleSaved(String strRuleSettings) {
+        List<String> lstSettings = TestDataUtil.getListOfValue(strRuleSettings);
+        Assert.assertTrue(newPageContainer.serviceBasedAppointments.verifyBookingRuleSaved(lstSettings.get(0).trim(),
+                lstSettings.get(1).trim()), "Booking rule not shown as saved: " + lstSettings.get(1));
+    }
+
     /** Alex version of NewWebSteps "I should see Appointment cancelled message" (that one uses the Non-Alex slot time). */
     @And("I should see the Alex appointment cancelled {string}")
     public void iShouldSeeTheAlexAppointmentCancelled(String strAppointmentAfterCancel) {
@@ -279,5 +344,22 @@ public class AlexAppointmentsSteps {
 
             pickDateTypeAndSlot(lstAppointmentDetails.get(6), lstAppointmentDetails.get(7));
         }
+    }
+
+    /* ======================= ALEX Health Records (12_Alex_Health_Records.feature) ======================= */
+    /* Page name: Prescriptions, Allergies, Immunisations, Conditions, Lab Results, Clinician Notes (literal or &KEY&). */
+
+    @And("I open the Alex Health Records {string} page")
+    public void iOpenTheAlexHealthRecordsPage(String strPage) {
+        String strName = TestDataUtil.getValue(strPage).trim();
+        Assert.assertTrue(newPageContainer.alexHealthRecordsPage.openHealthRecordsPage(strName),
+                "Health Records page not opened: " + strName);
+    }
+
+    @And("I should see the Alex Health Records {string} table records displayed")
+    public void iShouldSeeTheAlexHealthRecordsTableRecordsDisplayed(String strPage) {
+        String strName = TestDataUtil.getValue(strPage).trim();
+        Assert.assertTrue(newPageContainer.alexHealthRecordsPage.verifyTableRecordsDisplayed(strName),
+                "Health Records table has no records: " + strName);
     }
 }

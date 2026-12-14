@@ -181,3 +181,107 @@ Feature: Alex_Appointments
     Examples:
       | Appointment      | Appointment_Details                    | Details_For_Appointment          | Appointment_Summary              | Future_Date   |
       | Book Appointment | &ALEX_HUSC_VISIT_APPOINTMENT&          | &ALEX_VISIT_APPOINTMENT_DETAILS& | &ALEX_HUSC_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
+
+  # ---------- ALEX V3 booking Rule B - Visit (HP-APT-05.05 to 05.07) ----------
+  # Moved from 11_Service_Based_Alex_Appointments.feature. Kept last: the provider logs in after the HUSC patient,
+  # then the Rule B practice patient (ALEX_RULE_B_PATIENT_EMAIL) logs in for HP-APT-05.05 to 05.07.
+  # Booking data uses the same order as the Rule A scenarios in 10_Alex_Appointments.feature, with In-person as the type.
+  # Service based flow: booking rules (Rule A/B/C/D/E) are not applicable. With "Enable Service Based Appointments" on,
+  # the booking rule radios on Appointment Settings are disabled. Settings data: Health centre;Rule B;Changes saved successfully
+  @WEB @ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @Provider
+  Scenario Template: Alex Provider - Booking Rule B not applicable in Service Based flow - Alex Appointments Module
+
+    Given the current session is ended before the next login
+    And As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When the ALEX provider clicks Sign In and enters the verification code "<OTP>"
+    Then the provider Dashboard page is displayed
+    When the provider clicks Setup Modules and Appointments
+    Then the Appointment Settings page is displayed
+    When the provider clicks Edit on Appointment Settings
+    And the provider selects the health centre in "<Rule_Settings>"
+    Then the provider sees the booking rule in "<Rule_Settings>" is not applicable in the Service Based flow
+    And the provider clicks Dashboard and the Dashboard page is displayed
+    And the ALEX provider signs out
+
+    Examples:
+      | Email Address         | Password                 | OTP                 | Rule_Settings                      |
+      | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& | &ALEX_RULE_B_APPOINTMENT_SETTINGS& |
+
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B
+  Scenario Template: User Successfully logs in to the MMH Portal - ALEX V3 Rule B practice patient - Alex Appointments Module
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address        | Password        |
+      | &ALEX_PATIENT_EMAIL& | &ALEX_PASSWORD& |
+
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.05
+  Scenario Template: HP-APT-05.05 - Patient Booking Appointment - ALEX V3 Rule B - By Usual Doctor - Visit - Alex Appointments Module
+
+    Given As a user I am on Patient HomePage
+    And I navigate to the "<Appointment>" page
+    When the patient books the service based ALEX appointment "<Appointment_Details>" up to the Confirm step
+    Then the Confirm step shows the appointment details "<Details_For_Appointment>"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And the booked appointment is listed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                          | Details_For_Appointment                 | Appointment_Summary                      | Future_Date   |
+      | Book Appointment | &ALEX_RULE_B_USUAL_DOCTOR_VISIT_APPOINTMENT& | &ALEX_RULE_B_VISIT_APPOINTMENT_DETAILS& | &ALEX_RULE_B_USUAL_DOCTOR_VISIT_SUMMARY& | &FUTURE_DATE& |
+
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.06
+  Scenario Template: HP-APT-05.06 - Patient Booking Appointment - ALEX V3 Rule B - By Provider - Visit - Alex Appointments Module
+
+    Given As a user I am on Patient HomePage
+    And I navigate to the "<Appointment>" page
+    When the patient books the service based ALEX appointment "<Appointment_Details>" up to the Confirm step
+    Then the Confirm step shows the appointment details "<Details_For_Appointment>"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And the booked appointment is listed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                         | Details_For_Appointment                 | Appointment_Summary                     | Future_Date   |
+      | Book Appointment | &ALEX_RULE_B_BY_PROVIDER_VISIT_APPOINTMENT& | &ALEX_RULE_B_VISIT_APPOINTMENT_DETAILS& | &ALEX_RULE_B_BY_PROVIDER_VISIT_SUMMARY& | &FUTURE_DATE& |
+
+  @WEB @Mobile @ALEX_APPOINTMENTS  @New_Happy_Path @ALEX_RULE_B @HP-APT-05.07
+  Scenario Template: HP-APT-05.07 - Patient Booking Appointment - ALEX V3 Rule B - By Earliest Available - Visit - Alex Appointments Module
+
+    Given As a user I am on Patient HomePage
+    And I navigate to the "<Appointment>" page
+    When the patient books the service based ALEX appointment "<Appointment_Details>" up to the Confirm step
+    Then the Confirm step shows the appointment details "<Details_For_Appointment>"
+    And I accept the terms & conditions and confirm my Alex Appointment booking
+    And the booked appointment is listed under the future tab "<Appointment_Summary>"
+
+    Examples:
+      | Appointment      | Appointment_Details                      | Details_For_Appointment                 | Appointment_Summary                  | Future_Date   |
+      | Book Appointment | &ALEX_RULE_B_EARLIEST_VISIT_APPOINTMENT& | &SB_ALEX_PHONE_APPOINTMENT_DETAILS&     | &ALEX_RULE_B_EARLIEST_VISIT_SUMMARY& | &FUTURE_DATE& |
+
+  # ---------- Restore booking Rule A (after the Rule B patient-side scenarios) ----------
+  # Ends the patient session, logs the ALEX provider in again and sets Appointment Settings back to Rule A (retries up to 3 times),
+  # then reloads Appointment Settings and verifies Rule A is saved. Settings data: Health centre;Rule A;Changes saved successfully
+  # Not run (no @New_Happy_Path): booking rules are not applicable in the Service Based flow, so there is nothing to restore.
+  @WEB @ALEX_APPOINTMENTS @ALEX_RULE_B @Provider
+  Scenario Template: Alex Provider - Restore booking Rule A after Rule B - Alex Appointments Module
+
+    Given the current session is ended before the next login
+    And As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When the ALEX provider clicks Sign In and enters the verification code "<OTP>"
+    Then the provider Dashboard page is displayed
+    When the provider clicks Setup Modules and Appointments
+    Then the Appointment Settings page is displayed
+    When the provider clicks Edit on Appointment Settings
+    And the provider selects the health centre in "<Rule_Settings>"
+    And the provider selects the booking rule in "<Rule_Settings>" and saves it, retrying until it is saved
+    Then the provider sees the booking rule in "<Rule_Settings>" saved
+    And the provider clicks Dashboard and the Dashboard page is displayed
+    And the ALEX provider signs out
+
+    Examples:
+      | Email Address         | Password                 | OTP                 | Rule_Settings                       |
+      | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& | &ALEX_RULE_A_APPOINTMENT_SETTINGS& |

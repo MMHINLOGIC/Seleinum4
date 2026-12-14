@@ -7,6 +7,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 /**
  * ALEX provider: sign in with the provider verification code, then Setup Modules > Appointments > Appointment Settings,
@@ -57,7 +58,6 @@ public class Alex_Provider_Settings extends BasePage {
     protected String btnSave = "//button[normalize-space(.)='Save' or .//span[normalize-space(text())='Save']]";
 
     protected String elmntToast = "//*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'<<REPLACEMENT>>')]";
-
     /** Clicks Sign in and, when Two-Step Verification is asked, enters the provider verification code. */
     public boolean signInWithVerificationCode(String strCode) {
         boolean blResult = false;
@@ -160,12 +160,46 @@ public class Alex_Provider_Settings extends BasePage {
             WebElement elmntDrop = waitForElement(By.xpath(drpHealthCentre), 30);
             jsScrollIntoView(elmntDrop);
             jsClick(elmntDrop);
-            mouseClick(waitForElement(By.xpath(optHealthCentre.replace("<<REPLACEMENT>>", strHealthCentre)), 30));
+            // LIVE-OBSERVED (14/12/26 run): the options were in the page but the inner span never counted as visible, so
+            // the visibility wait timed out. Find the mat-option itself (present within 30s), click it, fall back to JS.
+            By byOption = By.xpath("//mat-option[contains(normalize-space(.),'" + strHealthCentre + "')]");
+            WebElement elmntOption = null;
+            for (int i = 0; i < 30 && elmntOption == null; i++) {
+                List<WebElement> lstOptions = driver.findElements(byOption);
+                if (!lstOptions.isEmpty()) {
+                    elmntOption = lstOptions.get(0);
+                } else {
+                    if (i == 10) {
+                        jsClick(elmntDrop); // panel did not open: open it again
+                    }
+                    waitForSeconds(1);
+                }
+            }
+            if (elmntOption == null) {
+                throw new org.openqa.selenium.NoSuchElementException("Health centre option not offered: " + strHealthCentre);
+            }
+            try {
+                mouseClick(elmntOption);
+            } catch (Exception eClick) {
+                jsClick(elmntOption);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = waitForElement(By.xpath(drpHealthCentre)).getText().contains(strHealthCentre);
+            if (!blResult && !driver.findElements(byOption).isEmpty()) {
+                jsClick(driver.findElements(byOption).get(0));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult = waitForElement(By.xpath(drpHealthCentre)).getText().contains(strHealthCentre);
+            }
             System.out.println(">>> Health Centre selected :: " + strHealthCentre + " = " + blResult);
         } catch (Exception e) {
             System.out.println(">>> Health Centre not selected :: " + strHealthCentre + " :: " + e.getMessage());
+            // List what the drop-down offers, so wrong or missing test data is easy to correct.
+            StringBuilder sbOptions = new StringBuilder();
+            for (WebElement elmntOption : driver.findElements(By.xpath("//mat-option"))) {
+                sbOptions.append(elmntOption.getText().trim()).append(" | ");
+            }
+            System.out.println(">>> Health Centre options offered :: " + sbOptions);
+            takeScreenshot(driver);
         }
         return blResult;
     }

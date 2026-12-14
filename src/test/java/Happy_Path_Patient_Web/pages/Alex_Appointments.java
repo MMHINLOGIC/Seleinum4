@@ -343,15 +343,12 @@ public class Alex_Appointments extends BasePage {
             blResult = isAnyElementVisible(bySlot, 10);
             if (!blResult) {
                 System.out.println("Alex Confirm step - MISSING slot :: " + strExpected + " / " + strExpectedNoZero);
-                System.out.println("Alex Confirm step - PAGE TEXT >>>\n" + driver.findElement(By.tagName("body")).getText() + "\n<<< PAGE TEXT");
             }
             for (String strDetail : lstDetails) {
                 String strDetailValue = TestDataUtil.getValue(strDetail).trim().toLowerCase(); // case-insensitive match (e.g. "Appointment is for yourself")
                 System.out.println("Alex Confirm step - expected detail :: " + strDetailValue);
                 if (!isAnyElementVisible(By.xpath(strConfirmAnyDetail.replace("<<REPLACEMENT>>", strDetailValue)), 10)) {
-                    // TEMP-DEBUG: show what the Confirm step actually displays
                     System.out.println("Alex Confirm step - MISSING detail :: " + strDetailValue);
-                    System.out.println("Alex Confirm step - PAGE TEXT >>>\n" + driver.findElement(By.tagName("body")).getText() + "\n<<< PAGE TEXT");
                     blResult = false;
                     continue;
                 }

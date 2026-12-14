@@ -13,6 +13,18 @@ Feature: Simple Mode
 
 
   @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path
+  Scenario Template: Prep- Canceling all the appointments - Non Alex Appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    And I canceling all the available appointments
+
+    Examples:
+      | Appointment           |
+      | Upcoming Appointments |
+
+
+  @WEB @SIMPLE_MODE_DASHBOARD @New_Happy_Path
   Scenario Template: S5 - Patient Booking Appointment - Using Card Payment - Simple Mode Module
 
     Given As a user I am on HomePage

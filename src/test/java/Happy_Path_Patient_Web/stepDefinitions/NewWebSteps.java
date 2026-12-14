@@ -4207,13 +4207,11 @@ public class NewWebSteps {
     }
 
     @And("View latest three patient Appointments in upcoming appointments card")
-    public void viewLatestThreePatientAppointmentsInUpcomingAppointmentsCard(List<String> strDetails) {
-        for (String strData : strDetails) {
+    public void viewLatestThreePatientAppointmentsInUpcomingAppointmentsCard(String strDetails) {
 
-            System.out.println("strData >>> :: " + strData);
-            Assert.assertTrue(newPageContainer.dashboardPage.verifyAppointmentsInDashboard(strData));
+            Assert.assertTrue(newPageContainer.dashboardPage.verifyAppointmentsInDashboard(strDetails));
 
-        }
+
     }
 
     @Given("As a user I am on Doctor portal homepage and Navigate to Search Patient")

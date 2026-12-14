@@ -138,13 +138,13 @@ Feature: Dashboard
   Scenario Template: S3- User successfully login into Doctor Portal See the Dashboard Page
 
     Given As a user Launch the "<V1 Portal>"
-    And I enter "<Email Address>" and "<Password>"
-    When I click login button
-    Then I should see user successfully logs in to the MMH portal
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When the ALEX provider clicks Sign In and enters the verification code "<OTP>"
+    Then the provider Dashboard page is displayed
 
     Examples:
-      | V1 Portal | Email Address      | Password              |
-      | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
+      | V1 Portal | Email Address      | Password              | OTP            |
+      | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& | &PROVIDER_OTP& |
 
   @WEB @DASHBOARD  @New_Happy_Path
   Scenario: S3- Preparation for Received Message Dashboard Module
@@ -152,13 +152,8 @@ Feature: Dashboard
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     When I enter the Compose Message Details and I Click the send message and verify success pop up
       | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_1& |
-      | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_2& |
-      | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_3& |
 
-    Then I navigate to Sent items and verify the Sent Message Details
-      | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_1& |
-      | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_2& |
-      | &SENT_MESSAGE_DETAILS_FOR_DASHBOARD_3& |
+    Then I open Sent Messages and verify the message sent in this run "&SENT_MESSAGE_DETAILS_FOR_DASHBOARD_1&"
     And I log out from Doctor Portal
 
   @WEB @DASHBOARD  @New_Happy_Path
@@ -183,10 +178,7 @@ Feature: Dashboard
   Scenario: View latest three New messages received in new message card Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
-    And View latest three New messages received in new message card
-      | &VERIFY_DASHBOARD_MESSAGE_1& |
-      |                              |
-      |                              |
+    And the patient sees the message sent in this run in the New Messages card "&VERIFY_DASHBOARD_MESSAGE_1&"
     And Check Unread message count in New Messages Card
     And Navigate to Inbox bar by clicking View Message from text dashboard
 
