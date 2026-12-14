@@ -1404,13 +1404,13 @@ click(btnAddresschangedOkPopup);
             waitForElementClickable(txtBoxHomePhone);
             enterValue(txtBoxHomePhone, TestDataUtil.getValue(lstNewNewPhoneNumber.get(0)));
 
-            waitForElement(txtBoxMobileNumber);
-            waitForElementClickable(txtBoxMobileNumber);
-            enterValue(txtBoxMobileNumber, TestDataUtil.getValue(lstNewNewPhoneNumber.get(1)));
+            // The Mobile number must never be edited (it receives the patient's verification codes): left unchanged.
+            // Test data field 2 (MobileNumber) is kept only for the log above.
 
             waitForElement(txtBoxWorkPhone);
             waitForElementClickable(txtBoxWorkPhone);
-            enterValue(txtBoxWorkPhone, TestDataUtil.getValue(lstNewNewPhoneNumber.get(1)));
+            // Field 3 is the Work Phone (field 2, the mobile value, was typed here before).
+            enterValue(txtBoxWorkPhone, TestDataUtil.getValue(lstNewNewPhoneNumber.get(2)));
 
 
 

@@ -50,7 +50,7 @@ Feature: Service_Based_Alex_Appointments
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.08 @HP-APT-06.01 @HP-APT-06.05
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-05.08 @HP-APT-06.01
 
   Scenario Template: S1 - Patient Booking Appointment - Visit Appointment - Service_Based_Alex_Appointments Module
 
@@ -66,7 +66,7 @@ Feature: Service_Based_Alex_Appointments
       | Appointment      | Appointment_Details                              | Details_For_Appointment             | Appointment_Summary                 | Future_Date   |
       | Book Appointment | &BOOK_SERVICE_BASED_ALEX_SLOT_VISIT_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.02 @HP-APT-06.06
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.02
   Scenario Template: S2 - Patient Booking Appointment - Video Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -81,7 +81,7 @@ Feature: Service_Based_Alex_Appointments
       | Book Appointment | &BOOK_SERVICE_BASED_VIDEO_APPOINTMENT& | &SB_ALEX_VIDEO_APPOINTMENT_DETAILS& | &SB_ALEX_VIDEO_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.03 @HP-APT-06.07
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.03
   Scenario Template: S3 - Patient Booking Appointment - Phone Appointment - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
@@ -125,8 +125,8 @@ Feature: Service_Based_Alex_Appointments
       | Payment_Details | Appointment_Summary                 |
       | &CARD_DETAILS&  | &SB_ALEX_VISIT_APPOINTMENT_SUMMARY& |
 
-  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.08
-  Scenario Template: HP-APT-06.08 - Patient Booking Appointment - By Location - Category & service - Service_Based_Alex_Appointments Module
+  @WEB @Mobile @SERVICE_BASED_ALEX_APPOINTMENTS  @New_Happy_Path @HP-APT-06.04
+  Scenario Template: HP-APT-06.04 - Patient Booking Appointment - Minutes-based - By Location - Category & service - Service_Based_Alex_Appointments Module
 
     Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page

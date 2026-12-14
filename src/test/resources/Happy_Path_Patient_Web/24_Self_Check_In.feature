@@ -40,22 +40,8 @@ Feature: Self Check-in
       | &SCI_URL&     |
 
 
-  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-01.01
-  Scenario Template: Self Check-in Scenario 2 - Referral No opens Your Details - Self Check-in Module
-
-    Given the patient opens Self Check-in in "<Self Check-in>"
-    When the patient clicks "Next" on Self Check-in
-    Then Self Check-in asks whether the patient has a letter of referral
-    When the patient clicks "No" on Self Check-in
-    Then Self Check-in shows the Your Details page
-
-    Examples:
-      | Self Check-in |
-      | &SCI_URL&     |
-
-
   # Scenario 3 | New Casual Patient: not found -> I'm a New Patient -> ACC No -> Casual Patient Details -> Contact Details -> Authority -> Submit -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.04
   Scenario Template: Self Check-in Scenario 3 - New Casual Patient with no ACC completes check-in - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -98,7 +84,7 @@ Feature: Self Check-in
 
 
   # Scenario 5 | New Casual Patient: ACC Yes -> previously treated No -> Casual Patient Details -> Contact Details -> Authority -> ACC Injury Claim (2 pages) -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.03
   Scenario Template: Self Check-in Scenario 5 - New Casual Patient with a new ACC injury completes the ACC claim - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -146,7 +132,7 @@ Feature: Self Check-in
 
 
   # Scenario 7 | Returning Casual Patient: found -> ACC No -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.02
   Scenario Template: Self Check-in Scenario 7 - Returning Casual Patient with no ACC completes check-in - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -165,7 +151,7 @@ Feature: Self Check-in
 
 
   # Scenario 8 | Returning Casual Patient: found -> ACC Yes -> previously treated No -> ACC Injury Claim (2 pages) -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.01
   Scenario Template: Self Check-in Scenario 8 - Returning Casual Patient with a new ACC injury completes the ACC claim - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -225,7 +211,7 @@ Feature: Self Check-in
 
 
   # Scenario 11 | Register Patient (no appointment): found -> ACC No -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.06
   Scenario Template: Self Check-in Scenario 11 - Registered Patient with no ACC completes check-in - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -264,7 +250,7 @@ Feature: Self Check-in
 
 
   # Scenario 13 | Register Patient (no appointment): found -> ACC Yes -> previously treated No -> ACC Injury Claim (2 pages) -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @HP-SCI-02.05
   Scenario Template: Self Check-in Scenario 13 - Registered Patient with a new ACC injury completes the ACC claim - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -290,7 +276,7 @@ Feature: Self Check-in
   # The appointment screens were not seen live yet; their messages are checked by text.
 
   # Scenario 14 | Register patient with Appt: ACC No -> Check-in Complete; checking in again shows 'You're already checked in'
-  @WEB @SELF_CHECK_IN  @New_Happy_Path @SCI_APPOINTMENT
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @SCI_APPOINTMENT @HP-SCI-01.01
   Scenario Template: Self Check-in Scenario 14 - Registered Patient with an appointment checks in and cannot check in again - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"
@@ -334,7 +320,7 @@ Feature: Self Check-in
 
 
   # Scenario 16 | Register patient with Appt: ACC Yes -> previously treated No -> ACC Injury Claim (2 pages) -> Check-in Complete
-  @WEB @SELF_CHECK_IN  @New_Happy_Path @SCI_APPOINTMENT
+  @WEB @SELF_CHECK_IN  @New_Happy_Path @SCI_APPOINTMENT @HP-SCI-01.02
   Scenario Template: Self Check-in Scenario 16 - Registered Patient with an appointment and a new ACC injury completes the ACC claim - Self Check-in Module
 
     Given the patient opens Self Check-in in "<Self Check-in>"

@@ -16,7 +16,7 @@ import java.util.List;
  * feature may appear under another label in the menu (see {@link #getPageLabels(String)}).
  * <p>
  * All locators and actions for this feature are in this class; it does not use MyHealthRecordsPage.
- * Page methods return booleans; assertions are in the step layer (AlexAppointmentsSteps).
+ * Page methods return booleans; assertions are in the step layer (NewWebSteps).
  */
 public class AlexHealthRecords extends BasePage {
 
