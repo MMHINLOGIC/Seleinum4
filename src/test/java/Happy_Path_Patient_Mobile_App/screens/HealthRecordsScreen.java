@@ -652,6 +652,35 @@ public class HealthRecordsScreen extends BaseScreen {
         return hrLastMissing.isEmpty();
     }
 
+    /**
+     * HP-HR-03.06 (Recalls): verifies one published record row by its own texts
+     * and by the control inside that row's bounds. The Recalls list publishes no
+     * Health Centre banner, so the rows themselves are the evidence.
+     */
+    public boolean verifyRecordRow(String itemCaption, String dateCaption, String controlCaption) {
+        hrLastMissing = new ArrayList<>();
+        WebElement item = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(item)) {
+            hrLastMissing.add("the record row '" + itemCaption + "'");
+        }
+        WebElement date = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(date)) {
+            hrLastMissing.add("the record date '" + dateCaption + "'");
+        }
+        if (findRecordControl(itemCaption, dateCaption, controlCaption) == null) {
+            hrLastMissing.add("the '" + controlCaption + "' control on the '" + itemCaption + "' row");
+        }
+        takeScreenshot(driver);
+        if (!hrLastMissing.isEmpty()) {
+            System.out.println("Record row: missing " + hrLastMissing);
+        }
+        return hrLastMissing.isEmpty();
+    }
+
     /** The View control that belongs to the record row, located by row bounds. */
     private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
         WebElement item = waitForElementWithin(

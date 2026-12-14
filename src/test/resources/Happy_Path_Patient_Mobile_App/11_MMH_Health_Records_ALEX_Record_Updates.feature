@@ -209,3 +209,41 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I click Refresh on the "&HP_HR_TYPE_LAB_RESULTS&" lab results list
     Then the "&HP_HR_TYPE_LAB_RESULTS&" entries are listed with their upload date for lab results
     And the "&HP_HR_TYPE_LAB_RESULTS&" lab results list still publishes the same health centre received date and time
+
+  # HP-HR-03.06 coverage (checklist row: update a Recalls record in ALEX; open My
+  # Health Records -> Recalls; click Refresh; check the New badge and the HC info
+  # frame date/time; expected: new record shown instantly with New badge (24 h)
+  # and received time):
+  #
+  #  - Step 1 ("Update a Recalls record in ALEX") is NOT COVERED (f290): every
+  #    reachable provider surface is read-only for PMS records (the ALEX provider
+  #    portal's 774-endpoint inventory shows every PMS record type Get-only) and
+  #    only the ALEX PMS (Medtech) writes them. No stand-in; nothing is written.
+  #  - Checklist step 3 ("Click Refresh") is NOT COVERED: the Recalls list
+  #    publishes NO app-bar Refresh control and NO Health Centre information
+  #    frame at all. Measured on remoteemulator2 on 2026-12-14 in hr0305-probe2:
+  #    after the row tap the list opened in 1.2 s and the "refresh outline" icon
+  #    was absent at every poll from 1.35 s to 7.18 s, while the tree and the
+  #    screenshot agree (the page shows only four recall cards with View
+  #    controls). No pull-to-refresh, no fixed-position tap and no other
+  #    stand-in is used.
+  #  - Step 4's Health Centre received date/time is NOT COVERED: the Recalls list
+  #    publishes no Health Centre banner in any source (hr0305-probe2 tree +
+  #    screenshot), so there is no received date/time to read.
+  #  - The expected clause "New record shown instantly with New badge (24 h)" is
+  #    NOT COVERED (f294/f290): a New badge requires a health-centre record
+  #    received within 24 hours, which only a PMS update can produce. No badge is
+  #    asserted, simulated or faked.
+  #  - Checklist step 2 and the existing records ARE covered: the Health Records
+  #    landing page and the Recalls record type, and the record the health centre
+  #    published (its own title HP_HR_RECALL_RECORD_ITEM, its date
+  #    HP_HR_RECALL_RECORD_DATE and the View control inside that row's bounds).
+  #  - Read-only: this scenario creates, edits and deletes nothing.
+
+  @MOBILE @Mobile_Health_Record @HAPPY_PATH_MOBILE @HP_HR_03_06
+  Scenario: HP-HR-03.06 - Open the ALEX recalls and check the published recall records
+    Given the patient is on the signed-in MMH Home screen for health records
+    When I open the "&HP_HR_TILE&" tile from the MMH Home screen
+    Then the Health Records page lists the record type "&HP_HR_TYPE_RECALLS&"
+    When I open the record type "&HP_HR_TYPE_RECALLS&" in Health Records by its list caption
+    Then the "&HP_HR_TYPE_RECALLS&" recalls are listed with their published dates
