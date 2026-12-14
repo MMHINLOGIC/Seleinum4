@@ -258,7 +258,7 @@ public class HealthRecordsScreen extends BaseScreen {
      */
     public void openHealthRecordsHome(String tileCaption) {
         By tile = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(tileCaption) + "]");
-        By landing = By.xpath("//android.widget.Button[@text=" + xpathLiteral(tileCaption) + "]");
+        By landing = appBarLocator(tileCaption);
         for (int attempt = 0; attempt < 3; attempt++) {
             WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
             if (element == null) {
@@ -289,7 +289,7 @@ public class HealthRecordsScreen extends BaseScreen {
      */
     public boolean verifyHealthRecordsLanding(String landingCaption, String recordType) {
         WebElement appBar = waitForElementWithin(
-                By.xpath("//android.widget.Button[@text=" + xpathLiteral(landingCaption) + "]"),
+                appBarLocator(landingCaption),
                 HR_WAIT_SECONDS);
         WebElement row = waitForElementWithin(
                 By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]"),
@@ -306,7 +306,7 @@ public class HealthRecordsScreen extends BaseScreen {
      */
     public void openRecordType(String recordType) {
         By row = By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]");
-        By opened = By.xpath("//android.widget.Button[@text=" + xpathLiteral(recordType) + "]");
+        By opened = appBarLocator(recordType);
         for (int attempt = 0; attempt < 3; attempt++) {
             WebElement label = waitForElementWithin(row, 15);
             Assert.assertNotNull(label,
@@ -503,6 +503,8 @@ public class HealthRecordsScreen extends BaseScreen {
         By row = By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(recordType) + ")]");
         By opened = By.xpath(
                 "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')="
+                        + xpathLiteral(recordType.toLowerCase())
+                        + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')="
                         + xpathLiteral(recordType.toLowerCase()) + "]");
         for (int attempt = 0; attempt < 3; attempt++) {
             WebElement label = waitForElementWithin(row, 15);
@@ -586,6 +588,16 @@ public class HealthRecordsScreen extends BaseScreen {
             }
         }
         return null;
+    }
+
+    /**
+     * The app-bar control that carries a page's caption. Some builds publish the
+     * caption as the node's text and others as its content-desc (observed on the
+     * same screen on 2026-12-11 vs 2026-12-14), so both are matched.
+     */
+    private static By appBarLocator(String caption) {
+        String literal = xpathLiteral(caption);
+        return By.xpath("//android.widget.Button[@text=" + literal + " or @content-desc=" + literal + "]");
     }
 
     private WebElement waitForElementWithin(By locator, int seconds) {

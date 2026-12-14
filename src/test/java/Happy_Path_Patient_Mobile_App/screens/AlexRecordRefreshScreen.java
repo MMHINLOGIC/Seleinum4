@@ -89,7 +89,8 @@ public class AlexRecordRefreshScreen extends BaseScreen {
                             String sourceFragment, String uploadPrefix, String uploadSuffix) {
         receivedBeforeRefresh = readReceivedDateTime(sourceFragment, uploadPrefix, uploadSuffix);
 
-        By listBar = By.xpath("//android.widget.Button[@text=" + xpathLiteral(listCaption) + "]");
+        By listBar = By.xpath("//android.widget.Button[@text=" + xpathLiteral(listCaption)
+                + " or @content-desc=" + xpathLiteral(listCaption) + "]");
         Assert.assertNotNull(waitForElementWithin(listBar, HR_WAIT_SECONDS),
                 "The '" + listCaption + "' list is not presented before the refresh. Visible: "
                         + visibleTexts());
