@@ -541,30 +541,43 @@ public class HealthRecordsScreen extends BaseScreen {
     public void reopenListAndTapRefresh(String refreshCaption, String recordType, String landingCaption) {
         By landing = appBarLocator(landingCaption);
         By control = refreshLocator(refreshCaption);
-        WebElement refresh = null;
-        for (int attempt = 0; attempt < 2; attempt++) {
-            navigateToBack();
-            if (waitForElementWithin(landing, 15) == null) {
-                Assert.fail("The Health Records landing page did not come back after the '"
-                        + recordType + "' list. Visible: " + visibleTexts());
+        StaleElementReferenceException lastStale = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement refresh = waitForElementWithin(control, 3);
+            if (refresh == null) {
+                navigateToBack();
+                if (waitForElementWithin(landing, 15) == null) {
+                    Assert.fail("The Health Records landing page did not come back after the '"
+                            + recordType + "' list. Visible: " + visibleTexts());
+                }
+                waitForSecond(1);
+                openRecordTypeByListCaption(recordType);
+                refresh = waitForElementWithin(control, 3);
             }
-            waitForSecond(1);
-            openRecordTypeByListCaption(recordType);
-            refresh = waitForElementWithin(control, 3);
-            if (refresh != null) {
-                break;
+            if (refresh == null) {
+                System.out.println("The '" + refreshCaption + "' control was not published by the re-opened '"
+                        + recordType + "' list on attempt " + (attempt + 1)
+                        + "; re-opening it once more for a fresh publish window");
+                continue;
             }
-            System.out.println("The '" + refreshCaption + "' control was not published by the re-opened '"
-                    + recordType + "' list on attempt " + (attempt + 1)
-                    + "; re-opening it once more for a fresh publish window");
+            try {
+                System.out.println("The '" + refreshCaption + "' control is published by the list's load;"
+                        + " clicking it at its own bounds");
+                tapCentre(refresh, HR_TAP_HOLD_MILLIS);
+                return;
+            } catch (StaleElementReferenceException stale) {
+                // The WebView replaced the icon's node between the locate and the
+                // tap (the same stale-node behaviour openRecordDetailsForRow
+                // handles): the control is still the app's own, so re-locate it
+                // and tap again while its window is open.
+                lastStale = stale;
+                System.out.println("The '" + refreshCaption + "' control's node was replaced on attempt "
+                        + (attempt + 1) + "; re-locating it for the tap");
+            }
         }
-        if (refresh == null) {
-            Assert.fail("The list never published its '" + refreshCaption + "' control within its load window."
-                    + " Visible: " + visibleTexts());
-        }
-        System.out.println("The '" + refreshCaption + "' control is published by the re-opened list's load;"
-                + " clicking it at its own bounds");
-        tapCentre(refresh, HR_TAP_HOLD_MILLIS);
+        Assert.fail("The list never published a tappable '" + refreshCaption + "' control within its load window"
+                + (lastStale == null ? "" : " (last stale read: " + lastStale.getMessage() + ")")
+                + ". Visible: " + visibleTexts());
     }
 
     /**
