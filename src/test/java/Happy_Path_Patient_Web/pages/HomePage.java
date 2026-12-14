@@ -652,7 +652,20 @@ public class HomePage extends BasePage {
      * (every later "Dashboard" lookup in the feature then failed). Waits up to 15s for it, like Two_Step_Verification.
      */
     protected void answerTrustThisDeviceIfAsked() {
-        if (waitForElementToAppear(driver, By.xpath(elmntTrustThisDevicePage), 15)) {
+        answerTrustThisDeviceIfAsked(30);
+    }
+
+    /**
+     * LIVE-OBSERVED (14/12/26 run, 19_Seek_My_Health): the Trust This Device page rendered after the 15s wait and the
+     * login stayed there. Waits for the heading (any tag) or the ASK FOR A CODE EVERY TIME button.
+     */
+    protected void answerTrustThisDeviceIfAsked(int inSeconds) {
+        String strTrustPage = elmntTrustThisDevicePage
+                + " | //*[not(self::script)][contains(normalize-space(text()),'Trust This Device?')] | " + btnAskForACodeEveryTime;
+        // Stops as soon as the Trust page or the portal (Dashboard menu) shows, so logins without it are not slowed.
+        String strTrustOrPortal = strTrustPage + " | //span[contains(text(),'Dashboard')]";
+        waitForElementToAppear(driver, By.xpath(strTrustOrPortal), inSeconds);
+        if (!driver.findElements(By.xpath(strTrustPage)).isEmpty() && waitForElementToAppear(driver, By.xpath(strTrustPage), 2)) {
             WebElement btnAsk = waitForElement(By.xpath(btnAskForACodeEveryTime), 30);
             waitForSeconds(2);
             jsClick(btnAsk);
@@ -739,6 +752,8 @@ public class HomePage extends BasePage {
                     System.out.println("User Navigate to Dashboard Page");
                 } else {
                     System.out.println("User Not Navigate to Dashboard Page");
+                    // The Trust This Device page can still be up here (it rendered late): answer it first.
+                    answerTrustThisDeviceIfAsked(5);
                     waitForElementToAppear(driver, By.xpath("//span[contains(text(),'Dashboard')]"), 45);
                     waitForElement(elmntDashboard);
                     jsClick(elmntDashboard);
