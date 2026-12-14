@@ -232,6 +232,10 @@ public class HealthRecordsScreen extends BaseScreen {
     // ------------------------------------------------------------------
 
     private static final int HR_WAIT_SECONDS = 20;
+    // The landing page's WebView can take noticeably longer than the tile lookup
+    // on a cold app (observed after the emulator host restart, 2026-12-14): the
+    // tile tap succeeds but the app bar renders later.
+    private static final int HR_LANDING_WAIT_SECONDS = 45;
     // The WebView attaches the row/link handlers a moment after the labels
     // render, and a 0 ms down/up tap is sometimes ignored (probe5 vs probe6);
     // a short hold is the mechanism probe6 proved.
@@ -257,10 +261,20 @@ public class HealthRecordsScreen extends BaseScreen {
         By landing = By.xpath("//android.widget.Button[@text=" + xpathLiteral(tileCaption) + "]");
         for (int attempt = 0; attempt < 3; attempt++) {
             WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
-            Assert.assertNotNull(element,
-                    "The MMH Home screen does not show the '" + tileCaption + "' tile");
+            if (element == null) {
+                // The previous tap may already have opened the page while the
+                // WebView was still rendering its app bar (observed on a cold
+                // app after the emulator host restart: the landing took longer
+                // than the first wait). Accept the page when it is now shown
+                // rather than waiting for a Home tile that has gone.
+                if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
+                    return;
+                }
+                Assert.fail("The '" + tileCaption + "' page did not open and the Home tile is no "
+                        + "longer shown. Visible: " + visibleTexts());
+            }
             tapCentre(element, HR_TAP_HOLD_MILLIS);
-            if (waitForElementWithin(landing, 10) != null) {
+            if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
                 return;
             }
             System.out.println("The '" + tileCaption + "' page did not open on attempt "
