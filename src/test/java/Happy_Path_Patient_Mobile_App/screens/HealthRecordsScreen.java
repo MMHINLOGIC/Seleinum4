@@ -523,66 +523,46 @@ public class HealthRecordsScreen extends BaseScreen {
     /**
      * Clicks the record-type list's own Refresh control.
      *
-     * <p>The Allergies list publishes the app-bar refresh icon as an
+     * <p>The list publishes the app-bar refresh icon as an
      * {@code android.widget.Image} whose content-desc is the app's Material icon
-     * caption ("refresh outline", surveys hr0302-probe1/2 on 2026-12-14). Like
-     * the WebView's other captions the node is not clickable and an element
-     * click can be ignored, so the control is located by its published caption
-     * and tapped at its own bounds centre with the same 120 ms hold the list
-     * rows need — no fixed position is used. When the app accepts the click it
-     * removes the icon while the list reloads (observed at 2 s in
-     * hr0302-probe2 and still gone 30 s later in hr0302-probe3), so the icon's
-     * removal is the click's acknowledgement; a click the app ignores leaves the
-     * icon in place and is retried, bounded.</p>
+     * caption ("refresh outline"). It is published only during the list's own
+     * load: measured on remoteemulator2 on 2026-12-14 it is present from ~0.5 s
+     * to ~3.9 s after the record-type tap, never returns over the next 60 s, a
+     * pull gesture does not bring it back, and re-opening the list re-creates it
+     * (hr0302-probe4/5; the same window exists on the Prescriptions list). So the
+     * control is located within a bounded 3 s window right after the list opens,
+     * and if that window has already closed the step re-opens the list once for a
+     * fresh window. No fixed sleeps, no fixed positions.</p>
      *
-     * <p>No stand-in: when the list publishes no such control the step fails
-     * with the visible texts rather than pulling to refresh or tapping a
-     * guessed spot.</p>
+     * <p>Like the WebView's other captions the node is not clickable, so it is
+     * tapped at its own bounds centre with the same 120 ms hold the list rows
+     * need.</p>
+     *
+     * <p>No stand-in: when neither the list's load window nor the re-opened one
+     * publishes the control, the step fails with the visible texts rather than
+     * pulling to refresh or tapping a guessed spot.</p>
      */
-    public void tapListRefresh(String refreshCaption) {
+    public void tapListRefresh(String refreshCaption, String recordType) {
         By control = refreshLocator(refreshCaption);
-        for (int attempt = 0; attempt < 3; attempt++) {
-            WebElement refresh = waitForElementWithin(control, HR_WAIT_SECONDS);
-            Assert.assertNotNull(refresh,
-                    "The list publishes no '" + refreshCaption + "' control. Visible: " + visibleTexts());
-            System.out.println("Clicking the list's '" + refreshCaption + "' control at its own bounds");
-            tapCentre(refresh, HR_TAP_HOLD_MILLIS);
-            // The app removes the icon while the list reloads (observed on both
-            // surveys and on the device: hr0302-probe2 at 2 s, hr0302-probe3 at
-            // 30 s). That removal is its acknowledgement that the click was
-            // accepted; a click the app ignores leaves the icon in place.
-            if (waitForElementAbsent(control, 10)) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            WebElement refresh = waitForElementWithin(control, 3);
+            if (refresh != null) {
+                System.out.println("The '" + refreshCaption + "' control is published by the list's load;"
+                        + " clicking it at its own bounds");
+                tapCentre(refresh, HR_TAP_HOLD_MILLIS);
                 return;
             }
-            System.out.println("The '" + refreshCaption + "' click was ignored on attempt "
-                    + (attempt + 1) + "; retrying the located tap");
+            if (attempt == 0) {
+                System.out.println("The '" + refreshCaption + "' control is no longer published (the app"
+                        + " removes it a few seconds after the list loads); re-opening '"
+                        + recordType + "' for a fresh publish window");
+                navigateToBack();
+                waitForSecond(1);
+                openRecordTypeByListCaption(recordType);
+            }
         }
-        Assert.fail("The '" + refreshCaption + "' click was not acknowledged (the control stayed shown). "
-                + "Visible: " + visibleTexts());
-    }
-
-    /** Waits until no shown element matches {@code locator}. */
-    private boolean waitForElementAbsent(By locator, int seconds) {
-        long deadline = System.currentTimeMillis() + seconds * 1000L;
-        do {
-            boolean anyShown = false;
-            for (WebElement element : driver.findElements(locator)) {
-                if (isShown(element)) {
-                    anyShown = true;
-                    break;
-                }
-            }
-            if (!anyShown) {
-                return true;
-            }
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-                return false;
-            }
-        } while (System.currentTimeMillis() < deadline);
-        return false;
+        Assert.fail("The list never published its '" + refreshCaption + "' control within its load window."
+                + " Visible: " + visibleTexts());
     }
 
     /** The list's Refresh control, published as an icon caption or a button/text caption. */

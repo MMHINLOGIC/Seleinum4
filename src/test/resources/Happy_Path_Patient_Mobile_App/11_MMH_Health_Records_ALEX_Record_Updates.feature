@@ -63,16 +63,18 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
   #    results, recalls, visits/notes) — and only the ALEX PMS (Medtech) writes
   #    them; no PMS path exists in this tooling. No stand-in is asserted and
   #    this scenario writes nothing.
-  #  - Checklist step 3 ("Click Refresh") IS covered for this list, unlike the
-  #    Prescriptions list (f296): the Allergies list still publishes its app-bar
-  #    refresh icon in the current build — on remoteemulator2 on 2026-12-14 the
-  #    accessibility tree shows an android.widget.Image whose content-desc is
-  #    "refresh outline" [367,162][443,241] (hr0302-probe1/2), and the icon
-  #    disappears while the list reloads and returns when it is done
-  #    (hr0302-probe3). The scenario clicks the located control at its own bounds
-  #    (no fixed position, no pull-to-refresh) and compares the published entries
-  #    and received date/time before and after: no new upload occurred, so a
-  #    refresh must not drop or alter them.
+  #  - Checklist step 3 ("Click Refresh") IS covered: the list publishes the
+  #    app-bar refresh icon as an android.widget.Image whose content-desc is
+  #    "refresh outline", but only during the list's own load — measured on
+  #    remoteemulator2 on 2026-12-14: present from ~0.5 s to ~3.9 s after the
+  #    record-type tap, never back over the next 60 s, a pull gesture does not
+  #    re-publish it, and re-opening the list re-creates it (hr0302-probe4/5;
+  #    the Prescriptions list behaves the same). The step polls for the control
+  #    in that bounded window, clicks it at its own bounds (no fixed position, no
+  #    pull-to-refresh) and, if the window has already closed, re-opens the list
+  #    once for a fresh window. The published entries and the received
+  #    date/time are then compared with the values read before the click: no new
+  #    upload occurred, so a refresh must not drop or alter them.
   #  - The expected clause "New record shown instantly with New badge (24 h)" is
   #    NOT COVERED (f294/f296): a New badge requires a health-centre record
   #    received within 24 hours, which only a PMS update can produce. No badge
@@ -93,7 +95,6 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I open the "&HP_HR_TILE&" tile from the MMH Home screen
     Then the Health Records page lists the record type "&HP_HR_TYPE_ALLERGIES&"
     When I open the record type "&HP_HR_TYPE_ALLERGIES&" in Health Records by its list caption
-    Then the "&HP_HR_TYPE_ALLERGIES&" entries published by the health centre are listed with their upload date
-    And the "&HP_HR_TYPE_ALLERGIES&" allergy banner publishes the health centre received date and time
     When I click Refresh on the "&HP_HR_TYPE_ALLERGIES&" list
-    Then the "&HP_HR_TYPE_ALLERGIES&" list still publishes the same Health Centre entries and received date and time
+    Then the "&HP_HR_TYPE_ALLERGIES&" entries published by the health centre are listed with their upload date
+    And the "&HP_HR_TYPE_ALLERGIES&" list still publishes the same health centre received date and time

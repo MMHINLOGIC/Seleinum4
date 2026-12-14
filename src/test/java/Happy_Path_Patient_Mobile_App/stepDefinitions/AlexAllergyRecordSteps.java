@@ -9,24 +9,25 @@ import io.cucumber.java.en.When;
 import org.testng.Assert;
 
 /**
- * HP-HR-03.02 (Stage 14, HR-03 "ALEX record" family) — the steps the merged
- * Health Records / HR-03 classes do not provide for the Allergies list:
- * <ul>
- *   <li>the Health Centre banner's received date <em>and time</em> read with the
- *       Allergies banner's own source wording (the merged
- *       {@link AlexRecordBannerSteps} step pins the Prescriptions source),</li>
- *   <li>the checklist's Refresh click on the list's own app-bar control and the
- *       post-refresh comparison.</li>
- * </ul>
+ * HP-HR-03.02 (Stage 14, HR-03 "ALEX record" family) — the two steps the merged
+ * Health Records / HR-03 classes do not provide for the Allergies list: the
+ * checklist's Refresh click on the list's own app-bar control (with the received
+ * date/time read before it) and the post-refresh comparison with the Allergies
+ * banner's own source wording.
  *
  * <p>All other steps of the scenario are the merged {@code HealthRecordsSteps}
  * ones (shared first step under the ALEX account, Health Records tile, landing
  * page, record type by its list caption, the Allergies Health Centre entries).
  * The screen methods are the merged ones: the received date/time is read through
- * {@link AlexRecordBannerScreen#readReceivedDateTime} and the refresh control is
- * clicked through {@link HealthRecordsScreen#tapListRefresh}. Every caption and
- * value comes from the mobile test-data workbook; this class carries key names
- * only.</p>
+ * {@link AlexRecordBannerScreen#readReceivedDateTime}/{@code verifyReceivedDateTime}
+ * and the refresh control is clicked through
+ * {@link HealthRecordsScreen#tapListRefresh}. Every caption and value comes from
+ * the mobile test-data workbook; this class carries key names only.</p>
+ *
+ * <p>The app publishes the refresh icon only during the list's own load (~0.5 s
+ * to ~3.9 s after the record-type tap, hr0302-probe4/5), so the click step reads
+ * the banner first and then clicks inside that bounded window; the screen method
+ * re-opens the list once when the window has already closed.</p>
  *
  * <p>Read-only: nothing is created, edited or deleted. The checklist's step 1
  * ("Update an Allergies record in ALEX") and the New-badge clause are NOT
@@ -36,12 +37,9 @@ public class AlexAllergyRecordSteps {
 
     private static final String ALLERGY_SOURCE_KEY = "&HP_HR_ALLERGY_HC_SOURCE&";
     private static final String UPLOAD_PREFIX_KEY = "&HP_HR_UPLOAD_PREFIX&";
-    private static final String UPLOAD_SUFFIX_KEY = "&HP_HR_UPLOAD_SUFFIX&";
     private static final String RECEIVED_SUFFIX_KEY = "&HP_HR_RECEIVED_SUFFIX&";
     private static final String RECEIVED_PATTERN_KEY = "&HP_HR_RECEIVED_PATTERN&";
     private static final String REFRESH_KEY = "&HP_HR_REFRESH&";
-    private static final String RECORD_ITEM_KEY = "&HP_HR_ALLERGY_RECORD_ITEM&";
-    private static final String RECORD_DATE_KEY = "&HP_HR_ALLERGY_RECORD_DATE&";
 
     private final DemoScreenContainer demoScreenContainer;
     private AlexRecordBannerScreen bannerScreen;
@@ -55,20 +53,19 @@ public class AlexAllergyRecordSteps {
     }
 
     /**
-     * Checklist step 4 (received-time part) for the Allergies list: its Health
-     * Centre banner publishes the received date and time, in the app's
-     * date-and-time form, read at run time. The value is kept for the
-     * post-refresh comparison. The New-badge clause is NOT COVERED (user rulings
-     * f294/f296).
+     * Checklist step 3: the banner's received date/time published immediately
+     * before the click (asserted in the app's date-and-time form), then the
+     * Refresh control clicked inside the list's own load window. The New-badge
+     * clause of step 4 is NOT COVERED (user rulings f294/f296).
      */
-    @Then("the {string} allergy banner publishes the health centre received date and time")
-    public void theAllergyBannerPublishesTheReceivedDateTime(String recordTypeKey) {
+    @When("I click Refresh on the {string} list")
+    public void iClickRefreshOnTheList(String recordTypeKey) {
         boolean shown = screen().verifyReceivedDateTime(
                 value(ALLERGY_SOURCE_KEY), value(UPLOAD_PREFIX_KEY),
                 value(RECEIVED_SUFFIX_KEY), value(RECEIVED_PATTERN_KEY));
         Assert.assertTrue(shown,
                 "The " + value(recordTypeKey)
-                        + " Health Centre banner does not publish its received date and time: "
+                        + " Health Centre banner does not publish its received date and time before the refresh: "
                         + screen().getLastMissingTexts());
         receivedBeforeRefresh = screen().readReceivedDateTime(
                 value(ALLERGY_SOURCE_KEY), value(UPLOAD_PREFIX_KEY), value(RECEIVED_SUFFIX_KEY));
@@ -77,37 +74,17 @@ public class AlexAllergyRecordSteps {
                         + " Health Centre banner's received date/time could not be read before the refresh");
         System.out.println("The " + value(recordTypeKey)
                 + " banner received date/time before the refresh: " + receivedBeforeRefresh);
-    }
-
-    /**
-     * Checklist step 3: click Refresh on the record-type list's own app-bar
-     * control (the app publishes it on the Allergies list; the Prescriptions
-     * list publishes none, f296). Located by its published caption and tapped at
-     * its own bounds — see {@link HealthRecordsScreen#tapListRefresh}.
-     */
-    @When("I click Refresh on the {string} list")
-    public void iClickRefreshOnTheList(String recordTypeKey) {
-        Assert.assertNotNull(receivedBeforeRefresh,
-                "The Health Centre entries and received date/time must be read before clicking Refresh");
-        records().tapListRefresh(value(REFRESH_KEY));
+        records().tapListRefresh(value(REFRESH_KEY), value(recordTypeKey));
         System.out.println("Clicked Refresh on the " + value(recordTypeKey) + " list");
     }
 
     /**
-     * Checklist step 4 after the refresh: the list still publishes the same
-     * Health Centre entries (banner source, record row, record date) and the
-     * same received date/time — the app published no new upload, so a refresh
-     * must not drop or alter them. Any difference fails.
+     * Checklist step 4's received-time part after the refresh: the list still
+     * publishes the same received date/time — the app published no new upload, so
+     * a refresh must not drop or alter it. Any difference fails.
      */
-    @Then("the {string} list still publishes the same Health Centre entries and received date and time")
-    public void theListStillPublishesTheSameEntriesAndReceivedDateTime(String recordTypeKey) {
-        boolean entries = records().verifyHealthCentreEntries(
-                value(ALLERGY_SOURCE_KEY), value(UPLOAD_PREFIX_KEY),
-                value(UPLOAD_SUFFIX_KEY), value(RECORD_ITEM_KEY), value(RECORD_DATE_KEY));
-        Assert.assertTrue(entries,
-                "After the refresh the " + value(recordTypeKey)
-                        + " Health Centre entries are not shown as published: "
-                        + records().getLastMissingTexts());
+    @Then("the {string} list still publishes the same health centre received date and time")
+    public void theListStillPublishesTheSameReceivedDateTime(String recordTypeKey) {
         String receivedAfterRefresh = screen().readReceivedDateTime(
                 value(ALLERGY_SOURCE_KEY), value(UPLOAD_PREFIX_KEY), value(RECEIVED_SUFFIX_KEY));
         Assert.assertNotNull(receivedAfterRefresh,
