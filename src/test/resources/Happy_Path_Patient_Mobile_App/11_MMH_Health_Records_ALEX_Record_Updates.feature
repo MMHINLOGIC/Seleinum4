@@ -155,3 +155,57 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I click Refresh on the "&HP_HR_TYPE_IMMUNISATIONS&" immunisations list
     Then the "&HP_HR_TYPE_IMMUNISATIONS&" entries are listed with their upload date for immunisations
     And the "&HP_HR_TYPE_IMMUNISATIONS&" immunisations list still publishes the same health centre received date and time
+
+  # HP-HR-03.05 coverage (checklist row: update a Lab Result record in ALEX; open
+  # My Health Records -> Lab Results; click Refresh; check the New badge and the
+  # HC info frame date/time; expected: new record shown instantly with New badge
+  # (24 h) and received time):
+  #
+  #  - Step 1 ("Update a Lab Result record in ALEX") is NOT COVERED (f290, the
+  #    same ruling as HP-HR-03.01/03.02/03.03): every reachable provider surface
+  #    is read-only for PMS records — the signed-in ALEX provider portal's
+  #    complete API inventory (774 endpoints captured from the live client) shows
+  #    every PMS record type Get-only (prescriptions, allergies, immunisations,
+  #    lab results, recalls, visits/notes) — and only the ALEX PMS (Medtech)
+  #    writes them; no PMS path exists in this tooling. No stand-in is asserted
+  #    and this scenario writes nothing.
+  #  - Checklist step 3 ("Click Refresh") IS covered: the Lab Results list
+  #    publishes the app-bar refresh icon as an android.widget.Image whose
+  #    content-desc is "refresh outline", but only during the list's own load —
+  #    measured on remoteemulator2 on 2026-12-14 in hr0305-probe2: present at
+  #    2.31 / 2.89 / 3.41 / 4.07 s after the row tap (bounds [435,170][501,236]),
+  #    gone from 5.26 s, and re-created by re-opening the list (present again
+  #    1.97-3.72 s in the same probe). The step polls for the control in that
+  #    bounded window, clicks it at its own bounds (no fixed position, no
+  #    pull-to-refresh) and, if the window has already closed, re-opens the list
+  #    once for a fresh window. The published received date/time is then compared
+  #    with the value read before the click: no new upload occurred, so a refresh
+  #    must not drop or alter it.
+  #  - The expected clause "New record shown instantly with New badge (24 h)" is
+  #    NOT COVERED (f294/f290): a New badge requires a health-centre record
+  #    received within 24 hours, which only a PMS update can produce. No badge is
+  #    asserted, simulated or faked (the list published none in hr0305-probe2).
+  #  - Checklist step 2, the existing ALEX Lab Results record and step 4's
+  #    received-time part ARE covered: the Health Records landing page and the Lab
+  #    Results record type, the Health Centre entries banner (its own wording
+  #    "Lab results are uploaded by your health centre ... Your records are up to
+  #    date as of <date> at <time>, please contact ...") with its upload date, and
+  #    the record row's published View control. NOT COVERED (recorded, not
+  #    stand-in): the row's own title/date texts — the screenshot shows
+  #    "Test GK Lab" / "20 Nov 2026" but neither the native tree, nor the app
+  #    WebView context (not attachable, HTTP 500), nor the deep-tree settings
+  #    publish them (hr0305-probe3), so no pixel or OCR stand-in is asserted. The
+  #    banner's received date/time is read at RUN TIME in date-and-time form and
+  #    never cross-checked against the record's own date (they legitimately
+  #    differ, f276).
+  #  - Read-only: this scenario creates, edits and deletes nothing.
+
+  @MOBILE @Mobile_Health_Record @HAPPY_PATH_MOBILE @HP_HR_03_05
+  Scenario: HP-HR-03.05 - Refresh the ALEX lab results and check the Health Centre received date and time
+    Given the patient is on the signed-in MMH Home screen for health records
+    When I open the "&HP_HR_TILE&" tile from the MMH Home screen
+    Then the Health Records page lists the record type "&HP_HR_TYPE_LAB_RESULTS&"
+    When I open the record type "&HP_HR_TYPE_LAB_RESULTS&" in Health Records by its list caption
+    When I click Refresh on the "&HP_HR_TYPE_LAB_RESULTS&" lab results list
+    Then the "&HP_HR_TYPE_LAB_RESULTS&" entries are listed with their upload date for lab results
+    And the "&HP_HR_TYPE_LAB_RESULTS&" lab results list still publishes the same health centre received date and time

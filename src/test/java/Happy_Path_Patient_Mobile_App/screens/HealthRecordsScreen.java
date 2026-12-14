@@ -615,6 +615,43 @@ public class HealthRecordsScreen extends BaseScreen {
                 + ". Visible: " + visibleTexts());
     }
 
+    /**
+     * HP-HR-03.05 (Lab Results): verifies the list's Health Centre banner and
+     * that the list publishes a record control.
+     *
+     * <p>The Lab Results list publishes its banner ("Lab results are uploaded by
+     * your health centre ..."), its SHARE button and the record row's View
+     * control, but NOT the row's own title/date texts: the screenshot shows
+     * "Test GK Lab" / "20 Nov 2026" while the native tree, the app WebView
+     * context (not attachable, HTTP 500) and the deep-tree settings all omit
+     * them (survey hr0305-probe3, 2026-12-14). So the row is asserted by the
+     * control the app does publish, and the row's own texts are reported NOT
+     * COVERED rather than read by a stand-in.</p>
+     */
+    public boolean verifyListBannerAndRecordControl(String sourceFragment, String uploadPrefix,
+                                                    String uploadSuffix, String controlCaption) {
+        hrLastMissing = new ArrayList<>();
+        WebElement banner = waitForElementWithin(
+                By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(sourceFragment) + ")]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(banner)) {
+            hrLastMissing.add("the Health Centre upload banner");
+        } else if (between(safeText(banner), uploadPrefix, uploadSuffix) == null) {
+            hrLastMissing.add("the most-recent-upload date in the banner");
+        }
+        WebElement control = waitForElementWithin(
+                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(controlCaption) + "]"),
+                HR_WAIT_SECONDS);
+        if (!isShown(control)) {
+            hrLastMissing.add("the record row's '" + controlCaption + "' control");
+        }
+        takeScreenshot(driver);
+        if (!hrLastMissing.isEmpty()) {
+            System.out.println("Health Centre banner/record control: missing " + hrLastMissing);
+        }
+        return hrLastMissing.isEmpty();
+    }
+
     /** The View control that belongs to the record row, located by row bounds. */
     private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
         WebElement item = waitForElementWithin(
