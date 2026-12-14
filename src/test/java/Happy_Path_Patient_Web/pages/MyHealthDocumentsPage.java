@@ -27,7 +27,8 @@ public class MyHealthDocumentsPage extends BasePage {
 
     public static String documentValidityDate;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'My Health Documents')]")
+    // LIVE-OBSERVED (12/12/26 run): the left menu item is now "Health Documents" (was "My Health Documents").
+    @FindBy(how = How.XPATH, using = "(//span[normalize-space(text())='My Health Documents' or normalize-space(text())='Health Documents'])[1]")
     protected WebElement elmntMyHealthDocuments;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'ATTACH DOCUMENT')]/i")

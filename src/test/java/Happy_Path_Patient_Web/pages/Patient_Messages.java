@@ -34,6 +34,8 @@ public class Patient_Messages extends BasePage {
     /* ---------- Left menu and folder tabs ---------- */
     protected String elmntMenuMessages = "//a[contains(@class,'menu-header')][contains(normalize-space(),'Messages')]";
 
+    protected String elmntMenuDashboard = "//span[contains(text(),'Dashboard')]";
+
     protected String elmntMenuInbox = elmntMenuMessages + "/following::a[contains(@class,'test-anchor')][normalize-space()='Inbox'][1]";
 
     protected String elmntFolderTab = "//a[contains(@class,'mat-mdc-tab-link')][contains(@href,'/navigate-routes/<<REPLACEMENT>>')]";
@@ -113,13 +115,30 @@ public class Patient_Messages extends BasePage {
     /** Opens Messages > Inbox from the left menu (the "Inbox" text link, not "Inbox_hybrid"). */
     public boolean navigateToInbox() {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        WebElement inboxLink = driver.findElement(By.xpath(elmntMenuInbox));
-        if (!inboxLink.isDisplayed()) {
-            jsClick(waitForElement(By.xpath(elmntMenuMessages)));
-            waitForElement(By.xpath(elmntMenuInbox));
+        // LIVE-OBSERVED (12/12/26 run): when the scenario starts on a Messages/Compose page the Messages menu is
+        // collapsed and one header click did not open it (it toggles). Retry the toggle, then reset via Dashboard.
+        if (!isMenuInboxShown(0)) {
+            for (int inTry = 0; inTry < 2 && !isMenuInboxShown(0); inTry++) {
+                jsClick(waitForElement(By.xpath(elmntMenuMessages)));
+                isMenuInboxShown(5);
+            }
+            if (!isMenuInboxShown(0)) {
+                jsClick(waitForElement(By.xpath(elmntMenuDashboard)));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                jsClick(waitForElement(By.xpath(elmntMenuMessages)));
+                waitForElement(By.xpath(elmntMenuInbox));
+            }
         }
         jsClick(driver.findElement(By.xpath(elmntMenuInbox)));
         return waitForFolder("Inbox");
+    }
+
+    private boolean isMenuInboxShown(int inSeconds) {
+        if (inSeconds > 0) {
+            return waitForElementToAppear(driver, By.xpath(elmntMenuInbox), inSeconds);
+        }
+        List<WebElement> lst = driver.findElements(By.xpath(elmntMenuInbox));
+        return !lst.isEmpty() && lst.get(0).isDisplayed();
     }
 
     /** Opens a Messages folder tab: Inbox, Drafts, Sent, Archive or Groups. */
@@ -204,7 +223,8 @@ public class Patient_Messages extends BasePage {
 
     /** Returns true when the given confirmation message (toast) is shown. */
     public boolean verifyToastMessage(String strMessage) {
-        return waitForElement(By.xpath(elmntToastMessage.replace("<<REPLACEMENT>>", strMessage))).isDisplayed();
+        // LIVE-OBSERVED (12/12/26 run): with an attachment the toast came after the default 10s wait.
+        return waitForElement(By.xpath(elmntToastMessage.replace("<<REPLACEMENT>>", strMessage)), 60).isDisplayed();
     }
 
     /** Clicks Save as Draft and closes the confirmation. */

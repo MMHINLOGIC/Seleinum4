@@ -7,7 +7,7 @@ import org.testng.annotations.BeforeClass;
 @CucumberOptions(features = {"@target/failedrerun.txt"},
         monochrome = true,
         tags = "@PROVIDER_HAPPY_PATH",
-        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web_and_MR"},
+        glue = {"Happy_Path_Provider_Web", "Happy_Path_Patient_Web"},
         plugin = {
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",

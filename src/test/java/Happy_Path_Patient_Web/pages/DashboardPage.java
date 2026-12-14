@@ -44,7 +44,8 @@ public class DashboardPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Dashboard')]")
     protected WebElement elmntDashboard;
 
-    @FindBy(how = How.XPATH, using = "//a[contains(text(),'View MESSAGES')]")
+    // Case-insensitive: the card link text case/markup differs between releases (CSS uppercase).
+    @FindBy(how = How.XPATH, using = "(//a[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'VIEW MESSAGES')])[1]")
     protected WebElement elmntViewMessage;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Link to Health Centre')]")
@@ -327,10 +328,10 @@ public class DashboardPage extends BasePage {
 
             waitForElement(elmntWelcomeMessage);
 //            jsScrollIntoView(elmntViewMessage);
-            jsScrollDown();
+            jsScrollIntoView(elmntViewMessage);
             waitForElement(elmntViewMessage);
 //            waitForElementClickable(elmntViewMessage);
-            mouseClick(elmntViewMessage);
+            jsClick(elmntViewMessage);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtInboxPatient);
             blResult = verifyElement(txtInboxPatient);

@@ -49,6 +49,14 @@ public class Connected_Services extends BasePage {
     /** Returns true when the Get in touch form opened with name, phone and email already filled. */
     public boolean verifyContactDetailsAutoFilled() {
         waitForElementToAppear(driver, By.xpath(elmntDialog), 30);
+        // The profile values are bound after the dialog renders: give the e-mail up to 15s to be filled in.
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15)).until(d ->
+                    d.findElements(By.xpath(txtDialogInputs)).stream()
+                            .anyMatch(e -> String.valueOf(e.getAttribute("value")).contains("@")));
+        } catch (org.openqa.selenium.TimeoutException e) {
+            System.out.println(">>> Get in touch fields still empty after 15s");
+        }
         List<String> lstValues = new ArrayList<>();
         for (WebElement input : driver.findElements(By.xpath(txtDialogInputs))) {
             if (input.isDisplayed()) {

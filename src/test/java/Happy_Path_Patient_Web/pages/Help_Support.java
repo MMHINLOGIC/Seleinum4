@@ -37,6 +37,11 @@ public class Help_Support extends BasePage {
 
     /** Opens Help & Support from the left menu. */
     public boolean openHelpSupport() {
+        // LIVE-OBSERVED (12 Dec 2026): after 'Access frequently asked questions' the page stays under a loading
+        // overlay on the same URL, so the next scenario's menu click changes nothing; reload to start clean.
+        if (driver.getCurrentUrl().contains(strHelpSupportPath)) {
+            driver.navigate().refresh();
+        }
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForElementClickable(lnkHelpSupportMenu);
         jsClick(lnkHelpSupportMenu);

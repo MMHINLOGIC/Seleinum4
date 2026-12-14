@@ -226,7 +226,13 @@ public class NewWebSteps {
         long lnDays = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(),
                 java.time.LocalDate.parse(strBookedDate, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         lstSummary.set(2, String.format("PLUS%02d", lnDays));
-
+        // LIVE-OBSERVED (12/12/26 run): the verifier builds the card time from AppointmentsPage.strSlotDate, which still held
+        // a slot of an older booking flow ("12:20 AM") while the card showed "08:20 AM". Use the slot booked in this scenario,
+        // in the card format "hh:mm AM".
+        String strBookedTime = bookedSlotTimeAsCardTime();
+        if (strBookedTime != null) {
+            Happy_Path_Patient_Web.pages.AppointmentsPage.strSlotDate = strBookedTime;
+        }
 
         boolean blListed = newPageContainer.appointmentsPage.verifyCreatedFlexibleAppointmentInFutureAppointmentTab(lstSummary);
         if (!blListed) {
@@ -240,6 +246,16 @@ public class NewWebSteps {
     public void acceptTermsAndConfirmAlexBookingUsingPayNow() {
         Assert.assertTrue(newPageContainer.appointmentsPage.acceptTermsAndConditionsForAlexAppointment(), "Terms & conditions not accepted");
         Assert.assertTrue(newPageContainer.appointmentsPage.clickPayNowButton(), "PAY NOW not clicked");
+    }
+
+    /* Slot booked in this run in the appointment card format "hh:mm AM", or null when none was recorded. */
+    private String bookedSlotTimeAsCardTime() {
+        String strTime = String.valueOf(newPageContainer.appointmentFees.getBookedSlotTime()).trim().toUpperCase()
+                .replaceAll("^(\\d{1,2}:\\d{2})\\s*([AP]M)$", "$1 $2");
+        if (strTime.matches("\\d:\\d{2} [AP]M")) {
+            strTime = "0" + strTime;
+        }
+        return strTime.matches("\\d{2}:\\d{2} [AP]M") ? strTime : null;
     }
 
     /* Cancel data (';' separated): status;provider;date token. The date token and the time are taken from the last
@@ -265,6 +281,12 @@ public class NewWebSteps {
 
     @Then("I should see the appointment booked in this run cancelled {string}")
     public void appointmentBookedInThisRunIsCancelled(String strAfterCancelData) {
+        // LIVE-OBSERVED (12/12/26 run): the verifier reads AppointmentsPage.TemporarySlotCheck, a time left by another flow
+        // ("10:00 AM" while the cancelled card was "12:40 AM"); use the slot booked in this run.
+        String strBookedTime = bookedSlotTimeAsCardTime();
+        if (strBookedTime != null) {
+            Happy_Path_Patient_Web.pages.AppointmentsPage.TemporarySlotCheck = strBookedTime;
+        }
         Assert.assertTrue(newPageContainer.appointmentsPage.verifyCancelAppointmentMessage(withBookedDateAndTime(strAfterCancelData)),
                 "Appointment booked in this run is not shown as cancelled");
     }
@@ -4937,7 +4959,8 @@ public class NewWebSteps {
         List<String> lstDetails = TestDataUtil.getListOfValue(strAppointmentCancel);
 
         System.out.println(">>>>>>>>>>>>>>>");
-        newPageContainer.appointmentsPage.clickMobileCancelButtonForTheCreatedAppointment(lstDetails);
+        Assert.assertTrue(newPageContainer.appointmentsPage.clickMobileCancelButtonForTheCreatedAppointment(lstDetails),
+                "Cancel button not clicked for the created appointment: " + lstDetails);
 
     }
 

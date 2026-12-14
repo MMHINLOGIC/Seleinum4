@@ -118,6 +118,25 @@ public final class EmailOtp {
         System.out.println("[EmailOtp] Waiting for an OTP email received after " + threshold
                 + " (poll every " + settings.pollSeconds + "s, timeout " + settings.timeoutSeconds + "s)");
 
+        // LIVE-OBSERVED (12 Dec 2026 run): imap.gmail.com intermittently answers "Connection reset"; one dropped
+        // connection failed the whole login. Reconnect a bounded number of times, still within the OTP timeout.
+        final int maxAttempts = 3;
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return pollForCode(settings, threshold, deadline);
+            } catch (MessagingException e) {
+                if (attempt >= maxAttempts || System.currentTimeMillis() >= deadline) {
+                    throw new IllegalStateException("[EmailOtp] Mailbox connection failed for " + settings.host
+                            + " as " + settings.user + " after " + attempt + " attempt(s): " + e.getMessage(), e);
+                }
+                System.out.println("[EmailOtp] Mailbox connection attempt " + attempt + " failed (" + e.getMessage()
+                        + "); reconnecting");
+                sleep(5000L);
+            }
+        }
+    }
+
+    private static String pollForCode(Settings settings, Instant threshold, long deadline) throws MessagingException {
         Store store = null;
         Folder folder = null;
         try {
@@ -145,9 +164,6 @@ public final class EmailOtp {
                     + " arrived within " + settings.timeoutSeconds + "s after the login was triggered. "
                     + "Check that " + settings.user + " is the mailbox registered on the portal account "
                     + "and that the code email is not being filtered to spam.");
-        } catch (MessagingException e) {
-            throw new IllegalStateException("[EmailOtp] Mailbox connection failed for " + settings.host
-                    + " as " + settings.user + ": " + e.getMessage(), e);
         } finally {
             closeQuietly(folder);
             closeQuietly(store);

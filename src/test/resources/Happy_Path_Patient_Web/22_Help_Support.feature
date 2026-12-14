@@ -61,7 +61,7 @@ Feature: Help & Support
 
     Examples:
       | Support Option | Question                      |
-      | Help with MMH  | How do I book an appointment? |
+      | Help with Manage My Health | How do I book an appointment? |
 
 
   # HP-HS-02.02 / HP-HS-02.03 | Help & Support | Virtual assistant and support request | Still need help - with / without file (CRM ticket created)
@@ -78,12 +78,12 @@ Feature: Help & Support
     @HP-HS-02.02
     Examples: With file
       | Test Case ID | Attachment | Support Option | Question                      | Support Request                                             |
-      | HP-HS-02.02  | with file  | Help with MMH  | How do I book an appointment? | Automation test - unable to book an appointment;MMHtest.jpg |
+      | HP-HS-02.02  | with file  | Help with Manage My Health | How do I book an appointment? | Automation test - unable to book an appointment;MMHtest.jpg |
 
     @HP-HS-02.03
     Examples: Without file
       | Test Case ID | Attachment   | Support Option | Question                      | Support Request                                 |
-      | HP-HS-02.03  | without file | Help with MMH  | How do I book an appointment? | Automation test - unable to book an appointment |
+      | HP-HS-02.03  | without file | Help with Manage My Health | How do I book an appointment? | Automation test - unable to book an appointment |
 
 
   # HP-HS-03.06 | Help & Support | FAQs, help videos and footer links | Footer: Terms of Use > Code of Conduct

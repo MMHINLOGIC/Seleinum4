@@ -1373,7 +1373,21 @@ public class MyHealthRecordsPage extends BasePage {
 
 //            waitForElementClickable(elmntPrescriptions);
 //            jsClick(elmntPrescriptions);
-            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyDrop.replace("<<REPLACEMENT>>", Strdata)));
+            WebElement elmntEntriesFromHealthCentre;
+            if (waitForElementToAppear(driver, By.xpath(elmntFilterbyDrop.replace("<<REPLACEMENT>>", Strdata)), 10)) {
+                elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyDrop.replace("<<REPLACEMENT>>", Strdata)));
+            } else {
+                // LIVE-OBSERVED (12/12/26 run): the Health Records sub-menu no longer lists every record type
+                // (e.g. no "Prescriptions" for the ALEX patient), so the 2nd matching span is missing.
+                // Open the Health Records Summary page and use its record-type tab instead.
+                List<WebElement> summary = driver.findElements(By.xpath("//span[normalize-space(text())='Summary']"));
+                if (!summary.isEmpty()) {
+                    jsClick(summary.get(0));
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
+                elmntEntriesFromHealthCentre = waitForElement(By.xpath("(//*[self::a or self::div or self::span][@role='tab' or contains(@class,'tab')]"
+                        + "[starts-with(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'" + Strdata.trim().toUpperCase().replaceAll("S$", "") + "')])[1]"), 30);
+            }
             System.out.println(elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);
             waitForElementToAppear(driver, By.xpath(elmntSpinner));
@@ -1410,9 +1424,16 @@ public class MyHealthRecordsPage extends BasePage {
     }
 
     public void clickMyHealthRecordsOptionMenu() {
-        jsScrollIntoView(btnMyHealthRecordsExpand);
-        waitForElementClickable(btnMyHealthRecordsExpand);
-        jsClick(btnMyHealthRecordsExpand);
+        // LIVE-OBSERVED (12/12/26 run): a record details dialog (CLOSE button) can still be open from the
+        // previous step, and the UAT menu label is "Health Records" (not "My Health Records").
+        List<WebElement> openDialogClose = driver.findElements(By.xpath("//mat-dialog-container//button[normalize-space(.)='CLOSE' or normalize-space(.)='Close']"));
+        if (!openDialogClose.isEmpty() && openDialogClose.get(0).isDisplayed()) {
+            jsClick(openDialogClose.get(0));
+            waitForElementDisappear(driver, By.xpath("//mat-dialog-container"));
+        }
+        WebElement menu = waitForElement(By.xpath("(//span[normalize-space(text())='My Health Records' or normalize-space(text())='Health Records'])[1]"), 30);
+        jsScrollIntoView(menu);
+        jsClick(menu);
     }
 
     public boolean selectEntriesFromHealthCentre() {
@@ -1428,11 +1449,16 @@ public class MyHealthRecordsPage extends BasePage {
 //            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntFilterbyDrop.replace("<<REPLACEMENT>>", strFamilyMember)));
 //            jsClick(elmntEntriesFromHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntEntriesfromhealthcentreRadioButton);
-            jsClick(elmntEntriesfromhealthcentreRadioButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-
-            blResult = true;
+            // LIVE-OBSERVED (12/12/26 run): ALEX health record pages have no My Entries / Entries From Health
+            // Centre(s) radio - only an "Entries From Health Centre(s)" heading. Nothing to select then.
+            if (waitForElementToAppear(driver, By.xpath("//label[contains(text(),'Entries From Health Centre(s)')]"), 10)) {
+                waitForElement(elmntEntriesfromhealthcentreRadioButton);
+                jsClick(elmntEntriesfromhealthcentreRadioButton);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult = true;
+            } else {
+                blResult = waitForElementToAppear(driver, By.xpath("//*[contains(normalize-space(text()),'Entries From Health Centre(s)')]"), 20);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -270,6 +270,17 @@ public class Easy_Booking extends BasePage {
     /** Clicks Book Appointment on the location's search result and waits for the booking form. */
     public boolean clickBookNow(String strPractice) {
         jsClick(waitForVisible(btnPracticeResultBookNow.replace("<<REPLACEMENT>>", strPractice), 60));
+        // LIVE-OBSERVED (12/12/26 run): the practice now asks "Do any of these apply to you?" right after Book Now,
+        // before the booking form; it blocked the form for the whole wait. Answer No (none apply) when it is shown.
+        String strNoAnswer = elmntDialogAnswer.replace("<<REPLACEMENT>>", "No");
+        new WebDriverWait(driver, Duration.ofSeconds(120)).until(d ->
+                d.findElements(By.xpath(txtReason)).stream().anyMatch(WebElement::isDisplayed)
+                        || d.findElements(By.xpath(strNoAnswer)).stream().anyMatch(WebElement::isDisplayed));
+        WebElement preScreening = findVisible(strNoAnswer, 1);
+        if (preScreening != null) {
+            System.out.println(">>> Pre-screening after Book Now answered :: No");
+            jsClick(preScreening);
+        }
         waitForVisible(txtReason, 120);
         waitForSeconds(2);
         return driver.getCurrentUrl().contains("/eb/");

@@ -75,15 +75,47 @@ public class Two_Step_Verification extends BasePage {
         clickSignIn();
         if (!waitForElementToAppear(driver, By.xpath(elmntAnyOtpPage), 45)) {
             System.out.println(">>> No verification page shown after Sign in");
-            return false;
+            // LIVE-OBSERVED (12 Dec 2026 run): the Authenticator patient went straight to the Dashboard because a
+            // trusted device was left from an earlier run (a revoke step had failed). Revoke it once and sign in again.
+            if (!revokeLeftoverTrustAndSignInAgain()) {
+                return false;
+            }
+            otpRequestedAfter = Instant.now();
+            clickSignIn();
+            if (!waitForElementToAppear(driver, By.xpath(elmntAnyOtpPage), 45)) {
+                System.out.println(">>> Still no verification page after revoking the leftover trusted device");
+                return false;
+            }
         }
         enterVerificationCode(otpRequestedAfter);
         answerTrustThisDevice(strTrustChoice);
         return waitForDashboard();
     }
 
+    /* Credentials last typed on the login page, reused when a leftover trusted device has to be revoked. */
+    private String strLastEmail = "";
+    private String strLastPassword = "";
+
+    /** Dashboard reached without a code: revokes this browser's trusted device, signs out and re-enters credentials. */
+    private boolean revokeLeftoverTrustAndSignInAgain() {
+        if (strLastEmail.isEmpty() || !waitForDashboard()) {
+            return false;
+        }
+        try {
+            System.out.println(">>> Signed in without a code: revoking the leftover trusted device of this browser");
+            boolean blRevoked = openSecuritySettings() && revokeCurrentTrustedDevice();
+            signOut();
+            return blRevoked && enterCredentials(strLastEmail, strLastPassword);
+        } catch (RuntimeException e) {
+            System.out.println(">>> Leftover trusted device could not be revoked :: " + e.getMessage());
+            return false;
+        }
+    }
+
     /** Signs in with the given credentials on the login page already shown (cookies kept). */
     public boolean enterCredentials(String strEmail, String strPassword) {
+        strLastEmail = strEmail;
+        strLastPassword = strPassword;
         if (!waitForElementToAppear(driver, By.xpath(txtEmail), 30)) {
             // Sign out can land on the public home page: open the login page without clearing cookies.
             driver.get(TestDataUtil.getValue("&URL&"));

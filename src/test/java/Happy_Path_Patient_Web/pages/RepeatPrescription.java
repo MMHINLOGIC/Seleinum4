@@ -2236,15 +2236,25 @@ public class RepeatPrescription extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(2);
-            waitForElement(drpDownAddress);
-            waitForElementClickable(drpDownAddress);
-            jsClick(drpDownAddress);
-            WebElement selectDdlAddress = waitForElement(By.xpath(ddlSelectAddress.replace("<<REPLACEMENT>>", strSelectAddress)));
-            System.out.println("ddlSelectAddress XPath >>>" + ddlSelectAddress.replace("<<REPLACEMENT>>", strSelectAddress));
-            waitForSeconds(2);
-            waitForElement(selectDdlAddress);
-            click(selectDdlAddress);
-
+            // LIVE-OBSERVED (12/12/26 run): the field is now "Select or search for an address" and the
+            // address stayed unselected ("Please select Delivery address"); some test-data rows also carry
+            // a leading space. Find the field by name or label, then pick the option by normalized text.
+            String strAddress = strSelectAddress.trim();
+            WebElement fieldAddress = waitForElement(By.xpath("//mat-select[@name='selectOrAddDeliveryAddress']"
+                    + " | //mat-form-field[.//*[contains(normalize-space(.),'Select or search for an address')]]//*[self::mat-select or self::input][1]"), 30);
+            jsScrollIntoView(fieldAddress);
+            jsClick(fieldAddress);
+            String strOption = "(//mat-option[contains(normalize-space(.),'" + strAddress + "')]"
+                    + " | //span[contains(normalize-space(text()),'" + strAddress + "')])[1]";
+            if (!waitForElementToAppear(driver, By.xpath(strOption), 10) && "input".equalsIgnoreCase(fieldAddress.getTagName())) {
+                // Search box: type the street part so the matching address is listed.
+                fieldAddress.sendKeys(strAddress.replaceFirst("^\\d+:\\s*", ""));
+            }
+            WebElement selectDdlAddress = waitForElement(By.xpath(strOption), 30);
+            System.out.println("ddlSelectAddress XPath >>>" + strOption);
+            waitForSeconds(1);
+            jsClick(selectDdlAddress);
+            waitForSeconds(1);
             blResult = true;
 
         } catch (Exception e) {

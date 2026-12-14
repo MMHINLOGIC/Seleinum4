@@ -32,7 +32,10 @@ public class Alex_Health_Records extends BasePage {
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
 
     protected String btnRefresh = "//button[normalize-space()='Refresh' or .//span[normalize-space()='Refresh']"
-            + " or .//mat-icon[normalize-space()='refresh'] or @aria-label='Refresh' or @title='Refresh']";
+            + " or .//mat-icon[normalize-space()='refresh'] or @aria-label='Refresh' or @title='Refresh']"
+            // LIVE-OBSERVED (12/12/26 run): the ALEX record pages have no Refresh button; the refresh control is
+            // the "Retrieve more records" link under the grid.
+            + " | //*[self::a or self::button or self::span or self::div][normalize-space(text())='Retrieve more records']";
 
     /* Desktop grid row or mobile-view card that holds the record text and the badge text. */
     protected String elmntRecordWithBadge = "(//tr[.//td[contains(normalize-space(.),'<<RECORD>>')]][.//*[normalize-space(text())='<<BADGE>>']]"

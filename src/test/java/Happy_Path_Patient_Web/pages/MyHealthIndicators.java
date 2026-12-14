@@ -2008,6 +2008,9 @@ public class MyHealthIndicators extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(4);
             System.out.println(">>>>>>>>>>>>>>>>>>>>>>>>"+strConditionName);
+            // LIVE-OBSERVED (12/12/26 run): a <div class='loader-container'> overlay was still over the edit
+            // drawer and intercepted the click on the Measurement field.
+            waitForElementDisappear(driver, By.xpath("//div[contains(@class,'loader-container')]"));
             waitForElementClickable(elmntEditSystolicMedicationName);
             enterValue(elmntEditSystolicMedicationName, strConditionName);
             isVerified = verifyElement(elmntEditSystolicMedicationName);

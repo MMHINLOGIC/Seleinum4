@@ -85,6 +85,21 @@ public class Patient_Notifications extends BasePage {
         By notification = By.xpath(elmntNotificationByType.replace("<<REPLACEMENT>>", strNotificationType));
         waitForElement(By.xpath(elmntNotificationItems), 30);
         List<WebElement> lstNotifications = driver.findElements(notification);
+        // LIVE-OBSERVED (12 Dec 2026): appointment notifications from the same run fill the top of the panel and
+        // older events are only loaded on scroll; scroll to the last item until the type shows or nothing new loads.
+        for (int i = 0; i < 20 && lstNotifications.isEmpty(); i++) {
+            List<WebElement> lstItems = driver.findElements(By.xpath(elmntNotificationItems));
+            if (lstItems.isEmpty()) {
+                break;
+            }
+            jsScrollIntoView(lstItems.get(lstItems.size() - 1));
+            waitForSeconds(2);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            lstNotifications = driver.findElements(notification);
+            if (lstNotifications.isEmpty() && driver.findElements(By.xpath(elmntNotificationItems)).size() == lstItems.size()) {
+                break;
+            }
+        }
         System.out.println(">>> '" + strNotificationType + "' notifications listed: " + lstNotifications.size());
         return !lstNotifications.isEmpty();
     }

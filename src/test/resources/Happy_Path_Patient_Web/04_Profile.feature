@@ -233,7 +233,12 @@ Feature: Patient Profile
 
   Scenario Template: S3- Update profile and CSC/HUHC card details
 
-    Given As a user I am on Doctor portal homepage and Navigate to Search Patient
+    # The previous scenario leaves the patient signed in; log in as the provider first.
+    Given As a user Launch the "&URL&"
+    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD FOR DOCTOR&"
+    And I click login button
+    And I should see user successfully logs in to the MMH portal
+    And As a user I am on Doctor portal homepage and Navigate to Search Patient
     And As I enter the Search Patient "<Details>"
     When I Click the Search button and verify result
     Then I navigate to view goals

@@ -26,7 +26,10 @@ public class Pharmacy_Favourites extends BasePage {
     private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
-    protected String txtPharmacySearch = "//input[contains(translate(@placeholder,'" + UPPER + "','" + LOWER + "'),'pharmacy') or contains(translate(@placeholder,'" + UPPER + "','" + LOWER + "'),'search')]";
+    /* LIVE-OBSERVED (12/12/26 run): a bare 'search' placeholder also matched the header "Navigation Search" box,
+       which comes first in the DOM, so the pharmacy name was typed there. Only the pharmacy search box is matched now. */
+    protected String txtPharmacySearch = "//input[contains(translate(@placeholder,'" + UPPER + "','" + LOWER + "'),'pharmacy')]"
+            + " | //mat-form-field[.//mat-label[contains(normalize-space(.),'Search for Pharmacy')]]//input";
     protected String elmntSearchResult = "//*[self::mat-option or self::li or self::tr or self::mat-card or self::div[contains(@class,'pharmacy')]][contains(normalize-space(),'<<REPLACEMENT>>')]";
     protected String btnAddToFavourites = "//*[self::button or self::a or self::span or self::label][contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'favourite')]";
     protected String rdoSavedList = "//*[self::mat-radio-button or self::label or self::div][contains(normalize-space(),'Select from my saved list')]";

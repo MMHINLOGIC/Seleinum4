@@ -29,7 +29,8 @@ public class Alex_Provider_Settings extends BasePage {
 
     protected String btnVerifyAndContinue = "//*[self::button or self::span][contains(normalize-space(.),'Verify and Continue') or contains(normalize-space(.),'Verify & Continue')][1]";
 
-    protected String btnTrustThisDevice = "//*[self::button or self::span][contains(normalize-space(.),'Trust this device') or contains(normalize-space(.),'Trust This Device')][1]";
+    /* Button text is rendered upper case (TRUST THIS DEVICE): match case-insensitively; buttons only, never the h4 heading. */
+    protected String btnTrustThisDevice = "(//*[self::button or self::span][translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='TRUST THIS DEVICE'])[1]";
 
     protected String elmntDashboardWelcome = "(//h1[contains(normalize-space(.),'Welcome')])[1]";
 
@@ -63,11 +64,19 @@ public class Alex_Provider_Settings extends BasePage {
         try {
             jsClick(waitForElementClickable(By.xpath(btnSignIn)));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (waitForElementToAppear(driver, By.xpath(elmntTwoStepVerification), 20)) {
+            boolean blOtpAsked = waitForElementToAppear(driver, By.xpath(elmntTwoStepVerification), 30);
+            if (!blOtpAsked && verifyElement(By.xpath(btnSignIn))) {
+                // LIVE-OBSERVED (12/12/26 run): the first click can land while Sign in is still disabled, leaving the login page.
+                System.out.println(">>> ALEX provider Sign in click had no effect, clicking again");
+                jsClick(waitForElementClickable(By.xpath(btnSignIn)));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blOtpAsked = waitForElementToAppear(driver, By.xpath(elmntTwoStepVerification), 30);
+            }
+            if (blOtpAsked) {
                 enterValue(waitForElement(By.xpath(txtVerificationCode)), strCode);
                 mouseClick(waitForElementClickable(By.xpath(btnVerifyAndContinue)));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                if (waitForElementToAppear(driver, By.xpath(btnTrustThisDevice), 10)) {
+                if (waitForElementToAppear(driver, By.xpath(btnTrustThisDevice), 15)) {
                     jsClick(By.xpath(btnTrustThisDevice));
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
@@ -181,12 +190,25 @@ public class Alex_Provider_Settings extends BasePage {
             boolean blTurnedOn = new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> isToggleOn(d.findElement(byToggle)));
             System.out.println(">>> Toggle turned on :: " + strToggle + " = " + blTurnedOn);
             boolean blSaved = blTurnedOn && clickSave() && verifySuccessToast(strSuccessMessage);
-            blResult = blSaved && isToggleOn(waitForElement(byToggle, 30));
+            // LIVE-OBSERVED (12/12/26 run): Save + toast succeed, then the page re-renders in read-only mode; an immediate
+            // read hit the re-rendering toggle and returned off. Poll the freshly located toggle instead.
+            blResult = blSaved && isToggleOnWithin(byToggle, 20);
             System.out.println(">>> Toggle enabled and saved :: " + strToggle + " = " + blResult);
         } catch (Exception e) {
             System.out.println(">>> Toggle not enabled :: " + strToggle + " :: " + e.getMessage());
         }
         return blResult;
+    }
+
+    private boolean isToggleOnWithin(By byToggle, int inSeconds) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(inSeconds))
+                    .ignoring(org.openqa.selenium.StaleElementReferenceException.class)
+                    .ignoring(org.openqa.selenium.NoSuchElementException.class)
+                    .until(d -> isToggleOn(d.findElement(byToggle)));
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return false;
+        }
     }
 
     private boolean isToggleOn(WebElement elmntToggleRoot) {

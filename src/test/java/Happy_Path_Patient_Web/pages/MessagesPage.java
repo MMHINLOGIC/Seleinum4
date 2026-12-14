@@ -50,7 +50,8 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//h1[contains(text(),'Compose Email')])[2]")
     protected WebElement txtComposeMailForMobile;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Setting')]")
+    // LIVE-OBSERVED (12/12/26 run): contains(text(),..) also hit the *_hybrid menu entries, which open a 404 page on UAT; skip them.
+    @FindBy(how = How.XPATH, using = "(//*[self::a or self::span][contains(text(),'Setting')][not(contains(translate(text(),'HYBRID','hybrid'),'hybrid'))])[1]")
     protected WebElement elmntMessagesSettings;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Settings')]")
@@ -63,7 +64,8 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Compose')])[1]")
     protected WebElement elmntComposePatient;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Inbox')]")
+    // LIVE-OBSERVED (12/12/26 run): contains(text(),..) also hit the *_hybrid menu entries, which open a 404 page on UAT; skip them.
+    @FindBy(how = How.XPATH, using = "(//*[self::a or self::span][contains(text(),'Inbox')][not(contains(translate(text(),'HYBRID','hybrid'),'hybrid'))])[1]")
     protected WebElement elmntInboxPatient;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sent')]")
@@ -111,10 +113,11 @@ public class MessagesPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'User settings updated successfully')]")
     protected WebElement txtSettingSuccessPopUp;
 
-    @FindBy(how = How.XPATH, using = "//a[contains(text(),'Inbox')]")
+    // LIVE-OBSERVED (12/12/26 run): provider v2 side menu keeps the label in a child span, so //a[contains(text(),..)] no longer matches.
+    @FindBy(how = How.XPATH, using = "(//a[contains(text(),'Inbox')] | //span[normalize-space(text())='Inbox'])[1]")
     protected WebElement elmntInboxDoctor;
 
-    @FindBy(how = How.XPATH, using = "(//a[contains(text(),'Group Message')])[1]")
+    @FindBy(how = How.XPATH, using = "(//a[contains(text(),'Group Message - Email')] | //span[contains(normalize-space(text()),'Group Message - Email')] | //a[contains(text(),'Group Message')] | //span[contains(text(),'Group Message')])[1]")
     protected WebElement elmntGroupMessageDoctor;
 
 

@@ -642,6 +642,25 @@ public class HomePage extends BasePage {
         return TestDataUtil.getValue(excelKey);
     }
 
+    /* "Trust This Device?" page shown after the verification code; heading tag is not relied on. */
+    protected String elmntTrustThisDevicePage = "//*[self::h1 or self::h2 or self::h3 or self::h4][contains(normalize-space(.),'Trust This Device')]";
+    protected String btnAskForACodeEveryTime = "(//*[self::button or self::span][contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'ASK FOR A CODE EVERY TIME')])[1]";
+
+    /**
+     * LIVE-OBSERVED (12/12/26 run): on UAT the Trust This Device page can render well after the 3-4s the
+     * sign-in flows used to wait, so the one-shot check missed it and the login stayed on that page
+     * (every later "Dashboard" lookup in the feature then failed). Waits up to 15s for it, like Two_Step_Verification.
+     */
+    protected void answerTrustThisDeviceIfAsked() {
+        if (waitForElementToAppear(driver, By.xpath(elmntTrustThisDevicePage), 15)) {
+            WebElement btnAsk = waitForElement(By.xpath(btnAskForACodeEveryTime), 30);
+            waitForSeconds(2);
+            jsClick(btnAsk);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println(">>> Trust This Device :: ASK FOR A CODE EVERY TIME");
+        }
+    }
+
     public void clickSignInButton() {
         waitForSeconds(3);
         if (verifyElement(SignInBtn)) {
@@ -654,7 +673,16 @@ public class HomePage extends BasePage {
             waitForSeconds(5);
             // LIVE-OBSERVED: on UAT the verification page can take longer than 5s to render after Sign in;
             // without this wait both OTP branches are skipped and the login silently never completes.
-            waitForElementToAppear(driver, By.xpath("//h4[contains(text(),'Two-Step Verification') or contains(text(),'Authenticator app verification')]"), 30);
+            String strAnyOtpPage = "//h4[contains(text(),'Two-Step Verification') or contains(text(),'Authenticator app verification')]";
+            if (!waitForElementToAppear(driver, By.xpath(strAnyOtpPage), 30) && verifyElement(SignInBtn)) {
+                // LIVE-OBSERVED (12/12/26 run): the first JS click can land while the button is still disabled
+                // (form validation not finished), leaving the filled login page; click Sign in once more.
+                System.out.println(">>> Sign in click had no effect, clicking again");
+                otpRequestedAfter = Instant.now();
+                jsClick(SignInBtn);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElementToAppear(driver, By.xpath(strAnyOtpPage), 30);
+            }
             boolean blAuthenticatorAsked = verifyElement(verifyAuthenticatorappOTPPage);
             if (blAuthenticatorAsked) {
                 // Same flow as the email OTP page below; the code is the current TOTP from AuthenticatorApp.
@@ -665,12 +693,7 @@ public class HomePage extends BasePage {
                 mouseClick(ClickVerifyandContinue);
 
                 waitForSeconds(3);
-                if (verifyElement(VerifyTrustThisDevice)) {
-                    waitForElement(ClickAskForACodeEveryTimeDevice);
-                    waitForSeconds(3);
-                    mouseClick(ClickAskForACodeEveryTimeDevice);
-                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                }
+                answerTrustThisDeviceIfAsked();
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
                 verifyElement(VerifyLoginSuccessful);
@@ -704,12 +727,7 @@ public class HomePage extends BasePage {
                 waitForElement(ClickVerifyandContinue);
                 mouseClick(ClickVerifyandContinue);
                 waitForSeconds(3);
-                if (verifyElement(VerifyTrustThisDevice)) {
-                    waitForElement(ClickAskForACodeEveryTimeDevice);
-                    waitForSeconds(3);
-                    mouseClick(ClickAskForACodeEveryTimeDevice);
-                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                }
+                answerTrustThisDeviceIfAsked();
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
                 verifyElement(VerifyLoginSuccessful);
@@ -754,12 +772,7 @@ public class HomePage extends BasePage {
                 mouseClick(ClickVerifyandContinue);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(4);
-                if (verifyElement(VerifyTrustThisDevice)) {
-                    waitForElement(ClickAskForACodeEveryTimeDevice);
-                    waitForSeconds(3);
-                    jsClick(ClickAskForACodeEveryTimeDevice);
-                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                }
+                answerTrustThisDeviceIfAsked();
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForElementToAppear(driver, By.xpath(elmntLoginSuccessful));
                 verifyElement(VerifyLoginSuccessful);
@@ -1914,8 +1927,10 @@ public class HomePage extends BasePage {
             e.printStackTrace();
         }
 //        takeScreenshot(driver);
-        waitForElement(elmntVerifyHomePage);
-        return verifyElement(elmntVerifyHomePage);
+        // LIVE-OBSERVED (12/12/26 run): this step is shared by the patient and provider logins; the provider
+        // dashboard shows "Welcome <name>" and never the patient "My Home page" text, so accept either.
+        return waitForElementToAppear(driver, By.xpath("//*[contains(text(),'My Home page') or contains(text(),'Start managing your health today') or contains(text(),'Start managing your health, today')]"
+                + " | //h1[contains(normalize-space(.),'Welcome')]"), 45);
     }
 
     public boolean clickPatientDashBoard() {
@@ -2436,6 +2451,15 @@ public class HomePage extends BasePage {
 //                    driver.switchTo().window(tabs.get(1));
                     visit(TestDataUtil.getValue("&URL&"));
                     waitForSeconds(4);
+                    // LIVE-OBSERVED (12/12/26 run): when an earlier scenario failed before signing out, the URL
+                    // opens the signed-in Dashboard and the Sign in wait below timed out. Drop that session first.
+                    if (!waitForElementToAppear(driver, By.xpath("//span[text()='Sign in']"), 20)) {
+                        System.out.println("Sign in not shown - clearing the previous session");
+                        driver.manage().deleteAllCookies();
+                        ((JavascriptExecutor) driver).executeScript("window.localStorage.clear(); window.sessionStorage.clear();");
+                        visit(TestDataUtil.getValue("&URL&"));
+                        waitForSeconds(4);
+                    }
                     waitForElementClickable(elmntSignIn);
                     jsClick(elmntSignIn);
                     waitForSeconds(2);
@@ -2740,7 +2764,8 @@ public class HomePage extends BasePage {
             waitForSeconds(2);
             jsScrollIntoView(VerifyCopyRightText);
             waitForElement(VerifyCopyRightText);
-            verifyElement(VerifyCopyRightText);
+            // Result was never assigned, so this step always failed even with the copyright shown.
+            blResult = verifyElement(VerifyCopyRightText);
 
 
         } catch (Exception e) {

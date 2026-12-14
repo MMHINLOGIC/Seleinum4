@@ -45,13 +45,17 @@ public class Appointment_Calendar extends BasePage {
 
     /* Date (yyyyMMdd) read from the chosen appointment card. */
     private String strCardDate = "";
+    /* Status and text of the card whose Add to Calendar menu is open. */
+    private String strCardStatus = "";
+    private String strCardText = "";
 
     /** On Upcoming Appointments opens Add to Calendar on the first card with the given status (e.g. Approved). */
     public boolean openAddToCalendar(String strStatus) {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         WebElement card = waitForElement(By.xpath(elmntAppointmentCard.replace("<<REPLACEMENT>>", strStatus)), 60);
         jsScrollIntoView(card);
-        String strCardText = card.getText().replaceAll("\\s+", " ");
+        strCardStatus = strStatus;
+        strCardText = card.getText().replaceAll("\\s+", " ");
         strCardDate = readDate(strCardText);
         System.out.println(">>> Add to Calendar on card :: " + strCardText + " | date " + strCardDate);
         jsClick(card.findElement(By.xpath(btnAddToCalendar)));
@@ -64,8 +68,9 @@ public class Appointment_Calendar extends BasePage {
      * card date and the expected location.
      */
     public boolean addToOnlineCalendar(String strCalendar, String strUrlPart, String strLocation) {
+        reopenOnCardAt(strLocation);
         int inWindowsBefore = driver.getWindowHandles().size();
-        jsClick(waitForElement(By.xpath(elmntCalendarOption.replace("<<REPLACEMENT>>", strCalendar.toLowerCase())), 30));
+        clickCalendarOption(strCalendar);
         new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> d.getWindowHandles().size() > inWindowsBefore);
         List<String> lstWindows = new ArrayList<>(driver.getWindowHandles());
         String strMain = driver.getWindowHandle();
@@ -87,8 +92,9 @@ public class Appointment_Calendar extends BasePage {
 
     /** Chooses ICS and returns true when the downloaded .ics file has the card date (DTSTART) and the location. */
     public boolean addToIcsCalendar(String strOption, String strLocation) throws Exception {
+        reopenOnCardAt(strLocation);
         deleteDownloadedFiles();
-        jsClick(waitForElement(By.xpath(elmntCalendarOption.replace("<<REPLACEMENT>>", strOption.toLowerCase())), 30));
+        clickCalendarOption(strOption);
         File icsFile = new WebDriverWait(driver, Duration.ofSeconds(60)).until(d -> {
             File[] files = new File(strDownloadFolder).listFiles((dir, name) -> name.toLowerCase().endsWith(".ics"));
             return files != null && files.length > 0 ? files[0] : null;
@@ -104,6 +110,42 @@ public class Appointment_Calendar extends BasePage {
     }
 
     /* ----------------------------------- helpers ----------------------------------- */
+
+    /*
+     * LIVE-OBSERVED (12/12/26 run): the menu items are ADD TO GOOGLE / ADD TO OUTLOOK / ADD TO ICAL (no "ICS" text), and a
+     * JS click is not a user gesture, so Chrome blocked the Google/Outlook tab. Click the "add to <option>" item with a real click.
+     */
+    private void clickCalendarOption(String strOption) {
+        String strName = strOption.trim().equalsIgnoreCase("ics") ? "ical" : strOption.trim().toLowerCase();
+        WebElement option = waitForElement(By.xpath(elmntCalendarOption.replace("<<REPLACEMENT>>", "add to " + strName)), 30);
+        try {
+            mouseClick(option);
+        } catch (Exception e) {
+            jsClick(option);
+        }
+    }
+
+    /*
+     * LIVE-OBSERVED (12/12/26 run): the first Approved card was at Automation1_Loc2 while the expected location is
+     * Automation1_Loc1. When the open card is at another location, open Add to Calendar on a card at the expected one.
+     */
+    private void reopenOnCardAt(String strLocation) {
+        if (strCardText.toLowerCase().contains(strLocation.toLowerCase())) {
+            return;
+        }
+        new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+        waitForSeconds(1);
+        String strCardAt = elmntAppointmentCard.replace("<<REPLACEMENT>>", strCardStatus)
+                .replaceFirst("^//mat-card", "//mat-card[.//*[contains(normalize-space(),'" + strLocation + "')]]");
+        WebElement card = waitForElement(By.xpath(strCardAt), 60);
+        jsScrollIntoView(card);
+        strCardText = card.getText().replaceAll("\\s+", " ");
+        strCardDate = readDate(strCardText);
+        System.out.println(">>> Add to Calendar re-opened on card :: " + strCardText + " | date " + strCardDate);
+        jsClick(card.findElement(By.xpath(btnAddToCalendar)));
+        waitForSeconds(2);
+    }
+
 
     /* Reads the first date on the card, e.g. 12 Dec 2026 / 12 December 2026 / 12/12/2026, as yyyyMMdd. */
     private String readDate(String strText) {

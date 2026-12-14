@@ -119,7 +119,23 @@ public class Self_Check_In extends BasePage {
 
     /** Clicks a step button that is on screen, e.g. Next, Yes, No, GO BACK, CONTINUE, SEE RECEPTION, Cancel this form. */
     public boolean clickStepButton(String strButton) {
-        jsClick(waitForOnScreen(btnStep.replace("<<REPLACEMENT>>", strButton.trim().toUpperCase()), 60));
+        String strButtonXpath = btnStep.replace("<<REPLACEMENT>>", strButton.trim().toUpperCase());
+        if (strButton.trim().equalsIgnoreCase("No")) {
+            // LIVE-OBSERVED (UAT, 12 Dec 2026): the practice kiosk can skip the Referral step and go from the
+            // emergency notice straight to Your Details. "No" is only the Referral answer, so when Your Details is
+            // already on screen there is nothing to answer (Scenarios 1 and 2 still check the Referral step itself).
+            String strYourDetails = elmntStepTitle.replace("<<REPLACEMENT>>", "Your Details");
+            WebElement elmnt = waitForOnScreen(strButtonXpath + " | " + strYourDetails, 60);
+            if (!"button".equalsIgnoreCase(elmnt.getTagName())) {
+                System.out.println(">>> Self Check-in Referral step not shown; already on Your Details - 'No' skipped");
+                return true;
+            }
+            jsClick(elmnt);
+            waitForSeconds(2);
+            System.out.println(">>> Self Check-in clicked :: " + strButton);
+            return true;
+        }
+        jsClick(waitForOnScreen(strButtonXpath, 60));
         waitForSeconds(2);
         System.out.println(">>> Self Check-in clicked :: " + strButton);
         return true;
