@@ -261,6 +261,27 @@ public class HealthRecordsSteps {
                         + screen().getLastMissingTexts());
     }
 
+    /**
+     * Checklist step 2 for the Conditions list: the entries the health centre
+     * published. The Conditions banner names its own record type ("Conditions
+     * are uploaded by your health centre ... The most recent upload was on
+     * &lt;date&gt; at &lt;time&gt; Please contact ...") and uses the merged upload
+     * prefix and received anchor; the listed record belongs to this list (probe
+     * hr0304-probe1, 2026-12-14).
+     */
+    @Then("the {string} entries are listed with their upload date for conditions")
+    public void theConditionsEntriesAreListed(String recordTypeKey) {
+        boolean shown = screen().verifyHealthCentreEntries(
+                value("&HP_HR_CONDITIONS_HC_SOURCE&"),
+                value("&HP_HR_UPLOAD_PREFIX&"),
+                value("&HP_HR_UPLOAD_SUFFIX&"),
+                value("&HP_HR_CONDITIONS_RECORD_ITEM&"),
+                value("&HP_HR_CONDITIONS_RECORD_DATE&"));
+        Assert.assertTrue(shown,
+                "The " + value(recordTypeKey) + " entries published by the health centre are not shown: "
+                        + screen().getLastMissingTexts());
+    }
+
     private HealthRecordsScreen screen() {
         if (healthRecordsScreen == null) {
             healthRecordsScreen =

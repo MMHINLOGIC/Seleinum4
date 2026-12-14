@@ -293,3 +293,53 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I click Refresh on the "&HP_HR_TYPE_CLINICIAN_NOTES&" clinician notes list
     Then the "&HP_HR_TYPE_CLINICIAN_NOTES&" entries are listed with their upload date for clinician notes
     And the "&HP_HR_TYPE_CLINICIAN_NOTES&" clinician notes list still publishes the same health centre received date and time
+
+  # HP-HR-03.04 coverage (checklist row: update a Conditions record in ALEX; open
+  # My Health Records -> Conditions; click Refresh; check the New badge and the
+  # HC info frame date/time; expected: new record shown instantly with New badge
+  # (24 h) and received time). Ruled into scope when Classification was renamed
+  # Conditions (user decision f313, superseding f275/f306):
+  #
+  #  - Step 1 ("Update a Conditions record in ALEX") is NOT COVERED (f290, the
+  #    same ruling as the rest of the series): every reachable provider surface
+  #    is read-only for PMS records - the signed-in ALEX provider portal's
+  #    complete API inventory (774 endpoints) shows every PMS record type
+  #    Get-only - and only the ALEX PMS (Medtech) writes them; no PMS path exists
+  #    in this tooling. No stand-in is asserted and this scenario writes nothing.
+  #  - Checklist step 3 ("Click Refresh") IS covered: the Conditions list
+  #    publishes the app-bar refresh icon as an android.widget.Image whose
+  #    content-desc is "refresh outline", and like the other lists only during
+  #    the list's own load - measured on remoteemulator2 on 2026-12-14 in
+  #    hr0304-probe1: absent at the first open's late samples (4.9 s onwards),
+  #    then present at 1.2 s and 2.2 s after the re-open's row tap (bounds
+  #    [427,168][498,238]) and gone by 4.3 s. The step polls for the control in
+  #    that bounded window, clicks it at its own bounds (no fixed position, no
+  #    pull-to-refresh) and, if the window has already closed, re-opens the list
+  #    once for a fresh window (the merged reopenListAndTapRefresh the Clinician
+  #    Notes case uses). The received date/time published before and after the
+  #    click is compared: no new upload occurred, so a refresh must not drop or
+  #    alter it.
+  #  - The expected clause "New record shown instantly with New badge (24 h)" is
+  #    NOT COVERED (f294/f290): a New badge requires a health-centre record
+  #    received within 24 hours, which only a PMS update can produce. No badge is
+  #    asserted, simulated or faked (the list published none in hr0304-probe1).
+  #  - Checklist step 2, the existing ALEX Conditions records and step 4's
+  #    received-time part ARE covered: the Health Records landing page and the
+  #    Conditions record type (count 2, not asserted - counts render
+  #    asynchronously), the Health Centre entries (the banner "Conditions are
+  #    uploaded by your health centre ... The most recent upload was on <date> at
+  #    <time> Please contact ...", the record row HP_HR_CONDITIONS_RECORD_ITEM
+  #    and its date), and the banner's received date/time read at RUN TIME in
+  #    date-and-time form. The received date/time is never cross-checked against
+  #    the record's own date (they legitimately differ, f276).
+  #  - Read-only: this scenario creates, edits and deletes nothing.
+
+  @MOBILE @Mobile_Health_Record @HAPPY_PATH_MOBILE @HP_HR_03_04
+  Scenario: HP-HR-03.04 - Refresh the ALEX conditions and check the Health Centre received date and time
+    Given the patient is on the signed-in MMH Home screen for health records
+    When I open the "&HP_HR_TILE&" tile from the MMH Home screen
+    Then the Health Records page lists the record type "&HP_HR_TYPE_CONDITIONS&"
+    When I open the record type "&HP_HR_TYPE_CONDITIONS&" in Health Records by its list caption
+    When I click Refresh on the "&HP_HR_TYPE_CONDITIONS&" conditions list
+    Then the "&HP_HR_TYPE_CONDITIONS&" entries are listed with their upload date for conditions
+    And the "&HP_HR_TYPE_CONDITIONS&" conditions list still publishes the same health centre received date and time
