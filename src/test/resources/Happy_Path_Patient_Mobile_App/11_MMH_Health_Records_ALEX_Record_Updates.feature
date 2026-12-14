@@ -1,9 +1,10 @@
 Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
 
-  # Stage 14 — HR-03 family ("ALEX record" cases). User rulings f294 and f296:
+  # Stage 14 — HR-03 family ("ALEX record" cases). User rulings f294 and f301:
   # these cases cover the MOBILE steps only, read-only, under the ALEX patient
-  # account (f260), and a control the current app build does not publish is
-  # recorded NOT COVERED rather than replaced by a stand-in (f268 strategy).
+  # account (f260); the PMS-side update is not reachable (f290) and the Refresh
+  # control is published only inside the list's own load window (f301), so it is
+  # clicked there rather than replaced by a stand-in (f268 strategy).
   #
   # HP-HR-03.01 coverage (checklist row: update a Prescription record in ALEX;
   # open My Health Records -> Prescriptions; click Refresh; check the New badge
@@ -18,20 +19,22 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
   #    visits/notes) — and only the ALEX PMS (Medtech) writes them; no PMS path
   #    exists in this tooling. No stand-in is asserted and this scenario writes
   #    nothing.
-  #  - Checklist step 3 ("Click Refresh") and the post-refresh comparison are
-  #    NOT COVERED (f296): the current app build publishes NO Refresh control on
-  #    the Prescriptions list. Verified on remoteemulator2 on 2026-12-14 — the
-  #    list's accessibility tree has 35 nodes and no node whose text or
-  #    content-desc mentions "refresh" (the app bar carries only the back/title
-  #    control), and the screenshot shows "Prescriptions" with no refresh icon.
-  #    The 2026-12-11 build published an Image "refresh outline" at
-  #    [477,168][543,236] (hr0301-probe3 dump), so this is a build change the
-  #    user may overrule. No stand-in is used (no pull-to-refresh gesture, no
-  #    coordinate tap on an empty app bar).
+  #  - Checklist step 3 ("Click Refresh") IS covered (f301, retracting f296): the
+  #    Prescriptions list DOES publish the app-bar Refresh control — an
+  #    android.widget.Image whose content-desc is "refresh outline" — but only
+  #    inside the list's own load window: measured on remoteemulator2 on
+  #    2026-12-14 it is present from ~0.5 s to ~3.9 s after the list opens, is not
+  #    re-published over the next 60 s (and a pull gesture does not bring it
+  #    back), and re-opening the list re-creates it (hr0302-probe5). The step
+  #    polls for the control in that bounded window, clicks it at its own bounds
+  #    and, if the window has already closed, re-opens the list once for a fresh
+  #    window (the same generic HealthRecordsScreen.tapListRefresh the Allergies
+  #    case uses). The received date/time published before and after the click is
+  #    compared: no new upload occurs, so a refresh must not drop or alter it.
   #  - The expected clause "New record shown instantly with New badge (24 h)" is
-  #    NOT COVERED (f294/f296): a New badge requires a health-centre record
-  #    received within 24 hours, which only a PMS update can produce. No badge
-  #    is asserted, simulated or faked.
+  #    NOT COVERED (f294): a New badge requires a health-centre record received
+  #    within 24 hours, which only a PMS update can produce. No badge is
+  #    asserted, simulated or faked.
   #  - Checklist step 2, the existing record's details and step 4's received-time
   #    part ARE covered against the existing ALEX Prescriptions record: the Health
   #    Records landing page and record type, the Health Centre entries (banner
@@ -49,6 +52,8 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
     When I open the record type "&HP_HR_TYPE_PRESCRIPTIONS&" in Health Records
     Then the "&HP_HR_TYPE_PRESCRIPTIONS&" Health Centre entries are listed with the published upload date
     And the "&HP_HR_TYPE_PRESCRIPTIONS&" banner publishes the health centre received date and time
+    When I click Refresh on the "&HP_HR_TYPE_PRESCRIPTIONS&" prescriptions list
+    Then the "&HP_HR_TYPE_PRESCRIPTIONS&" prescriptions list still publishes the same health centre received date and time
 
   # HP-HR-03.02 coverage (checklist row: update an Allergies record in ALEX;
   # open My Health Records -> Allergies; click Refresh; check the New badge and
@@ -76,7 +81,7 @@ Feature: Mobile_Health_Records_ALEX_Record_Updates_Scenarios
   #    date/time are then compared with the values read before the click: no new
   #    upload occurred, so a refresh must not drop or alter them.
   #  - The expected clause "New record shown instantly with New badge (24 h)" is
-  #    NOT COVERED (f294/f296): a New badge requires a health-centre record
+  #    NOT COVERED (f294/f290): a New badge requires a health-centre record
   #    received within 24 hours, which only a PMS update can produce. No badge
   #    is asserted, simulated or faked.
   #  - Checklist step 2, the existing ALEX Allergies record and step 4's
