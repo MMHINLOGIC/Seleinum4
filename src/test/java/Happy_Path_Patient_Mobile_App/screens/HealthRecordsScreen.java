@@ -521,6 +521,53 @@ public class HealthRecordsScreen extends BaseScreen {
     }
 
     /**
+     * HP-HR-03.07 (Clinician Notes): re-opens the record-type list from the
+     * landing page and clicks its Refresh control inside the fresh load window.
+     *
+     * <p>Same rule as {@link #tapListRefresh} (the control is published only
+     * during the list's own load and re-created by a re-open), but the re-open is
+     * driven here so it cannot silently no-op: the platform Back must actually
+     * reach the landing page (its app-bar caption is waited for), and only then
+     * is the record type tapped again. The control is polled immediately after
+     * the list's app bar appears - the earliest point of the list's own load -
+     * so a window that closes early is still caught; one bounded retry of the
+     * same path follows, then the step fails with the visible texts. No fixed
+     * sleeps beyond the app's own navigation waits, no fixed positions.</p>
+     *
+     * <p>The received date/time read by the caller BEFORE this call is still a
+     * pre-refresh value: re-opening the list is navigation, not a data change,
+     * and no Refresh is clicked until the control is found.</p>
+     */
+    public void reopenListAndTapRefresh(String refreshCaption, String recordType, String landingCaption) {
+        By landing = appBarLocator(landingCaption);
+        By control = refreshLocator(refreshCaption);
+        WebElement refresh = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            navigateToBack();
+            if (waitForElementWithin(landing, 15) == null) {
+                Assert.fail("The Health Records landing page did not come back after the '"
+                        + recordType + "' list. Visible: " + visibleTexts());
+            }
+            waitForSecond(1);
+            openRecordTypeByListCaption(recordType);
+            refresh = waitForElementWithin(control, 3);
+            if (refresh != null) {
+                break;
+            }
+            System.out.println("The '" + refreshCaption + "' control was not published by the re-opened '"
+                    + recordType + "' list on attempt " + (attempt + 1)
+                    + "; re-opening it once more for a fresh publish window");
+        }
+        if (refresh == null) {
+            Assert.fail("The list never published its '" + refreshCaption + "' control within its load window."
+                    + " Visible: " + visibleTexts());
+        }
+        System.out.println("The '" + refreshCaption + "' control is published by the re-opened list's load;"
+                + " clicking it at its own bounds");
+        tapCentre(refresh, HR_TAP_HOLD_MILLIS);
+    }
+
+    /**
      * Clicks the record-type list's own Refresh control.
      *
      * <p>The list publishes the app-bar refresh icon as an

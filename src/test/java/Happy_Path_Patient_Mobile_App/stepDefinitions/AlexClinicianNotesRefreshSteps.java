@@ -43,6 +43,7 @@ public class AlexClinicianNotesRefreshSteps {
     private static final String CLINICIAN_NOTES_RECEIVED_SUFFIX_KEY = "&HP_HR_CLINICIAN_NOTES_RECEIVED_SUFFIX&";
     private static final String RECEIVED_PATTERN_KEY = "&HP_HR_RECEIVED_PATTERN&";
     private static final String REFRESH_KEY = "&HP_HR_REFRESH&";
+    private static final String TILE_KEY = "&HP_HR_TILE&";
 
     private final DemoScreenContainer demoScreenContainer;
     private AlexRecordBannerScreen bannerScreen;
@@ -78,7 +79,7 @@ public class AlexClinicianNotesRefreshSteps {
                         + " Health Centre banner's received date/time could not be read before the refresh");
         System.out.println("The " + value(recordTypeKey)
                 + " banner received date/time before the refresh: " + receivedBeforeRefresh);
-        records().tapListRefresh(value(REFRESH_KEY), value(recordTypeKey));
+        records().reopenListAndTapRefresh(value(REFRESH_KEY), value(recordTypeKey), value(TILE_KEY));
         System.out.println("Clicked Refresh on the " + value(recordTypeKey) + " list");
     }
 
