@@ -12,7 +12,7 @@ Feature: Logged-in provider portal footer links and copyright
     When I open provider login footer link "Business Terms & Conditions"
     Then the provider login footer destination matches "&LOGIN_PAGE_BUSINESS_TERMS_URL&" and displays "&LOGIN_PAGE_BUSINESS_TERMS_TEXT&"
 
-  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_FOOTER_LINK @PROVIDER_HAPPY_PATH @PP-LOG-01.01 @PP-LOG-01.02
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
     Given As a user I am on MMH login Page

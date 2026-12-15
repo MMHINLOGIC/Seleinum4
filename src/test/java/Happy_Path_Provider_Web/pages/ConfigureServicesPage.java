@@ -884,9 +884,15 @@ public class ConfigureServicesPage extends BasePage {
             if (cloneRow == null) {
                 return false;
             }
-            String strSubtitle = textOf(cloneRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
-            return isBlank(lstDetails.get(2))
-                    || normalizeText(strSubtitle).contains(normalizeText(lstDetails.get(2)));
+            // Like verifyServiceDetailsSaved: the row's service-desc line renders the Internal
+            // Description (payload index 3), not the Service Subtitle (index 2).
+            String strRowText = textOf(cloneRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
+            String strCloneName = textOf(cloneRow.findElement(By.xpath(XP_SERVICE_NAME_IN_ROW)));
+            boolean blMatch = isBlank(lstDetails.get(3))
+                    || normalizeText(strRowText).contains(normalizeText(lstDetails.get(3)));
+            System.out.println("Cloned service '" + strCloneName + "' shows '" + strRowText + "' (expected to contain '"
+                    + lstDetails.get(3) + "')" + (blMatch ? "" : " MISMATCH"));
+            return blMatch;
         } catch (Exception e) {
             System.out.println("Failed to verify the cloned service >>> :: ");
             e.printStackTrace();
@@ -943,22 +949,33 @@ public class ConfigureServicesPage extends BasePage {
             if (serviceRow == null) {
                 return false;
             }
-            String strSubtitle = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
-            if (!isBlank(lstEditDetails.get(1))
-                    && !normalizeText(strSubtitle).contains(normalizeText(lstEditDetails.get(1)))) {
+            // The row's service-desc line renders the Internal Description (edit payload index 2),
+            // not the Service Subtitle (index 1) - same as verifyServiceDetailsSaved.
+            String strRowText = textOf(serviceRow.findElement(By.xpath(XP_SERVICE_SUBTITLE_IN_ROW)));
+            if (!isBlank(lstEditDetails.get(2))
+                    && !normalizeText(strRowText).contains(normalizeText(lstEditDetails.get(2)))) {
+                System.out.println("VERIFY-FAIL: edited row shows '" + strRowText + "', expected to contain '"
+                        + lstEditDetails.get(2) + "'");
                 return false;
             }
             if (!isBlank(lstEditDetails.get(4))) {
                 String strDuration = normalizeText(textOf(serviceRow.findElement(By.xpath(XP_SERVICE_DURATION_IN_ROW))));
                 if (!strDuration.toLowerCase(Locale.ROOT)
                         .contains(normalizeText(lstEditDetails.get(4)).toLowerCase(Locale.ROOT))) {
+                    System.out.println("VERIFY-FAIL: edited row duration '" + strDuration + "', expected '"
+                            + lstEditDetails.get(4) + "'");
                     return false;
                 }
             }
             if (!isBlank(lstEditDetails.get(3))) {
                 String strIconSrc = serviceRow.findElement(By.xpath(XP_SERVICE_ICON_IN_ROW)).getAttribute("src");
-                return strIconSrc != null && strIconSrc.toLowerCase(Locale.ROOT)
+                boolean blIcon = strIconSrc != null && strIconSrc.toLowerCase(Locale.ROOT)
                         .contains(lstEditDetails.get(3).trim().toLowerCase(Locale.ROOT));
+                if (!blIcon) {
+                    System.out.println("VERIFY-FAIL: edited row icon src '" + strIconSrc + "', expected to contain '"
+                            + lstEditDetails.get(3) + "'");
+                }
+                return blIcon;
             }
             return true;
         } catch (Exception e) {
@@ -982,9 +999,77 @@ public class ConfigureServicesPage extends BasePage {
             jsScrollIntoView(categoryCard);
             WebElement editIcon = categoryCard.findElement(By.xpath(XP_CATEGORY_EDIT_ICON));
             jsClick(editIcon);
-            waitForElement(By.xpath(XP_CATEGORY_DIALOG_TITLE));
-            enterValue(waitForElement(By.xpath(XP_CATEGORY_NAME_FIELD)), strNewCategoryName.trim());
-            jsClick(waitForElement(By.xpath(XP_CATEGORY_SUBMIT_ENABLED)));
+            // LIVE-OBSERVED (UAT 15/12/26, PP-SVC-01.18 screenshot): the Edit icon turns the category
+            // name in the card header into an inline text input (no dialog). Type the new name there
+            // and press ENTER. The older app-add-categories dialog is still handled if it appears.
+            WebElement nameField = null;
+            boolean blDialog = false;
+            long lngDeadline = System.currentTimeMillis() + 10000L;
+            while (nameField == null && System.currentTimeMillis() < lngDeadline) {
+                List<WebElement> candidates;
+                try {
+                    candidates = categoryCard.findElements(By.xpath(
+                            ".//div[contains(@class,'category-header')]//input[not(@type='checkbox')]"
+                                    + " | .//div[contains(@class,'category-header')]//textarea"));
+                } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                    // the header re-rendered into edit mode: only the edited header holds an input
+                    candidates = driver.findElements(By.xpath(
+                            XP_CATEGORY_CARDS + "//div[contains(@class,'category-header')]//input[not(@type='checkbox')]"));
+                }
+                for (WebElement candidate : candidates) {
+                    if (candidate.isDisplayed()) {
+                        nameField = candidate;
+                        break;
+                    }
+                }
+                if (nameField == null) {
+                    List<WebElement> dialogFields = driver.findElements(By.xpath(XP_CATEGORY_NAME_FIELD));
+                    if (!dialogFields.isEmpty() && dialogFields.get(0).isDisplayed()) {
+                        nameField = dialogFields.get(0);
+                        blDialog = true;
+                    }
+                }
+                if (nameField == null) {
+                    waitForSeconds(1);
+                }
+            }
+            if (nameField == null) {
+                System.out.println("Neither the inline category name input nor the category dialog opened");
+                return false;
+            }
+            System.out.println("Editing category '" + strOldCategoryName.trim() + "' through the "
+                    + (blDialog ? "category dialog" : "inline header input"));
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", nameField);
+            nameField.click();
+            nameField.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"));
+            nameField.sendKeys(org.openqa.selenium.Keys.DELETE);
+            nameField.sendKeys(strNewCategoryName.trim());
+            waitForSeconds(1);
+            if (blDialog) {
+                jsClick(waitForElement(By.xpath(XP_CATEGORY_SUBMIT_ENABLED)));
+            } else {
+                // LIVE-OBSERVED (UAT 15/12/26): ENTER leaves the "Displayed Category Name" input open.
+                // Try ENTER, then the header's Edit (pencil) icon again, then a blur; stop at the
+                // first one that renders the new name.
+                String strNew = strNewCategoryName.trim();
+                nameField.sendKeys(org.openqa.selenium.Keys.ENTER);
+                if (!categoryNameShown(strNew, 3)) {
+                    List<WebElement> pencils = driver.findElements(By.xpath(
+                            XP_CATEGORY_CARDS + "[.//div[contains(@class,'category-header')]//input[not(@type='checkbox')]]"
+                                    + "//div[contains(@class,'category-header')]//mat-icon[@mattooltip='Edit']"));
+                    if (!pencils.isEmpty()) {
+                        System.out.println("Category rename: ENTER did not save - clicking the header Edit icon again");
+                        jsClick(pencils.get(0));
+                    }
+                }
+                if (!categoryNameShown(strNew, 3)) {
+                    System.out.println("Category rename: still in edit mode - blurring the input");
+                    ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                            "if(document.activeElement){document.activeElement.blur();}");
+                    driver.findElement(By.tagName("body")).click();
+                }
+            }
             boolean blRenamed = waitForCategoryCard(strNewCategoryName.trim()) != null;
             if (blRenamed && strOldCategoryName.trim().equalsIgnoreCase(
                     strOpenedCategoryName == null ? "" : strOpenedCategoryName.trim())) {
@@ -1086,6 +1171,220 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
+    /** Poll briefly for a category card whose rendered name equals the given name. */
+    private boolean categoryNameShown(String strCategoryName, int intSeconds) {
+        String strWanted = normalizeText(strCategoryName);
+        long lngDeadline = System.currentTimeMillis() + intSeconds * 1000L;
+        while (System.currentTimeMillis() < lngDeadline) {
+            try {
+                for (WebElement nameSpan : driver.findElements(By.xpath(XP_CATEGORY_CARDS + XP_CATEGORY_NAME_IN_CARD.substring(1)))) {
+                    if (normalizeText(nameSpan.getText()).equalsIgnoreCase(strWanted)) {
+                        return true;
+                    }
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                // re-rendering; poll again
+            }
+            waitForSeconds(1);
+        }
+        return false;
+    }
+
+    // ==================================================================
+    // Clean-up (user request 15/12/26): delete automation-owned services first,
+    // then the automation-owned categories, matched by name prefix
+    // (e.g. "Automation_SVC01"). Nothing outside the prefix is touched.
+    // ==================================================================
+
+    /** Service rows inside one category card. */
+    private static final String XP_SERVICE_ROWS_IN_CARD =
+            ".//div[contains(@class,'service-list')]/div[contains(@class,'cdk-drag')][contains(@class,'service')]";
+
+    /** Names of the category cards whose name starts with the prefix (case-insensitive). */
+    private List<String> collectCategoryNamesStartingWith(String strPrefix) {
+        String strWanted = normalizeText(strPrefix).toLowerCase(Locale.ROOT);
+        // after many deletions the card list re-fetches and is briefly empty: wait for cards first
+        long lngCardsDeadline = System.currentTimeMillis() + 20000L;
+        while (driver.findElements(By.xpath(XP_CATEGORY_CARDS)).isEmpty()
+                && System.currentTimeMillis() < lngCardsDeadline) {
+            waitForSeconds(1);
+        }
+        System.out.println("Category cards rendered :: " + driver.findElements(By.xpath(XP_CATEGORY_CARDS)).size());
+        for (int intAttempt = 1; intAttempt <= 3; intAttempt++) {
+            try {
+                List<String> lstNames = new ArrayList<>();
+                for (WebElement categoryCard : driver.findElements(By.xpath(XP_CATEGORY_CARDS))) {
+                    for (WebElement nameSpan : categoryCard.findElements(By.xpath(XP_CATEGORY_NAME_IN_CARD))) {
+                        String strName = normalizeText(nameSpan.getText());
+                        if (strName.toLowerCase(Locale.ROOT).startsWith(strWanted) && !lstNames.contains(strName)) {
+                            lstNames.add(strName);
+                        }
+                    }
+                }
+                return lstNames;
+            } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                waitForSeconds(1);
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    /** Delete one service row through its delete icon and the DELETE SERVICE confirm. */
+    /**
+     * LIVE-OBSERVED (UAT 15/12/26): after a service marked Favourite was deleted, its row and
+     * category were gone but re-creating the same name failed with "Service Name already exists"
+     * (non-favourite services re-create fine). The clean-up therefore switches Favourite off
+     * before deleting. Returns true when the switch was turned off (the list re-renders).
+     */
+    private boolean unsetFavouriteIfOn(String strServiceName) {
+        try {
+            if (!openServiceForEdit(strServiceName)) {
+                return false;
+            }
+            if (!isSwitchOn(XP_FAVOURITE_TOGGLE)) {
+                cancelServiceForm();
+                return false;
+            }
+            WebElement switchButton = waitForElement(By.xpath(XP_FAVOURITE_TOGGLE));
+            jsScrollIntoView(switchButton);
+            jsClick(switchButton);
+            waitForSeconds(1);
+            clickNextStepOne();
+            waitForSeconds(2);
+            System.out.println("Clean-up: switched Favourite off for '" + strServiceName + "' before deleting it");
+            return true;
+        } catch (Exception e) {
+            System.out.println("Clean-up: could not check Favourite for '" + strServiceName + "' :: " + e);
+            try {
+                cancelServiceForm();
+            } catch (Exception ignored) {
+                // form already closed
+            }
+            return false;
+        }
+    }
+
+    private boolean deleteServiceRow(WebElement serviceRow, String strServiceName) {
+        jsScrollIntoView(serviceRow);
+        jsClick(serviceRow.findElement(By.xpath(XP_SERVICE_DELETE_ICON)));
+        jsClick(waitForElement(By.xpath(XP_SERVICE_DELETE_CONFIRM), 15));
+        waitForSeconds(2);
+        System.out.println("Deleted service '" + strServiceName + "'");
+        return true;
+    }
+
+    /**
+     * Step 1 of the clean-up: delete every service inside each category whose name starts
+     * with the prefix (including "Click to configure service_&lt;id&gt;" placeholders), then any
+     * other service whose own name starts with the prefix.
+     */
+    public boolean deleteServicesStartingWith(String strPrefix) {
+        if (isBlank(strPrefix) || normalizeText(strPrefix).length() < 10) {
+            throw new IllegalArgumentException("Refusing to clean up with a short/blank prefix: '" + strPrefix + "'");
+        }
+        String strWanted = normalizeText(strPrefix).toLowerCase(Locale.ROOT);
+        try {
+            waitForCategoryListRendered(15);
+            int intDeleted = 0;
+            java.util.Set<String> setFavouriteChecked = new java.util.HashSet<>();
+            List<String> lstCategories = collectCategoryNamesStartingWith(strPrefix);
+            System.out.println("Clean-up: categories whose services will be deleted :: " + lstCategories);
+            for (String strCategory : lstCategories) {
+                for (int intGuard = 0; intGuard < 60; intGuard++) {
+                    try {
+                        WebElement categoryCard = waitForCategoryCard(strCategory);
+                        if (categoryCard == null) {
+                            break;
+                        }
+                        List<WebElement> rows = categoryCard.findElements(By.xpath(XP_SERVICE_ROWS_IN_CARD));
+                        if (rows.isEmpty()) {
+                            break;
+                        }
+                        List<WebElement> nameCells = rows.get(0).findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                        String strService = nameCells.isEmpty() ? "<unnamed>" : normalizeText(nameCells.get(0).getText());
+                        if (!nameCells.isEmpty() && setFavouriteChecked.add(strService)) {
+                            unsetFavouriteIfOn(strService);
+                            continue; // the form was opened, so re-read the rows
+                        }
+                        System.out.println("Category '" + strCategory + "': deleting service '" + strService + "'");
+                        deleteServiceRow(rows.get(0), strService);
+                        intDeleted++;
+                    } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                        // the list re-rendered mid-read (LIVE-OBSERVED UAT 15/12/26); re-read it
+                        waitForSeconds(1);
+                    }
+                }
+            }
+            // services named with the prefix that sit outside those categories (e.g. no category)
+            for (int intGuard = 0; intGuard < 60; intGuard++) {
+                try {
+                    WebElement match = null;
+                    String strMatchName = null;
+                    for (WebElement serviceRow : driver.findElements(By.xpath(XP_SERVICE_ROWS))) {
+                        List<WebElement> nameCells = serviceRow.findElements(By.xpath(XP_SERVICE_NAME_IN_ROW));
+                        if (!nameCells.isEmpty()
+                                && normalizeText(nameCells.get(0).getText()).toLowerCase(Locale.ROOT).startsWith(strWanted)) {
+                            match = serviceRow;
+                            strMatchName = normalizeText(nameCells.get(0).getText());
+                            break;
+                        }
+                    }
+                    if (match == null) {
+                        break;
+                    }
+                    if (setFavouriteChecked.add(strMatchName)) {
+                        unsetFavouriteIfOn(strMatchName);
+                        continue;
+                    }
+                    deleteServiceRow(match, strMatchName);
+                    intDeleted++;
+                } catch (org.openqa.selenium.StaleElementReferenceException se) {
+                    waitForSeconds(1);
+                }
+            }
+            System.out.println("Clean-up: deleted " + intDeleted + " service(s) for prefix '" + strPrefix + "'");
+            return true;
+        } catch (Exception e) {
+            System.out.println("Failed to delete the services starting with '" + strPrefix + "' >>> :: ");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Step 2 of the clean-up: delete every (now empty) category whose name starts with the prefix. */
+    public boolean deleteServiceCategoriesStartingWith(String strPrefix) {
+        if (isBlank(strPrefix) || normalizeText(strPrefix).length() < 10) {
+            throw new IllegalArgumentException("Refusing to clean up with a short/blank prefix: '" + strPrefix + "'");
+        }
+        waitForCategoryListRendered(15);
+        boolean blAll = true;
+        List<String> lstCategories = collectCategoryNamesStartingWith(strPrefix);
+        System.out.println("Clean-up: categories to delete for prefix '" + strPrefix + "' :: " + lstCategories);
+        for (String strCategory : lstCategories) {
+            boolean blDeleted = deleteServiceCategory(strCategory);
+            System.out.println((blDeleted ? "Deleted" : "Could NOT delete") + " category '" + strCategory + "'");
+            blAll &= blDeleted;
+        }
+        return blAll;
+    }
+
+    /** Clean-up check: no category and no service name starts with the prefix any more. */
+    public boolean verifyNothingStartsWith(String strPrefix) {
+        String strWanted = normalizeText(strPrefix).toLowerCase(Locale.ROOT);
+        waitForCategoryListRendered(15);
+        List<String> lstCategories = collectCategoryNamesStartingWith(strPrefix);
+        List<String> lstServices = new ArrayList<>();
+        for (WebElement nameCell : driver.findElements(By.xpath(XP_SERVICE_ROWS + XP_SERVICE_NAME_IN_ROW.substring(1)))) {
+            String strName = normalizeText(nameCell.getText());
+            if (strName.toLowerCase(Locale.ROOT).startsWith(strWanted)) {
+                lstServices.add(strName);
+            }
+        }
+        System.out.println("Clean-up check for '" + strPrefix + "' :: categories left " + lstCategories
+                + ", services left " + lstServices);
+        return lstCategories.isEmpty() && lstServices.isEmpty();
+    }
+
     /** PP-SVC-01.20: verify the category card is no longer rendered. */
     public boolean verifyServiceCategoryNotDisplayed(String strCategoryName) {
         if (strCategoryName == null || strCategoryName.trim().isEmpty()) {
@@ -1103,36 +1402,106 @@ public class ConfigureServicesPage extends BasePage {
     /**
      * PP-SVC-01.21: copy pricing into the service.
      *
-     * f146: the source mat-select and the COPY PRICING button are present, but
-     * opening the source select throws
-     * "TypeError: Cannot read properties of undefined (reading 'IsCopyPricing')"
-     * in the app's Global ErrorHandler and NO option panel ever renders. The
-     * source option list is unobserved, so this method asserts the controls
-     * are present and then stays fail-fast at source selection, naming the
-     * live app defect (never guessing a source).
+     * Confirmed by the user (15/12/26, ALEX practice): the "copy pricing from" dropdown lists
+     * the locations of the health centre. Selecting a location copies the fees configured in
+     * Setup Practice -&gt; Practice Directory -&gt; that location -&gt; Online Fees Structure.
+     * Payload: index 6 = "Locations", index 7 = the source location (e.g. Rainbow Medical
+     * Centre Loc1), optional index 8 = expected Registered|Casual|Weekend|AfterHours fees from
+     * that Online Fees Structure. The fees shown right after the copy are remembered and
+     * checked again after saving (verifyCopiedPricingSaved).
      */
+    private java.util.Map<String, String> mapCopiedFees = new java.util.LinkedHashMap<>();
+
     public boolean copyServicePricing(List<String> lstDetails) {
         requireServicePayload(lstDetails, 8);
+        String strSourceLocation = lstDetails.get(7).trim();
+        mapCopiedFees = new java.util.LinkedHashMap<>();
         if (!openServiceForEdit(lstDetails.get(1).trim())) {
             return false;
         }
         try {
             openPricingTab();
-            waitForElement(By.xpath(XP_COPY_SOURCE_SELECT));
-            waitForElement(By.xpath(XP_COPY_PRICING_BUTTON));
+            System.out.println("Fees before copy pricing :: " + readAllFees());
+            WebElement sourceSelect = waitForElement(By.xpath(XP_COPY_SOURCE_SELECT));
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", sourceSelect);
+            sourceSelect.click();
+            List<WebElement> options = new ArrayList<>();
+            long lngDeadline = System.currentTimeMillis() + 10000L;
+            while (options.isEmpty() && System.currentTimeMillis() < lngDeadline) {
+                options = driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay-pane')]//mat-option"));
+                if (options.isEmpty()) {
+                    waitForSeconds(1);
+                }
+            }
+            List<String> lstOptionTexts = new ArrayList<>();
+            WebElement wanted = null;
+            for (WebElement option : options) {
+                String strText = normalizeText(option.getText());
+                lstOptionTexts.add(strText);
+                if (wanted == null && strText.equalsIgnoreCase(normalizeText(strSourceLocation))) {
+                    wanted = option;
+                }
+            }
+            if (wanted == null) {
+                for (WebElement option : options) {
+                    if (normalizeText(option.getText()).toLowerCase(Locale.ROOT)
+                            .contains(normalizeText(strSourceLocation).toLowerCase(Locale.ROOT))) {
+                        wanted = option;
+                        break;
+                    }
+                }
+            }
+            System.out.println("Copy pricing source options :: " + lstOptionTexts);
+            if (wanted == null) {
+                System.out.println("Copy pricing source '" + strSourceLocation + "' is not in the dropdown");
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                cancelServiceForm();
+                return false;
+            }
+            jsClick(wanted);
+            waitForSeconds(1);
+            WebElement copyButton = waitForElement(By.xpath(XP_COPY_PRICING_BUTTON));
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", copyButton);
+            jsClick(copyButton);
+            waitForSeconds(2);
+            // a confirmation dialog may ask before overwriting the current fees
+            List<WebElement> confirm = driver.findElements(By.xpath(XP_DIALOG_CONTINUE));
+            if (!confirm.isEmpty() && confirm.get(0).isDisplayed()) {
+                System.out.println("Copy pricing confirmation :: " + normalizeText(confirm.get(0).getText()));
+                jsClick(confirm.get(0));
+                waitForSeconds(2);
+            }
+            mapCopiedFees = readAllFees();
+            System.out.println("Fees after copying from '" + strSourceLocation + "' :: " + mapCopiedFees);
+            clickNextStepOne();
         } catch (Exception e) {
-            System.out.println("The copy-pricing controls are not displayed >>> :: ");
+            System.out.println("Failed to copy the pricing >>> :: ");
             e.printStackTrace();
-            return false;
-        } finally {
             cancelServiceForm();
+            return false;
         }
-        throw new UnsupportedOperationException(
-                "Cannot copy pricing: the live app's copy-pricing source select is broken - opening it throws "
-                        + "\"TypeError: Cannot read properties of undefined (reading 'IsCopyPricing')\" and no "
-                        + "option panel renders, so the source option list is unobserved (live recon f146, report "
-                        + "section 9). Fix the application defect before implementing this step; refusing to guess "
-                        + "a copy-pricing source.");
+        return verifyCopiedPricingSaved(lstDetails);
+    }
+
+    /** Fee values keyed by fee switch name; "OFF" when the switch is off. */
+    private java.util.Map<String, String> readAllFees() {
+        java.util.Map<String, String> mapFees = new java.util.LinkedHashMap<>();
+        for (String strFee : new String[] {FEE_REGISTERED, FEE_CASUAL, FEE_WEEKEND, FEE_AFTER_HOURS}) {
+            try {
+                WebElement switchButton = waitForElement(
+                        By.xpath(XP_SERVICE_FORM + "//button[@role='switch'][@name='" + strFee + "']"));
+                if (!"true".equalsIgnoreCase(switchButton.getAttribute("aria-checked"))) {
+                    mapFees.put(strFee, "OFF");
+                } else {
+                    mapFees.put(strFee, waitForFeeCell(strFee, 5).getAttribute("value"));
+                }
+            } catch (Exception e) {
+                mapFees.put(strFee, "?");
+            }
+        }
+        return mapFees;
     }
 
     /**
@@ -1147,11 +1516,43 @@ public class ConfigureServicesPage extends BasePage {
         }
         try {
             openPricingTab();
-            WebElement firstPriceInput = waitForFeeCell(FEE_REGISTERED, 5);
-            String strActual = firstPriceInput.getAttribute("value");
-            boolean blResult = !isBlank(lstDetails.get(8))
-                    ? feeValueEquals(lstDetails.get(8), strActual)
-                    : !isBlank(strActual);
+            java.util.Map<String, String> mapSaved = readAllFees();
+            System.out.println("Fees saved after copy pricing :: " + mapSaved);
+            String[] arrFees = {FEE_REGISTERED, FEE_CASUAL, FEE_WEEKEND, FEE_AFTER_HOURS};
+            boolean blResult = true;
+            // 1) the saved fees are the ones the copy put in the form
+            for (String strFee : arrFees) {
+                String strCopied = mapCopiedFees.get(strFee);
+                if (strCopied != null && !"?".equals(strCopied)) {
+                    boolean blSame = strCopied.equals(mapSaved.get(strFee))
+                            || feeValueEquals(strCopied, mapSaved.get(strFee));
+                    if (!blSame) {
+                        System.out.println("Fee '" + strFee + "' copied=" + strCopied + " saved=" + mapSaved.get(strFee));
+                    }
+                    blResult &= blSame;
+                }
+            }
+            // 2) optional: the Online Fees Structure values of the source location (payload index 8)
+            if (lstDetails.size() > 8 && !isBlank(lstDetails.get(8))) {
+                String[] arrExpected = lstDetails.get(8).split("\\|", -1);
+                for (int i = 0; i < arrFees.length && i < arrExpected.length; i++) {
+                    if (isBlank(arrExpected[i])) {
+                        continue;
+                    }
+                    boolean blMatch = feeValueEquals(arrExpected[i].trim(), mapSaved.get(arrFees[i]));
+                    System.out.println("Fee '" + arrFees[i] + "' expected (Online Fees Structure)=" + arrExpected[i].trim()
+                            + " saved=" + mapSaved.get(arrFees[i]) + (blMatch ? " (match)" : " (MISMATCH)"));
+                    blResult &= blMatch;
+                }
+            } else {
+                // without expected values, at least one fee must carry a copied amount
+                boolean blAnyFee = false;
+                for (String strFee : arrFees) {
+                    String strValue = mapSaved.get(strFee);
+                    blAnyFee |= !isBlank(strValue) && !"OFF".equals(strValue) && !"?".equals(strValue);
+                }
+                blResult &= blAnyFee;
+            }
             return blResult;
         } catch (UnsupportedOperationException e) {
             throw e;
@@ -2001,10 +2402,32 @@ public class ConfigureServicesPage extends BasePage {
                     blCategory ? XP_CATEGORY_DRAG_HANDLE : XP_SERVICE_DRAG_HANDLE));
             WebElement targetHandle = target.findElement(By.xpath(
                     blCategory ? XP_CATEGORY_DRAG_HANDLE : XP_SERVICE_DRAG_HANDLE));
-            jsScrollIntoView(sourceHandle);
-            jsScrollIntoView(targetHandle);
-            dragAndDrop(sourceHandle, targetHandle);
-            waitForSeconds(2);
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", target);
+            waitForSeconds(1);
+            // LIVE-OBSERVED (UAT 15/12/26, PP-SVC-01.16): a one-shot Actions.dragAndDrop does not
+            // start an Angular CDK drag. Press, nudge past the drag threshold, move in small steps
+            // to just above the target's top edge, pause and release.
+            org.openqa.selenium.Point srcPoint = sourceHandle.getLocation();
+            org.openqa.selenium.Point tgtPoint = target.getLocation();
+            int intDx = tgtPoint.getX() - srcPoint.getX();
+            int intDy = (tgtPoint.getY() + 5) - srcPoint.getY();
+            org.openqa.selenium.interactions.Actions actions = new org.openqa.selenium.interactions.Actions(driver);
+            actions.moveToElement(sourceHandle).clickAndHold().pause(java.time.Duration.ofMillis(300))
+                    .moveByOffset(0, intDy > 0 ? 8 : -8).pause(java.time.Duration.ofMillis(200));
+            int intSteps = 12;
+            int intMovedX = 0;
+            int intMovedY = intDy > 0 ? 8 : -8;
+            for (int i = 1; i <= intSteps; i++) {
+                int intStepX = (intDx * i / intSteps) - intMovedX;
+                int intStepY = (intDy * i / intSteps) - intMovedY;
+                actions.moveByOffset(intStepX, intStepY).pause(java.time.Duration.ofMillis(80));
+                intMovedX += intStepX;
+                intMovedY += intStepY;
+            }
+            actions.pause(java.time.Duration.ofMillis(500)).release().perform();
+            System.out.println("Dragged '" + strSourceName + "' by (" + intDx + "," + intDy + ") onto '" + strTargetName + "'");
+            waitForSeconds(3);
             return true;
         } catch (Exception e) {
             System.out.println("Failed to drag the entry above the target >>> :: ");
@@ -2050,9 +2473,35 @@ public class ConfigureServicesPage extends BasePage {
             return;
         }
         ensureSwitchOn(XP_SERVICE_FORM + "//button[@role='switch'][@name='" + strFeeToggleName + "']");
-        WebElement priceInput = waitForFeeCell(strFeeToggleName, 10);
-        jsScrollIntoView(priceInput);
-        enterValue(priceInput, strFeeValue.trim());
+        // LIVE-OBSERVED (UAT 15/12/26, PP-SVC-01.14): scrolled to the top, the price input sits
+        // under the fixed page header, which intercepts the click. Centre it and retry.
+        for (int intAttempt = 1; ; intAttempt++) {
+            WebElement priceInput = waitForFeeCell(strFeeToggleName, 10);
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", priceInput);
+            try {
+                // LIVE-OBSERVED (UAT 15/12/26, PP-SVC-01.14): click + clear() + sendKeys left the
+                // saved fee at 0. Select the existing text, type over it and TAB out so the
+                // price input commits the value to the form model.
+                priceInput.click();
+                priceInput.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"));
+                priceInput.sendKeys(org.openqa.selenium.Keys.DELETE);
+                priceInput.sendKeys(strFeeValue.trim());
+                priceInput.sendKeys(org.openqa.selenium.Keys.TAB);
+                waitForSeconds(1);
+                System.out.println("Fee '" + strFeeToggleName + "' entered " + strFeeValue.trim()
+                        + "; input now shows '" + waitForFeeCell(strFeeToggleName, 5).getAttribute("value") + "'");
+                return;
+            } catch (org.openqa.selenium.ElementClickInterceptedException
+                     | org.openqa.selenium.StaleElementReferenceException e) {
+                if (intAttempt == 3) {
+                    throw e;
+                }
+                System.out.println("Fee input '" + strFeeToggleName + "' not clickable (attempt " + intAttempt
+                        + ", " + e.getClass().getSimpleName() + ") - re-centring and retrying");
+                waitForSeconds(1);
+            }
+        }
     }
 
     /** Read a fee switch state and its positional first cell back. */
@@ -2063,10 +2512,15 @@ public class ConfigureServicesPage extends BasePage {
         WebElement switchButton = waitForElement(
                 By.xpath(XP_SERVICE_FORM + "//button[@role='switch'][@name='" + strFeeToggleName + "']"));
         if (!"true".equalsIgnoreCase(switchButton.getAttribute("aria-checked"))) {
+            System.out.println("Fee '" + strFeeToggleName + "' switch is OFF after saving (expected ON with " + strFeeValue + ")");
             return false;
         }
         WebElement priceInput = waitForFeeCell(strFeeToggleName, 10);
-        return feeValueEquals(strFeeValue, priceInput.getAttribute("value"));
+        String strActual = priceInput.getAttribute("value");
+        boolean blMatch = feeValueEquals(strFeeValue, strActual);
+        System.out.println("Fee '" + strFeeToggleName + "' expected=" + strFeeValue + " actual=" + strActual
+                + (blMatch ? " (match)" : " (MISMATCH)"));
+        return blMatch;
     }
 
     /**
@@ -2134,9 +2588,14 @@ public class ConfigureServicesPage extends BasePage {
         }
     }
 
-    /** Visible final-save button of the service form (step 2 after NEXT). */
+    /**
+     * Visible final-save button of the service form (step 2 after NEXT).
+     * LIVE-OBSERVED (UAT 15/12/26, ALEX practice): other UPDATE SERVICE buttons exist on the
+     * page (outside the open form), and clicking the first one sends no save request. Scope
+     * the lookup to the buttons that follow the open form's Service Name input.
+     */
     private static final String XP_FINAL_SERVICE_SAVE_BUTTON =
-            "//button[not(contains(@class,'cancel-button'))]"
+            "(" + XP_SERVICE_NAME_INPUT + ")/following::button[not(contains(@class,'cancel-button'))]"
             + "[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='UPDATE SERVICE'"
             + " or translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE SERVICE'"
             + " or translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE']";
@@ -2194,7 +2653,15 @@ public class ConfigureServicesPage extends BasePage {
         }
         System.out.println("Clicking the final '" + strSaveText + "' button of the service form");
         jsScrollIntoView(saveButton);
-        jsClick(saveButton);
+        try {
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", saveButton);
+            saveButton.click();
+        } catch (Exception clickError) {
+            System.out.println("Native click on '" + strSaveText + "' failed (" + clickError.getClass().getSimpleName()
+                    + ") - using a JavaScript click");
+            jsClick(saveButton);
+        }
         try {
             new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
                     .until(d -> d.findElements(By.xpath(XP_SERVICE_NAME_INPUT)).isEmpty());
@@ -2206,10 +2673,32 @@ public class ConfigureServicesPage extends BasePage {
     }
 
     /**
-     * Location used when a service is saved without any location enabled. It is the
-     * location the SVC01 test data already uses (PP-SVC-01.21/01.24/01.25).
+     * Location used when a service is saved without any location enabled. Feature 09 runs as
+     * the ALEX provider, so this is the ALEX practice location from test data key
+     * SVC01_SERVICE_LOCATION (the non-ALEX location Automation1_HC1 must not be used).
      */
-    private static final String DEFAULT_SERVICE_LOCATION = "Automation1_HC1";
+    private static final String DEFAULT_SERVICE_LOCATION_KEY = "&SVC01_SERVICE_LOCATION&";
+
+    private static final String DEFAULT_SERVICE_PROVIDERS_KEY = "&SVC01_SERVICE_PROVIDERS&";
+
+    /** ALEX providers ticked on every new service so patients can book it ('|'-separated, optional). */
+    private String defaultServiceProviders() {
+        try {
+            String strProviders = cap.utilities.TestDataUtil.getValue(DEFAULT_SERVICE_PROVIDERS_KEY);
+            return (strProviders == null || strProviders.equals(DEFAULT_SERVICE_PROVIDERS_KEY) || strProviders.equals("SVC01_SERVICE_PROVIDERS")) ? "" : strProviders.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String defaultServiceLocation() {
+        try {
+            String strLocation = cap.utilities.TestDataUtil.getValue(DEFAULT_SERVICE_LOCATION_KEY);
+            return (strLocation == null || strLocation.equals(DEFAULT_SERVICE_LOCATION_KEY)) ? "" : strLocation.trim();
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     /**
      * LIVE-OBSERVED (UAT 09/12/26, SAVE-DIAG): UPDATE SERVICE is rejected with
@@ -2223,13 +2712,103 @@ public class ConfigureServicesPage extends BasePage {
             for (WebElement locationRow : driver.findElements(By.xpath(XP_LOCATION_TOGGLE_ROWS))) {
                 List<WebElement> toggles = locationRow.findElements(By.xpath(XP_LOCATION_TOGGLE));
                 if (!toggles.isEmpty() && "true".equalsIgnoreCase(toggles.get(0).getAttribute("aria-checked"))) {
+                    WebElement nameSpan = findLocationNameSpan(locationRow);
+                    if (nameSpan != null) {
+                        ensureProviderTicked(normalizeText(nameSpan.getText()));
+                    }
                     return;
                 }
             }
-            System.out.println("No location enabled; enabling the default location '" + DEFAULT_SERVICE_LOCATION + "'");
-            enableLocationToggle(DEFAULT_SERVICE_LOCATION);
+            String strDefaultLocation = defaultServiceLocation();
+            if (!strDefaultLocation.isEmpty() && waitForLocationRow(strDefaultLocation) != null) {
+                System.out.println("No location enabled; enabling the ALEX location '" + strDefaultLocation + "'");
+                enableLocationToggle(strDefaultLocation);
+                ensureProviderTicked(strDefaultLocation);
+                return;
+            }
+            // SVC01_SERVICE_LOCATION is not listed in this practice's form: enable the first
+            // location row the logged-in (ALEX) practice renders instead.
+            for (WebElement locationRow : driver.findElements(By.xpath(XP_LOCATION_TOGGLE_ROWS))) {
+                WebElement nameSpan = findLocationNameSpan(locationRow);
+                if (nameSpan != null && !locationRow.findElements(By.xpath(XP_LOCATION_TOGGLE)).isEmpty()) {
+                    String strLocation = normalizeText(nameSpan.getText());
+                    System.out.println("No location enabled and '" + strDefaultLocation
+                            + "' is not listed; enabling the first location '" + strLocation + "'");
+                    enableLocationToggle(strLocation);
+                    ensureProviderTicked(strLocation);
+                    return;
+                }
+            }
+            System.out.println("No location row is rendered in the service form; cannot enable a location");
         } catch (Exception e) {
             System.out.println("Could not enable a location before saving >>> :: " + e);
+        }
+    }
+
+    /**
+     * LIVE-OBSERVED (UAT 15/12/26, ALEX practice): with a location enabled but no provider
+     * ticked under "Configure Providers", UPDATE SERVICE sends no save request and shows no
+     * message. Select the location so its providers load and, when none is ticked yet, tick
+     * the first provider listed for it.
+     */
+    private void ensureProviderTicked(String strLocationName) {
+        try {
+            clickLocationName(strLocationName);
+            List<WebElement> checkboxes = new ArrayList<>();
+            long lngDeadline = System.currentTimeMillis() + 15000L;
+            while (checkboxes.isEmpty() && System.currentTimeMillis() < lngDeadline) {
+                checkboxes = driver.findElements(By.xpath(XP_PROVIDER_CHECKBOXES));
+                if (checkboxes.isEmpty()) {
+                    waitForSeconds(1);
+                }
+            }
+            if (checkboxes.isEmpty()) {
+                System.out.println("No provider is listed for location '" + strLocationName + "'");
+                return;
+            }
+            List<String> lstLabels = new ArrayList<>();
+            for (WebElement checkbox : checkboxes) {
+                lstLabels.add(normalizeText(checkbox.getText()));
+            }
+            System.out.println("Providers listed for '" + strLocationName + "' :: " + lstLabels);
+            // Tick the default ALEX booking providers (SVC01_SERVICE_PROVIDERS, '|'-separated) when listed.
+            boolean blnDefaultTicked = false;
+            for (String strWanted : splitDelimited(defaultServiceProviders(), "\\|")) {
+                if (strWanted.trim().isEmpty()) {
+                    continue;
+                }
+                WebElement input = waitForProviderCheckbox(strWanted.trim());
+                if (input != null) {
+                    if (!input.isSelected()) {
+                        jsScrollIntoView(input);
+                        jsClick(input);
+                        waitForSeconds(1);
+                    }
+                    System.out.println("Ticked default provider '" + strWanted.trim() + "' (selected=" + input.isSelected() + ")");
+                    blnDefaultTicked = true;
+                }
+            }
+            if (blnDefaultTicked) {
+                return;
+            }
+            for (WebElement checkbox : checkboxes) {
+                List<WebElement> inputs = checkbox.findElements(By.xpath(".//input[@type='checkbox']"));
+                if (!inputs.isEmpty() && inputs.get(0).isSelected()) {
+                    System.out.println("Location '" + strLocationName + "' already has provider '"
+                            + normalizeText(checkbox.getText()) + "' ticked");
+                    return;
+                }
+            }
+            WebElement first = checkboxes.get(0);
+            String strProvider = normalizeText(first.getText());
+            WebElement input = first.findElement(By.xpath(".//input[@type='checkbox']"));
+            jsScrollIntoView(input);
+            jsClick(input);
+            waitForSeconds(1);
+            System.out.println("Ticked provider '" + strProvider + "' for location '" + strLocationName
+                    + "' (selected=" + input.isSelected() + ")");
+        } catch (Exception e) {
+            System.out.println("Could not tick a provider for location '" + strLocationName + "' >>> :: " + e);
         }
     }
 
@@ -2608,17 +3187,26 @@ public class ConfigureServicesPage extends BasePage {
     private WebElement waitForProviderCheckbox(String strProviderName) {
         String strWanted = normalizeText(strProviderName).toLowerCase(Locale.ROOT);
         long lngDeadline = System.currentTimeMillis() + 15000L;
+        List<String> lstSeen = new ArrayList<>();
         while (System.currentTimeMillis() < lngDeadline) {
-            for (WebElement checkbox : driver.findElements(By.xpath(XP_PROVIDER_CHECKBOXES))) {
-                if (normalizeText(checkbox.getText()).toLowerCase(Locale.ROOT).contains(strWanted)) {
-                    List<WebElement> inputs = checkbox.findElements(By.xpath(".//input[@type='checkbox']"));
-                    if (!inputs.isEmpty()) {
-                        return inputs.get(0);
+            lstSeen.clear();
+            try {
+                for (WebElement checkbox : driver.findElements(By.xpath(XP_PROVIDER_CHECKBOXES))) {
+                    String strLabel = normalizeText(checkbox.getText());
+                    lstSeen.add(strLabel);
+                    if (strLabel.toLowerCase(Locale.ROOT).contains(strWanted)) {
+                        List<WebElement> inputs = checkbox.findElements(By.xpath(".//input[@type='checkbox']"));
+                        if (!inputs.isEmpty()) {
+                            return inputs.get(0);
+                        }
                     }
                 }
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                // provider list re-rendered; retry
             }
             waitForSeconds(1);
         }
+        System.out.println("Provider '" + strProviderName + "' not found. Providers listed :: " + lstSeen);
         return null;
     }
 

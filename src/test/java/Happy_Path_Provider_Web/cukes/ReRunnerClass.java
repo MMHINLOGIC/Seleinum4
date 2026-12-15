@@ -12,7 +12,7 @@ import org.testng.annotations.BeforeClass;
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",
                 "json:reports/WEB/cucumber.json",
-
+                "cap.utilities.ChecklistResultUpdater:provider"
         })
 
 public class ReRunnerClass extends AbstractTestNGCucumberTests {

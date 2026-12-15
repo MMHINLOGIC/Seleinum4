@@ -105,9 +105,28 @@ public class PaymentReportPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntReporting);
             waitForElement(elmntReporting);
-            jsClick(elmntReporting);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntPaymentReport);
+            // Reporting is a toggle: when it is already expanded (e.g. from the previous
+            // scenario) clicking it again collapses the menu and hides 'Payment Report'.
+            boolean blSubMenuVisible = false;
+            for (WebElement elmntItem : driver.findElements(By.xpath("//span[contains(text(),'Payment Report')]"))) {
+                if (elmntItem.isDisplayed()) {
+                    blSubMenuVisible = true;
+                }
+            }
+            if (!blSubMenuVisible) {
+                jsClick(elmntReporting);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            } else {
+                System.out.println("Reporting menu already expanded >>> :: ");
+            }
+            try {
+                waitForElement(elmntPaymentReport);
+            } catch (Exception eMenu) {
+                System.out.println("Payment Report not visible, toggling Reporting again >>> :: ");
+                jsClick(elmntReporting);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(elmntPaymentReport);
+            }
             jsClick(elmntPaymentReport);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntPaymentReportHeader);

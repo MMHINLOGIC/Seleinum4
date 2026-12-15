@@ -17,7 +17,8 @@ import static Happy_Path_Patient_Web.pages.HomePage.*;
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",
                 "json:reports/WEB/cucumber.json",
-                "rerun:target/failedrerun.txt"
+                "rerun:target/failedrerun.txt",
+                "cap.utilities.ChecklistResultUpdater:patient"
         })
 //clean test -Dapp=Happy_Path_Patient_Web -Dexecution_type=browser -Drunner=NewWebCukes -Dbrowser_name=chrome -Denv=UAT "-DargLine=-Dextent.reporter.spark.out=reports/Extent-Report/WebApp-QAResults.html -Dsysteminfo.AppName=Demo-QA"
 

@@ -38,7 +38,7 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
 
   # ---------------------------------------------------------------- Patient record actions
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.01
   Scenario: PP-PAT-02.01 - Patient record - Send email from record
     Given As a user I am on Provider Portal homepage and Navigate to Search Patient
     And As I enter the Search Patient details "&PAT06_SEARCH_PATIENT&"
@@ -50,13 +50,13 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
     And I navigate to the Provider Inbox from the Patient record
     Then I navigate to Sent items and verify the Sent "&PAT06_SEND_MESSAGE_DETAILS&"
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.02
   Scenario: PP-PAT-02.02 - Patient record - View goals
     Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
     When I open "View Goals" from the patient record
     Then the goals must be shown for each filter "&PAT_02_GOAL_FILTERS&"
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.03
   Scenario: PP-PAT-02.03 - Patient record - Address map
     Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
     Then the address map icon must open the Google map of the patient location
@@ -275,7 +275,7 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
       | V1 Portal | Email Address        | Password              |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.01
   Scenario: PP-PAT-02.01 - Patient receives the message sent from the patient record
     Given As a user I am on HomePage and navigate to Inbox
     When I verify received "&PAT06_SEND_MESSAGE_DETAILS&" in the Patient Inbox

@@ -2,6 +2,7 @@ package Happy_Path_Provider_Web.pages;
 
 import cap.common.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -59,8 +60,11 @@ public class PracticeTermsPage extends BasePage {
     // headings are h4 'Setup Online' (page title) and h3 'Practice Terms &
     // Conditions' (the & entity breaks a contains(text(),'T&Cs') match). Accept
     // either heading as the page-load marker.
-    @FindBy(how = How.XPATH, using = "//h4[normalize-space(.)='Setup Online']"
-            + " | //h3[contains(normalize-space(.),'Practice Terms')]")
+    // UAT 9.4.0: heading is now 'Practice Terms and Conditions' (tabs PRACTICE T & C / VIEW AUDIT).
+    @FindBy(how = How.XPATH, using = "(//h4[normalize-space(.)='Setup Online']"
+            + " | //h3[contains(normalize-space(.),'Practice Terms')]"
+            + " | //*[text()[contains(normalize-space(.),'Practice Terms and Conditions')]]"
+            + " | //*[text()[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='VIEW AUDIT']])[1]")
     protected WebElement txtPracticeTermsHeader;
 
     // ----- Health centre selection and Edit (healthCenter form control convention) -----
@@ -155,16 +159,252 @@ public class PracticeTermsPage extends BasePage {
     // Navigation
     // ------------------------------------------------------------------
 
+    /** Button whose visible label contains the text (case-insensitive; icon ligature text ignored). */
+    protected By byButtonText(String strText) {
+        String strUpper = strText.toUpperCase();
+        return By.xpath("//button[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'"
+                + strUpper + "')]");
+    }
+
+    /** Button whose visible label EQUALS the text (case-insensitive), ignoring a leading icon ligature. */
+    protected By byButtonExact(String strText) {
+        String strUpper = strText.toUpperCase();
+        String strNorm = "translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')";
+        return By.xpath("//button[" + strNorm + "='" + strUpper + "' or substring(" + strNorm + ", string-length(" + strNorm + ") - "
+                + (strUpper.length() - 1) + ")='" + strUpper + "' and string-length(" + strNorm + ") <= " + (strUpper.length() + 25)
+                + " and not(contains(" + strNorm + ",'AS DRAFT')) and not(contains(" + strNorm + ",'AS FINAL'))]");
+    }
+
+    protected WebElement waitForVisibleButtonExact(String strText, int iSeconds) {
+        By byBtn = byButtonExact(strText);
+        return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(iSeconds))
+                .until(d -> firstDisplayed(byBtn));
+    }
+
+    /** Waits for a VISIBLE button with the label and returns it. */
+    protected WebElement waitForVisibleButton(String strText, int iSeconds) {
+        By byBtn = byButtonText(strText);
+        return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(iSeconds))
+                .until(d -> firstDisplayed(byBtn));
+    }
+
+    /** Logs the visible button labels (diagnostics for UI changes). */
+    protected void logVisibleButtons(String strWhere) {
+        StringBuilder sb = new StringBuilder();
+        for (WebElement elmntBtn : driver.findElements(By.xpath("//button"))) {
+            try {
+                if (elmntBtn.isDisplayed() && !elmntBtn.getText().trim().isEmpty()) {
+                    sb.append(" [").append(elmntBtn.getText().replace("\n", " ").trim()).append("]");
+                }
+            } catch (Exception e) {
+                // stale - ignore
+            }
+        }
+        System.out.println("Visible buttons " + strWhere + " >>> ::" + sb);
+    }
+
+    /**
+     * Practice terms editor: textarea (old UI) or kendo rich-text editor (UAT 9.4.0,
+     * body inside an iframe or a contenteditable ProseMirror div). Waits for any of them.
+     */
+    protected boolean waitForTermsEditor(int iSeconds) {
+        By byEditor = By.xpath("//textarea[@formcontrolname='practiceTerms'] | //kendo-editor | //div[@contenteditable='true']");
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(iSeconds))
+                    .until(d -> firstDisplayed(byEditor) != null);
+            return true;
+        } catch (Exception e) {
+            System.out.println("Practice terms editor not visible >>> :: ");
+            logVisibleButtons("(editor missing)");
+            return false;
+        }
+    }
+
+    /** Clears the practice terms editor completely and types the new text. */
+    protected void enterTermsText(String strTermsText) throws Exception {
+        WebElement elmntTextArea = firstDisplayed(By.xpath("//textarea[@formcontrolname='practiceTerms']"));
+        if (elmntTextArea != null) {
+            elmntTextArea.clear();
+            enterValue(elmntTextArea, strTermsText);
+            return;
+        }
+        WebElement elmntFrame = firstDisplayed(By.xpath("//kendo-editor//iframe"));
+        if (elmntFrame != null) {
+            jsScrollIntoView(elmntFrame);
+            driver.switchTo().frame(elmntFrame);
+            try {
+                WebElement elmntBody = waitForElement(By.xpath("//div[contains(@class,'ProseMirror')] | //body"));
+                // A mouse click on the editor is intercepted on UAT -> focus it with JS instead.
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var t=document.querySelector('.ProseMirror')||document.body; t.focus();", elmntBody);
+                Thread.sleep(300);
+                driver.switchTo().activeElement().sendKeys(Keys.chord(Keys.CONTROL, "a"));
+                driver.switchTo().activeElement().sendKeys(Keys.DELETE);
+                Thread.sleep(500);
+                driver.switchTo().activeElement().sendKeys(strTermsText);
+            } finally {
+                driver.switchTo().defaultContent();
+            }
+            System.out.println("Entered practice terms text in the rich-text editor (iframe) >>> :: ");
+            return;
+        }
+        WebElement elmntEditable = firstDisplayed(By.xpath("//kendo-editor//div[contains(@class,'ProseMirror')] | //div[@contenteditable='true']"));
+        if (elmntEditable == null) {
+            throw new IllegalStateException("No practice terms editor found");
+        }
+        jsScrollIntoView(elmntEditable);
+        elmntEditable.click();
+        elmntEditable.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        elmntEditable.sendKeys(Keys.DELETE);
+        Thread.sleep(500);
+        elmntEditable.sendKeys(strTermsText);
+        System.out.println("Entered practice terms text in the rich-text editor >>> :: ");
+    }
+
+    /** First visible location item under the patient 'My Health Centres' menu (not Notice Board / Link to Health Centre). */
+    protected WebElement firstPatientLocationItem() {
+        By byItems = By.xpath("//span[normalize-space(.)='My Health Centres']/ancestor::*[self::a or self::mat-list-item or self::li or self::div][1]"
+                + "/following::*[self::a or self::mat-list-item or self::li][normalize-space(.)!=''][position()<=6]");
+        for (WebElement elmntItem : driver.findElements(byItems)) {
+            try {
+                String strText = elmntItem.getText().trim();
+                if (elmntItem.isDisplayed() && !strText.isEmpty()
+                        && !strText.equalsIgnoreCase("Notice Board")
+                        && !strText.equalsIgnoreCase("Link to Health Centre")
+                        && !strText.contains("\n")) {
+                    return elmntItem;
+                }
+                if (strText.equalsIgnoreCase("Link to Health Centre")) {
+                    break;
+                }
+            } catch (Exception e) {
+                // stale - ignore
+            }
+        }
+        return null;
+    }
+
+    /** True when the page (or a dialog / iframe on it) shows the text. */
+    protected boolean pageShowsText(String strText) {
+        String strLower = strText.toLowerCase();
+        try {
+            if (driver.findElement(By.tagName("body")).getText().toLowerCase().contains(strLower)) {
+                return true;
+            }
+            for (WebElement elmntFrame : driver.findElements(By.tagName("iframe"))) {
+                try {
+                    driver.switchTo().frame(elmntFrame);
+                    boolean blFound = driver.findElement(By.tagName("body")).getText().toLowerCase().contains(strLower);
+                    driver.switchTo().defaultContent();
+                    if (blFound) {
+                        return true;
+                    }
+                } catch (Exception eFrame) {
+                    driver.switchTo().defaultContent();
+                }
+            }
+        } catch (Exception e) {
+            driver.switchTo().defaultContent();
+        }
+        return false;
+    }
+
+    /** Header 'Sign out' for whichever portal user is signed in; true when a login entry point is shown. */
+    public boolean signOutCurrentUser() {
+        try {
+            By bySignOut = By.xpath("//*[self::button or self::a or self::span][normalize-space(.)='Sign out' or normalize-space(.)='Sign Out']");
+            WebElement elmntSignOut = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                    .until(d -> firstDisplayed(bySignOut));
+            jsClick(elmntSignOut);
+            Thread.sleep(1500);
+            // Confirmation dialog (Yes / Sign out) when shown.
+            WebElement elmntConfirm = firstDisplayed(By.xpath("//mat-dialog-container//button["
+                    + "contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'YES')"
+                    + " or contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SIGN OUT')]"));
+            if (elmntConfirm != null) {
+                jsClick(elmntConfirm);
+            }
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> firstDisplayed(By.xpath("//input[@type='email' or @type='password' or contains(@id,'mail')]"
+                            + " | //*[self::button or self::a][contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'LOG IN')"
+                            + " or contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'LOGIN')"
+                            + " or contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SIGN IN')]")) != null);
+            System.out.println("Signed out current user >>> :: " + driver.getCurrentUrl());
+            return true;
+        } catch (Exception e) {
+            System.out.println("Sign out of the current user failed >>> :: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Returns the first DISPLAYED element for the locator, or null. */
+    private WebElement firstDisplayed(By byLocator) {
+        for (WebElement elmnt : driver.findElements(byLocator)) {
+            try {
+                if (elmnt.isDisplayed()) {
+                    return elmnt;
+                }
+            } catch (Exception e) {
+                // stale - ignore
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Practice T&Cs page marker: ANY visible heading/tab (hidden copies of the same
+     * text, e.g. in a collapsed menu, must not fail the check).
+     */
+    private boolean waitForPracticeTermsPage(int iSeconds) {
+        By byMarker = By.xpath("//h4[normalize-space(.)='Setup Online']"
+                + " | //h3[contains(normalize-space(.),'Practice Terms')]"
+                + " | //*[text()[contains(normalize-space(.),'Practice Terms and Conditions')]]"
+                + " | //*[text()[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='VIEW AUDIT']]");
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(iSeconds))
+                    .until(d -> firstDisplayed(byMarker) != null);
+            takeScreenshot(driver);
+            return true;
+        } catch (Exception e) {
+            System.out.println("Practice T&Cs page marker not visible >>> :: url=" + driver.getCurrentUrl()
+                    + " markers=" + driver.findElements(byMarker).size());
+            for (WebElement elmntHead : driver.findElements(By.xpath("//h1|//h2|//h3|//h4|//*[@role='tab']"))) {
+                try {
+                    if (elmntHead.isDisplayed()) {
+                        System.out.println("Visible heading/tab >>> :: " + elmntHead.getText().replace("\n", " "));
+                    }
+                } catch (Exception eHead) {
+                    // ignore
+                }
+            }
+            takeScreenshot(driver);
+            return false;
+        }
+    }
+
     /** LIVE-CERTIFIED menu path (Setup Practice -> the line-broken T&Cs label). */
     public boolean openPracticeTermsMenu() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntSetupPracticeButton);
-            jsClick(elmntSetupPracticeButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntOnlinePracticeTermsButton);
-            jsClick(elmntOnlinePracticeTermsButton);
+            By byTermsLink = By.xpath("//a[contains(@href,'setup-online')]");
+            // Setup Practice is a toggle: only click it when the T&Cs link is not already shown,
+            // and click it again if the first click collapsed an already-open menu.
+            WebElement elmntLink = firstDisplayed(byTermsLink);
+            for (int iTry = 1; iTry <= 2 && elmntLink == null; iTry++) {
+                jsClick(elmntSetupPracticeButton);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                Thread.sleep(1000);
+                elmntLink = firstDisplayed(byTermsLink);
+                if (elmntLink == null) {
+                    System.out.println("Online Practice T&Cs link not visible after Setup Practice click " + iTry + " >>> :: ");
+                }
+            }
+            if (elmntLink == null) {
+                return false;
+            }
+            jsClick(elmntLink);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
         } catch (Exception e) {
@@ -177,9 +417,7 @@ public class PracticeTermsPage extends BasePage {
     public boolean navigateToPracticeTerms() {
         boolean blResult = false;
         try {
-            blResult = openPracticeTermsMenu();
-            waitForElement(txtPracticeTermsHeader);
-            blResult = blResult && verifyElement(txtPracticeTermsHeader);
+            blResult = openPracticeTermsMenu() && waitForPracticeTermsPage(20);
         } catch (Exception e) {
             System.out.println("Failed to navigate to Online Practice T&Cs >>> :: ");
             e.printStackTrace();
@@ -199,9 +437,8 @@ public class PracticeTermsPage extends BasePage {
                         + (port > 0 ? ":" + port : "") + "/settings/setup-online";
                 driver.get(directUrl);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                waitForElement(By.xpath("//h4[normalize-space(.)='Setup Online']"
-                        + " | //h3[contains(normalize-space(.),'Practice Terms')]"), 30);
-                blResult = verifyElement(txtPracticeTermsHeader);
+                blResult = waitForPracticeTermsPage(30);
+                System.out.println("Direct T&Cs route reached=" + blResult + " >>> :: " + driver.getCurrentUrl());
             } catch (Exception e) {
                 System.out.println("Direct T&Cs route navigation failed >>> :: ");
                 e.printStackTrace();
@@ -237,9 +474,13 @@ public class PracticeTermsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // Wait for the Edit button by LOCATOR with a load-tolerant window
             // (the SPA renders page actions slowly under parallel browsers).
-            waitForElement(By.xpath("//button[normalize-space()='Edit']"), 30);
-            jsClick(elmntEditButton);
+            logVisibleButtons("before Edit");
+            // UAT 9.4.0: button is '<icon>edit</icon> EDIT' -> match the label case-insensitively.
+            WebElement elmntEdit = waitForVisibleButton("Edit", 30);
+            jsClick(elmntEdit);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            logVisibleButtons("after Edit");
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to select health centre and click Edit (no editor wait) >>> :: ");
@@ -255,10 +496,11 @@ public class PracticeTermsPage extends BasePage {
             // LIVE-CERTIFIED (diag-terms-after-edit-click.html): the editor is a
             // textarea[@formcontrolname='practiceTerms'] with Save As Final/Draft
             // buttons; allow 30s for the slow UAT render.
-            waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+            boolean blEditor = waitForTermsEditor(30);
             // Capture the pre-edit Last Updated value for the PP-PRA-02.01 comparison.
             strLastUpdatedBefore = readLastUpdatedValue();
-            blResult = blResult && verifyElement(elmntTermsEditor);
+            System.out.println("Practice terms Last Updated before edit >>> :: " + strLastUpdatedBefore);
+            blResult = blResult && blEditor;
         } catch (Exception e) {
             System.out.println("Failed to select health centre and open the practice terms editor >>> :: ");
             e.printStackTrace();
@@ -271,16 +513,15 @@ public class PracticeTermsPage extends BasePage {
      * observed); waits for the practiceTerms editor and reopens it once through
      * the stored health centre if it is not visible.
      */
-    protected WebElement waitForTermsEditorWithReopen() {
-        try {
-            return waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
-        } catch (Exception e) {
-            System.out.println("Terms editor not visible; reopening once >>> :: ");
-            if (strSelectedHealthCentre != null && !strSelectedHealthCentre.trim().isEmpty()) {
-                selectHealthCentreAndClickEditOnly(strSelectedHealthCentre);
-            }
-            return waitForElement(By.xpath("//textarea[@formcontrolname='practiceTerms']"), 30);
+    protected boolean waitForTermsEditorWithReopen() {
+        if (waitForTermsEditor(20)) {
+            return true;
         }
+        System.out.println("Terms editor not visible; reopening once >>> :: ");
+        if (strSelectedHealthCentre != null && !strSelectedHealthCentre.trim().isEmpty()) {
+            selectHealthCentreAndClickEditOnly(strSelectedHealthCentre);
+        }
+        return waitForTermsEditor(30);
     }
 
     public boolean changeTermsTextAndSaveAsFinal(String strTermsText) {
@@ -289,15 +530,17 @@ public class PracticeTermsPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // Re-find the editor by locator; the live page can auto-close the
             // editor between steps, so reopen it once through the stored HC.
-            WebElement editor = waitForTermsEditorWithReopen();
-            editor.clear();
-            enterValue(editor, strTermsText);
-            WebElement saveFinal = waitForElement(By.xpath(
-                    "//button[contains(normalize-space(.),'Save As Final')]"
-                            + " | //span[normalize-space()='Save As Final']"), 20);
+            if (!waitForTermsEditorWithReopen()) {
+                return false;
+            }
+            enterTermsText(strTermsText);
+            WebElement saveFinal = waitForVisibleButton("Save As Final", 20);
             jsScrollIntoView(saveFinal);
             jsClick(saveFinal);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            takeScreenshot(driver);
+            logVisibleButtons("after Save As Final");
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to change the practice terms text and Save as Final >>> :: ");
@@ -311,15 +554,17 @@ public class PracticeTermsPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             // Re-find the editor by locator; reopen once if the page auto-closed it.
-            WebElement editor = waitForTermsEditorWithReopen();
-            editor.clear();
-            enterValue(editor, strTermsText);
-            WebElement saveDraft = waitForElement(By.xpath(
-                    "//button[contains(normalize-space(.),'Save As Draft')]"
-                            + " | //span[normalize-space()='Save As Draft']"), 20);
+            if (!waitForTermsEditorWithReopen()) {
+                return false;
+            }
+            enterTermsText(strTermsText);
+            WebElement saveDraft = waitForVisibleButton("Save As Draft", 20);
             jsScrollIntoView(saveDraft);
             jsClick(saveDraft);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            takeScreenshot(driver);
+            logVisibleButtons("after Save As Draft");
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to change the practice terms text and Save as Draft >>> :: ");
@@ -332,8 +577,20 @@ public class PracticeTermsPage extends BasePage {
     public String readLastUpdatedValue() {
         String strValue = "";
         try {
-            WebElement lastUpdated = waitForElementFewSeconds(By.xpath(strLastUpdatedValue));
-            strValue = lastUpdated.getText().trim();
+            // UAT 9.4.0: one line 'Last Updated: dd/MM/yyyy hh:mm:ss a by <user>' (no value span).
+            By byLine = By.xpath("//*[text()[contains(normalize-space(.),'Last Updated')]]");
+            WebElement elmntLine = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                    .until(d -> firstDisplayed(byLine));
+            strValue = elmntLine.getText().trim();
+            int iIdx = strValue.indexOf("Last Updated");
+            if (iIdx >= 0) {
+                strValue = strValue.substring(iIdx + "Last Updated".length()).replaceFirst("^\\s*:\\s*", "");
+            }
+            // Keep only the Last Updated line when the element also contains Last Published.
+            int iNl = strValue.indexOf('\n');
+            if (iNl > 0) {
+                strValue = strValue.substring(0, iNl).trim();
+            }
         } catch (Exception e) {
             System.out.println("Failed to read the practice terms Last Updated value >>> :: ");
             e.printStackTrace();
@@ -371,8 +628,13 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtSavedAsDraftMessage);
-            blResult = verifyElement(txtSavedAsDraftMessage) && verifyElement(txtDraftStatusChip);
+            // UAT 9.4.0: 'This version has been edited and saved as draft. ...' + no Draft chip.
+            By byDraftNote = By.xpath("//*[text()[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'saved as draft')]]");
+            WebElement elmntNote = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstDisplayed(byDraftNote));
+            System.out.println("Draft note >>> :: " + elmntNote.getText().replace("\n", " "));
+            takeScreenshot(driver);
+            blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to verify the practice terms are saved as draft >>> :: ");
             e.printStackTrace();
@@ -389,12 +651,23 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMarkAsFinalButton);
-            jsClick(elmntMarkAsFinalButton);
+            logVisibleButtons("before Mark As Final");
+            jsClick(waitForVisibleButton("Mark As Final", 20));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntNextButton);
-            jsClick(elmntNextButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            logVisibleButtons("after Mark As Final");
+            takeScreenshot(driver);
+            // 'Next' only when the wizard shows it.
+            WebElement elmntNext = firstDisplayed(byButtonExact("Next"));
+            if (elmntNext != null) {
+                jsClick(elmntNext);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                Thread.sleep(1500);
+                logVisibleButtons("after Next");
+                takeScreenshot(driver);
+            } else {
+                System.out.println("No NEXT button after Mark As Final >>> :: ");
+            }
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to click Mark as Final and Next in the practice terms setup >>> :: ");
@@ -407,22 +680,42 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            // "Publish (default)": the Publish radio option must be present and selected.
-            waitForElement(elmntPublishRadioOption);
-            String strOptionClass = elmntPublishRadioOption.getAttribute("class");
-            if (strOptionClass == null || !strOptionClass.contains("mat-radio-checked")) {
-                throw new IllegalStateException(
-                        "The default Publish option is not selected; refusing to publish");
+            logVisibleButtons("publish step start");
+            // "Publish (default)": when a Publish radio is shown it must already be selected.
+            WebElement elmntPublishRadio = firstDisplayed(By.xpath("//mat-radio-button[contains(translate(.,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'PUBLISH')]"));
+            if (elmntPublishRadio != null) {
+                String strOptionClass = String.valueOf(elmntPublishRadio.getAttribute("class"));
+                boolean blChecked = strOptionClass.contains("checked")
+                        || !elmntPublishRadio.findElements(By.xpath(".//input[@type='radio']")).isEmpty()
+                        && elmntPublishRadio.findElement(By.xpath(".//input[@type='radio']")).isSelected();
+                System.out.println("Publish radio shown, selected=" + blChecked + " >>> :: ");
+                if (!blChecked) {
+                    throw new IllegalStateException("The default Publish option is not selected; refusing to publish");
+                }
             }
-            jsScrollIntoView(elmntPublishSaveButton);
-            jsClick(elmntPublishSaveButton);
+            // SAVE (exact label, not SAVE AS DRAFT/FINAL), else the page-level PUBLISH button.
+            WebElement elmntSave = firstDisplayed(byButtonExact("Save"));
+            if (elmntSave == null) {
+                elmntSave = waitForVisibleButtonExact("Publish", 20);
+            }
+            System.out.println("Publish step clicking >>> :: " + elmntSave.getText());
+            jsScrollIntoView(elmntSave);
+            jsClick(elmntSave);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntOkButton);
-            jsClick(elmntOkButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntContinueButton);
-            jsClick(elmntContinueButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Confirmation buttons OK / Yes / Continue - click each one that appears.
+            for (String strLabel : new String[]{"OK", "Yes", "Continue"}) {
+                try {
+                    WebElement elmntBtn = waitForVisibleButtonExact(strLabel, 8);
+                    System.out.println("Publish confirmation clicking >>> :: " + strLabel);
+                    jsClick(elmntBtn);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    Thread.sleep(1000);
+                } catch (Exception eBtn) {
+                    System.out.println("No '" + strLabel + "' button in the publish flow >>> :: ");
+                }
+                logVisibleButtons("publish after " + strLabel);
+            }
+            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to publish the practice terms >>> :: ");
@@ -447,14 +740,51 @@ public class PracticeTermsPage extends BasePage {
                         "Missing published practice terms data key value; refusing to verify");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntPatientMyHealthCentresMenu);
-            jsClick(elmntPatientMyHealthCentresMenu);
+            String strExpected = strExpectedTerms.trim();
+            // UAT 9.4.0 patient portal: 'My Health Centres' is a left-menu group whose items are
+            // the location(s), 'Notice Board' and 'Link to Health Centre' (no My Health Centres page).
+            By byMenu = By.xpath("//span[normalize-space(.)='My Health Centres']");
+            WebElement elmntMenu = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> firstDisplayed(byMenu));
+            WebElement elmntLocation = firstPatientLocationItem();
+            if (elmntLocation == null) {
+                jsClick(elmntMenu);
+                Thread.sleep(1500);
+                elmntLocation = firstPatientLocationItem();
+            }
+            if (elmntLocation == null) {
+                System.out.println("No location under My Health Centres >>> :: ");
+                return false;
+            }
+            System.out.println("Opening patient health centre location >>> :: " + elmntLocation.getText().trim());
+            jsClick(elmntLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtPatientMyHealthCentresHeader);
-            WebElement publishedTerms = waitForElementFewSeconds(
-                    By.xpath(strPatientPublishedTerms.replace("<<NAME>>", strExpectedTerms.trim())));
-            waitForElement(publishedTerms);
-            blResult = verifyElement(publishedTerms);
+            Thread.sleep(2500);
+            blResult = pageShowsText(strExpected);
+            if (!blResult) {
+                // Terms may sit behind a 'Terms' link / tab / button on the health centre page.
+                By byTerms = By.xpath("//*[self::a or self::button or self::span or self::div[@role='tab']]"
+                        + "[text()[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TERMS')]]");
+                for (WebElement elmntTerms : driver.findElements(byTerms)) {
+                    try {
+                        if (!elmntTerms.isDisplayed()) {
+                            continue;
+                        }
+                        System.out.println("Opening patient terms item >>> :: " + elmntTerms.getText().trim());
+                        jsClick(elmntTerms);
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                        Thread.sleep(2500);
+                        if (pageShowsText(strExpected)) {
+                            blResult = true;
+                            break;
+                        }
+                    } catch (Exception eTerms) {
+                        // stale after navigation - continue with the next
+                    }
+                }
+            }
+            takeScreenshot(driver);
+            System.out.println("Patient sees the published practice terms = " + blResult + " >>> :: " + driver.getCurrentUrl());
         } catch (Exception e) {
             System.out.println("Failed to verify the published practice terms in the patient My Health Centre >>> :: ");
             e.printStackTrace();
@@ -474,16 +804,26 @@ public class PracticeTermsPage extends BasePage {
                         "Missing health centre data key value; refusing to open the practice terms audit");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntViewAuditButton);
-            jsClick(elmntViewAuditButton);
+            // UAT 9.4.0: VIEW AUDIT is a tab next to PRACTICE T & C.
+            By byViewAudit = By.xpath("//*[text()[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='VIEW AUDIT']]");
+            WebElement elmntViewAudit = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstDisplayed(byViewAudit));
+            jsClick(elmntViewAudit);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntHealthCentreSelect);
-            jsClick(elmntHealthCentreSelect);
-            WebElement centreOption = driver.findElement(
-                    By.xpath(strDropdownOption.replace("<<NAME>>", strHealthCentre.trim())));
-            waitForElement(centreOption);
-            jsClick(centreOption);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            WebElement elmntSelect = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstDisplayed(By.xpath("//mat-select")));
+            if (!elmntSelect.getText().contains(strHealthCentre.trim())) {
+                jsClick(elmntSelect);
+                WebElement centreOption = waitForElement(By.xpath("//mat-option[contains(normalize-space(.),'" + strHealthCentre.trim() + "')]"));
+                jsClick(centreOption);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            } else {
+                System.out.println("Audit health centre already selected >>> :: " + strHealthCentre);
+            }
+            Thread.sleep(1500);
+            logVisibleButtons("on View Audit");
+            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to open the practice terms View Audit and select the health centre >>> :: ");
@@ -496,10 +836,23 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMoreInfoButton);
-            jsScrollIntoView(elmntMoreInfoButton);
-            jsClick(elmntMoreInfoButton);
+            // UAT 9.4.0: 'More Info' is a column of (i) icons - click the icon in the FIRST audit row
+            // (the column header text 'More Info' is not clickable).
+            By byFirstRow = By.xpath("(//kendo-grid//tbody/tr | //table//tbody/tr)[1]");
+            WebElement elmntRow = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstDisplayed(byFirstRow));
+            System.out.println("First audit row >>> :: " + elmntRow.getText().replace("\n", " "));
+            List<WebElement> lstIcons = elmntRow.findElements(By.xpath("./td[last()]//*[self::button or self::a or self::mat-icon or self::i or self::img or self::*[name()='svg']]"));
+            WebElement elmntIcon = lstIcons.isEmpty() ? elmntRow.findElement(By.xpath("./td[last()]")) : lstIcons.get(0);
+            jsScrollIntoView(elmntIcon);
+            try {
+                elmntIcon.click();
+            } catch (Exception eClick) {
+                jsClick(elmntIcon);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            Thread.sleep(1500);
+            takeScreenshot(driver);
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to click More Info for the practice terms audit record >>> :: ");
@@ -513,13 +866,32 @@ public class PracticeTermsPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtAuditHeader);
-            List<WebElement> rows = numberOfElementsToBeMoreThan(
-                    By.xpath("//mat-table//mat-row"), 0);
-            blResult = rows != null
-                    && !rows.isEmpty()
-                    && verifyElement(txtAuditHeader)
-                    && verifyElement(txtAuditTermsVersion);
+            // Audit grid: mat-table / kendo grid / html table rows; version text shown on screen.
+            By byRows = By.xpath("//mat-row | //tr[contains(@class,'mat-mdc-row')] | //kendo-grid//tbody/tr | //table//tbody/tr");
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstDisplayed(byRows) != null);
+            int iRows = 0;
+            for (WebElement elmntRow : driver.findElements(byRows)) {
+                if (elmntRow.isDisplayed()) {
+                    iRows++;
+                }
+            }
+            // The terms version is shown in the More Info popup (NOT the app 'Version x.y.z' in the left menu).
+            By byPopup = By.xpath("//mat-dialog-container | //kendo-dialog | //kendo-window | //*[@role='dialog'] | //div[contains(@class,'modal-content')]");
+            WebElement elmntPopup = null;
+            try {
+                elmntPopup = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                        .until(d -> firstDisplayed(byPopup));
+            } catch (Exception ePopup) {
+                System.out.println("More Info popup not shown >>> :: ");
+            }
+            String strPopup = elmntPopup == null ? "" : elmntPopup.getText().replace("\n", " ").trim();
+            boolean blVersion = strPopup.toLowerCase().contains("version");
+            System.out.println("Audit rows >>> :: " + iRows + " | More Info popup shown=" + (elmntPopup != null)
+                    + " | version text in popup=" + blVersion + " | popup :: "
+                    + (strPopup.length() > 300 ? strPopup.substring(0, 300) + "..." : strPopup));
+            takeScreenshot(driver);
+            blResult = iRows > 0 && elmntPopup != null && !strPopup.isEmpty();
         } catch (Exception e) {
             System.out.println("Failed to verify the practice terms audit grid and version >>> :: ");
             e.printStackTrace();

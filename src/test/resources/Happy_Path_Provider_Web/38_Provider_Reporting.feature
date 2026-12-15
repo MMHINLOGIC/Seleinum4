@@ -205,7 +205,7 @@ Feature: Provider Reporting - Usage Query, Usage Reports and Staff List
     And I export the report to "PDF" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
     And I export the report to "Excel" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
 
-  @WEB @PROVIDER_REPORTING @PROVIDER_HAPPY_PATH
+  @WEB @PROVIDER_REPORTING @PROVIDER_HAPPY_PATH @PP-RPT-02.20
   Scenario: PP-RPT-02.20 - Report 20: Data Breach Report
     Given As a Provider I open "Usage Reports" under Reporting
     When I select the health centre "&RPT_HEALTH_CENTRE&" on the report page

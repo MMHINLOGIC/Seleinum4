@@ -51,62 +51,62 @@ Feature: MMH Report Admin & Access Permission
     And I download the report as Excel
     And I download the report as PDF
 
-    @PP_RPT_04_03
+    @PP_RPT_04_03 @PP-RPT-04.03
     Examples: PP-RPT-04.03 - MMH National report by DHB (row 430)
       | REPORT_NAME |
       | MMH National report by DHB |
 
-    @PP_RPT_04_04
+    @PP_RPT_04_04 @PP-RPT-04.04
     Examples: PP-RPT-04.04 - MMH DHB report by PHO (row 431)
       | REPORT_NAME |
       | MMH DHB report by PHO |
 
-    @PP_RPT_04_05
+    @PP_RPT_04_05 @PP-RPT-04.05
     Examples: PP-RPT-04.05 - MMH PHO MoH Qtrly report (row 432)
       | REPORT_NAME |
       | MMH PHO MoH Qtrly report |
 
-    @PP_RPT_04_06
+    @PP_RPT_04_06 @PP-RPT-04.06
     Examples: PP-RPT-04.06 - MMH PHO Ethnicity report (row 433)
       | REPORT_NAME |
       | MMH PHO Ethnicity report |
 
-    @PP_RPT_04_07
+    @PP_RPT_04_07 @PP-RPT-04.07
     Examples: PP-RPT-04.07 - MMH National report by PHO (row 434)
       | REPORT_NAME |
       | MMH National report by PHO |
 
-    @PP_RPT_04_08
+    @PP_RPT_04_08 @PP-RPT-04.08
     Examples: PP-RPT-04.08 - MMH DHB report by practice (row 435)
       | REPORT_NAME |
       | MMH DHB report by practice |
 
-    @PP_RPT_04_09
+    @PP_RPT_04_09 @PP-RPT-04.09
     Examples: PP-RPT-04.09 - MMH PHO MoH Monthly report (row 436)
       | REPORT_NAME |
       | MMH PHO MoH Monthly report |
 
-    @PP_RPT_04_10
+    @PP_RPT_04_10 @PP-RPT-04.10
     Examples: PP-RPT-04.10 - MMH PHO BIST report (row 437)
       | REPORT_NAME |
       | MMH PHO BIST report |
 
-    @PP_RPT_04_11
+    @PP_RPT_04_11 @PP-RPT-04.11
     Examples: PP-RPT-04.11 - MMH National report by practice (row 438)
       | REPORT_NAME |
       | MMH National report by practice |
 
-    @PP_RPT_04_12
+    @PP_RPT_04_12 @PP-RPT-04.12
     Examples: PP-RPT-04.12 - MMH PHO report by practice (row 439)
       | REPORT_NAME |
       | MMH PHO report by practice |
 
-    @PP_RPT_04_13
+    @PP_RPT_04_13 @PP-RPT-04.13
     Examples: PP-RPT-04.13 - MMH PHO MoH Weekly report (row 440)
       | REPORT_NAME |
       | MMH PHO MoH Weekly report |
 
-    @PP_RPT_04_14
+    @PP_RPT_04_14 @PP-RPT-04.14
     Examples: PP-RPT-04.14 - MMH ACC BIST Report (row 441)
       | REPORT_NAME |
       | MMH ACC BIST Report |

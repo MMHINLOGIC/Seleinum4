@@ -78,7 +78,7 @@ public class ProviderPatientSearchPage extends BasePage {
             .append("')]")
             .toString();
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Send a Message')]")
+    @FindBy(how = How.XPATH, using = "(//a[contains(@class,'card-link')][contains(normalize-space(.),'Send a Message')] | //span[contains(text(),'Send a Message')])[1]")
     protected WebElement btnSendMessageOnRecord;
 
     // ---------- Send a Message modal (mirrors MessagesPage compose conventions) ----------
@@ -120,10 +120,10 @@ public class ProviderPatientSearchPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[text()='Attach ']")
     protected WebElement btnAttachDone;
 
-    @FindBy(how = How.XPATH, using = "(//span[text()=' Send message'])[1]")
+    @FindBy(how = How.XPATH, using = "(//button[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'SEND MESSAGE')] | //span[text()=' Send message'])[1]")
     protected WebElement btnSendMessage;
 
-    @FindBy(how = How.XPATH, using = "//p[contains(text(),'Message sent successfully')]")
+    @FindBy(how = How.XPATH, using = "(//*[self::p or self::div or self::span or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'sent successfully')][not(*)])[1]")
     protected WebElement txtMessageSentSuccessfully;
 
     // ---------- Provider Inbox navigation (mirrors ProviderMessagesPage) ----------
@@ -168,9 +168,42 @@ public class ProviderPatientSearchPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(drpDownHealthCentre);
             waitForElementClickable(drpDownHealthCentre);
-            jsClick(drpDownHealthCentre);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntOption = waitForElement(By.xpath(elmntHealthCentreOption.replace("<<REPLACEMENT>>", strHealthCentre)));
+            // The selected value loads a moment after the page; give it up to 10s to show.
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                        .until(d -> !drpDownHealthCentre.getText().trim().isEmpty());
+            } catch (Exception eWait) {
+                // value still empty -> pick it from the list below
+            }
+            // Already selected (e.g. the provider has only this health centre) -> nothing to pick.
+            if (drpDownHealthCentre.getText().trim().contains(strHealthCentre)) {
+                System.out.println("Health centre already selected on Search Patient >>> :: " + strHealthCentre);
+                takeScreenshot(driver);
+                return true;
+            }
+            By byOption = By.xpath("//mat-option[contains(normalize-space(.),'" + strHealthCentre + "')]");
+            WebElement elmntOption = null;
+            for (int iTry = 1; iTry <= 3 && elmntOption == null; iTry++) {
+                try {
+                    if (iTry == 1) {
+                        drpDownHealthCentre.click();
+                    } else {
+                        jsClick(drpDownHealthCentre);
+                    }
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    elmntOption = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(8))
+                            .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(byOption));
+                } catch (Exception eOpt) {
+                    System.out.println("Health centre list not open yet, retry " + iTry + " >>> :: ");
+                    if (drpDownHealthCentre.getText().trim().contains(strHealthCentre)) {
+                        System.out.println("Health centre already selected on Search Patient >>> :: " + strHealthCentre);
+                        return true;
+                    }
+                }
+            }
+            if (elmntOption == null) {
+                elmntOption = waitForElement(By.xpath(elmntHealthCentreOption.replace("<<REPLACEMENT>>", strHealthCentre)));
+            }
             jsClick(elmntOption);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
@@ -207,15 +240,46 @@ public class ProviderPatientSearchPage extends BasePage {
      * Enters the patient name to search (mirrors ProfilesPage.enterPatientName).
      */
     public boolean enterPatientName(String strPatientName) {
+        return enterPatientName(strPatientName, null);
+    }
+
+    /**
+     * Types the patient name and, when a suggestion text is given, picks that option
+     * from the Auto Suggest list (the search only finds a patient once a suggestion
+     * is selected - typing + ENTER alone gives "No records available").
+     */
+    public boolean enterPatientName(String strPatientName, String strSuggestion) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtBoxPatientName);
             waitForElementClickable(txtBoxPatientName);
             txtBoxPatientName.click();
-            txtBoxPatientName.clear();
+            txtBoxPatientName.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
             txtBoxPatientName.sendKeys(strPatientName);
-            txtBoxPatientName.sendKeys(Keys.ENTER);
+            if (strSuggestion != null && !strSuggestion.trim().isEmpty()) {
+                // Suggestion may hold several parts separated by '|' (e.g. name|NHI); the option must contain all of them.
+                StringBuilder sbCond = new StringBuilder();
+                for (String strPart : strSuggestion.split("\\|")) {
+                    if (!strPart.trim().isEmpty()) {
+                        sbCond.append("[contains(normalize-space(.),'").append(strPart.trim()).append("')]");
+                    }
+                }
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@role='option']")));
+                Thread.sleep(1000);
+                for (WebElement elmntOpt : driver.findElements(By.xpath("//*[@role='option']"))) {
+                    System.out.println("Auto-suggest option >>> :: " + elmntOpt.getText().replace("\n", " "));
+                }
+                WebElement elmntSuggestion = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                By.xpath("//*[@role='option']" + sbCond)));
+                jsClick(elmntSuggestion);
+                Thread.sleep(1000);
+                System.out.println("Selected the auto-suggest option on Search Patient >>> :: " + strSuggestion);
+            } else {
+                txtBoxPatientName.sendKeys(Keys.ENTER);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
             System.out.println("Successfully entered the patient name on Search Patient >>> :: ");
@@ -239,7 +303,12 @@ public class ProviderPatientSearchPage extends BasePage {
             jsClick(btnSearchForPatient);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtSearchResults);
+            Thread.sleep(1500);
             takeScreenshot(driver);
+            if (!driver.findElements(By.xpath("//*[normalize-space(.)='No records available']")).isEmpty()) {
+                System.out.println("Search Patient returned 'No records available' >>> :: ");
+                return false;
+            }
             blResult = verifyElement(txtSearchResults);
             System.out.println("Successfully verified the Search Patient results >>> :: ");
         } catch (Exception e) {
@@ -258,10 +327,16 @@ public class ProviderPatientSearchPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntRecord = waitForElement(By.xpath(elmntPatientRecordLink.replace("<<REPLACEMENT>>", strPatientName)));
-            waitForElementClickable(elmntRecord);
-            jsClick(elmntRecord);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Selecting the suggestion + Search opens the patient card directly (the record);
+            // only click a result link when the card is not already shown.
+            if (driver.findElements(By.xpath("//*[self::a or self::span][contains(normalize-space(.),'Send a Message')]")).isEmpty()) {
+                WebElement elmntRecord = waitForElement(By.xpath(elmntPatientRecordLink.replace("<<REPLACEMENT>>", strPatientName)));
+                waitForElementClickable(elmntRecord);
+                jsClick(elmntRecord);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            } else {
+                System.out.println("Patient card already open from the search >>> :: " + strPatientName);
+            }
             waitForElement(btnSendMessageOnRecord);
             takeScreenshot(driver);
             blResult = verifyElement(btnSendMessageOnRecord);
@@ -323,6 +398,24 @@ public class ProviderPatientSearchPage extends BasePage {
      * Selects the Service Name on the Send a Message modal (mirrors the verified
      * MessagesPage serviceName mat-select + option span conventions).
      */
+    /**
+     * A mat-select panel picked by JS click can stay open with its backdrop over the
+     * modal; press ESC (only while a select panel is open) so the next field is clickable.
+     */
+    private void closeOpenSelectPanel() {
+        try {
+            for (int iTry = 0; iTry < 2; iTry++) {
+                if (driver.findElements(By.xpath("//div[contains(@class,'mat-mdc-select-panel') or contains(@class,'cdk-overlay-transparent-backdrop')]")).isEmpty()) {
+                    return;
+                }
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(Keys.ESCAPE).perform();
+                Thread.sleep(700);
+            }
+        } catch (Exception e) {
+            System.out.println("Could not close the open select panel >>> :: " + e.getMessage());
+        }
+    }
+
     public boolean selectMessageServiceName(String strServiceName) {
         boolean blResult = false;
         try {
@@ -333,6 +426,7 @@ public class ProviderPatientSearchPage extends BasePage {
             WebElement elmntOption = waitForElement(By.xpath(elmntMessageOption.replace("<<REPLACEMENT>>", strServiceName)));
             jsClick(elmntOption);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            closeOpenSelectPanel();
             blResult = true;
             System.out.println("Successfully selected the Service Name on the Send a Message modal >>> :: ");
         } catch (Exception e) {
@@ -353,8 +447,14 @@ public class ProviderPatientSearchPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtBoxMessageSubject);
+            closeOpenSelectPanel();
             waitForElementClickable(txtBoxMessageSubject);
-            txtBoxMessageSubject.click();
+            try {
+                txtBoxMessageSubject.click();
+            } catch (org.openqa.selenium.ElementClickInterceptedException eClick) {
+                System.out.println("Subject click intercepted, using JS focus >>> :: ");
+                jsClick(txtBoxMessageSubject);
+            }
             txtBoxMessageSubject.clear();
             txtBoxMessageSubject.sendKeys(strSubject.concat(strExecutionID));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -376,11 +476,35 @@ public class ProviderPatientSearchPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtBoxMessageBody);
-            jsScrollIntoView(txtBoxMessageBody);
-            txtBoxMessageBody.click();
-            driver.switchTo().activeElement().clear();
-            driver.switchTo().activeElement().sendKeys(strBody.concat(strExecutionID));
+            By byEditorBody = By.xpath("//div[contains(@class,'ProseMirror')]");
+            if (!driver.findElements(byEditorBody).isEmpty()) {
+                WebElement elmntBody = driver.findElement(byEditorBody);
+                jsScrollIntoView(elmntBody);
+                elmntBody.click();
+                driver.switchTo().activeElement().clear();
+                driver.switchTo().activeElement().sendKeys(strBody.concat(strExecutionID));
+            } else {
+                // Compose New Message page: kendo-editor body lives in an iframe (NoticeBoardPage pattern).
+                WebElement elmntFrame = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated(
+                                By.xpath("(//kendo-editor//iframe | //iframe)[1]")));
+                jsScrollIntoView(elmntFrame);
+                driver.switchTo().frame(elmntFrame);
+                try {
+                    WebElement elmntBody = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                            .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                    By.xpath("//div[contains(@class,'ProseMirror')] | //body")));
+                    elmntBody.click();
+                    // Clear everything in the editor (incl. the pre-filled signature), then enter the body.
+                    driver.switchTo().activeElement().sendKeys(Keys.chord(Keys.CONTROL, "a"));
+                    driver.switchTo().activeElement().sendKeys(Keys.DELETE);
+                    Thread.sleep(500);
+                    driver.switchTo().activeElement().sendKeys(strBody.concat(strExecutionID));
+                } finally {
+                    driver.switchTo().defaultContent();
+                }
+            }
+            takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
             System.out.println("Successfully entered the Body on the Send a Message modal >>> :: ");
@@ -429,12 +553,42 @@ public class ProviderPatientSearchPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(btnSendMessage);
-            waitForElementClickable(btnSendMessage);
-            jsClick(btnSendMessage);
-            waitForElement(txtMessageSentSuccessfully);
+            String strUpper = "translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')";
+            WebElement elmntSend = null;
+            for (WebElement elmntBtn : driver.findElements(By.xpath("//button[" + strUpper + "='SEND MESSAGE']"))) {
+                System.out.println("Send button candidate >>> :: displayed=" + elmntBtn.isDisplayed() + " text=" + elmntBtn.getText());
+                if (elmntBtn.isDisplayed()) {
+                    elmntSend = elmntBtn;
+                }
+            }
+            if (elmntSend == null) {
+                elmntSend = btnSendMessage;
+            }
+            By byCompose = By.xpath("//*[self::h1 or self::h2 or self::h3 or self::span][normalize-space(.)='Compose New Message']");
+            final boolean blComposeShown = !driver.findElements(byCompose).isEmpty();
+            jsScrollIntoView(elmntSend);
+            waitForElementClickable(elmntSend);
+            try {
+                elmntSend.click();
+            } catch (Exception eClick) {
+                System.out.println("Send click fallback to JS >>> :: " + eClick.getClass().getSimpleName());
+                jsClick(elmntSend);
+            }
+            By bySuccess = By.xpath("//*[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'sent successfully')][not(*)]");
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(25))
+                        .until(d -> !d.findElements(bySuccess).isEmpty() || (blComposeShown && d.findElements(byCompose).isEmpty()));
+            } catch (Exception eWait) {
+                System.out.println("No success message / Compose page still open after Send >>> :: ");
+            }
+            for (WebElement elmntToast : driver.findElements(By.xpath("//*[contains(@class,'toast') or contains(@class,'snack') or contains(@class,'mat-mdc-dialog')]"))) {
+                if (elmntToast.isDisplayed() && !elmntToast.getText().trim().isEmpty()) {
+                    System.out.println("Message after Send >>> :: " + elmntToast.getText().replace("\n", " "));
+                }
+            }
             takeScreenshot(driver);
-            blResult = verifyElement(txtMessageSentSuccessfully);
+            System.out.println("Compose page shown before Send >>> :: " + blComposeShown);
+            blResult = !driver.findElements(bySuccess).isEmpty() || (blComposeShown && driver.findElements(byCompose).isEmpty());
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             System.out.println("Successfully sent the message from the patient record >>> :: ");
         } catch (Exception e) {

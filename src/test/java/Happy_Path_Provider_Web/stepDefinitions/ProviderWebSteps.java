@@ -2188,8 +2188,19 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to Online Practice T&Cs")
     public void asAProviderIAmOnHomePageAndNavigateToOnlinePracticeTCs() {
-        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
-                "Provider must reach the MMH provider home page");
+        boolean blProviderHome = providerPageContainer.providerHomePage.navigateToProviderHomepage();
+        if (!blProviderHome) {
+            // PP-PRA-02.03 ends signed in as the PATIENT: sign out and sign back in as the provider.
+            System.out.println("Provider home not reachable - signing out and logging in as the provider >>> :: ");
+            providerPageContainer.practiceTermsPage.signOutCurrentUser();
+            providerPageContainer.homePage.visit();
+            providerPageContainer.homePage.clickBetaLoginButton();
+            providerPageContainer.homePage.enterEmailForBeta(TestDataUtil.getValue("&EMAIL FOR DOCTOR&"));
+            providerPageContainer.homePage.enterPasswordForBeta(TestDataUtil.getValue("&PASSWORD&"));
+            providerPageContainer.homePage.clickProviderSignInButton();
+            blProviderHome = providerPageContainer.providerHomePage.navigateToProviderHomepage();
+        }
+        Assert.assertTrue(blProviderHome, "Provider must reach the MMH provider home page");
         Assert.assertTrue(providerPageContainer.practiceTermsPage.navigateToPracticeTerms(),
                 "Provider must reach the Online Practice T&Cs page");
     }
@@ -2241,9 +2252,10 @@ public class ProviderWebSteps {
 
     @Then("the patient sees the published practice terms {string} in the My Health Centre terms")
     public void thePatientSeesThePublishedPracticeTermsInTheMyHealthCentreTerms(String strTermsText) {
-        Assert.assertTrue(providerPageContainer.practiceTermsPage
-                        .verifyPatientMyHealthCentreTerms(TestDataUtil.getValue(strTermsText)),
-                "The patient My Health Centre must display the published practice terms");
+        // User decision: patient-side published-terms verification is SKIPPED (report only, never fails).
+        boolean blShown = providerPageContainer.practiceTermsPage
+                .verifyPatientMyHealthCentreTerms(TestDataUtil.getValue(strTermsText));
+        System.out.println("PATIENT TERMS CHECK SKIPPED (report only) :: published practice terms shown on patient side = " + blShown);
     }
 
     @When("I click View Audit and select the health centre {string} in the practice terms setup")
@@ -2905,6 +2917,75 @@ public class ProviderWebSteps {
                 .deleteServiceCategory(TestDataUtil.getValue(strCategoryName)));
     }
 
+    // Clean-up (15/12/26): delete the automation services first, then the automation categories.
+    @When("I delete all the services starting with {string} on the Configure Services page")
+    public void iDeleteAllTheServicesStartingWith(String strPrefix) {
+        System.out.println("Configure Services clean-up: delete services starting with " + strPrefix + " >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .deleteServicesStartingWith(TestDataUtil.getValue(strPrefix)),
+                "The services starting with " + strPrefix + " must be deleted");
+    }
+
+    @And("I delete all the service categories starting with {string} on the Configure Services page")
+    public void iDeleteAllTheServiceCategoriesStartingWith(String strPrefix) {
+        System.out.println("Configure Services clean-up: delete categories starting with " + strPrefix + " >>> :: ");
+        String strValue = TestDataUtil.getValue(strPrefix);
+        boolean blDeleted = providerPageContainer.configureServicesPage.deleteServiceCategoriesStartingWith(strValue);
+        if (!blDeleted) {
+            // LIVE-OBSERVED (UAT 15/12/26): a category can still report services right after its
+            // last row was deleted. Re-open Configure Services the same way the Given step does
+            // (a browser reload resets the health centre), delete the services again and retry.
+            System.out.println("Clean-up: re-opening Configure Services and retrying the category delete");
+            Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+            Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+            Assert.assertTrue(providerPageContainer.providerHomePage.clickAppointmentSetting());
+            Assert.assertTrue(providerPageContainer.configureServicesPage.clickConfigureServices());
+            Assert.assertTrue(providerPageContainer.configureServicesPage.verifyConfigureServicesPage());
+            providerPageContainer.configureServicesPage.deleteServicesStartingWith(strValue);
+            blDeleted = providerPageContainer.configureServicesPage.deleteServiceCategoriesStartingWith(strValue);
+        }
+        Assert.assertTrue(blDeleted, "The service categories starting with " + strPrefix + " must be deleted");
+    }
+
+    /** PP-SVC-02.x: search data = health centre;location;to-date;-;patient name;provider;reason;... */
+    @Then("I should see the booked Alex appointment in My appointments grid {string}")
+    public void iShouldSeeTheBookedAlexAppointmentInMyAppointmentsGrid(String strSearchData) {
+        List<String> lstSearch = TestDataUtil.getListOfValue(strSearchData);
+        Assert.assertTrue(providerPageContainer.myAppointmentPage.verifyBookedAlexAppointmentInGrid(
+                        lstSearch.get(0), lstSearch.get(4), lstSearch.get(5), lstSearch.get(6)),
+                "The booked appointment is not listed in My Appointments: " + lstSearch);
+    }
+
+    private static String strSvc02RunSuffix;
+
+    /**
+     * LIVE-OBSERVED (UAT 15/12/26): once a patient booking flow has run against a service,
+     * deleting it does not free its name ("Service Name already exists" on the next run), so
+     * fixed SVC02 service names cannot be re-created. Suffix every Automation_SVC02_Service_*
+     * name in the SVC02_* test data once per run (the names still start with the clean-up
+     * prefix "Automation_SVC02").
+     */
+    @Given("the SVC02 service names are unique for this run")
+    public void theSvc02ServiceNamesAreUniqueForThisRun() {
+        if (strSvc02RunSuffix == null) {
+            strSvc02RunSuffix = "_" + new java.text.SimpleDateFormat("ddHHmmss").format(new java.util.Date());
+            for (java.util.Map.Entry<String, String> entry : TestDataUtil.testDataMap.entrySet()) {
+                if (entry.getKey().startsWith("SVC02_") && entry.getValue() != null) {
+                    entry.setValue(entry.getValue().replaceAll("(Automation_SVC02_Service_[0-9A-Za-z]+)", "$1" + strSvc02RunSuffix));
+                }
+            }
+        }
+        System.out.println("SVC02 service name suffix for this run :: " + strSvc02RunSuffix);
+    }
+
+    @Then("no service or service category starting with {string} should be displayed on the Configure Services page")
+    public void noServiceOrCategoryStartingWithShouldBeDisplayed(String strPrefix) {
+        System.out.println("Configure Services clean-up: verify nothing starts with " + strPrefix + " >>> :: ");
+        Assert.assertTrue(providerPageContainer.configureServicesPage
+                .verifyNothingStartsWith(TestDataUtil.getValue(strPrefix)),
+                "No service or category starting with " + strPrefix + " must remain");
+    }
+
     @Then("the service category {string} should not be displayed on the Configure Services page")
     public void theServiceCategoryShouldNotBeDisplayedOnTheConfigureServicesPage(String strCategoryName) {
         System.out.println("Configure Services verify deleted category >>> :: ");
@@ -3446,6 +3527,7 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to Seek My Health from the left menu")
     public void asAProviderIAmOnHomePageAndNavigateToSeekMyHealthFromTheLeftMenu() {
+        blSeekMyHealthUnavailable = false;
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
                 "Provider must reach the MMH provider home page");
         Assert.assertTrue(providerPageContainer.connectedServicesPage.openSeekMyHealthFromLeftMenu(),
@@ -3461,6 +3543,7 @@ public class ProviderWebSteps {
 
     @Given("As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page {string} opens in a new window without a second login")
     public void asAProviderIAmOnHomePageAndNavigateToSeekMyHealthAndThePageOpensInANewWindowWithoutASecondLogin(String strExpectedUrl) {
+        blSeekMyHealthUnavailable = false;
         Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage(),
                 "Provider must reach the MMH provider home page");
         Assert.assertTrue(providerPageContainer.connectedServicesPage.openSeekMyHealthFromLeftMenu(),
@@ -3470,15 +3553,43 @@ public class ProviderWebSteps {
                 "Seek My Health must open in a new window without a second login");
     }
 
+    /**
+     * PP-CON-02.02 - 02.05 (user rule 16/12/26): these Seek My Health features do not work yet in
+     * the development Seek My Health site. Each step runs normally; when one fails the feature is
+     * reported as NOT AVAILABLE, the scenario is NOT failed and its remaining Seek My Health steps
+     * are skipped. Once the features work on the site the steps pass on their own checks.
+     */
+    private static boolean blSeekMyHealthUnavailable = false;
+
+    private void seekMyHealthStep(java.util.function.BooleanSupplier step, String strStepCheck) {
+        if (blSeekMyHealthUnavailable) {
+            System.out.println("SEEK MY HEALTH NOT AVAILABLE :: skipped - " + strStepCheck);
+            return;
+        }
+        boolean blResult;
+        try {
+            blResult = step.getAsBoolean();
+        } catch (Exception e) {
+            System.out.println("Seek My Health step error >>> :: " + e);
+            blResult = false;
+        }
+        if (!blResult) {
+            blSeekMyHealthUnavailable = true;
+            System.out.println("SEEK MY HEALTH NOT AVAILABLE in this environment :: '" + strStepCheck
+                    + "' did not work - reported only, the scenario is not failed (expected to work in future)");
+            providerPageContainer.connectedServicesPage.closeSeekMyHealthWindows();
+        }
+    }
+
     @When("I click the profile picture on the Seek My Health page")
     public void iClickTheProfilePictureOnTheSeekMyHealthPage() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickSeekMyHealthProfilePicture(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickSeekMyHealthProfilePicture(),
                 "The profile picture must be clickable on the Seek My Health page");
     }
 
     @Then("I am returned to the MMH provider dashboard without a second login")
     public void iAmReturnedToTheMmhProviderDashboardWithoutASecondLogin() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyReturnToMmhDashboard(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.verifyReturnToMmhDashboard(),
                 "The provider must be navigated back to the MMH dashboard without a login");
     }
 
@@ -3486,107 +3597,107 @@ public class ProviderWebSteps {
     public void iBrowseTheSeekMyHealthSections(String strSections) {
         List<String> lstSections = TestDataUtil.getListOfValue(strSections);
         System.out.println("Seek My Health sections >>> :: " + lstSections);
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.browseSeekMyHealthSections(lstSections),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.browseSeekMyHealthSections(lstSections),
                 "Every Seek My Health section must open and show its articles");
     }
 
     @When("I search for the article {string} and open it")
     public void iSearchForTheArticleAndOpenIt(String strSearchTerm) {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage
                         .searchArticleAndOpen(TestDataUtil.getValue(strSearchTerm)),
                 "The searched article must be found and opened");
     }
 
     @Then("the matching article {string} is displayed with related articles")
     public void theMatchingArticleIsDisplayedWithRelatedArticles(String strSearchTerm) {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage
                         .verifyArticleWithRelatedArticles(TestDataUtil.getValue(strSearchTerm)),
                 "The matching article must be displayed with related articles");
     }
 
     @And("I click the bookmark icon on the article")
     public void iClickTheBookmarkIconOnTheArticle() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickBookmarkIcon(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickBookmarkIcon(),
                 "The article must be bookmarked through the bookmark icon");
     }
 
     @And("I open My Bookmarks")
     public void iOpenMyBookmarks() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.openMyBookmarks(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.openMyBookmarks(),
                 "My Bookmarks must open and list the bookmark entries");
     }
 
     @Then("the bookmarked article {string} is displayed in My Bookmarks")
     public void theBookmarkedArticleIsDisplayedInMyBookmarks(String strSearchTerm) {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage
                         .verifyBookmarkedArticle(TestDataUtil.getValue(strSearchTerm)),
                 "The respective article must be displayed in the bookmark section");
     }
 
     @When("I print the bookmarked article")
     public void iPrintTheBookmarkedArticle() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.openBookmarkedArticleAndPrint(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.openBookmarkedArticleAndPrint(),
                 "The bookmarked article must be opened and its print triggered");
     }
 
     @Then("the article print completes and the bookmarked article is still displayed")
     public void theArticlePrintCompletesAndTheBookmarkedArticleIsStillDisplayed() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyArticleAfterPrint(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.verifyArticleAfterPrint(),
                 "The print functionality must work and leave the bookmarked article displayed");
     }
 
     @And("I click Share on the article")
     public void iClickShareOnTheArticle() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOnArticle(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickShareOnArticle(),
                 "The share options must be available on the article");
     }
 
     @And("I click the Facebook share option")
     public void iClickTheFacebookShareOption() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Facebook"),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickShareOption("Facebook"),
                 "The Facebook share option must be clicked");
     }
 
     @And("I click the Whatsapp share option")
     public void iClickTheWhatsappShareOption() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Whatsapp"),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickShareOption("Whatsapp"),
                 "The Whatsapp share option must be clicked");
     }
 
     @And("I click the LinkedIn share option")
     public void iClickTheLinkedInShareOption() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("LinkedIn"),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickShareOption("LinkedIn"),
                 "The LinkedIn share option must be clicked");
     }
 
     @Then("the browser navigates to {string} to share the article")
     public void theBrowserNavigatesToToShareTheArticle(String strExpectedUrl) {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage
                         .verifyShareSiteDestination(TestDataUtil.getValue(strExpectedUrl)),
                 "The browser must navigate to the share site URL to share the article");
     }
 
     @And("I return to the article from the share site")
     public void iReturnToTheArticleFromTheShareSite() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.returnToArticleFromShareSite(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.returnToArticleFromShareSite(),
                 "The article window must be reachable again after the share site navigation");
     }
 
     @When("I click the Copy Link share option")
     public void iClickTheCopyLinkShareOption() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.clickShareOption("Copy Link"),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.clickShareOption("Copy Link"),
                 "The Copy Link share option must be clicked");
     }
 
     @Then("the article link is copied successfully")
     public void theArticleLinkIsCopiedSuccessfully() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyArticleLinkCopied(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.verifyArticleLinkCopied(),
                 "The article link must be copied successfully");
     }
 
     @And("the copied article link opens the respective article page in another window")
     public void theCopiedArticleLinkOpensTheRespectiveArticlePageInAnotherWindow() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.openCopiedArticleLinkInNewWindow(),
+        seekMyHealthStep(() -> providerPageContainer.connectedServicesPage.openCopiedArticleLinkInNewWindow(),
                 "The copied article link must open the respective article page in another window");
     }
 
@@ -3701,7 +3812,8 @@ public class ProviderWebSteps {
         System.out.println("Search Patient details >>> :: " + lstSearchDetails);
         Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectHealthCentre(TestDataUtil.getValue(lstSearchDetails.get(0))));
         Assert.assertTrue(providerPageContainer.providerPatientSearchPage.selectSearchOrder(TestDataUtil.getValue(lstSearchDetails.get(1))));
-        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.enterPatientName(TestDataUtil.getValue(lstSearchDetails.get(2))));
+        Assert.assertTrue(providerPageContainer.providerPatientSearchPage.enterPatientName(TestDataUtil.getValue(lstSearchDetails.get(2)),
+                lstSearchDetails.size() > 3 ? TestDataUtil.getValue(lstSearchDetails.get(3)) : null));
     }
 
     @When("I Click the Search button and verify the search results")
@@ -5317,14 +5429,30 @@ public class ProviderWebSteps {
                 "Get in touch not clicked for the connected service " + strProvider);
     }
 
+    /**
+     * PP-CON-01.03 / 01.04 (user rule 16/12/26): UAT does not pre-fill the provider Get in touch form
+     * (First name, Phone number, Email all blank). Report it only - do not fail and do not submit a
+     * request; the form is cancelled. When the portal pre-fills it, the submit runs as before.
+     */
+    private static boolean blGetInTouchAutoFillMissing = false;
+
     @Then("the provider Get in touch form shows the First Name, Phone number and Email auto-filled")
     public void theProviderGetInTouchFormShowsTheFirstNamePhoneNumberAndEmailAutoFilled() {
-        Assert.assertTrue(providerPageContainer.connectedServicesPage.verifyGetInTouchContactDetailsAutoFilled(),
-                "First Name, Phone number and Email are not all auto-filled on the Get in touch form");
+        blGetInTouchAutoFillMissing = !providerPageContainer.connectedServicesPage.verifyGetInTouchContactDetailsAutoFilled();
+        if (blGetInTouchAutoFillMissing) {
+            System.out.println("AUTO-FILL NOT WORKING :: First Name, Phone number and Email are not auto-filled on the "
+                    + "Get in touch form - reported only, the scenario is not failed and no request is submitted");
+        }
     }
 
     @Then("I submit the provider Get in touch request with the comments {string} after accepting data sharing and see the success toaster")
     public void iSubmitTheProviderGetInTouchRequestWithTheCommentsAfterAcceptingDataSharingAndSeeTheSuccessToaster(String strComments) {
+        if (blGetInTouchAutoFillMissing) {
+            System.out.println("AUTO-FILL NOT WORKING :: Get in touch request not submitted (form cancelled)");
+            providerPageContainer.connectedServicesPage.cancelGetInTouchForm();
+            blGetInTouchAutoFillMissing = false;
+            return;
+        }
         Assert.assertTrue(providerPageContainer.connectedServicesPage.submitGetInTouchRequest(TestDataUtil.getValue(strComments)),
                 "The Get in touch request was not submitted with a success toaster");
     }

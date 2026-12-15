@@ -17,8 +17,8 @@ import static Happy_Path_Provider_Web.pages.ProviderHomePage.*;
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:",
                 "html:reports/WEB/index.html",
                 "json:reports/WEB/cucumber.json",
-                "rerun:target/failedrerun.txt"
-
+                "rerun:target/failedrerun.txt",
+                "cap.utilities.ChecklistResultUpdater:provider"
         })
 
 public class ProviderWebCukes extends AbstractTestNGCucumberTests {

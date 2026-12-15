@@ -1,19 +1,24 @@
 @WEB @CONNECTED_SERVICES
 Feature: Connected Services and Seek My Health
 
-  Background: Provider login
-    Given As a user I am on MMH login Page
-    And I enter "&EMAIL FOR DOCTOR&" and "&PASSWORD&" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+  @WEB @CONNECTED_SERVICES @PROVIDER_HAPPY_PATH
+  Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-  @PP_CON_01_01
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click Provider SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address      | Password   |
+      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+
+  @PP_CON_01_01 @PP-CON-01.01
   Scenario: PP-CON-01.01 - Seek My Health Go to website from Connected Services
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Go to website for the Seek My Health connected service
     Then the connected service website "&PP_CON_SMH_URL&" opens
 
-  @PP_CON_01_02
+  @PP_CON_01_02 @PP-CON-01.02
   Scenario Outline: PP-CON-01.02 - Visit Website for all Connected Services providers
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Visit Website for the connected service "<Provider>"
@@ -44,25 +49,25 @@ Feature: Connected Services and Seek My Health
       | St John Medical Alarm | &PP_CON_01_02_ST_JOHN_MEDICAL_ALARM_URL& |
       | Allevia Radiology | &PP_CON_01_02_ALLEVIA_RADIOLOGY_URL& |
 
-  @PP_CON_02_01 @PP-CON-02.01
+   @PP-CON-02.01
   Scenario: PP-CON-02.01 - Seek My Health SSO from MMH
     Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu
     Then the Seek My Health page "&PP_CON_SMH_URL&" opens in a new window without a second login
 
-  @PP_CON_02_02 @PP-CON-02.02
+   @PP-CON-02.02
   Scenario: PP-CON-02.02 - SSO back to MMH
     Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
     When I click the profile picture on the Seek My Health page
     Then I am returned to the MMH provider dashboard without a second login
 
-  @PP_CON_02_03 @PP-CON-02.03
+   @PP-CON-02.03
   Scenario: PP-CON-02.03 - Browse, search and read articles
     Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
     When I browse the Seek My Health sections "&PP_CON_02_03_SECTIONS&"
     And I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
     Then the matching article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" is displayed with related articles
 
-  @PP_CON_02_04 @PP-CON-02.04
+   @PP-CON-02.04
   Scenario: PP-CON-02.04 - Bookmark and print
     Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
     When I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
@@ -72,7 +77,7 @@ Feature: Connected Services and Seek My Health
     When I print the bookmarked article
     Then the article print completes and the bookmarked article is still displayed
 
-  @PP_CON_02_05 @PP-CON-02.05
+   @PP-CON-02.05
   Scenario: PP-CON-02.05 - Share article with patient
     Given As a Provider I am on HomePage and navigate to Seek My Health from the left menu and the page "&PP_CON_SMH_URL&" opens in a new window without a second login
     When I search for the article "&PP_CON_SMH_ARTICLE_SEARCH_TERM&" and open it
@@ -98,17 +103,17 @@ Feature: Connected Services and Seek My Health
     Then the provider Get in touch form shows the First Name, Phone number and Email auto-filled
     And I submit the provider Get in touch request with the comments "<Comments>" after accepting data sharing and see the success toaster
 
-    @PP_CON_01_03 @PP-CON-01.03
+     @PP-CON-01.03
     Examples:
       | Provider                | Comments                                                        |
       | Access Community Health | Automation test - Get in touch request, please ignore this request |
 
-    @PP_CON_01_04 @PP-CON-01.04
+     @PP-CON-01.04
     Examples:
       | Provider                   | Comments                                                        |
       | Total Care Health Services | Automation test - Get in touch request, please ignore this request |
 
-  @PP_CON_01_05 @PP-CON-01.05
+   @PP-CON-01.05
   Scenario: PP-CON-01.05 - Get in touch Skin Institute opens the official contact page
     Given As a Provider I am on HomePage and navigate to the Connected Services page
     When I click Get in touch for the provider connected service "Skin Institute"

@@ -53,7 +53,9 @@ public class ConnectedServicesPage extends BasePage {
     protected String elmntServiceCardName = ".//mat-card-content//div[contains(@class,'font-20')]";
     protected String elmntServiceCardWebsiteLink = ".//mat-card-footer//a[@href]";
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Seek My Health')]")
+    // PP-CON-02.x: the Seek My Health item of the LEFT MENU (mat-sidenav), never the
+    // Seek My Health card inside the Connected Services page content.
+    @FindBy(how = How.XPATH, using = "(//mat-sidenav//span[contains(normalize-space(.),'Seek My Health')])[1]")
     protected WebElement elmntLeftMenuSeekMyHealth;
 
     @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]")
@@ -276,12 +278,28 @@ public class ConnectedServicesPage extends BasePage {
     public boolean verifySeekMyHealthOpenedWithoutLogin(String strExpectedUrl, boolean blCloseAfterVerify) {
         boolean blResult = false;
         try {
-            blResult = destinationWait.until(ExpectedConditions.urlContains(strExpectedUrl));
-            // No second login: the authenticated home must render content and
-            // no login form (password field) may be offered on the landed page.
+            // LIVE-OBSERVED (UAT 16/12/26): from UAT the left menu opens https://dev.seekmyhealth.co.nz/,
+            // so match the Seek My Health host and allow a sub-domain (dev., www.).
+            final String strExpectedHost = strExpectedUrl.replaceFirst("^https?://", "")
+                    .replaceFirst("^www\\.", "").replaceAll("/.*$", "").toLowerCase();
+            blResult = destinationWait.until(d -> {
+                String strHost = d.getCurrentUrl().replaceFirst("^https?://", "").replaceAll("[/?#].*$", "").toLowerCase();
+                return strHost.equals(strExpectedHost) || strHost.endsWith("." + strExpectedHost);
+            });
+            System.out.println("Seek My Health opened at :: " + driver.getCurrentUrl());
             destinationWait.until(ExpectedConditions.presenceOfElementLocated(
                     By.xpath("//main | //article | //nav")));
-            blResult = blResult && notVerifyElement(By.xpath("//input[@type='password']"));
+            // SSO check (user rule 16/12/26): when Seek My Health asks for a second login the SSO is
+            // not working - report it in the log but do NOT fail the scenario.
+            waitForSeconds(3);
+            boolean blLoginFormShown = !driver.findElements(By.xpath(
+                    "//input[@type='password'] | //button[normalize-space(.)='Log in' or normalize-space(.)='Login' or normalize-space(.)='Sign in' or normalize-space(.)='Sign In']")).isEmpty();
+            if (blLoginFormShown) {
+                System.out.println("SSO CHECK :: SSO is NOT working - Seek My Health shows a login form (second login asked). "
+                        + "Reported only; the scenario is not failed for it.");
+            } else {
+                System.out.println("SSO CHECK :: SSO is working - Seek My Health opened without a second login.");
+            }
             if (blCloseAfterVerify) {
                 blResult = blResult && closeExternalWindowsAndRefocusProvider();
             }
@@ -767,6 +785,16 @@ public class ConnectedServicesPage extends BasePage {
      * Closes every window except the provider portal window and refocuses it,
      * so the shared driver is left clean for the next scenario.
      */
+    /** PP-CON-02.x: close the Seek My Health windows and refocus the provider portal (step clean-up). */
+    public boolean closeSeekMyHealthWindows() {
+        try {
+            return closeExternalWindowsAndRefocusProvider();
+        } catch (Exception e) {
+            System.out.println("Could not close the Seek My Health windows >>> :: " + e);
+            return false;
+        }
+    }
+
     protected boolean closeExternalWindowsAndRefocusProvider() {
         boolean blResult = false;
         try {
@@ -923,6 +951,20 @@ public class ConnectedServicesPage extends BasePage {
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    /** PP-CON-01.03/.04: close the Get in touch form with CANCEL, without submitting a request. */
+    public boolean cancelGetInTouchForm() {
+        try {
+            WebElement dialog = destinationWait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(strGetInTouchDialogXPath)));
+            jsClick(dialog.findElement(By.xpath(".//button[normalize-space(.)='CANCEL' or normalize-space(.)='Cancel']")));
+            destinationWait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(strGetInTouchDialogXPath)));
+            System.out.println("Closed the Get in touch form with CANCEL (no request submitted)");
+            return true;
+        } catch (Exception e) {
+            System.out.println("Could not cancel the Get in touch form >>> :: " + e);
+            return false;
+        }
     }
 
     /** Enters the comments, accepts the data sharing consent, submits and waits for the success toaster. */
