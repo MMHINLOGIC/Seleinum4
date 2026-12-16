@@ -18,6 +18,7 @@ import org.testng.Assert;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Collections;
+import java.time.Instant;
 import java.util.Locale;
 
 public class LoginScreen extends BaseScreen {
@@ -1011,6 +1012,197 @@ public class LoginScreen extends BaseScreen {
 
     private static long elapsedSeconds(long startedAt) {
         return (System.currentTimeMillis() - startedAt) / 1000;
+    }
+
+    // ------------------------------------------------------------------
+    // HP-LOG-02.01 - Email OTP login of the OTP patient. ADDITIVE ONLY: the
+    // shared sign-in path above is left byte-untouched (every other mobile case
+    // depends on it). The two small blocks that mirror signInWithVerification
+    // are duplicated deliberately, with a cross-reference at each block,
+    // because extracting them would change that shared method's contract.
+    // ------------------------------------------------------------------
+
+    private static final By ANDROID_EMAIL_VERIFICATION_HEADING = By.xpath(
+            "//android.widget.TextView[@text='Email verification' or @text='Verify your identity']");
+
+    // The optional "Trust This Device" page/dialog. Its heading and buttons are
+    // located by their visible text, case-insensitively, exactly like the web
+    // portal's proven flow (Happy_Path_Patient_Web/pages/HomePage.java).
+    private static final By ANDROID_TRUST_THIS_DEVICE_TEXT = By.xpath(
+            "(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')"
+                    + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')])[1]");
+
+    /**
+     * Taps SIGN IN for the email-OTP patient and returns the moment the tap was
+     * issued, so the caller can read only an OTP email that arrived after it.
+     *
+     * <p>Waits for whichever comes first - the email-verification screen or a
+     * signed-in Home marker - with the same 120 s bound as
+     * {@link #signInWithVerification(String)} (see the LOGIN_OUTCOME_WAIT_SECONDS
+     * comment above). It deliberately does NOT decide whether the verification
+     * screen appeared: the caller asserts that, so a straight-to-Home outcome
+     * fails with the case's own message instead of silently passing.</p>
+     */
+    public Instant tapSignInForEmailVerification() {
+        WebElement signIn = waitForElementClickable(btnSignIn);
+        Instant triggeredAt = Instant.now();
+        signIn.click();
+        // Same either/or shape and bound as signInWithVerification (f169: the OTP
+        // screen can render ~90 s after the tap on the remote emulators).
+        WebDriverWait outcomeWait =
+                new WebDriverWait(driver, Duration.ofSeconds(LOGIN_OUTCOME_WAIT_SECONDS));
+        outcomeWait.ignoring(StaleElementReferenceException.class);
+        try {
+            outcomeWait.until(ignored -> {
+                if (isShown(HeadingTwoStepVerification) || isShown(iconLogout)) {
+                    return true;
+                }
+                if (driver instanceof AndroidDriver) {
+                    return driver.findElements(ANDROID_VERIFICATION_COMPLETE).stream()
+                            .anyMatch(WebElement::isDisplayed);
+                }
+                return false;
+            });
+        } catch (TimeoutException neitherAppeared) {
+            throw new IllegalStateException("Neither the email-verification screen nor the"
+                    + " signed-in MMH Home screen appeared within " + LOGIN_OUTCOME_WAIT_SECONDS
+                    + "s of tapping SIGN IN for the email-OTP patient", neitherAppeared);
+        }
+        return triggeredAt;
+    }
+
+    /**
+     * Whether the Two-Step Verification EMAIL screen is shown right now. A short
+     * bounded check (not the 30 s field wait) so a straight-to-Home outcome is
+     * reported immediately after the post-SIGN-IN wait has settled.
+     */
+    public boolean verifyEmailVerificationScreenShown() {
+        return findDisplayedWithin(ANDROID_EMAIL_VERIFICATION_HEADING, 3) != null;
+    }
+
+    /**
+     * Enters the six digits of the freshly emailed code into the six
+     * single-digit boxes and submits (the last digit can auto-submit; otherwise
+     * VERIFY &amp; CONTINUE is tapped). The entry/submit block is the same one
+     * {@link #signInWithVerification(String)} runs (LoginScreen.java, OTP entry
+     * section) and is duplicated here on purpose - see the section comment.
+     */
+    public void enterVerificationCodeAndContinue(String code) {
+        if (code == null || !code.trim().matches("[0-9]{6}")) {
+            throw new IllegalArgumentException(
+                    "The fresh email OTP must be exactly six digits before it can be entered");
+        }
+        String otp = code.trim();
+        WebElement[] fields = {
+                EnterVerificationCode1, EnterVerificationCode2, EnterVerificationCode3,
+                EnterVerificationCode4, EnterVerificationCode5, EnterVerificationCode6
+        };
+        for (int i = 0; i < fields.length; i++) {
+            if (!enterValue(fields[i], otp.substring(i, i + 1))) {
+                throw new IllegalStateException("Unable to enter verification digit " + (i + 1));
+            }
+        }
+
+        if (driver instanceof AndroidDriver) {
+            // The last digit can submit the OTP automatically; otherwise VERIFY &
+            // CONTINUE appears. Same 60 s wait as the shared sign-in path.
+            WebDriverWait verificationWait = new WebDriverWait(driver, Duration.ofSeconds(60));
+            verificationWait.ignoring(StaleElementReferenceException.class);
+            verificationWait.until(ignored -> {
+                if (driver.findElements(ANDROID_VERIFICATION_COMPLETE).stream().anyMatch(WebElement::isDisplayed)) {
+                    return true;
+                }
+                for (WebElement button : driver.findElements(ANDROID_VERIFY_BUTTON)) {
+                    if (button.isDisplayed() && button.isEnabled()) {
+                        button.click();
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
+    }
+
+    /**
+     * Answers the optional "Trust This Device" prompt with the given choice,
+     * located by its visible text (case-insensitive). Never taps anything else:
+     * if the dialog is shown but no control carries the expected answer text,
+     * it fails loudly instead of guessing.
+     *
+     * <p>Waits up to {@code seconds} for EITHER the prompt OR the Home markers.
+     * When Home shows first, one short re-check catches a prompt that renders
+     * just after Home (the web portal needed that safeguard). Returns
+     * {@code true} when the prompt was answered, {@code false} when it was never
+     * asked. After answering it waits for Home again and fails loudly if the app
+     * does not continue.</p>
+     */
+    public boolean answerTrustThisDeviceIfAsked(String answerText, int seconds) {
+        if (answerText == null || answerText.trim().isEmpty()) {
+            throw new IllegalArgumentException("The Trust This Device answer text is required");
+        }
+        String answer = answerText.trim();
+        if (answer.equalsIgnoreCase("TRUST THIS DEVICE")) {
+            throw new IllegalStateException(
+                    "This scenario must never answer 'Trust this device'; it keeps the account un-trusted");
+        }
+        By answerControl = By.xpath("(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz',"
+                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ')," + xpathLiteral(answer.toUpperCase(Locale.ROOT)) + ")"
+                + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz',"
+                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ')," + xpathLiteral(answer.toUpperCase(Locale.ROOT)) + ")])[1]");
+
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (findDisplayedWithin(ANDROID_TRUST_THIS_DEVICE_TEXT, 1) != null) {
+                return answerTrustDialog(answerControl, answer);
+            }
+            if (findDisplayedWithin(ANDROID_HOME_HEADING, 1) != null
+                    && findDisplayedWithin(ANDROID_HOME_TAB, 1) != null) {
+                // Home is already up: one short re-check so a prompt rendering
+                // immediately after Home is still answered.
+                if (findDisplayedWithin(ANDROID_TRUST_THIS_DEVICE_TEXT, 3) != null) {
+                    return answerTrustDialog(answerControl, answer);
+                }
+                System.out.println("[HP-LOG-02.01] Trust This Device was not asked; Home is shown");
+                return false;
+            }
+            waitForSecond(1);
+        }
+        System.out.println("[HP-LOG-02.01] Trust This Device was not asked within " + seconds
+                + "s; continuing (the mission says 'if asked')");
+        return false;
+    }
+
+    private boolean answerTrustDialog(By answerControl, String answer) {
+        WebElement button = findDisplayedWithin(answerControl, 15);
+        if (button == null) {
+            throw new IllegalStateException("The Trust This Device prompt is shown but no control with the text '"
+                    + answer + "' was found; refusing to tap any other choice");
+        }
+        waitForSecond(2);
+        button.click();
+        System.out.println("[HP-LOG-02.01] Trust This Device :: " + answer);
+        if (!verifySignedInHomeMarkersShown(60)) {
+            throw new IllegalStateException("The app did not reach the Home screen within 60s"
+                    + " after answering Trust This Device with '" + answer + "'");
+        }
+        return true;
+    }
+
+    /**
+     * Whether the signed-in Home markers (the Home heading and the 'home Home'
+     * tab, the same strings HomeScreen.verifyMMHHomeScreen uses) are shown,
+     * polled within the given bound.
+     */
+    public boolean verifySignedInHomeMarkersShown(int seconds) {
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (findDisplayedWithin(ANDROID_HOME_HEADING, 1) != null
+                    && findDisplayedWithin(ANDROID_HOME_TAB, 1) != null) {
+                return true;
+            }
+            waitForSecond(1);
+        }
+        return false;
     }
 
     public boolean verifyMMHLoginScreenForiOS() {

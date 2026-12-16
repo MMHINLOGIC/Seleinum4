@@ -150,6 +150,70 @@ public final class EmailOtp {
         }
     }
 
+    /**
+     * Case-scoped read of the OTP for one explicit mailbox (HP-LOG-02.01).
+     *
+     * <p>The mailbox user and its app password are supplied by the caller, so the
+     * OTP patient's inbox is read <em>without</em> consulting the global
+     * {@code EMAIL_OTP_USER}/{@code EMAIL_OTP_PASSWORD} resolution that the web
+     * and provider flows use. Every other setting (host, port, folder, timeout,
+     * poll interval, clock margin, sender filter and code patterns) keeps the
+     * same defaults and resolution order as {@link #fetchLatestCode(Instant)}.</p>
+     *
+     * <p>The portal password of the patient is never used here: the app password
+     * is the mailbox credential. Neither value is logged.</p>
+     *
+     * @param loginTriggeredAt  moment the SIGN IN button was tapped; only emails
+     *                          received after it (minus the clock margin) count
+     * @param mailboxUser       the OTP inbox address (the patient's login email)
+     * @param mailboxAppPassword the inbox's app password; whitespace is stripped
+     *                          and it must be 16 alphanumeric characters
+     */
+    public static String fetchLatestCodeForMailbox(Instant loginTriggeredAt, String mailboxUser,
+                                                   String mailboxAppPassword) {
+        if (loginTriggeredAt == null) {
+            throw new IllegalArgumentException("The moment the OTP was requested is required to avoid reading a stale code");
+        }
+        String user = mailboxUser == null ? "" : mailboxUser.trim();
+        if (user.isEmpty() || !user.contains("@") || user.contains(" ")) {
+            throw new IllegalStateException("[EmailOtp] The case-scoped mailbox user is missing or not an"
+                    + " email address; the mobile test-data key EMAIL_OTP_LOGIN must hold the OTP patient's"
+                    + " mailbox address");
+        }
+        String password = mailboxAppPassword == null ? "" : mailboxAppPassword.replaceAll("\\s+", "");
+        if (!password.matches("[A-Za-z0-9]{16}")) {
+            throw new IllegalStateException("[EmailOtp] The case-scoped mailbox app password is not 16"
+                    + " alphanumeric characters after whitespace removal; the mobile test-data key"
+                    + " EMAIL_OTP_CODE must hold the Gmail app password of that inbox (never the portal password)");
+        }
+
+        Settings settings = Settings.forExplicitMailbox(user, password);
+        Instant threshold = loginTriggeredAt.minusSeconds(settings.marginSeconds);
+        long deadline = System.currentTimeMillis() + settings.timeoutSeconds * 1000L;
+        System.out.println("[EmailOtp] Case-scoped mailbox " + settings.user + " on " + settings.host + ":"
+                + settings.port + " folder " + settings.folder + "; waiting for an OTP email received after "
+                + threshold + " (poll every " + settings.pollSeconds + "s, timeout "
+                + settings.timeoutSeconds + "s)");
+
+        // Same bounded reconnect shape as fetchLatestCode (duplicated deliberately
+        // so that method and the global Settings.load() stay byte-untouched).
+        final int maxAttempts = 3;
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return pollForCode(settings, threshold, deadline);
+            } catch (MessagingException e) {
+                if (attempt >= maxAttempts || System.currentTimeMillis() >= deadline) {
+                    throw new IllegalStateException("[EmailOtp] Case-scoped mailbox connection failed for "
+                            + settings.host + " as " + settings.user + " after " + attempt
+                            + " attempt(s): " + e.getMessage(), e);
+                }
+                System.out.println("[EmailOtp] Case-scoped mailbox connection attempt " + attempt
+                        + " failed (" + e.getMessage() + "); reconnecting");
+                sleep(5000L);
+            }
+        }
+    }
+
     private static String pollForCode(Settings settings, Instant threshold, long deadline) throws MessagingException {
         Store store = null;
         Folder folder = null;
@@ -542,6 +606,34 @@ public final class EmailOtp {
                     valueOrDefault(resolve(KEY_PATTERN, dotEnv), GENERIC_CODE_PATTERN));
             return new Settings(host, port, user, password, senders, folder, timeout, poll, margin, markSeen,
                     subjectPattern, Pattern.compile(GENERIC_CODE_PATTERN), sourceLabel(dotEnv));
+        }
+
+        /**
+         * Settings built with an EXPLICIT mailbox user/password (case-scoped
+         * read, HP-LOG-02.01). Only the non-credential settings resolve through
+         * the same order as {@link #load()}; the credentials are never taken
+         * from the global EMAIL_OTP_USER/EMAIL_OTP_PASSWORD chain.
+         */
+        private static Settings forExplicitMailbox(String user, String password) {
+            Map<String, String> dotEnv = loadDotEnv();
+            String host = valueOrDefault(resolve(KEY_HOST, dotEnv), "imap.gmail.com");
+            int port = positiveInt(resolve(KEY_PORT, dotEnv), 993);
+            String senderConfig = valueOrDefault(resolve(KEY_SENDER, dotEnv), "");
+            java.util.List<String> senders = new java.util.ArrayList<>();
+            for (String entry : senderConfig.split("[,;]")) {
+                if (!isBlank(entry)) {
+                    senders.add(entry.trim());
+                }
+            }
+            String folder = valueOrDefault(resolve(KEY_FOLDER, dotEnv), "INBOX");
+            int timeout = positiveInt(resolve(KEY_TIMEOUT, dotEnv), 120);
+            int poll = positiveInt(resolve(KEY_POLL, dotEnv), 5);
+            int margin = positiveInt(resolve(KEY_MARGIN, dotEnv), 45);
+            boolean markSeen = Boolean.parseBoolean(valueOrDefault(resolve(KEY_MARK_SEEN, dotEnv), "true"));
+            Pattern subjectPattern = Pattern.compile(
+                    valueOrDefault(resolve(KEY_PATTERN, dotEnv), GENERIC_CODE_PATTERN));
+            return new Settings(host, port, user, password, senders, folder, timeout, poll, margin, markSeen,
+                    subjectPattern, Pattern.compile(GENERIC_CODE_PATTERN), "explicit case-scoped mailbox arguments");
         }
 
         private static String sourceLabel(Map<String, String> dotEnv) {
