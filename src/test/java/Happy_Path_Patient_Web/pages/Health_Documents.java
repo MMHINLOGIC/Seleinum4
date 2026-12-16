@@ -2,20 +2,26 @@ package Happy_Path_Patient_Web.pages;
 
 import cap.common.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.io.File;
-import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * My Health Documents: Filter by All / Health facility docs / My docs / Inactive docs, then More Info > Download
- * (HP-DOC-01.01 to 01.04). The filter drop-down and More Info icon are the ones of the Sanity MyHealthDocumentsPage.
- * The download passes when a file is saved to config/Downloads or the document opens in a new tab.
+ * My Health Documents: Filter by All / Health facility docs / My docs / Inactive docs, then the records check
+ * (HP-DOC-01.01 to 01.04). The filter drop-down is the one of the Sanity MyHealthDocumentsPage.
  *
- * NOT VERIFIED LIVE: the Download control inside More Info is located by visible text.
+ * LIVE-OBSERVED (16 Dec 2026, UAT 9.4.0):
+ *  - Filter by options are "All", "Health Facility Documents", "My Documents", "Inactive Documents"; the feature uses
+ *    "Health facility docs" / "My docs" / "Inactive docs", so "docs" is matched as "documents" (case-insensitive).
+ *  - There is no Download control (More Info only shows details + CLOSE). User decision: the download step only
+ *    verifies that document records are displayed.
+ * User decision (16 Dec 2026): Health Documents is report-only - nothing is deleted and nothing fails.
+ * (17 Dec 2026: moved here from HealthDocumentsFix at the user's request.)
  */
 public class Health_Documents extends BasePage {
 
@@ -25,6 +31,8 @@ public class Health_Documents extends BasePage {
 
     private static final String UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
+    private static final String OPTIONS = "//mat-option | //*[@role='option']";
+    private static final String NO_RECORDS = "//*[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'no records available')][not(*)]";
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
     protected String elmntHealthDocumentsHeading = "//h1[contains(text(),'Health Documents')]";
@@ -37,61 +45,111 @@ public class Health_Documents extends BasePage {
 
     protected String strDownloadFolder = System.getProperty("user.dir") + File.separator + "config" + File.separator + "Downloads";
 
-    /** Selects the Filter by option (e.g. All, Health facility docs, My docs, Inactive docs) and returns true when documents are listed. */
+    /* "Health facility docs" -> "health facility documents". */
+    private static String norm(String strText) {
+        return strText == null ? "" : strText.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT)
+                .replaceAll("\\bdocs\\b", "documents");
+    }
+
+    /** Selects the Filter by option (e.g. All, Health facility docs, My docs, Inactive docs) and reports the rows (never fails). */
     public boolean filterDocuments(String strFilter) {
-        waitForElement(By.xpath(elmntHealthDocumentsHeading), 60);
-        jsClick(waitForElementClickable(By.xpath(drpFilterBy)));
-        waitForSeconds(1);
-        jsClick(waitForElement(By.xpath(elmntFilterOption.replace("<<REPLACEMENT>>", strFilter)), 30));
-        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForSeconds(2);
-        boolean blSelected = waitForElementToAppear(driver, By.xpath(elmntSelectedFilter.replace("<<REPLACEMENT>>", strFilter)), 30);
-        int inRows = driver.findElements(By.xpath(elmntDocumentRows)).size();
-        System.out.println(">>> Health Documents filter :: " + strFilter + " selected=" + blSelected + " rows=" + inRows);
-        return blSelected && inRows > 0;
-    }
-
-    /** Opens More Info on the first listed document and downloads it; true when a file is saved or opens in a new tab. */
-    public boolean downloadFirstDocument() {
-        deleteDownloadedFiles();
-        WebElement moreInfo = waitForElement(By.xpath(elmntMoreInfoIcon), 30);
-        jsScrollIntoView(moreInfo);
-        jsClick(moreInfo);
-        waitForSeconds(3);
-        int inWindowsBefore = driver.getWindowHandles().size();
-        List<WebElement> lstDownload = driver.findElements(By.xpath(btnDownload));
-        WebElement download = null;
-        for (WebElement element : lstDownload) {
-            if (element.isDisplayed()) {
-                download = element;
-                break;
-            }
-        }
-        if (download == null) {
-            System.out.println(">>> No Download control in More Info");
-            return false;
-        }
-        jsClick(download);
-        boolean blOpened;
         try {
-            blOpened = new WebDriverWait(driver, Duration.ofSeconds(60)).until(d -> {
-                File[] files = new File(strDownloadFolder).listFiles((dir, name) -> !name.endsWith(".crdownload") && !name.endsWith(".tmp"));
-                return (files != null && files.length > 0) || d.getWindowHandles().size() > inWindowsBefore;
-            });
+            return selectFilterAndReport(strFilter);
         } catch (Exception e) {
-            blOpened = false;
+            System.out.println(">>> [DOC] MESSAGE (not failed) :: filter '" + strFilter + "' could not be applied :: " + e.getMessage());
+            return true;
         }
-        System.out.println(">>> Document downloaded or opened = " + blOpened);
-        deleteDownloadedFiles();
-        return blOpened;
     }
 
-    private void deleteDownloadedFiles() {
-        File[] files = new File(strDownloadFolder).listFiles();
-        if (files != null) {
-            for (File file : files) {
-                file.delete();
+    /** User decision: no Download control exists, so this reports whether document records are displayed (never fails). */
+    public boolean downloadFirstDocument() {
+        try {
+            return reportRecordsDisplayed();
+        } catch (Exception e) {
+            System.out.println(">>> [DOC] MESSAGE (not failed) :: No Records (records could not be read :: " + e.getMessage() + ")");
+            return true;
+        }
+    }
+
+    private boolean selectFilterAndReport(String strFilter) {
+        waitForElement(By.xpath(elmntHealthDocumentsHeading), 60);
+        String strWanted = norm(strFilter);
+        WebElement option = null;
+        List<String> lstSeen = new ArrayList<>();
+        for (int i = 0; i < 3 && option == null; i++) {
+            jsClick(waitForElementClickable(By.xpath(drpFilterBy)));
+            waitForSeconds(1);
+            lstSeen.clear();
+            WebElement contains = null;
+            for (WebElement opt : visible(By.xpath(OPTIONS))) {
+                String strText = norm(opt.getText());
+                lstSeen.add(opt.getText().trim().replaceAll("\\s+", " "));
+                if (strText.equals(strWanted)) {
+                    option = opt;
+                } else if (contains == null && !strText.isEmpty() && strText.contains(strWanted)) {
+                    contains = opt;
+                }
+            }
+            if (option == null) {
+                option = contains;
+            }
+            if (option == null) {
+                driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
+                waitForSeconds(1);
             }
         }
+        System.out.println(">>> [DOC] Filter options shown :: " + lstSeen + " | wanted '" + strFilter + "'");
+        if (option == null) {
+            System.out.println(">>> [DOC] MESSAGE (not failed) :: filter option '" + strFilter + "' not found in the drop-down");
+            driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
+            return true;
+        }
+        String strChosen = option.getText().trim().replaceAll("\\s+", " ");
+        jsClick(option);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForSeconds(3);
+        List<WebElement> lstSelect = visible(By.xpath(drpFilterBy));
+        String strSelected = lstSelect.isEmpty() ? "" : lstSelect.get(0).getText().trim().replaceAll("\\s+", " ");
+        boolean blSelected = norm(strSelected).equals(norm(strChosen));
+        int inRows = visible(By.xpath(elmntDocumentRows)).size();
+        System.out.println(">>> [DOC] Health Documents filter :: '" + strChosen + "' selected='" + strSelected + "' (" + blSelected
+                + ") rows=" + inRows);
+        // User decision (16 Dec 2026): never fail here; the records check reports what is shown.
+        return true;
+    }
+
+    private boolean reportRecordsDisplayed() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        int inRows = visible(By.xpath(elmntDocumentRows)).size();
+        boolean blNoRecords = !visible(By.xpath(NO_RECORDS)).isEmpty();
+        List<WebElement> lstSummary = visible(By.xpath("//*[contains(normalize-space(text()),'Records of')]"));
+        String strSummary = lstSummary.isEmpty() ? "" : lstSummary.get(0).getText().trim();
+        String strFirst = "";
+        if (inRows > 0) {
+            strFirst = visible(By.xpath(elmntDocumentRows)).get(0).getText().replaceAll("\\s+", " ").trim();
+        }
+        boolean blDisplayed = inRows > 0 && !blNoRecords;
+        System.out.println(">>> [DOC] Health Documents records displayed = " + blDisplayed + " :: rows on page = " + inRows
+                + (strSummary.isEmpty() ? "" : " (" + strSummary + ")") + (blNoRecords ? " - 'No records available' shown" : "")
+                + (strFirst.isEmpty() ? "" : " | first row: " + strFirst));
+        if (!blDisplayed) {
+            System.out.println(">>> [DOC] MESSAGE (not failed) :: No Records");
+        }
+        // User decision (16 Dec 2026): report only, never fail; nothing is deleted.
+        return true;
+    }
+
+    private List<WebElement> visible(By by) {
+        List<WebElement> lstVisible = new ArrayList<>();
+        for (WebElement element : driver.findElements(by)) {
+            try {
+                if (element.isDisplayed()) {
+                    lstVisible.add(element);
+                }
+            } catch (Exception ignored) {
+                // stale element: skip
+            }
+        }
+        return lstVisible;
     }
 }

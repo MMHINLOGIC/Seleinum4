@@ -6,12 +6,14 @@ import cap.utilities.EmailOtp;
 import cap.utilities.TestDataUtil;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,6 +36,47 @@ public class Two_Step_Verification extends BasePage {
 
     private static final String UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final String LOWER = "abcdefghijklmnopqrstuvwxyz";
+
+    /*
+     * UAT 9.4.0 fixes (16 Dec 2026, feature 17 @EmailOTP; 17 Dec 2026: moved here from PatientTwoStepVerificationFix at
+     * the user's request). LIVE-OBSERVED: Profile > Two-Step Verification opens /myaccount/two-step-verification, but the
+     * old page check only accepted a URL containing "security" or an exact heading, so the page was "not opened" and the
+     * trusted device was never revoked.
+     */
+    private static String ci(String strText) {
+        return "contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'" + strText + "')";
+    }
+
+    /* Visible clickable that revokes / removes a trusted device (innermost match only). */
+    private static final String REVOKE_BUTTON = "//*[self::button or self::a or (self::span and not(ancestor::button) and not(ancestor::a))]"
+            + "[" + ci("revoke") + " or " + ci("remove device") + " or " + ci("remove trust")
+            + " or contains(translate(@aria-label,'" + UPPER + "','" + LOWER + "'),'revoke') or contains(translate(@mattooltip,'" + UPPER + "','" + LOWER + "'),'revoke')"
+            + " or contains(translate(@title,'" + UPPER + "','" + LOWER + "'),'revoke')]"
+            + "[not(" + ci("revoke all") + ")]";
+    private static final String REVOKE_ALL_BUTTON = "//*[self::button or self::a][" + ci("revoke all") + "]";
+    private static final String CONFIRM_BUTTON = "//*[self::mat-dialog-container or contains(@class,'cdk-overlay-pane') or @role='dialog' or contains(@class,'modal-content')]"
+            + "//button[" + ci("revoke") + " or " + ci("yes") + " or " + ci("confirm") + " or " + ci("remove") + " or " + ci("ok") + "]";
+    private static final String CURRENT_MARK = ci("this device") + " or " + ci("current device") + " or " + ci("current browser") + " or " + ci("(current)")
+            // LIVE-OBSERVED (16 Dec 2026): rows are "Windows Device ACTIVE Chrome Trusted on .. Last used: Just now .. REVOKE".
+            + " or " + ci("last used: just now");
+
+    /*
+     * User rule (16 Dec 2026), only for the two "Trust this device - Revoke" scenarios (@TrustDeviceRevoke, set by
+     * PatientTwoStepHooks): Trusted Devices count 0 -> pass with a message only (never fail); a trusted device shown -> revoke it.
+     */
+    private boolean blTrustCountZeroPasses = false;
+    private int inLastTrustedDeviceCount = -1;
+
+    public void setTrustCountZeroPasses(boolean blValue) {
+        blTrustCountZeroPasses = blValue;
+    }
+
+    /*
+     * User decision (16 Dec 2026, HP-LOG-06.02 / 06.03): after a trusted device is revoked, the Email OTP patient still
+     * signed in without a code in the same browser (Trusted Devices = 0). After the revoke, the next Sign out also
+     * clears this browser's cookies and storage, so the following sign-in starts clean.
+     */
+    private boolean blClearBrowserAtNextSignOut = false;
 
     protected String elmntSpinner = "//mat-progress-spinner[@role='progressbar']";
     protected String txtEmail = "//input[@placeholder='Email Address' or @placeholder='Email address']";
@@ -71,6 +114,17 @@ public class Two_Step_Verification extends BasePage {
      * with the given button (TRUST THIS DEVICE or ASK FOR A CODE EVERY TIME) and waits for the Dashboard.
      */
     public boolean signInWithVerification(String strTrustChoice) {
+        inLastTrustedDeviceCount = -1;
+        boolean blSignedIn = signInWithVerificationBase(strTrustChoice);
+        if (!blSignedIn && blTrustCountZeroPasses && inLastTrustedDeviceCount == 0 && verifyDashboardDisplayed()) {
+            System.out.println(">>> [2SV] MESSAGE (pass, not failed) :: Trusted Devices count is 0 - the portal signed in to the"
+                    + " Dashboard without asking for a verification code, so there was no trusted device to revoke.");
+            return true;
+        }
+        return blSignedIn;
+    }
+
+    private boolean signInWithVerificationBase(String strTrustChoice) {
         Instant otpRequestedAfter = Instant.now();
         clickSignIn();
         if (!waitForElementToAppear(driver, By.xpath(elmntAnyOtpPage), 45)) {
@@ -112,8 +166,68 @@ public class Two_Step_Verification extends BasePage {
         }
     }
 
-    /** Signs in with the given credentials on the login page already shown (cookies kept). */
+    /**
+     * LIVE-OBSERVED (16 Dec 2026): after Sign out, the login page cleared the typed Password (email kept), so
+     * SIGN IN stayed disabled and no verification page could appear. Re-types until the password has a value
+     * and SIGN IN is enabled. The password value itself is never printed.
+     */
     public boolean enterCredentials(String strEmail, String strPassword) {
+        // User (16 Dec 2026): on re-login wait 5 seconds on the login page, then enter email + password; Sign in follows.
+        waitForSeconds(5);
+        System.out.println(">>> [2SV] Waited 5 seconds on the login page before entering the credentials");
+        boolean blEntered = enterCredentialsBase(strEmail, strPassword);
+        By byEmail = By.xpath("//input[@placeholder='Email Address' or @placeholder='Email address']");
+        By byPassword = By.xpath("//input[@placeholder='Password' or @type='password']");
+        boolean blReady = false;
+        for (int i = 1; i <= 4 && !blReady; i++) {
+            waitForSeconds(2);
+            List<WebElement> lstEmail = visible(byEmail);
+            List<WebElement> lstPassword = visible(byPassword);
+            if (lstEmail.isEmpty() || lstPassword.isEmpty()) {
+                System.out.println(">>> [2SV] Login fields not visible yet (try " + i + ")");
+                continue;
+            }
+            WebElement email = lstEmail.get(0);
+            WebElement password = lstPassword.get(0);
+            boolean blEmailOk = strEmail.equalsIgnoreCase(String.valueOf(email.getAttribute("value")).trim());
+            boolean blPasswordOk = String.valueOf(password.getAttribute("value")).length() == strPassword.length();
+            blReady = blEmailOk && blPasswordOk && signInEnabled();
+            System.out.println(">>> [2SV] Login form check (try " + i + ") :: email ok = " + blEmailOk
+                    + ", password filled = " + blPasswordOk + ", SIGN IN enabled = " + signInEnabled());
+            if (!blReady) {
+                if (!blEmailOk) {
+                    typeInto(email, strEmail);
+                }
+                typeInto(password, strPassword);
+            }
+        }
+        return blEntered && blReady;
+    }
+
+    private void typeInto(WebElement input, String strValue) {
+        try {
+            input.click();
+        } catch (Exception e) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].focus();", input);
+        }
+        input.sendKeys(Keys.chord(Keys.CONTROL, "a"));
+        input.sendKeys(Keys.DELETE);
+        input.sendKeys(strValue);
+        input.sendKeys(Keys.TAB);
+    }
+
+    private boolean signInEnabled() {
+        for (WebElement button : visible(By.xpath("//button[" + ci("sign in") + "]"))) {
+            String strDisabled = button.getAttribute("disabled");
+            if ((strDisabled == null || "false".equals(strDisabled)) && !String.valueOf(button.getAttribute("class")).contains("disabled")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Signs in with the given credentials on the login page already shown (cookies kept). */
+    private boolean enterCredentialsBase(String strEmail, String strPassword) {
         strLastEmail = strEmail;
         strLastPassword = strPassword;
         if (!waitForElementToAppear(driver, By.xpath(txtEmail), 30)) {
@@ -162,22 +276,60 @@ public class Two_Step_Verification extends BasePage {
         return waitForDashboard();
     }
 
-    /** Returns true when the patient landed on the Security page after login (first login of a new user). */
+    /** Returns true when the Two-Step Verification / Security page is shown (URL or heading). */
     public boolean verifyLandedOnSecurityPage() {
         boolean blShown;
         try {
-            blShown = new WebDriverWait(driver, Duration.ofSeconds(60)).until(d ->
-                    d.getCurrentUrl().toLowerCase().contains("security")
-                            || !d.findElements(By.xpath(elmntSecurityHeading)).isEmpty());
+            blShown = new WebDriverWait(driver, Duration.ofSeconds(60)).until(d -> {
+                String strUrl = d.getCurrentUrl().toLowerCase();
+                return strUrl.contains("security") || strUrl.contains("two-step")
+                        || !visible(By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5]"
+                        + "[" + ci("two-step") + " or " + ci("security") + " or " + ci("trusted device") + "]")).isEmpty();
+            });
         } catch (Exception e) {
             blShown = false;
         }
-        System.out.println(">>> Security page after login = " + blShown + " :: " + driver.getCurrentUrl());
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        System.out.println(">>> [2SV] Two-Step Verification / Security page shown = " + blShown + " :: " + driver.getCurrentUrl());
+        logPage("Two-Step Verification page");
         return blShown;
     }
 
-    /** Signs out from the header Profile menu and waits for the login page. */
+    /** Signs out; after a trusted device was revoked it also clears this browser's cookies and storage. */
     public boolean signOut() {
+        boolean blSignedOut = signOutBase();
+        if (blClearBrowserAtNextSignOut) {
+            blClearBrowserAtNextSignOut = false;
+            clearBrowserTrust();
+        }
+        return blSignedOut;
+    }
+
+    /** Clears every cookie (all domains, via Chrome DevTools when available) and local / session storage. */
+    private void clearBrowserTrust() {
+        try {
+            List<String> lstNames = new ArrayList<>();
+            for (org.openqa.selenium.Cookie cookie : driver.manage().getCookies()) {
+                lstNames.add(cookie.getName());
+            }
+            System.out.println(">>> [2SV] Browser clean-up after revoke :: cookies on this site (names only) = " + lstNames);
+            boolean blCdp = false;
+            if (driver instanceof org.openqa.selenium.chromium.HasCdp) {
+                ((org.openqa.selenium.chromium.HasCdp) driver).executeCdpCommand("Network.clearBrowserCookies", new java.util.HashMap<>());
+                blCdp = true;
+            }
+            driver.manage().deleteAllCookies();
+            ((JavascriptExecutor) driver).executeScript("try { window.localStorage.clear(); } catch (e) {}"
+                    + " try { window.sessionStorage.clear(); } catch (e) {}");
+            System.out.println(">>> [2SV] Browser clean-up done :: all-domain cookies cleared via DevTools = " + blCdp
+                    + ", site cookies + local/session storage cleared");
+        } catch (Exception e) {
+            System.out.println(">>> [2SV] Browser clean-up failed :: " + e.getMessage());
+        }
+    }
+
+    /** Signs out from the header Profile menu and waits for the login page. */
+    private boolean signOutBase() {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         openProfileMenu();
         jsClick(waitForElement(By.xpath(btnSignOut), 30));
@@ -205,25 +357,195 @@ public class Two_Step_Verification extends BasePage {
         return verifyLandedOnSecurityPage();
     }
 
-    /** Security > Trusted Devices: revokes the current browser and confirms. */
+    /**
+     * Security > Trusted Devices: revokes the trusted device of this browser - the row marked as this / current device
+     * first; when no row is marked, every listed trusted device of this automation patient is revoked (Revoke all when offered).
+     */
     public boolean revokeCurrentTrustedDevice() {
-        List<WebElement> lstSection = driver.findElements(By.xpath(elmntTrustedDevicesSection));
-        if (!lstSection.isEmpty()) {
-            jsScrollIntoView(lstSection.get(0));
-            jsClick(lstSection.get(0));
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        // User (16 Dec 2026): wait 5 seconds on the page, then scroll down - the Trusted Devices list is at the bottom.
+        waitForSeconds(5);
+        scrollDownToTrustedDevices();
+        openTrustedDevicesSection();
+        scrollDownToTrustedDevices();
+        String strSection = logTrustedDevicesSection();
+        int inBefore = visible(By.xpath(REVOKE_BUTTON)).size();
+        System.out.println(">>> [2SV] Revoke buttons shown = " + inBefore + ", Revoke all shown = " + !visible(By.xpath(REVOKE_ALL_BUTTON)).isEmpty());
+        if (inBefore == 0 && visible(By.xpath(REVOKE_ALL_BUTTON)).isEmpty()) {
+            String strLower = strSection.toLowerCase();
+            boolean blNone = strLower.contains("no trusted device") || strLower.contains("no devices");
+            inLastTrustedDeviceCount = 0;
+            // LIVE-OBSERVED (16 Dec 2026 run 6): the browser kept the trust while the list showed 0 devices, so the
+            // browser is cleaned at the next Sign out here as well.
+            blClearBrowserAtNextSignOut = true;
+            if (blTrustCountZeroPasses) {
+                System.out.println(">>> [2SV] MESSAGE (pass, not failed) :: Trusted Devices count is 0 - nothing to revoke"
+                        + " (section: " + strSection.replaceAll("\\s+", " ").trim() + ")");
+                return true;
+            }
+            System.out.println(">>> [2SV] No Revoke button in the Trusted Devices section (empty-list text in the section = " + blNone + ")");
+            logPage("no revoke button");
+            return blNone;
         }
-        WebElement row = waitForElement(By.xpath(elmntCurrentDeviceRow), 30);
-        System.out.println(">>> Trusted device to revoke :: " + row.getText().replaceAll("\\s+", " "));
-        jsClick(row.findElement(By.xpath(btnRevokeInRow)));
-        if (waitForElementToAppear(driver, By.xpath(btnDialogConfirm), 10)) {
-            jsClick(driver.findElement(By.xpath(btnDialogConfirm)));
+
+        // 1. The row of the current device.
+        WebElement current = null;
+        for (WebElement button : visible(By.xpath(REVOKE_BUTTON))) {
+            List<WebElement> lstRow = button.findElements(By.xpath("./ancestor::*[self::tr or self::li or self::mat-card or self::mat-list-item"
+                    + " or contains(@class,'device') or contains(@class,'row') or contains(@class,'card')][1]"));
+            String strRow = lstRow.isEmpty() ? "" : lstRow.get(0).getText().replaceAll("\\s+", " ");
+            System.out.println(">>> [2SV] Trusted device row :: " + strRow);
+            if (!lstRow.isEmpty() && !lstRow.get(0).findElements(By.xpath("self::*[" + CURRENT_MARK + "]")).isEmpty()) {
+                current = button;
+            }
+        }
+        if (current != null) {
+            clickAndConfirm(current, "current device");
+        } else if (!visible(By.xpath(REVOKE_ALL_BUTTON)).isEmpty()) {
+            clickAndConfirm(visible(By.xpath(REVOKE_ALL_BUTTON)).get(0), "Revoke all");
+        } else {
+            // No row marked as the current device: revoke every trusted device of this automation patient.
+            for (int i = 0; i < 10 && !visible(By.xpath(REVOKE_BUTTON)).isEmpty(); i++) {
+                clickAndConfirm(visible(By.xpath(REVOKE_BUTTON)).get(0), "device " + (i + 1));
+            }
+        }
+
+        waitForSeconds(2);
+        int inAfter = visible(By.xpath(REVOKE_BUTTON)).size();
+        boolean blCurrentLeft = false;
+        for (WebElement button : visible(By.xpath(REVOKE_BUTTON))) {
+            if (!button.findElements(By.xpath("./ancestor::*[" + CURRENT_MARK + "][1]")).isEmpty()) {
+                blCurrentLeft = true;
+            }
+        }
+        boolean blRevoked = inAfter < inBefore && !blCurrentLeft || inBefore == 0 && inAfter == 0;
+        inLastTrustedDeviceCount = inAfter;
+        if (blRevoked && inBefore > 0) {
+            blClearBrowserAtNextSignOut = true;
+        }
+        System.out.println(">>> [2SV] Trusted device revoked = " + blRevoked + " (revoke buttons " + inBefore + " -> " + inAfter + ")");
+        logPage("after revoke");
+        return blRevoked;
+    }
+
+    /** Scrolls the window and every scrollable content container to the bottom, then the Trusted Devices title into view. */
+    private void scrollDownToTrustedDevices() {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        for (int i = 0; i < 3; i++) {
+            js.executeScript("window.scrollTo(0, document.body.scrollHeight);"
+                    + " document.querySelectorAll('mat-sidenav-content, mat-drawer-content, .mat-drawer-content, .mat-sidenav-content, main, .main-content, .content, [class*=scroll]')"
+                    + ".forEach(function(e){ if (e.scrollHeight > e.clientHeight) { e.scrollTop = e.scrollHeight; } });");
+            waitForSeconds(1);
+        }
+        List<WebElement> lstTitle = driver.findElements(By.xpath("//*[" + ci("trusted device") + "][not(*) or self::h1 or self::h2 or self::h3 or self::h4 or self::h5]"));
+        if (!lstTitle.isEmpty()) {
+            js.executeScript("arguments[0].scrollIntoView({block:'start'});", lstTitle.get(lstTitle.size() - 1));
+            waitForSeconds(2);
+        }
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        System.out.println(">>> [2SV] Scrolled down to Trusted Devices (titles found = " + lstTitle.size() + ")");
+    }
+
+    /** Logs and returns the text of the Trusted Devices section (the nearest card / section around its title). */
+    private String logTrustedDevicesSection() {
+        try {
+            Object text = ((JavascriptExecutor) driver).executeScript(
+                    "var all = Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6,span,div,p,mat-card-title'))"
+                            + ".filter(function(e){ return /trusted device/i.test(e.textContent) && e.children.length === 0; });"
+                            + " if (!all.length) { return ''; }"
+                            + " var t = all[all.length - 1], s = t;"
+                            + " for (var i = 0; i < 6 && s.parentElement; i++) { s = s.parentElement; if ((s.innerText || '').length > 120) { break; } }"
+                            + " return (s.innerText || '').replace(/\\s+/g,' ').substring(0, 1500);");
+            String strText = String.valueOf(text);
+            System.out.println(">>> [2SV] Trusted Devices section :: " + strText);
+            return strText;
+        } catch (Exception e) {
+            System.out.println(">>> [2SV] Trusted Devices section not read :: " + e.getMessage());
+            return "";
+        }
+    }
+
+    private void openTrustedDevicesSection() {
+        List<WebElement> lstSection = visible(By.xpath("//*[self::div[@role='tab'] or self::mat-expansion-panel-header or self::button or self::a]"
+                + "[" + ci("trusted device") + "]"));
+        if (!lstSection.isEmpty()) {
+            String strExpanded = String.valueOf(lstSection.get(0).getAttribute("aria-expanded"));
+            String strSelected = String.valueOf(lstSection.get(0).getAttribute("aria-selected"));
+            if (!"true".equals(strExpanded) && !"true".equals(strSelected)) {
+                jsScrollIntoView(lstSection.get(0));
+                jsClick(lstSection.get(0));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
+                System.out.println(">>> [2SV] Opened the Trusted Devices section :: " + lstSection.get(0).getText().replaceAll("\\s+", " "));
+            }
+        } else {
+            List<WebElement> lstHeading = visible(By.xpath("//*[" + ci("trusted device") + "][not(*)]"));
+            if (!lstHeading.isEmpty()) {
+                jsScrollIntoView(lstHeading.get(0));
+            }
+        }
+    }
+
+    private void clickAndConfirm(WebElement button, String strWhat) {
+        System.out.println(">>> [2SV] Revoking " + strWhat + " :: button '" + button.getText().replaceAll("\\s+", " ") + "'");
+        jsScrollIntoView(button);
+        try {
+            button.click();
+        } catch (Exception e) {
+            jsClick(button);
+        }
+        if (waitForElementToAppear(driver, By.xpath(CONFIRM_BUTTON), 10)) {
+            List<WebElement> lstConfirm = visible(By.xpath(CONFIRM_BUTTON));
+            if (!lstConfirm.isEmpty()) {
+                WebElement confirm = lstConfirm.get(lstConfirm.size() - 1);
+                System.out.println(">>> [2SV] Confirm dialog button :: " + confirm.getText().replaceAll("\\s+", " "));
+                jsClick(confirm);
+            }
         }
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(3);
-        boolean blRevoked = driver.findElements(By.xpath(elmntCurrentDeviceRow)).isEmpty();
-        System.out.println(">>> Current device revoked = " + blRevoked);
-        return blRevoked;
+        List<WebElement> lstToast = visible(By.xpath("//*[contains(@class,'toast') or contains(@class,'snack')][normalize-space(.)!='']"));
+        if (!lstToast.isEmpty()) {
+            System.out.println(">>> [2SV] Message :: " + lstToast.get(0).getText().replaceAll("\\s+", " "));
+        }
+    }
+
+    private List<WebElement> visible(By by) {
+        List<WebElement> lstVisible = new ArrayList<>();
+        for (WebElement element : driver.findElements(by)) {
+            try {
+                if (element.isDisplayed()) {
+                    lstVisible.add(element);
+                }
+            } catch (Exception ignored) {
+                // stale element: skip
+            }
+        }
+        return lstVisible;
+    }
+
+    /* Diagnostics: headings, buttons and the main text of the page (no input values are read). */
+    private void logPage(String strWhere) {
+        try {
+            List<String> lstText = new ArrayList<>();
+            for (WebElement el : visible(By.xpath("//main//h1 | //main//h2 | //main//h3 | //main//h4 | //main//h5 | //main//button"
+                    + " | //h1 | //h2 | //h3 | //h4 | //button | //div[@role='tab']"))) {
+                String strText = el.getText().trim().replaceAll("\\s+", " ");
+                if (!strText.isEmpty() && strText.length() < 70 && !lstText.contains(strText)) {
+                    lstText.add(strText);
+                }
+                if (lstText.size() >= 40) {
+                    break;
+                }
+            }
+            Object body = ((JavascriptExecutor) driver).executeScript(
+                    "var m = document.querySelector('main') || document.querySelector('.mat-drawer-content') || document.body;"
+                            + " return (m.innerText || '').replace(/\\s+/g,' ').substring(0, 1200);");
+            System.out.println(">>> [2SV][" + strWhere + "] headings/buttons :: " + lstText);
+            System.out.println(">>> [2SV][" + strWhere + "] page text :: " + body);
+        } catch (Exception e) {
+            System.out.println(">>> [2SV][" + strWhere + "] page log failed :: " + e.getMessage());
+        }
     }
 
     /**

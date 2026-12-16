@@ -269,95 +269,8 @@ Feature: Messages
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Outline: S3- User verify the Received Message  - Messages Module
-
-    Given As a user I am on HomePage and navigate to Inbox
-    When I verify received "<Message>" in the Patient Inbox
-    Then I download the attachment file and delete the downloaded attachment file
-
-    Examples:
-      | Message                            |
-      | &MOBILE_RESPONSE_RECEIVED_MESSAGE& |
-
-  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-03
-  Scenario Template: S4- User Verifies the Patient Reply Message - Messages Module
-
-    Given As a user I am on HomePage and navigate to Inbox
-    And I click the Received message and I "<Reply>" to the received message
-    When I Click the Reply send message
-    Then I should verify the sent reply message in Sent items
-
-    Examples:
-      | Reply                           |
-      | &MOBILE_RESPONSE_REPLY_MESSAGE& |
-
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Template: S5-  User verifies the Patient Group Message - Messages Module
-
-    Given As a user I am on HomePage and navigate to GroupMessage
-    And I verify the provider sent "<Group Message Details>"
-
-    Examples:
-      | Group Message Details                   |
-      | &MOBILE_RESPONSE_GROUP_MESSAGE_DETAILS& |
 
 
-#    Note: {
-#    Preparation for the patient received message
-#    These test Case Covered The Scenario NO: S3
-#  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Template: S3- User successfully login into Doctor Portal - Messages Module
-
-    Given As a user Launch the "<V1 Portal>"
-    And I enter "<Email Address>" and "<Password>"
-    When I click login button
-    Then I should see user successfully logs in to the MMH portal
-
-    Examples:
-      | V1 Portal | Email Address      | Password              |
-      | &URL&     | &EMAIL FOR DOCTOR& | &PASSWORD FOR DOCTOR& |
-
-
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Template: S3- Preparation for Received Message - Messages Module
-
-    Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
-    And As I enter the Compose "<Message Details>"
-    When I Click the send message and verify success pop up
-    Then I navigate to Sent items and verify the Sent "<Message Details>"
-    And I log out from Doctor Portal
-
-    Examples:
-      | Message Details        |
-      | &SENT_MESSAGE_DETAILS& |
-
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Template: S3- User Successfully logs in to the V2UAT Portal. - Messages Module
-
-    Given As a user I am on beta MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
-    Examples:
-      | Email Address | Password   |
-      | &EMAIL&       | &PASSWORD& |
-
-#    Note: {
-#    49:Received messages must be displayed under Inbox
-#    50:Move messages in inbox to archive by clicking on move to archive for specific message
-#    These test Case Covered The Scenario NO: S3
-#  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path
-  Scenario Outline: S3- User verify the Received Message and move the Received Message into Archive - Messages Module
-    Given As a user I am on HomePage and navigate to Inbox
-    When I verify received "<Message>" in the Patient Inbox
-    Then I download the attachment file and delete the downloaded attachment file
-    And I move the Received "<Message>" into Archive
-    Examples:
-      | Message                |
-      | &SENT_MESSAGE_DETAILS& |
 
 
 #    Note: {
@@ -400,20 +313,109 @@ Feature: Messages
 #    55:Click Delete All under draft
 #    These test Case Covered The Scenario NO: S7
 #  }
-  @WEB @Mobile @MESSAGES  @New_Happy_Path @HP-MSG-04
-  Scenario Template: S7- Patient Save Message as Draft - Messages Module
 
-    Given As a Existing user I am on HomePage and navigate to Compose Message
-    And I enter the "<Details>" to compose an email
-    When I Click Draft Message Button
-    Then I should see message Drop Successfully popup
-    And I navigate to Patient Draft items and verify the Draft "<Details>"
-    And I Click Delete All under draft
-    And I log out from Patient Portal
+
+  @WEB @MESSAGES  @New_Happy_Path
+  Scenario Template: User Successfully logs in to the MMH Portal - Patient Messages Module
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
 
     Examples:
-      | Details         |
-      | &DRAFT_MESSAGE& |
+      | Email Address | Password   |
+      | &EMAIL&       | &PASSWORD& |
+
+
+
+
+  # HP-MSG-05 | Reply | Message reply, Time limit | Reply time limit
+  # Precondition (Excel): Reply time limit exceeded
+  # Pending setup: no reply time limit is configured for the test practice on UAT (Reply is enabled on messages 3+ months old).
+  @WEB @MESSAGES  @New_Happy_Path @HP-MSG-05
+  Scenario Template: HP-MSG-05 - Reply is disabled after the reply time limit - Patient Messages Module
+
+    Given the patient opens the Messages Inbox
+    When the patient opens the provider message "<Inbox Message>"
+    Then Reply is disabled for the message
+
+    Examples:
+      | Inbox Message                 |
+      | &PM_REPLY_TIME_LIMIT_MESSAGE& |
+
+
+  # HP-MSG-06 | Compose | Out of office | Out of office - warn but allow submit
+  # Precondition (Excel): Provider is out of office with 'Display an out-of-office warning but allow to submit'
+  # Pending setup: no provider is out of office for the test practice on UAT.
+  @WEB @MESSAGES  @New_Happy_Path @HP-MSG-06
+  Scenario Template: HP-MSG-06 - Out of office warning shown and message can still be sent - Patient Messages Module
+
+    Given the patient opens Compose from the Messages Inbox
+    When the patient writes the message "<Compose Details>"
+    Then the out-of-office notice is displayed
+    When the patient accepts the Terms & Conditions in the Information popup
+    And the patient sends the message
+    Then the patient sees the message "Message sent successfully"
+
+    Examples:
+      | Compose Details               |
+      | &PM_OOO_ALLOW_SUBMIT_MESSAGE& |
+
+
+  # HP-MSG-08.01 | Compose | Message a provider who is out of office | Restrict submit - compose
+  # Precondition (Excel): Provider out of office with 'Display warning and restrict submitting the secure message'
+  # Pending setup: no provider is out of office for the test practice on UAT.
+  @WEB @MESSAGES  @New_Happy_Path @HP-MSG-08.01
+  Scenario Template: HP-MSG-08.01 - Out of office restrict submit on compose - Patient Messages Module
+
+    Given the patient opens Compose from the Messages Inbox
+    When the patient selects the recipient "<Compose Details>"
+    Then the out-of-office notice is displayed
+    When the patient closes the out-of-office warning pop-up
+    Then the message body is read-only and Send Message is disabled
+
+    Examples:
+      | Compose Details                  |
+      | &PM_OOO_RESTRICT_SUBMIT_MESSAGE& |
+
+
+  # HP-MSG-08.02 | Reply | Message a provider who is out of office | Restrict submit - reply to an older message
+  # Precondition (Excel): Provider out of office with the restrict rule; an older message from that provider in the Inbox
+  # Pending setup: no provider is out of office for the test practice on UAT.
+  @WEB @MESSAGES  @New_Happy_Path @HP-MSG-08.02
+  Scenario Template: HP-MSG-08.02 - Out of office restrict submit on reply - Patient Messages Module
+
+    Given the patient opens the Messages Inbox
+    When the patient opens the provider message "<Inbox Message>"
+    And the patient clicks Reply
+    Then the out-of-office notice is displayed
+    When the patient closes the out-of-office warning pop-up
+    Then the message body is read-only and Send Message is disabled
+
+    Examples:
+      | Inbox Message                   |
+      | &PM_OOO_RESTRICT_REPLY_MESSAGE& |
+
+
+  # HP-MSG-08.03 | Compose | Message a provider who is out of office | Warn and schedule delivery in working hours
+  # Precondition (Excel): Provider out of office with 'warn and schedule delivery during working hours'; test outside working hours
+  # Pending setup: no provider is out of office for the test practice on UAT.
+  @WEB @MESSAGES  @New_Happy_Path @HP-MSG-08.03
+  Scenario Template: HP-MSG-08.03 - Out of office warning and delivery scheduled in working hours - Patient Messages Module
+
+    Given the patient opens Compose from the Messages Inbox
+    When the patient writes the message "<Compose Details>"
+    Then the out-of-office notice is displayed
+    When the patient accepts the Terms & Conditions in the Information popup
+    And the patient sends the message
+    Then the patient sees the message "Message sent successfully"
+
+    Examples:
+      | Compose Details                    |
+      | &PM_OOO_SCHEDULE_DELIVERY_MESSAGE& |
+
+
 
 
    

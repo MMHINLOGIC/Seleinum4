@@ -1175,14 +1175,22 @@ public class MessagesPage extends BasePage {
             waitAndClick(chkBoxInboxSelectAll);
             int size = chkBoxInboxPatient.size();
             System.out.println("\n size of chkBoxInboxPatient >>> :: " + size);
+            // LIVE-OBSERVED (17/12/26, feature 08 S4-S6): Select all ticks every message, but this build no longer
+            // outputs 'ng-reflect-checked' (null -> NullPointerException). The state is read from the checkbox input
+            // (checked), falling back to the mat-checkbox class / aria-checked.
+            int inChecked = 0;
             for (WebElement checkBok : chkBoxInboxPatient) {
-                String checkBoxValue = checkBok.getAttribute("ng-reflect-checked");
-                System.out.println("checkBoxValue :: " + checkBoxValue);
-                if (checkBoxValue.equalsIgnoreCase("false")) {
-                    System.out.println("All INBOX CheckBox was failed to select");
+                List<WebElement> lstInput = checkBok.findElements(By.xpath(".//input[@type='checkbox']"));
+                boolean blChecked = (!lstInput.isEmpty() && lstInput.get(0).isSelected())
+                        || String.valueOf(checkBok.getAttribute("class")).contains("checked")
+                        || "true".equalsIgnoreCase(String.valueOf(checkBok.getAttribute("aria-checked")));
+                if (!blChecked) {
+                    System.out.println("All INBOX CheckBox was failed to select (unticked after " + inChecked + " ticked)");
                     return blResult;
                 }
+                inChecked++;
             }
+            System.out.println(">>> Inbox messages ticked :: " + inChecked + " of " + size);
 
             System.out.println("Inbox All CheckBox was selected Successfully");
             blResult = true;
@@ -1315,25 +1323,48 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
 
+            // LIVE-OBSERVED (17/12/26 run): the top tabs read INBOX / DRAFT / SENT MESSAGES / ARCHIVE / ...;
+            // the old //span[contains(text(),'Archive')] no longer matches. The ARCHIVE tab is the topmost
+            // visible element whose own text is exactly ARCHIVE (the toolbar ARCHIVE button sits below it).
             waitForSeconds(3);
-            waitForElement(elmntArchive);
-            waitForElementClickable(elmntArchive);
-            jsClick(elmntArchive);
+            WebElement elmntArchiveTab = findTopmostByOwnText("ARCHIVE", 30);
+            if (elmntArchiveTab == null) {
+                throw new RuntimeException("ARCHIVE tab not found");
+            }
+            jsClick(elmntArchiveTab);
+            waitForSeconds(3);
+            System.out.println(">>> Archive tab opened :: " + driver.getCurrentUrl());
 
-            waitForSeconds(2);
-            waitForElement(txtArchive);
             waitForElement(chkBoxInboxSelectAll);
             waitForElementClickable(chkBoxInboxSelectAll);
             waitAndClick(chkBoxInboxSelectAll);
-
             waitForSeconds(3);
-            waitForElement(elmtMoveToInbox);
-            waitForElementClickable(elmtMoveToInbox);
-            jsClick(elmtMoveToInbox);
 
-            waitForSeconds(3);
-            waitForElement(txtSuccessForUndoArchive);
-            verifyElement(txtSuccessForUndoArchive);
+            WebElement elmntMoveToInbox = null;
+            for (int i = 0; i < 15 && elmntMoveToInbox == null; i++) {
+                elmntMoveToInbox = (WebElement) ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var all=document.querySelectorAll('a,button,span,div,mat-icon,i');"
+                        + "for(var i=0;i<all.length;i++){var e=all[i];var r=e.getBoundingClientRect();"
+                        + "if(r.width===0||r.height===0)continue;"
+                        + "var own='';for(var c=e.firstChild;c;c=c.nextSibling){if(c.nodeType===3)own+=c.nodeValue;}"
+                        + "own=own.replace(/\\s+/g,' ').trim().toUpperCase();"
+                        + "var tip=((e.getAttribute('mattooltip')||'')+' '+(e.getAttribute('title')||'')+' '"
+                        + "+(e.getAttribute('aria-label')||'')).toUpperCase();"
+                        + "if(own==='MOVE TO INBOX'||tip.indexOf('MOVE TO INBOX')>=0)return e;}return null;");
+                if (elmntMoveToInbox == null) {
+                    waitForSeconds(1);
+                }
+            }
+            if (elmntMoveToInbox == null) {
+                throw new RuntimeException("Move to Inbox action not found on the Archive tab");
+            }
+            jsClick(elmntMoveToInbox);
+
+            By bySuccess = By.xpath("//*[contains(translate(normalize-space(.),'MOVEDTINBXSUCF','movedtinbxsucf'),"
+                    + "'moved to inbox successfully')][not(*[contains(translate(normalize-space(.),"
+                    + "'MOVEDTINBXSUCF','movedtinbxsucf'),'moved to inbox successfully')])]");
+            waitForElementToAppear(driver, bySuccess, 20);
+            System.out.println(">>> Undo archive popup :: " + driver.findElement(bySuccess).getText());
 
             blResult = true;
         } catch (Exception e) {
@@ -1373,8 +1404,25 @@ public class MessagesPage extends BasePage {
             waitForSeconds(2);
 //            System.out.println("X Path for chkBoxInbox >>> :: "+chkBoxInbox.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strSubject)));
 //            WebElement ReceivedMessage=waitForElement(By.xpath(chkBoxInbox.replace("<<REPLACEMENT>>",TestDataUtil.getValue(strSubject))));
-            System.out.println("Move Received Message Into Archive chkBoxInbox >>> :: " + chkBoxInbox.replace("<<REPLACEMENT>>", strSubject));
-            WebElement ReceivedMessage = waitForElement(By.xpath(chkBoxInbox.replace("<<REPLACEMENT>>", strSubject)));
+            // LIVE-OBSERVED (17/12/26, feature 08 S3 archive): the provider's message is 'Received Msg Testing-<id>', not
+            // 'Received Msg Testing0'. This run's message is tried first (subject + id, with and without the number),
+            // then the original text.
+            String strBase = strSubject.trim();
+            String[] arrCandidates = {strBase.concat(strExecutionID), strBase.replaceFirst("\\d+$", "").concat(strExecutionID), strBase};
+            String strCheckbox = null;
+            for (String strCandidate : arrCandidates) {
+                String strXpath = chkBoxInbox.replace("<<REPLACEMENT>>", strCandidate);
+                if (waitForElementToAppear(driver, By.xpath(strXpath), 10)) {
+                    strCheckbox = strXpath;
+                    System.out.println(">>> Received message to archive :: " + strCandidate);
+                    break;
+                }
+            }
+            if (strCheckbox == null) {
+                strCheckbox = chkBoxInbox.replace("<<REPLACEMENT>>", strSubject);
+            }
+            System.out.println("Move Received Message Into Archive chkBoxInbox >>> :: " + strCheckbox);
+            WebElement ReceivedMessage = waitForElement(By.xpath(strCheckbox));
             waitForElement(ReceivedMessage);
             waitForElementClickable(ReceivedMessage);
             System.out.println("inboxSubject dis >>> " + ReceivedMessage.isDisplayed());
@@ -1992,10 +2040,15 @@ public class MessagesPage extends BasePage {
             // it, S4 cannot find '//b'; and the opened message shows the subject on the 'Subject:' row, not in a div.
             // Find the list item bold or not (refreshing while it has not arrived), open it, check the Subject row.
             String strSubject = TestDataUtil.getValue(strMessage.concat(strExecutionID)).trim();
+            // LIVE-OBSERVED (17/12/26, feature 08 S3 archive): the provider sends 'Received Msg Testing-<id>' while this
+            // side builds 'Received Msg Testing0-<id>' (_RANDOM resolved to a number first). Both forms are accepted.
+            String strSubjectAlt = strSubject.replaceFirst("\\d+" + java.util.regex.Pattern.quote(strExecutionID) + "$", strExecutionID);
             String strListXpath = "(" + inboxMessageSubject.replace("<<REPLACEMENT>>", strSubject)
-                    + " | //*[contains(normalize-space(text()),'" + strSubject + "')][not(self::script)])[1]";
+                    + " | //*[contains(normalize-space(text()),'" + strSubject + "')][not(self::script)]"
+                    + " | //*[contains(normalize-space(text()),'" + strSubjectAlt + "')][not(self::script)])[1]";
             String strDetailXpath = "(//*[normalize-space(text())='Subject:']/following::*[contains(normalize-space(text()),'"
-                    + strSubject + "')])[1]";
+                    + strSubject + "') or contains(normalize-space(text()),'" + strSubjectAlt + "')])[1]";
+            System.out.println(">>> Received message subject expected :: " + strSubject + " | or :: " + strSubjectAlt);
             System.out.println("X Path-inboxSubject 1 >>> :: " + strListXpath);
             boolean blListed = false;
             for (int attempt = 1; attempt <= 3 && !blListed; attempt++) {
@@ -2090,22 +2143,26 @@ public class MessagesPage extends BasePage {
             String strBodyXpath = "(//*[" + groupTextContains(".", strBody) + "][not(*[" + groupTextContains(".", strBody)
                     + "])][not(self::script)])[1]";
             System.out.println(">>> Group message expected :: subject = " + strSubject + " | body = " + strBody);
-            boolean blListed = false;
+            WebElement elmntSubject = null;
             // LIVE-OBSERVED (15/12/26 runs): the group message can take 1-2 minutes to reach the patient.
-            for (int attempt = 1; attempt <= 6 && !blListed; attempt++) {
+            for (int attempt = 1; attempt <= 6 && elmntSubject == null; attempt++) {
                 if (attempt > 1) {
                     System.out.println(">>> Group message not listed yet (attempt " + (attempt - 1) + "), refreshing");
                     driver.navigate().refresh();
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                     clickGroupMessagesTab();
                 }
-                blListed = waitForElementToAppear(driver, By.xpath(strListXpath), 20);
+                // LIVE-OBSERVED (16/12/26, feature 08 S5): the message was listed at the top, but strListXpath
+                // (translate(text(),...)) reads only the element's first text node and never matched it. The subject
+                // is now found by the element's full text, special spaces ignored.
+                elmntSubject = findVisibleByFullText(strSubject, 20);
             }
-            if (!blListed) {
+            if (elmntSubject == null) {
+                System.out.println(">>> Group message not listed (xpath not used :: " + strListXpath + ")");
                 takeScreenshot(driver);
                 return false;
             }
-            WebElement elmntSubject = waitForElement(By.xpath(strListXpath));
+            System.out.println(">>> Group message listed :: " + elmntSubject.getText().replace("\n", " | "));
             jsScrollIntoView(elmntSubject);
             jsClick(elmntSubject);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -2437,21 +2494,29 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForSeconds(2);
-
-            String strOutOfOfficeReply = chkboxOutOfOfficeReply.getAttribute("aria-checked");
-//            System.out.println("chkbox our of office Reply Attribute >>> :: " + strOutOfOfficeReply);
-//            if (strOutOfOfficeReply.equalsIgnoreCase("False")) {
-//                jsClick(chkboxOutOfOfficeReply);
-            blResult = true;
-//            } else {
-//                blResult = true;
-//            }
-            if (verifyElement(verifyOutOfOfficDate)){
-                System.out.println("Out of Office checkbox was selected >>> ::");
-            }else {
-                waitForElement(chkboxOutOfOfficeReply);
-                jsClick(chkboxOutOfOfficeReply);
+            // LIVE-OBSERVED (16/12/26, feature 08 S9): chkboxOutOfOfficeReply (span/preceding-sibling::div/input) no
+            // longer matches - reading its attribute threw before blResult was set, although the section was open
+            // and the box already ticked. The checkbox is now found from its 'Enable Out Of Office Reply' label and
+            // ticked only when it is not ticked yet.
+            String strLabel = "//*[contains(normalize-space(text()),'Enable Out Of Office Reply')]";
+            if (!waitForElementToAppear(driver, By.xpath(strLabel), 30)) {
+                System.out.println(">>> 'Enable Out Of Office Reply' not shown");
+                takeScreenshot(driver);
+                return false;
             }
+            String strBox = "(" + strLabel + "/ancestor::*[.//input[@type='checkbox']][1]//input[@type='checkbox'])[1]";
+            List<WebElement> lstBox = driver.findElements(By.xpath(strBox));
+            boolean blChecked = !lstBox.isEmpty() && (lstBox.get(0).isSelected()
+                    || "true".equalsIgnoreCase(String.valueOf(lstBox.get(0).getAttribute("aria-checked"))));
+            System.out.println(">>> Enable Out Of Office Reply :: checkbox found=" + !lstBox.isEmpty() + " | ticked=" + blChecked);
+            if (!blChecked) {
+                jsClick(lstBox.isEmpty() ? driver.findElement(By.xpath(strLabel)) : lstBox.get(0));
+                waitForSeconds(1);
+                lstBox = driver.findElements(By.xpath(strBox));
+                blChecked = !lstBox.isEmpty() && lstBox.get(0).isSelected();
+                System.out.println(">>> Enable Out Of Office Reply clicked :: ticked=" + blChecked);
+            }
+            blResult = blChecked || lstBox.isEmpty();
 
 
         } catch (Exception e) {
@@ -2526,6 +2591,12 @@ public class MessagesPage extends BasePage {
 //
 //            }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
+                // LIVE-OBSERVED (17/12/26, feature 08 S9): frameOutOfOffice uses a generated id (cdk-accordion-child-3)
+                // that no longer matches, and click + Ctrl+A + sendKeys left the old text untouched. The previous
+                // browser steps are kept below under "BROWSER_OLD" (not used).
+                return enterOutOfOfficeMessageInEditor(strMessage.concat(strExecutionID));
+            }
+            if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER_OLD")) {
                 System.out.println("SignatureMessage >>> :: " + TestDataUtil.getValue(strMessage.concat(strExecutionID)));
                 waitForSeconds(2);
 //                waitForElement(chkboxOutOfOfficeReply);
@@ -2731,14 +2802,34 @@ public class MessagesPage extends BasePage {
             waitForElementClickable(drpDownAlertSettings);
             click(drpDownAlertSettings);
             waitForSeconds(1);
-            waitForElement(txtSendAlert);
-            System.out.println("Xpath for select Alert type Setting >>>:: " + rdoAlertOption.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strAlertType)));
-            WebElement rdoSelectAlertType = waitForElement(By.xpath(rdoAlertOption.replace("<<REPLACEMENT>>", TestDataUtil.getValue(strAlertType))));
-            waitForElementClickable(rdoSelectAlertType);
-            click(rdoSelectAlertType);
-//            takeScreenshot(driver);
-            System.out.println("Alert Setting was selected >>> ::");
-            blResult = true;
+            // LIVE-OBSERVED (17/12/26, feature 08 S7): the section opens and shows 'When I receive new messages send
+            // alerts to ...' with Yes (Recommended) / No, but no longer in a <figure> (txtSendAlert) or a <div>
+            // (rdoAlertOption). The sentence and the option are now found in any element, and the option's radio
+            // input is clicked and checked.
+            String strAlert = TestDataUtil.getValue(strAlertType).trim();
+            if (!waitForElementToAppear(driver, By.xpath("//*[contains(normalize-space(text()),'When I receive new messages send alerts')]"), 30)) {
+                System.out.println(">>> Alert Settings sentence not shown");
+                takeScreenshot(driver);
+                return false;
+            }
+            String strOption = "(//*[not(self::script)][normalize-space(text())='" + strAlert + "'])[1]";
+            WebElement option = waitForElement(By.xpath(strOption));
+            List<WebElement> lstRadio = option.findElements(By.xpath("./ancestor::*[.//input[@type='radio']][1]//input[@type='radio']"));
+            WebElement radio = null;
+            for (WebElement r : lstRadio) {
+                // the radio that belongs to this option: its nearest wrapper with text contains the option text
+                String strWrap = String.valueOf(((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var e=arguments[0]; for(var i=0;i<4&&e;i++){ if((e.innerText||'').trim().length>0) return e.innerText; e=e.parentElement;} return '';", r));
+                if (strWrap.contains(strAlert)) {
+                    radio = r;
+                    break;
+                }
+            }
+            jsClick(radio != null ? radio : option);
+            waitForSeconds(1);
+            boolean blSelected = radio == null || radio.isSelected();
+            System.out.println(">>> Alert Setting '" + strAlert + "' selected :: " + blSelected + " (radio found=" + (radio != null) + ")");
+            blResult = blSelected;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -5166,6 +5257,156 @@ public class MessagesPage extends BasePage {
     }
 
     /**
+     * Replaces the Out Of Office message: the editor iframe is the first iframe after the 'Enable Out Of Office Reply'
+     * label; the text is replaced with the editor's own commands (focus, select all, insert), keystrokes as fallback.
+     */
+    private boolean enterOutOfOfficeMessageInEditor(String strText) {
+        String strFrame = "(//*[contains(normalize-space(text()),'Enable Out Of Office Reply')]/following::iframe)[1]";
+        org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+        try {
+            WebElement frame = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> d.findElements(By.xpath(strFrame)).stream().filter(WebElement::isDisplayed).findFirst().orElse(null));
+            js.executeScript("arguments[0].scrollIntoView({block:'center'});", frame);
+            driver.switchTo().frame(frame);
+            WebElement body = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> d.findElements(By.xpath("//body")).stream().findFirst().orElse(null));
+            js.executeScript("var b=arguments[0]; b.focus(); document.execCommand('selectAll',false,null);"
+                    + "document.execCommand('delete',false,null); document.execCommand('insertText',false,arguments[1]);"
+                    + "b.dispatchEvent(new Event('input',{bubbles:true}));", body, strText);
+            waitForSeconds(2);
+            String strNow = String.valueOf(js.executeScript("return document.body.innerText;")).trim();
+            if (!strNow.contains(strText)) {
+                System.out.println(">>> insertText did not change the editor (" + strNow + "), typing instead");
+                new org.openqa.selenium.interactions.Actions(driver).moveToElement(body).click()
+                        .keyDown(Keys.CONTROL).sendKeys("a").keyUp(Keys.CONTROL)
+                        .sendKeys(Keys.DELETE).sendKeys(strText).perform();
+                waitForSeconds(2);
+                strNow = String.valueOf(js.executeScript("return document.body.innerText;")).trim();
+            }
+            System.out.println(">>> Out Of Office message entered :: " + strNow);
+            return strNow.contains(strText);
+        } catch (Exception e) {
+            System.out.println(">>> Out Of Office message not entered :: " + e.getMessage());
+            takeScreenshot(driver);
+            return false;
+        } finally {
+            driver.switchTo().defaultContent();
+        }
+    }
+
+    /* Patient Compose: mat-select of a form control, e.g. healthCenter / location / serviceName / role / toUser. */
+    protected String elmntPatientComposeSelect = "//mat-select[@formcontrolname='<<REPLACEMENT>>']";
+
+    /**
+     * Patient Compose: selects Health centre, Location, Service Name, Role and To; true when To shows the wanted user.
+     * LIVE-OBSERVED (16/12/26, HP-MSG-01.03): the Service Name list is long and scrolls; a wait for a VISIBLE option
+     * timed out after 10s. Options are read whether scrolled into view or not, logged, matched ignoring case (exact
+     * first, then contains), scrolled into view and clicked.
+     * (17 Dec 2026: moved here from PatientMessagesFix at the user's request.)
+     */
+    public boolean selectRecipient(String strHealthCentre, String strLocation, String strService, String strRole, String strTo) {
+        pickComposeOption("healthCenter", "Health centre", strHealthCentre);
+        pickComposeOption("location", "Location", strLocation);
+        pickComposeOption("serviceName", "Service Name", strService);
+        pickComposeOption("role", "Role", strRole);
+        pickComposeOption("toUser", "To", strTo);
+        String strSelectedTo = composeSelectText("toUser");
+        System.out.println(">>> [MSG] Recipient selected :: To = " + strSelectedTo);
+        return strSelectedTo.equalsIgnoreCase(strTo.trim());
+    }
+
+    private String composeSelectText(String strFormControl) {
+        return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath(elmntPatientComposeSelect.replace("<<REPLACEMENT>>", strFormControl))))
+                .getText().trim();
+    }
+
+    private void pickComposeOption(String strFormControl, String strLabel, String strValue) {
+        if (strValue == null || strValue.trim().isEmpty()) {
+            return;
+        }
+        String strWanted = strValue.trim();
+        if (composeSelectText(strFormControl).equalsIgnoreCase(strWanted)) {
+            System.out.println(">>> [MSG] " + strLabel + " already '" + strWanted + "'");
+            return;
+        }
+        org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+        WebElement select = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(
+                        By.xpath(elmntPatientComposeSelect.replace("<<REPLACEMENT>>", strFormControl))));
+        jsClick(select);
+        new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated(By.xpath("//mat-option")));
+        waitForSeconds(1);
+
+        List<WebElement> lstOptions = driver.findElements(By.xpath("//mat-option"));
+        List<String> lstTexts = new ArrayList<>();
+        for (WebElement o : lstOptions) {
+            lstTexts.add(String.valueOf(js.executeScript("return (arguments[0].textContent||'').trim();", o)));
+        }
+        System.out.println(">>> [MSG] " + strLabel + " options :: " + lstTexts);
+
+        WebElement match = null;
+        String strLower = strWanted.toLowerCase(java.util.Locale.ROOT);
+        for (int i = 0; i < lstOptions.size() && match == null; i++) {
+            if (lstTexts.get(i).equalsIgnoreCase(strWanted)) {
+                match = lstOptions.get(i);
+            }
+        }
+        for (int i = 0; i < lstOptions.size() && match == null; i++) {
+            if (lstTexts.get(i).toLowerCase(java.util.Locale.ROOT).contains(strLower)) {
+                match = lstOptions.get(i);
+                System.out.println(">>> [MSG] " + strLabel + " '" + strWanted + "' matched by contains :: " + lstTexts.get(i));
+            }
+        }
+        if (match == null) {
+            throw new AssertionError(strLabel + " option '" + strWanted + "' is not in the list. Options shown :: " + lstTexts);
+        }
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", match);
+        waitForSeconds(1);
+        jsClick(match);
+        new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions.invisibilityOfElementLocated(
+                        By.xpath("//div[contains(@class,'mat-mdc-select-panel') or contains(@class,'mat-select-panel')]")));
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        System.out.println(">>> [MSG] " + strLabel + " selected :: " + composeSelectText(strFormControl));
+    }
+
+    /** Topmost visible element whose own text (upper-cased) equals the value, e.g. a top tab; null if none in time. */
+    private WebElement findTopmostByOwnText(String strValue, int intSeconds) {
+        String strJs = "var w=arguments[0].toUpperCase(), best=null, bestTop=0;"
+                + "document.querySelectorAll('body *').forEach(function(e){"
+                + " if(e.tagName=='SCRIPT'||e.tagName=='STYLE') return; var r=e.getBoundingClientRect(); if(r.width==0||r.height==0) return;"
+                + " var own=''; for(var c=e.firstChild;c;c=c.nextSibling){ if(c.nodeType===3) own+=c.nodeValue; }"
+                + " own=own.replace(/\\s+/g,' ').trim().toUpperCase();"
+                + " if(own===w && (!best || r.top<bestTop)){ best=e; bestTop=r.top; } });"
+                + "return best;";
+        try {
+            return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(intSeconds))
+                    .until(d -> (WebElement) ((org.openqa.selenium.JavascriptExecutor) d).executeScript(strJs, strValue));
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return null;
+        }
+    }
+
+    /** Smallest visible element whose full text (special spaces removed) contains the value; null if none in time. */
+    private WebElement findVisibleByFullText(String strValue, int intSeconds) {
+        String strJs = "function nz(s){return (s||'').replace(/[\\u00a0\\u202f]/g,' ').replace(/[\\u200b\\u00ad]/g,'').replace(/\\s+/g,' ').trim();}"
+                + "var w=nz(arguments[0]), best=null;"
+                + "document.querySelectorAll('body *').forEach(function(e){"
+                + " if(e.tagName=='SCRIPT'||e.tagName=='STYLE') return; var r=e.getBoundingClientRect(); if(r.width==0||r.height==0) return;"
+                + " var t=nz(e.textContent); if(t.indexOf(w)>=0 && (!best || t.length<nz(best.textContent).length)) best=e; });"
+                + "return best;";
+        try {
+            return new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(intSeconds))
+                    .until(d -> (WebElement) ((org.openqa.selenium.JavascriptExecutor) d).executeScript(strJs, strValue));
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return null;
+        }
+    }
+
+    /**
      * XPath test: strNode's text contains strValue, with non-breaking spaces (U+00A0) read as spaces and zero-width
      * spaces (U+200B) / soft hyphens (U+00AD) dropped. Spaces in strValue are normalised the same way.
      */
@@ -5474,12 +5715,21 @@ public class MessagesPage extends BasePage {
 //            takeScreenshot(driver);
             waitForElementClickable(sentSubject);
             click(sentSubject);
-            System.out.println("X Path-inboxSubject >>> :: " + elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages.concat(strExecutionID)));
-            WebElement sentSubject1 = waitForElement(By.xpath(elmntInnerSubject.replace("<<REPLACEMENT>>", strMessages.concat(strExecutionID))));
-            waitForElement(sentSubject1);
-//            takeScreenshot(driver);
-            blResult = verifyElement(sentSubject1);
-            System.out.println("\nSuccessfully verified reply sent Message");
+            // LIVE-OBSERVED (17/12/26, feature 08 S1): the message is sent with the subject 'Compose Message0' (no
+            // execution id), so the detail panel never shows 'Compose Message0-<id>'. The opened message's subject is
+            // accepted with or without the id; VerifyBodyMessage (body + execution id) ties it to this run.
+            // The detail panel shows 'Subject:' with the value in the next cell (not a <div>), so the value is read
+            // from the element after the 'Subject:' label.
+            String strSubjectValue = "(//*[normalize-space(text())='Subject:']/following::*[contains(normalize-space(text()),'"
+                    + strMessages + "')])[1]";
+            System.out.println("X Path-inboxSubject >>> :: " + strSubjectValue);
+            blResult = waitForElementToAppear(driver, By.xpath(strSubjectValue), 20);
+            if (blResult) {
+                String strShown = driver.findElement(By.xpath(strSubjectValue)).getText().trim();
+                System.out.println(">>> Opened sent message subject :: " + strShown);
+                blResult = strShown.equals(strMessages) || strShown.equals(strMessages.concat(strExecutionID));
+            }
+            System.out.println(blResult ? "\nSuccessfully verified reply sent Message" : "\nSent message subject not shown in the opened message");
 
         } catch (Exception e) {
             e.printStackTrace();

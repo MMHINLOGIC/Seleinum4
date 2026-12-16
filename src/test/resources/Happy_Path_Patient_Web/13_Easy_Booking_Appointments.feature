@@ -9,6 +9,31 @@ Feature: Easy Booking
   # HP-EB-01.01 | Landing page | Search a location or staff on the Easy Booking landing page | Search by location
   # Precondition (Excel): Easy Booking enabled
   # The Excel also expects a map; it is not shown on UAT, so it is logged and not asserted.
+
+
+  @WEB @EASY_BOOKING  @New_Happy_Path
+  Scenario Template: Pre - User Successfully logs in to the MMH Portal - Non Alex Appointments
+
+    Given As a user I am on MMH login Page
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
+    Then I should see user successfully logs in to the MMH portal
+    Examples:
+      | Email Address | Password   | ui         |
+      | &EMAIL&       | &PASSWORD& | &UI_EMAIL& |
+
+  @WEB @EASY_BOOKING  @New_Happy_Path
+  Scenario Template: Prep- Canceling all the appointments - Non Alex Appointments
+
+    Given As a user I am on HomePage
+    And I navigate to the "<Appointment>" Future Appointments page
+    And I canceling all the available appointments
+
+    Examples:
+      | Appointment           |
+      | Upcoming Appointments |
+
+
   @WEB @EASY_BOOKING  @New_Happy_Path @HP-EB-01.01
   Scenario Template: HP-EB-01.01 - Search a location and view its details and services - Easy Booking Module
 
@@ -60,7 +85,7 @@ Feature: Easy Booking
     Then the Easy Booking summary shows the selected slot in "<Booking>"
     When the patient answers "Yes" to the Easy Booking question "Have we seen you at this clinic previously?"
     And the patient answers "Yes" to the Easy Booking question "Do you have a Manage My Health account?"
-    And the patient signs in to complete the Easy Booking with "&EB_EMAIL&" and "&EB_PASSWORD&"
+    And the patient signs in to complete the Easy Booking with "&EMAIL&" and "&PASSWORD&"
     Then the Easy Booking payment page shows the selected slot in "<Booking>"
     When the patient selects the payment option and books the appointment in "<Booking>"
     Then the booked appointment is listed in Upcoming Appointments for "<Booking>"
@@ -87,7 +112,7 @@ Feature: Easy Booking
     Then the Easy Booking summary shows the selected slot in "<Booking>"
     When the patient answers "Yes" to the Easy Booking question "Have we seen you at this clinic previously?"
     And the patient answers "Yes" to the Easy Booking question "Do you have a Manage My Health account?"
-    And the patient signs in to complete the Easy Booking with "&EB_EMAIL&" and "&EB_PASSWORD&"
+    And the patient signs in to complete the Easy Booking with "&EMAIL&" and "&PASSWORD&"
     Then the Easy Booking payment page shows the selected slot in "<Booking>"
     When the patient selects the payment option and books the appointment in "<Booking>"
     Then the booked appointment is listed in Upcoming Appointments for "<Booking>"
@@ -116,7 +141,7 @@ Feature: Easy Booking
     And the patient enters the registered email "&EB_EMAIL&" on Easy Booking Sign Up
     Then Easy Booking Sign Up shows that the email already exists
     When the patient clicks Sign In on the email already exists message
-    And the patient signs in to complete the Easy Booking with "&EB_EMAIL&" and "&EB_PASSWORD&"
+    And the patient signs in to complete the Easy Booking with "&EMAIL&" and "&PASSWORD&"
     Then the Easy Booking payment page shows the selected slot in "<Booking>"
     When the patient selects the payment option and books the appointment in "<Booking>"
     Then the booked appointment is listed in Upcoming Appointments for "<Booking>"

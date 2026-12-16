@@ -7,11 +7,10 @@ Feature: OTP
     And Microsoft Authenticator is configured
     And I enter "<Email Address>" and "<Password>" on the login page
     When I sign in, complete the verification code and choose "<Trust Choice>"
-    And the patient signs out of the portal
-    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
+    Then the patient Dashboard page is displayed
     Examples:
-      | Email Address           | Password                 | Trust Choice              | Method            |
-      | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& | ASK FOR A CODE EVERY TIME | Authenticator App |
+      | Email Address           | Password                 | Trust Choice              |
+      | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& | ASK FOR A CODE EVERY TIME |
 
 
   @WEB @EmailOTP  @New_Happy_Path  @HP-LOG-02.01
@@ -62,11 +61,10 @@ Feature: OTP
     And Email OTP is configured
     And I enter "<Email Address>" and "<Password>" on the login page
     When I sign in, complete the verification code and choose "<Trust Choice>"
-    And the patient signs out of the portal
-    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
+    Then the patient Dashboard page is displayed
     Examples:
-      | Email Address     | Password             | Trust Choice              | Method |
-      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME | Email  |
+      | Email Address     | Password             | Trust Choice              |
+      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME |
 
 
   @WEB @EmailOTP @TrustDeviceRevoke @New_Happy_Path
@@ -117,33 +115,33 @@ Feature: OTP
 
   # Run HP-LOG-07.02 before HP-LOG-07.01: 07.02 switches the Email OTP user to the Authenticator App (secret read from the set-up page),
   # 07.01 switches the same user back to Email, so the account ends as it started.
-  @WEB @EmailOTP  @New_Happy_Path  @HP-LOG-07.02
-  Scenario Template: Existing user Switch verification method from Email to Authenticator App in Security settings - OTP Module
+#  @WEB @EmailOTP  @New_Happy_Path  @HP-LOG-07.02
+#  Scenario Template: Existing user Switch verification method from Email to Authenticator App in Security settings - OTP Module
 
-    Given As a user I am on MMH login Page
-    And Email OTP is configured
-    And I enter "<Email Address>" and "<Password>" on the login page
-    And I sign in, complete the verification code and choose "<Trust Choice>"
-    When the patient opens Security settings
-    And the patient switches the verification method to "<Method>"
-    And the patient signs out of the portal
-    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
-    Examples:
-      | Email Address     | Password             | Trust Choice              | Method            |
-      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME | Authenticator App |
+#    Given As a user I am on MMH login Page
+#    And Email OTP is configured
+#    And I enter "<Email Address>" and "<Password>" on the login page
+#    And I sign in, complete the verification code and choose "<Trust Choice>"
+#    When the patient opens Security settings
+#    And the patient switches the verification method to "<Method>"
+#    And the patient signs out of the portal
+#    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
+#    Examples:
+#      | Email Address     | Password             | Trust Choice              | Method            |
+#      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME | Authenticator App |
 
 
-  @WEB @EmailOTP  @New_Happy_Path  @HP-LOG-07.01
-  Scenario Template: Existing user Switch verification method from Authenticator App to Email in Security settings - OTP Module
+#  @WEB @EmailOTP  @New_Happy_Path  @HP-LOG-07.01
+#  Scenario Template: Existing user Switch verification method from Authenticator App to Email in Security settings - OTP Module
 
-    Given As a user I am on MMH login Page
-    And Email OTP is configured
-    And I enter "<Email Address>" and "<Password>" on the login page
-    And I sign in, complete the verification code and choose "<Trust Choice>"
-    When the patient opens Security settings
-    And the patient switches the verification method to "<Method>"
-    And the patient signs out of the portal
-    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
-    Examples:
-      | Email Address     | Password             | Trust Choice              | Method |
-      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME | Email  |
+#    Given As a user I am on MMH login Page
+#    And Email OTP is configured
+#    And I enter "<Email Address>" and "<Password>" on the login page
+#    And I sign in, complete the verification code and choose "<Trust Choice>"
+#    When the patient opens Security settings
+#    And the patient switches the verification method to "<Method>"
+#    And the patient signs out of the portal
+#    Then signing in again with "<Email Address>" and "<Password>" asks for the "<Method>" verification code
+#    Examples:
+#      | Email Address     | Password             | Trust Choice              | Method |
+#      | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME | Email  |

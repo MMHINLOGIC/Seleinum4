@@ -390,13 +390,13 @@ public class NewWebSteps {
     @When("the patient selects the recipient {string}")
     public void patientSelectsTheRecipient(String strMessageDetails) {
         List<String> lstMessage = TestDataUtil.getListOfValue(strMessageDetails);
-        Assert.assertTrue(newPageContainer.patientMessages.selectRecipient(lstMessage.get(0), lstMessage.get(1), lstMessage.get(2), lstMessage.get(3), lstMessage.get(4)));
+        Assert.assertTrue(newPageContainer.messagesPage.selectRecipient(lstMessage.get(0), lstMessage.get(1), lstMessage.get(2), lstMessage.get(3), lstMessage.get(4)));
     }
 
     @When("the patient writes the message {string}")
     public void patientWritesTheMessage(String strMessageDetails) {
         List<String> lstMessage = TestDataUtil.getListOfValue(strMessageDetails);
-        Assert.assertTrue(newPageContainer.patientMessages.selectRecipient(lstMessage.get(0), lstMessage.get(1), lstMessage.get(2), lstMessage.get(3), lstMessage.get(4)));
+        Assert.assertTrue(newPageContainer.messagesPage.selectRecipient(lstMessage.get(0), lstMessage.get(1), lstMessage.get(2), lstMessage.get(3), lstMessage.get(4)));
         Assert.assertTrue(newPageContainer.patientMessages.enterSubjectAndMessage(TestDataUtil.getValue(lstMessage.get(5)), TestDataUtil.getValue(lstMessage.get(6))));
     }
 

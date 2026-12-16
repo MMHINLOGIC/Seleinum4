@@ -427,8 +427,11 @@ public class AppointmentsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//button[@aria-label='Next month']")
     protected WebElement elmntCalendarNavNext;
 
-    protected String elmntDatePicker = new StringBuilder().append("//span[contains(text(),'")
-            .append("<<REPLACEMENT>>").append("')]").toString();
+    // LIVE-OBSERVED (17/12/26 run): //span[contains(text(),'20')] first matched the calendar header "DEC 2026",
+    // so day 20 was never clicked. Match only a calendar day cell whose text is exactly the day number.
+    protected String elmntDatePicker = new StringBuilder()
+            .append("(//*[contains(@class,'mat-calendar-body-cell-content')][normalize-space(text())='<<REPLACEMENT>>']")
+            .append(" | //td//*[normalize-space(text())='<<REPLACEMENT>>'])[1]").toString();
 
     //td[@class='mat-calendar-body-cell-container ng-star-inserted']//child::button[@class='mat-calendar-body-cell']/span[normalize-space(text())='']
 

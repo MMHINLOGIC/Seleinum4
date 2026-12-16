@@ -75,12 +75,40 @@ public class ProviderSupportCentrePage extends BasePage {
     /** Clicks a left menu entry, e.g. "Support Centre" or "Order MMH Pamphlets". */
     public boolean openLeftMenu(String strMenu) {
         try {
+            backToMainWindow();
             waitForSpinner();
             WebElement menu = waitForElement(By.xpath(elmntLeftMenu.replace("<<REPLACEMENT>>", strMenu)), 30);
-            jsScrollIntoView(menu);
-            jsClick(menu);
+            // Click the menu link itself (routerLink / href sits on the ancestor <a>), not only the label span.
+            List<WebElement> lstLink = menu.findElements(By.xpath("./ancestor::a[1]"));
+            WebElement target = lstLink.isEmpty() ? menu : lstLink.get(0);
+            String strUrlBefore = driver.getCurrentUrl();
+            Set<String> before = new HashSet<>(driver.getWindowHandles());
+            System.out.println(">>> Left menu '" + strMenu + "' link :: tag=" + target.getTagName() + " href=" + target.getAttribute("href")
+                    + " target=" + target.getAttribute("target"));
+            jsScrollIntoView(target);
+            try {
+                target.click();
+            } catch (Exception eClick) {
+                jsClick(target);
+            }
+            try {
+                new WebDriverWait(driver, Duration.ofSeconds(15)).until(d ->
+                        d.getWindowHandles().size() > before.size() || !d.getCurrentUrl().equals(strUrlBefore));
+            } catch (Exception eWait) {
+                System.out.println(">>> Left menu '" + strMenu + "' :: URL unchanged after native click, trying JS click");
+                jsClick(menu);
+                waitForSeconds(3);
+            }
+            Set<String> opened = new HashSet<>(driver.getWindowHandles());
+            opened.removeAll(before);
+            if (!opened.isEmpty()) {
+                strMainWindow = before.contains(strMainWindow) ? strMainWindow : before.iterator().next();
+                driver.switchTo().window(opened.iterator().next());
+                System.out.println(">>> Left menu '" + strMenu + "' opened in a new window :: " + driver.getCurrentUrl());
+            }
             waitForSpinner();
             waitForSeconds(2);
+            logVisibleHeadings(strMenu);
             // The page heading is not certified: the click itself is the check, the heading is only logged.
             boolean blHeading = !visible(By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5]"
                     + "[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'" + lower(strMenu.replace("Order ", "")) + "')]")).isEmpty();
@@ -452,6 +480,47 @@ public class ProviderSupportCentrePage extends BasePage {
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    private String strMainWindow = "";
+
+    /** Closes any extra window left from an earlier scenario and returns to the portal window. */
+    private void backToMainWindow() {
+        try {
+            if (strMainWindow.isEmpty()) {
+                strMainWindow = driver.getWindowHandle();
+            }
+            if (driver.getWindowHandles().size() > 1 && driver.getWindowHandles().contains(strMainWindow)) {
+                for (String strHandle : driver.getWindowHandles()) {
+                    if (!strHandle.equals(strMainWindow)) {
+                        driver.switchTo().window(strHandle);
+                        driver.close();
+                    }
+                }
+            }
+            driver.switchTo().window(strMainWindow);
+        } catch (Exception e) {
+            System.out.println(">>> backToMainWindow :: " + e.getMessage());
+        }
+    }
+
+    /** Diagnostics: logs the URL, title, headings and tab / button texts of the page now shown. */
+    private void logVisibleHeadings(String strWhere) {
+        try {
+            List<String> lstText = new ArrayList<>();
+            for (WebElement el : visible(By.xpath("//h1 | //h2 | //h3 | //h4 | //div[@role='tab'] | //button | //mat-card//a | //main//a"))) {
+                String strText = el.getText().trim().replaceAll("\\s+", " ");
+                if (!strText.isEmpty() && strText.length() < 60 && !lstText.contains(strText)) {
+                    lstText.add(strText);
+                }
+                if (lstText.size() >= 40) {
+                    break;
+                }
+            }
+            System.out.println(">>> [" + strWhere + "] url=" + driver.getCurrentUrl() + " title=" + driver.getTitle() + " :: " + lstText);
+        } catch (Exception e) {
+            System.out.println(">>> [" + strWhere + "] page log failed :: " + e.getMessage());
+        }
+    }
 
     private WebElement findClickable(String strText) {
         List<WebElement> lstFound = visible(By.xpath(elmntClickableByText.replace("<<REPLACEMENT>>", lower(strText))));

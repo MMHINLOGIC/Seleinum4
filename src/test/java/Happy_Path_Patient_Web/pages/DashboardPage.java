@@ -648,42 +648,61 @@ click(elmntMyHealthCentre);
     }
 
     public boolean verifyAppointmentsInDashboard(String strDetails) {
+        // User decision (17/12/26): this check books nothing. On the Dashboard, the Upcoming Appointments card must
+        // show 1 to 3 appointments, each dated today or later, nearest first. The step's test data is only logged.
         boolean isVerified = false;
-        List<String> lstDetails = TestDataUtil.getListOfValue(strDetails);
-        System.out.println("lstDetails >>> :: " + lstDetails);
-//        AFTER_THREE_DAYS;Dr Sam Entwistle
-
+        System.out.println("lstDetails >>> :: " + TestDataUtil.getListOfValue(strDetails));
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            driver.navigate().refresh();
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntUpcomingAppointments);
-//            15 Sep 2022 | 8:00 AM
-
-            String strDate = TestDataUtil.getValue(lstDetails.get(0));
-
-            String futureDate = DateUtil.getDate(strDate, "d MMM YYYY");
-            System.out.println("DATE" + futureDate);
-
-            String dateAndTime = futureDate.concat(" | ").concat(strSlotDate.trim());
-            System.out.println("Xpath for RRP >>> :: " + verifyAppointments
-                    .replace("<<DATE>>", dateAndTime)
-                    .replace("<<NAME>>", TestDataUtil.getValue(lstDetails.get(1))));
-
-            WebElement data = waitForElement(By.xpath(verifyAppointments
-                    .replace("<<DATE>>", dateAndTime)
-                    .replace("<<NAME>>", TestDataUtil.getValue(lstDetails.get(1)))));
-
-            waitForElement(data);
-
-            isVerified = verifyElement(data);
-
-
+            waitForSeconds(3);
+            List<WebElement> lstDates = driver.findElements(By.xpath(
+                    "//mat-card-title[contains(text(),'Upcoming Appointments')]/ancestor::*[.//h5][1]//h5"));
+            java.time.LocalDate dtToday = java.time.LocalDate.now();
+            java.time.format.DateTimeFormatter fmtDate =
+                    java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.ENGLISH);
+            java.time.format.DateTimeFormatter fmtTime =
+                    java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH);
+            java.time.LocalDateTime dtPrevious = null;
+            int inShown = 0;
+            boolean blAllValid = true;
+            for (WebElement elmntDate : lstDates) {
+                if (!elmntDate.isDisplayed()) {
+                    continue;
+                }
+                inShown++;
+                String strText = elmntDate.getText().replaceAll("[\\s\\u202F\\u00A0]+", " ").trim();
+                String strProvider = "";
+                try {
+                    strProvider = elmntDate.findElement(By.xpath("following-sibling::p[1]")).getText().trim();
+                } catch (Exception ignored) {
+                    // no provider line
+                }
+                String[] arrParts = strText.split("\\|");
+                java.time.LocalDate dtDate = java.time.LocalDate.parse(arrParts[0].trim(), fmtDate);
+                java.time.LocalDateTime dtWhen = dtDate.atStartOfDay();
+                if (arrParts.length > 1) {
+                    try {
+                        String strTime = arrParts[1].trim().toUpperCase().replaceAll("\\s*(AM|PM)$", " $1");
+                        dtWhen = dtDate.atTime(java.time.LocalTime.parse(strTime, fmtTime));
+                    } catch (Exception ignored) {
+                        // date-only comparison
+                    }
+                }
+                boolean blNotPast = !dtDate.isBefore(dtToday);
+                boolean blInOrder = dtPrevious == null || !dtWhen.isBefore(dtPrevious);
+                dtPrevious = dtWhen;
+                blAllValid = blAllValid && blNotPast && blInOrder;
+                System.out.println(">>> Dashboard upcoming appointment " + inShown + " :: " + strText + " | " + strProvider
+                        + (blNotPast ? "" : "  <-- BEFORE TODAY") + (blInOrder ? "" : "  <-- OUT OF ORDER"));
+            }
+            System.out.println(">>> Today :: " + dtToday.format(fmtDate) + " | Appointments shown on dashboard :: " + inShown);
+            isVerified = inShown >= 1 && inShown <= 3 && blAllValid;
+            takeScreenshot(driver);
         } catch (Exception e) {
             e.printStackTrace();
         }
         return isVerified;
-
     }
 
 

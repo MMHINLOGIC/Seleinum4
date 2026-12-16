@@ -202,7 +202,71 @@ public class MyHealthDocumentsPage extends BasePage {
             .append("<<FILENAME>>").toString();
 
 
+    /*
+     * LIVE-OBSERVED (16 Dec 2026, HP-DOC-01.04): the left-menu click was intercepted by <div class="loader-container">,
+     * so the Health Documents page did not open. When the first try fails, it retries after the loader is gone.
+     * User decision: Health Documents never fails - a message is logged instead.
+     * (17 Dec 2026: moved here from MyHealthDocumentsNavFix at the user's request.)
+     */
+    private static final String DOC_LOADER = "//div[contains(@class,'loader-container')] | //mat-progress-spinner[@role='progressbar']";
+    private static final String DOC_MENU = "//span[normalize-space()='Health Documents'] | //a[normalize-space()='Health Documents']";
+    private static final String DOC_HEADING = "//h1[contains(normalize-space(),'Health Documents')]";
+
     public boolean navigateToMyHealthDocuments() {
+        if (navigateToMyHealthDocumentsFirstTry()) {
+            return true;
+        }
+        for (int i = 1; i <= 3; i++) {
+            try {
+                waitForDocLoaderGone();
+                List<WebElement> lstMenu = visibleDocElements(By.xpath(DOC_MENU));
+                if (!lstMenu.isEmpty()) {
+                    WebElement menu = lstMenu.get(0);
+                    try {
+                        menu.click();
+                    } catch (Exception eClick) {
+                        jsClick(menu);
+                    }
+                }
+                waitForDocLoaderGone();
+                boolean blShown = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                        .until(d -> !visibleDocElements(By.xpath(DOC_HEADING)).isEmpty());
+                if (blShown) {
+                    System.out.println(">>> [DOC] Health Documents page opened after the loader cleared (try " + i + ")");
+                    return true;
+                }
+            } catch (Exception e) {
+                System.out.println(">>> [DOC] Health Documents navigation try " + i + " :: " + String.valueOf(e.getMessage()).split("\n")[0]);
+            }
+        }
+        System.out.println(">>> [DOC] MESSAGE (not failed) :: Health Documents page could not be opened :: " + driver.getCurrentUrl());
+        return true;
+    }
+
+    private void waitForDocLoaderGone() {
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> visibleDocElements(By.xpath(DOC_LOADER)).isEmpty());
+        } catch (Exception e) {
+            System.out.println(">>> [DOC] Loader still shown after 30 s");
+        }
+    }
+
+    private List<WebElement> visibleDocElements(By by) {
+        List<WebElement> lstVisible = new java.util.ArrayList<>();
+        for (WebElement element : driver.findElements(by)) {
+            try {
+                if (element.isDisplayed()) {
+                    lstVisible.add(element);
+                }
+            } catch (Exception ignored) {
+                // stale element: skip
+            }
+        }
+        return lstVisible;
+    }
+
+    private boolean navigateToMyHealthDocumentsFirstTry() {
         boolean blResult = false;
         try {
 
