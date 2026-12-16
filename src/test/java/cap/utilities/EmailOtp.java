@@ -196,11 +196,13 @@ public final class EmailOtp {
                 + settings.timeoutSeconds + "s)");
 
         // Same bounded reconnect shape as fetchLatestCode (duplicated deliberately
-        // so that method and the global Settings.load() stay byte-untouched).
+        // so that method and the global Settings.load() stay byte-untouched), but
+        // with the case-scoped poll loop below: it never prints code digits and it
+        // re-selects the mailbox on every poll cycle.
         final int maxAttempts = 3;
         for (int attempt = 1; ; attempt++) {
             try {
-                return pollForCode(settings, threshold, deadline);
+                return pollForCodeWithFreshView(settings, threshold, deadline);
             } catch (MessagingException e) {
                 if (attempt >= maxAttempts || System.currentTimeMillis() >= deadline) {
                     throw new IllegalStateException("[EmailOtp] Case-scoped mailbox connection failed for "
@@ -211,6 +213,68 @@ public final class EmailOtp {
                         + " failed (" + e.getMessage() + "); reconnecting");
                 sleep(5000L);
             }
+        }
+    }
+
+    /**
+     * Case-scoped poll loop (HP-LOG-02.01 follow-up 1). Two deliberate differences
+     * from the shared {@link #pollForCode(Settings, Instant, long)}, which stays
+     * byte-untouched for the web/provider flows:
+     *
+     * <ol>
+     *   <li><b>Never logs the code digits.</b> The shared loop prints
+     *       {@code "Code " + match.code}; the user's instruction is that an OTP
+     *       code is never printed, so this loop logs only the received time and
+     *       sender.</li>
+     *   <li><b>Fresh mailbox view per poll cycle.</b> DEMONSTRATED offline on
+     *       2026-12-16 (Gmail IMAP, JavaMail 1.4.7): a folder opened BEFORE a
+     *       message arrives never sees that message through repeated
+     *       {@code Folder.search} calls (6 searches over 59 s: 0 matches, cached
+     *       count 0), while a fresh SELECT on another connection sees it and a
+     *       close+reopen of the same folder sees it too. The live miss at
+     *       14:15:15Z (email arriving ~2 s after the folder was opened) is that
+     *       behaviour. Each cycle therefore closes and re-opens the folder (a new
+     *       SELECT) before searching.</li>
+     * </ol>
+     */
+    private static String pollForCodeWithFreshView(Settings settings, Instant threshold, long deadline)
+            throws MessagingException {
+        Store store = null;
+        try {
+            store = openStore(settings);
+            int cycle = 0;
+            while (true) {
+                cycle++;
+                Folder folder = null;
+                try {
+                    folder = openFolder(store, settings);
+                    EmailOtpMatch match = findNewestMatch(folder, settings, threshold);
+                    if (match != null) {
+                        markConsumed(folder, match, settings);
+                        System.out.println("[EmailOtp] Case-scoped mailbox: code taken from an email received "
+                                + match.receivedAt + " from " + match.sender + " (digits not logged)");
+                        return match.code;
+                    }
+                } finally {
+                    closeQuietly(folder);
+                }
+
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
+                    break;
+                }
+                System.out.println("[EmailOtp] Case-scoped mailbox poll " + cycle
+                        + ": no matching email yet, " + (remaining / 1000) + "s left");
+                sleep(Math.min(settings.pollSeconds * 1000L, remaining));
+            }
+
+            throw new IllegalStateException("[EmailOtp] No OTP email from "
+                    + (settings.senders.isEmpty() ? "any sender" : String.join(",", settings.senders))
+                    + " arrived within " + settings.timeoutSeconds + "s after the login was triggered. "
+                    + "Check that " + settings.user + " is the mailbox registered on the portal account "
+                    + "and that the code email is not being filtered to spam.");
+        } finally {
+            closeQuietly(store);
         }
     }
 
