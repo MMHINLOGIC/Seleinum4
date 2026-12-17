@@ -9,7 +9,7 @@ Feature: Appointments
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @APPOINTMENTS @New_Happy_Path
+  @WEB @Mobile @APPOINTMENTS @New_Happy_Path @RERUN
   Scenario Template: Pre - User Successfully logs in to the MMH Portal - Non Alex Appointments
 
     Given As a user I am on MMH login Page
@@ -20,7 +20,7 @@ Feature: Appointments
       | Email Address | Password   | ui         |
       | &EMAIL&       | &PASSWORD& | &UI_EMAIL& |
 
-  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path
+  @WEB @Mobile @APPOINTMENTS  @New_Happy_Path @RERUN
   Scenario Template: Prep- Canceling all the appointments - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -275,7 +275,7 @@ Feature: Appointments
       | &BOOK_VISIT_APPOINTMENT& |
 
 
-  @WEB @Mobile @APPOINTMENTS @New_Happy_Path @HP-APT-01.05
+  @WEB @Mobile @APPOINTMENTS @New_Happy_Path @HP-APT-01.05 @RERUN
   Scenario Template: HP-APT-01.05 - Book an appointment with two reasons and Pay at Health Centre - Non Alex Appointments
 
     Given As a user I am on HomePage
@@ -289,7 +289,7 @@ Feature: Appointments
 
     Examples:
       | Appointment      | Appointment_Details                        | Details_For_Appointment     | Payment_Option       | Appointment_Summary                       | Future_Date   |
-      | Book Appointment | &BOOK_MULTIPLE_REASON_BOOKING_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | &MULTIPLE_REASON_BOOK_APPOINTMENT_SUMMARY | &FUTURE_DATE& |
+      | Book Appointment | &BOOK_MULTIPLE_REASON_BOOKING_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | PAY AT HEALTH CENTRE | &MULTIPLE_REASON_BOOK_APPOINTMENT_SUMMARY& | &FUTURE_DATE& |
 
 
   @WEB @Mobile @APPOINTMENTS @New_Happy_Path

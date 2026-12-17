@@ -227,7 +227,14 @@ public class RepeatPrescription extends BasePage {
     @FindBy(how = How.XPATH, using = "//h2[text()='Credit Card Payment']")
     protected WebElement txtCreditCardPayment;
 
-    @FindBy(how = How.XPATH, using = "//div[text()='NEXT']")
+    // LIVE-OBSERVED (17/12/26 run, feature 07 S7): //div[text()='NEXT'] no longer exists on the PxPay A2A page.
+    // Match the Next control by its text or value in any case, as a div, button, input or link.
+    @FindBy(how = How.XPATH, using = "(//div[text()='NEXT']"
+            + " | //button[translate(normalize-space(.),'NEXT','next')='next']"
+            + " | //input[(@type='submit' or @type='button') and translate(normalize-space(@value),'NEXT','next')='next']"
+            + " | //a[translate(normalize-space(.),'NEXT','next')='next']"
+            + " | //div[translate(normalize-space(text()),'NEXT','next')='next']"
+            + " | //span[translate(normalize-space(text()),'NEXT','next')='next'])[1]")
     protected WebElement btnNextA2A;
 
     @FindBy(how = How.XPATH, using = "//div[@id='PxPayAccount2AccountAuth_PaymentSuccess' and @title='Payment Success']")
@@ -1353,8 +1360,21 @@ public class RepeatPrescription extends BasePage {
             waitForElement(clickYesButton);
             click(clickYesButton);
             waitForElementToAppear(driver, By.xpath(emlntSuccessPopUp1));
-            waitForElement(txtPayment);
-            blResult = verifyElement(txtPayment);
+            // LIVE-OBSERVED (17/12/26 run 2, feature 07): on a slow UAT the payment page took longer than the 10 s
+            // default wait (it passed in run 1). Wait up to 60 s for the portal 'Payment' heading or the
+            // Payment Checkout page.
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(60))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.or(
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                        By.xpath("//h3[contains(text(),'Payment')]")),
+                                org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                        By.xpath("//h1[text()='Payment Checkout']"))));
+            } catch (Exception paymentMissing) {
+                logA2APage("Payment page not shown after Pay Now > Yes");
+                throw paymentMissing;
+            }
+            blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to Select Pay at Health centre Button >>>");
             e.printStackTrace();
@@ -1407,7 +1427,7 @@ public class RepeatPrescription extends BasePage {
     public boolean verifyTheSuccessAndNavigateToPaymentPage() {
         boolean blResult = false;
         try {
-            waitForSeconds(2);
+            waitForSeconds(5);
             waitForElement(txtPayment);
             verifyElement(txtPayment);
             waitForElementClickable(btnPaymentOk);
@@ -1419,7 +1439,7 @@ public class RepeatPrescription extends BasePage {
             waitForSeconds(3);
 //            waitForElement(CardPaymentFrame);
             driver.switchTo().frame(CardPaymentFrame);
-            waitForSeconds(3);
+            waitForSeconds(5);
             waitForElement(txtPaymentCheckOut);
             blResult = verifyElement(txtPaymentCheckOut);
             System.out.println("Repeat Prescription was success  and Successfully to navigate the View History Page>>>>>>");
@@ -2393,8 +2413,19 @@ public class RepeatPrescription extends BasePage {
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForSeconds(2);
-                waitForElement(txtAccount2Account);
-                verifyElement(txtAccount2Account);
+                // LIVE-OBSERVED (17/12/26 run, feature 07): the A2A logo did not show within the 10 s default wait
+                // after Account2Account was chosen. Wait up to 45 s for the logo or the bank list, whichever comes first.
+                try {
+                    new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(45))
+                            .until(org.openqa.selenium.support.ui.ExpectedConditions.or(
+                                    org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                            By.xpath("//div[@id='PxPayAccount2AccountAuth_Logo']")),
+                                    org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated(
+                                            By.name("SelectBank"))));
+                } catch (Exception a2aMissing) {
+                    logA2APage("A2A bank page not shown");
+                    throw a2aMissing;
+                }
                 waitForSeconds(3);
 //                WebElement selectRdoBtnBank = waitForElement(By.xpath(rdoBtnBank.replace("<<REPLACEMENT>>", strBank)));
 //                System.out.println("SelectRdoBtnBank Xpath >>>> " + rdoBtnBank.replace("<<REPLACEMENT>>", strBank));
@@ -2409,10 +2440,8 @@ public class RepeatPrescription extends BasePage {
                 jsClick(chkBoxA2ATnC);
                 System.out.println("Successfully Select chkBoxA2ATnC");
                 waitForSeconds(3);
-                jsScrollIntoView(btnNextA2A);
-                waitForElementClickable(btnNextA2A);
-                jsClick(btnNextA2A);
-                System.out.printf("Successfully Select btnNextA2A");
+                scrollDownAndClickA2ANext();
+                System.out.println("Successfully Select btnNextA2A");
                 blResult = true;
             }
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("MOBILEVIEW")) {
@@ -2444,10 +2473,62 @@ public class RepeatPrescription extends BasePage {
 
         } catch (Exception e) {
             System.out.println("Failed to Enter Account Details >>>>>");
+            logA2APage("selectBank failed");
             e.printStackTrace();
 
         }
         return blResult;
+    }
+
+    /** Logs the current URL, title, frames and visible headings/buttons of the payment page, with a screenshot. */
+    private void logA2APage(String strReason) {
+        try {
+            System.out.println("[A2A] " + strReason + " :: URL=" + driver.getCurrentUrl() + " :: TITLE=" + driver.getTitle()
+                    + " :: windows=" + driver.getWindowHandles().size()
+                    + " :: iframes=" + driver.findElements(By.tagName("iframe")).size());
+            for (WebElement el : driver.findElements(By.xpath("//h1|//h2|//h3|//button|//label|//select|//*[@role='button']"))) {
+                try {
+                    if (el.isDisplayed()) {
+                        String strText = el.getText().trim().replaceAll("\\s+", " ");
+                        System.out.println("[A2A]   <" + el.getTagName() + " id='" + el.getAttribute("id") + "' name='"
+                                + el.getAttribute("name") + "'> " + (strText.length() > 80 ? strText.substring(0, 80) : strText));
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("[A2A] Could not log the payment page: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Scrolls the A2A payment page to the bottom (window and any scrollable panel), then waits for the Next
+     * button and clicks it. Logs the page if Next is not found.
+     */
+    private void scrollDownAndClickA2ANext() {
+        org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                js.executeScript("window.scrollTo(0, document.body.scrollHeight);"
+                        + "document.querySelectorAll('*').forEach(function(e){"
+                        + "  if (e.scrollHeight > e.clientHeight + 10) { e.scrollTop = e.scrollHeight; } });");
+                waitForSeconds(2);
+                WebElement btnNext = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(15))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(btnNextA2A));
+                js.executeScript("arguments[0].scrollIntoView({block:'center'});", btnNext);
+                waitForSeconds(1);
+                jsClick(btnNext);
+                System.out.println("[A2A] Next clicked after scrolling down (attempt " + attempt + ")");
+                return;
+            } catch (Exception e) {
+                System.out.println("[A2A] Next not found after scrolling down (attempt " + attempt + ")");
+                if (attempt == 3) {
+                    logA2APage("Next button not found");
+                    throw e;
+                }
+            }
+        }
     }
 
     public boolean enterAccountDetails(String strCustomerNumber, String strPassword) {
@@ -2460,8 +2541,7 @@ public class RepeatPrescription extends BasePage {
             waitForSeconds(2);
             txtboxPassword.sendKeys(strPassword);
             waitForSeconds(3);
-            waitForElementClickable(btnNextA2A);
-            jsClick(btnNextA2A);
+            scrollDownAndClickA2ANext();
 
             blResult = true;
 

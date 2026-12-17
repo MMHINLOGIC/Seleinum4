@@ -10,7 +10,7 @@ Feature: Dashboard
       | New Zealand Standard Time |
 
 
-  @WEB @DASHBOARD  @New_Happy_Path @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
@@ -22,7 +22,7 @@ Feature: Dashboard
       | &EMAIL&       | &PASSWORD& |
 
 
-  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01 @HP-DSH-02.02 @HP-DSH-02.03 @HP-DSH-02.04 @HP-DSH-02.06 @HP-DSH-02.07 @HP-DSH-02.08 @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01 @HP-DSH-02.02 @HP-DSH-02.03 @HP-DSH-02.04 @HP-DSH-02.06 @HP-DSH-02.07 @HP-DSH-02.08
   Scenario: Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard
@@ -192,7 +192,7 @@ Feature: Dashboard
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @DASHBOARD @New_Happy_Path @RERUN
+  @WEB @DASHBOARD @New_Happy_Path
   Scenario Template: S1- Patient User Successfully logs in to the beta v2 Portal See DashBoard Page
 
     Given As a user I am on beta MMH login Page
@@ -203,7 +203,7 @@ Feature: Dashboard
       | Email Address | Password   |
       | &EMAIL&       | &PASSWORD& |
 
-  @WEB @DASHBOARD  @New_Happy_Path @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: Prep- Canceling all the appointments in DashBoard Module
 
     Given As a user I am on HomePage
@@ -214,7 +214,7 @@ Feature: Dashboard
       | Appointment           |
       | Upcoming Appointments |
 
-  @WEB @DASHBOARD  @New_Happy_Path @HP-PRV-01.01 @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path @HP-PRV-01.01
   Scenario Template: S0 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
@@ -231,7 +231,7 @@ Feature: Dashboard
 
 
 
-  @WEB @DASHBOARD  @New_Happy_Path @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
@@ -248,7 +248,7 @@ Feature: Dashboard
 
 
 
-  @WEB @DASHBOARD  @New_Happy_Path @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path
   Scenario Template: S1 Patient Booking Appointment - Visit Appointment Dashboard Module
 
     Given As a user I am on HomePage
@@ -265,7 +265,7 @@ Feature: Dashboard
 
 
 
-  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01 @RERUN
+  @WEB @DASHBOARD  @New_Happy_Path @HP-DSH-01 @HP-DSH-02.01
   Scenario: View patient Appointments Records Dashboard Module
 
     Given As a Existing user I am on HomePage and I click Dashboard

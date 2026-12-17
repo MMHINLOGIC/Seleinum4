@@ -271,7 +271,18 @@ public class AppointmentMessagePage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntProviderLoginBtn);
+            // LIVE-OBSERVED (17/12/26 hotfix, feature 04 S7): sign-out now lands on the Sign In page, not the public
+            // landing page with the 'Provider Login' tab and search box. Open the portal home URL in that case.
+            boolean blLanding = !driver.findElements(By.xpath("(//span[contains(text(),'Provider Login')])[1]")).isEmpty();
+            if (!blLanding) {
+                String strHome = TestDataUtil.getValue("&URL&");
+                System.out.println("[APM] 'Provider Login' not shown after sign out; opening the portal home page");
+                driver.get(strHome);
+                waitForSeconds(5);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(45))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOf(elmntProviderLoginBtn));
             jsClick(elmntProviderLoginBtn);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             boolean radioBtn = elmntAllRadioBtn.isSelected();

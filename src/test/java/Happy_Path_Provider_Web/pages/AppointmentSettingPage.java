@@ -250,6 +250,7 @@ public class AppointmentSettingPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
+            apcOpenEditModeIfNeeded(); // 17/12/26 hotfix: form is read-only until Edit (same as Rule C/D/E)
             jsScrollIntoView(elmntRuleARadioButton);
             waitForElement(elmntRuleARadioButton);
 //            takeScreenshot(driver);
@@ -276,6 +277,7 @@ public class AppointmentSettingPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
+            apcOpenEditModeIfNeeded(); // 17/12/26 hotfix: form is read-only until Edit (same as Rule C/D/E)
             jsScrollIntoView(elmntRuleBRadioButton);
             waitForElement(elmntRuleBRadioButton);
 //            takeScreenshot(driver);
@@ -298,18 +300,16 @@ public class AppointmentSettingPage extends BasePage {
     public boolean clickRuleCButton() {
         boolean blresult = false;
         try {
+            // LIVE-OBSERVED (17/12/26 hotfix, feature 04 S3): the settings form is read-only until Edit is
+            // clicked, so there was no Save button. Open Edit first, then save via the shared helper.
+            apcOpenEditModeIfNeeded();
             jsScrollIntoView(elmntRuleCRadioButton);
             waitForElement(elmntRuleCRadioButton);
 //            takeScreenshot(driver);
             jsClick(elmntRuleCRadioButton);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
             System.out.println("Successfully Click RuleC Radio Button");
-            jsScrollIntoView(elmntSaveButton);
-            waitForElement(elmntSaveButton);
-            click(elmntSaveButton);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            waitForElement(txtSuccessfullyMessagePopup);
-            blresult = verifyElement(txtSuccessfullyMessagePopup);
+            blresult = saveAppointmentSettingsAPC();
         } catch (Exception e) {
             System.out.println("Failed to click RuleC Button >>> :: ");
             e.printStackTrace();
@@ -321,18 +321,15 @@ public class AppointmentSettingPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
+            // LIVE-OBSERVED (17/12/26 hotfix, feature 04 S3/S4): form is read-only until Edit; same fix as Rule C.
+            apcOpenEditModeIfNeeded();
             jsScrollIntoView(elmntRuleDRadioButton);
             waitForElement(elmntRuleDRadioButton);
 //            takeScreenshot(driver);
             jsClick(elmntRuleDRadioButton);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
             System.out.println("Successfully Click RuleD Radio Button");
-            jsScrollIntoView(elmntSaveButton);
-            waitForElement(elmntSaveButton);
-            click(elmntSaveButton);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            waitForElement(txtSuccessfullyMessagePopup);
-            blresult = verifyElement(txtSuccessfullyMessagePopup);
+            blresult = saveAppointmentSettingsAPC();
         } catch (Exception e) {
             System.out.println("Failed to click RuleD Button >>> :: ");
             e.printStackTrace();
@@ -344,6 +341,8 @@ public class AppointmentSettingPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
+            // LIVE-OBSERVED (17/12/26 hotfix, feature 04): form is read-only until Edit; same fix as Rule C/D.
+            apcOpenEditModeIfNeeded();
             jsScrollIntoView(elmntRuleERadioButton);
             waitForElement(elmntRuleERadioButton);
 //            takeScreenshot(driver);
@@ -447,10 +446,24 @@ public class AppointmentSettingPage extends BasePage {
 
                 waitForSeconds(3);
                 waitForElementDisappear(driver,By.xpath(elmntSpinner));
+                apcOpenEditModeIfNeeded();
                 WebElement elmntHealthCentreLocation2 = waitForElementClickable(By.xpath(selectRuleEDoctors.replaceAll("<<REPLACEMENT>>", TestDataUtil.getValue(strLocation))));
                 System.out.println(">>>>>>>>>>>>elmntHealthCentreLocation2"+ elmntHealthCentreLocation2);
                 waitForElement(elmntHealthCentreLocation2);
-                jsClick(elmntHealthCentreLocation2);
+                // Feature 04 (17/12/26): clicking the label toggles the box, so click only when it is not ticked yet.
+                boolean blTicked = false;
+                try {
+                    WebElement box = elmntHealthCentreLocation2.findElement(By.xpath("./ancestor::mat-checkbox[1]"));
+                    WebElement input = box.findElement(By.xpath(".//input[@type='checkbox']"));
+                    blTicked = input.isSelected() || "true".equals(input.getAttribute("aria-checked"))
+                            || String.valueOf(box.getAttribute("class")).contains("checkbox-checked");
+                } catch (Exception ignored) {
+                }
+                if (blTicked) {
+                    System.out.println("[APS] Restrict provider already ticked :: " + TestDataUtil.getValue(strLocation));
+                } else {
+                    jsClick(elmntHealthCentreLocation2);
+                }
                 waitForElementDisappear(driver,By.xpath(elmntSpinner));
 
 //                takeScreenshot(driver);
@@ -465,6 +478,34 @@ public class AppointmentSettingPage extends BasePage {
             e.printStackTrace();
         }
         return blresult;
+    }
+
+    /**
+     * Feature 04 S6 (17/12/26): NON_RESTRICT_PROVIDER_DATA lists the same providers S5 ticked; the old step relied on
+     * a blind click toggling them off. Now that the tick is guarded, this unticks a provider only when it is ticked.
+     */
+    public boolean unselectRestrictProviderCheckbox(String strProvider) {
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            apcOpenEditModeIfNeeded();
+            WebElement label = waitForElementClickable(By.xpath(selectRuleEDoctors.replaceAll("<<REPLACEMENT>>", strProvider)));
+            WebElement box = label.findElement(By.xpath("./ancestor::mat-checkbox[1]"));
+            WebElement input = box.findElement(By.xpath(".//input[@type='checkbox']"));
+            boolean blTicked = input.isSelected() || "true".equals(input.getAttribute("aria-checked"))
+                    || String.valueOf(box.getAttribute("class")).contains("checkbox-checked");
+            if (blTicked) {
+                jsClick(label);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                System.out.println("[APS] Restrict provider unticked :: " + strProvider);
+            } else {
+                System.out.println("[APS] Restrict provider already unticked :: " + strProvider);
+            }
+            return true;
+        } catch (Exception e) {
+            System.out.println("[APS] Failed to untick restrict provider " + strProvider + " :: " + e.getMessage());
+            takeScreenshot(driver);
+            return false;
+        }
     }
 
     public boolean DeselectRestrictProviderscheckbox(String strLocation) {
@@ -1043,6 +1084,10 @@ public class AppointmentSettingPage extends BasePage {
         try {
             apcOpenEditModeIfNeeded();
             String strData = TestDataUtil.getValue(strValue);
+            if (strData != null && strData.trim().matches("^&[A-Za-z0-9_ ]+&$")) {
+                System.out.println(">>> APC test data key missing in the sheet (nothing applied) :: " + strData);
+                return false;
+            }
             switch (strKind.toLowerCase().trim()) {
                 case "option":
                     blResult = apcSetOption(strSetting, strData);
@@ -1133,7 +1178,14 @@ public class AppointmentSettingPage extends BasePage {
             return true;
         }
         boolean blChipInput = !field.findElements(By.xpath("./ancestor::*[self::mat-chip-grid or self::mat-chip-list or self::mat-chip-set][1]")).isEmpty();
-        field.click();
+        try {
+            field.click();
+        } catch (org.openqa.selenium.ElementClickInterceptedException e) {
+            System.out.println(">>> APC field click intercepted, using JS focus :: " + strLabel);
+            jsScrollIntoView(field);
+            waitForSeconds(1);
+            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", field);
+        }
         if (!blChipInput) {
             field.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
         }
@@ -1144,6 +1196,14 @@ public class AppointmentSettingPage extends BasePage {
             }
         }
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        if (!blChipInput && strTag.equals("input")) {
+            String strActual = String.valueOf(field.getAttribute("value")).trim();
+            System.out.println(">>> APC field '" + strLabel + "' value now :: " + strActual);
+            if (!strActual.equalsIgnoreCase(strValue.trim())) {
+                System.out.println(">>> APC field value mismatch :: expected '" + strValue + "'");
+                return false;
+            }
+        }
         return true;
     }
 
@@ -1285,5 +1345,366 @@ public class AppointmentSettingPage extends BasePage {
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    /**
+     * Feature 04 provider login. LIVE-OBSERVED (17/12/26 run): the patient from the previous scenario was still
+     * signed in after cookies/storage were cleared, and the patient header has a 'Sign out' link but no
+     * 'profile-unknown.svg' image, so the shared login step could not reach the Sign in page. This signs the
+     * patient out with the header 'Sign out' link (confirming any dialog), then opens the landing page and
+     * clicks 'Sign in' until the Email Address box is shown.
+     */
+    public boolean openLoginPageAfterPatientSignOut() {
+        String strUrl = TestDataUtil.getValue("&URL&");
+        String strSignOut = "//*[self::span or self::div or self::a or self::button][normalize-space(text())='Sign out' or normalize-space(text())='Sign Out' or normalize-space(text())='SIGN OUT']";
+        String strConfirm = "//mat-dialog-container//button[.//*[normalize-space(text())='Yes' or normalize-space(text())='YES' or normalize-space(text())='Sign out' or normalize-space(text())='SIGN OUT'] or normalize-space(.)='Yes' or normalize-space(.)='YES']";
+        String strSignIn = "//span[translate(normalize-space(text()),'SIGN','sign')='sign in']"
+                + " | //button[translate(normalize-space(.),'SIGN','sign')='sign in']"
+                + " | //a[translate(normalize-space(.),'SIGN','sign')='sign in']";
+        By byEmail = By.xpath("//input[@placeholder='Email Address']");
+        try {
+            if (driver.getWindowHandles().size() > 1) {
+                String strFirst = driver.getWindowHandles().iterator().next();
+                for (String strHandle : driver.getWindowHandles()) {
+                    if (!strHandle.equals(strFirst)) {
+                        driver.switchTo().window(strHandle);
+                        driver.close();
+                    }
+                }
+                driver.switchTo().window(strFirst);
+            }
+            driver.get(strUrl);
+            waitForSeconds(4);
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                WebElement signOut = firstVisibleElement(strSignOut);
+                if (signOut == null) {
+                    break;
+                }
+                System.out.println("[APS-LOGIN] Signed-in user found; clicking Sign out (attempt " + attempt + ")");
+                jsClick(signOut);
+                waitForSeconds(3);
+                WebElement confirm = firstVisibleElement(strConfirm);
+                if (confirm != null) {
+                    jsClick(confirm);
+                    waitForSeconds(3);
+                }
+                driver.get(strUrl);
+                waitForSeconds(4);
+            }
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                if (!driver.findElements(byEmail).isEmpty() && driver.findElement(byEmail).isDisplayed()) {
+                    System.out.println("[APS-LOGIN] Login page shown");
+                    return true;
+                }
+                WebElement signIn = null;
+                for (int inWait = 0; inWait < 30 && signIn == null; inWait++) {
+                    signIn = firstVisibleElement(strSignIn);
+                    if (signIn == null) {
+                        waitForSeconds(1);
+                    }
+                }
+                if (signIn != null) {
+                    jsClick(signIn);
+                    System.out.println("[APS-LOGIN] Sign in clicked (attempt " + attempt + ")");
+                    waitForSeconds(3);
+                } else {
+                    System.out.println("[APS-LOGIN] Sign in not found (attempt " + attempt + "); reloading");
+                    driver.get(strUrl);
+                    waitForSeconds(4);
+                }
+            }
+            boolean blShown = !driver.findElements(byEmail).isEmpty() && driver.findElement(byEmail).isDisplayed();
+            if (!blShown) {
+                System.out.println("[APS-LOGIN] Login page not shown :: URL=" + driver.getCurrentUrl());
+                takeScreenshot(driver);
+            }
+            return blShown;
+        } catch (Exception e) {
+            System.out.println("[APS-LOGIN] Failed to open the login page :: " + e.getMessage());
+            takeScreenshot(driver);
+            return false;
+        }
+    }
+
+    /**
+     * Feature 04: opens Appointment Settings (Setup Modules must already be open) and keeps the provider's own
+     * health centre. LIVE-OBSERVED (17/12/26 run): ProviderHomePage.clickAppointmentSetting always switches to the
+     * feature 09 service-based health centre (SVC01_HEALTH_CENTRE = Rainbow Medical Centre), which GP2WHITE does not
+     * have (only Automation1_HC1 is offered), so feature 04 uses this method instead.
+     */
+    public boolean openAppointmentSettingsKeepHealthCentre() {
+        try {
+            WebElement appointments = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated(
+                            By.xpath("//span[text()='Appointments']")));
+            jsScrollIntoView(appointments);
+            jsClick(appointments);
+            WebElement heading = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                            By.xpath("//h1[contains(@class,'view-info') and normalize-space()='Appointment Settings']")));
+            waitForSeconds(2);
+            WebElement healthCentre = firstVisibleElement("//h1[normalize-space()='Appointment Settings']/following::mat-select[1]");
+            System.out.println("[APS] Appointment Settings opened; health centre = "
+                    + (healthCentre == null ? "(no selector)" : healthCentre.getText().trim()));
+            return heading.isDisplayed();
+        } catch (Exception e) {
+            System.out.println("[APS] Failed to open Appointment Settings :: " + e.getMessage());
+            takeScreenshot(driver);
+            return false;
+        }
+    }
+
+    /**
+     * Feature 04: turns the appointment Pre-Screening questionnaire OFF for the given locations and saves.
+     * LIVE-OBSERVED (17/12/26 run): after the previous save the form was read-only, so the shared
+     * PreScreeningPage step found no Save button; it also clicked each label blindly, which toggles the box.
+     * This opens Edit, unticks only the boxes that are ticked, then saves.
+     */
+    public boolean disablePreScreeningForLocations(List<String> lstLocations) {
+        return setPreScreeningForLocations(lstLocations, false);
+    }
+
+    /** Feature 04 S1: same as {@link #disablePreScreeningForLocations} but ticks the boxes (Rule A expects the popup). */
+    public boolean enablePreScreeningForLocations(List<String> lstLocations) {
+        return setPreScreeningForLocations(lstLocations, true);
+    }
+
+    private boolean setPreScreeningForLocations(List<String> lstLocations, boolean blWantOn) {
+        try {
+            apcOpenEditModeIfNeeded();
+            for (String strLocation : lstLocations) {
+                String strName = TestDataUtil.getValue(strLocation).trim();
+                String strBox = "//*[contains(normalize-space(.),'Pre-Screening questionnaire')]/following::mat-checkbox"
+                        + "[.//label[normalize-space(.)='" + strName + "']][1]";
+                WebElement box = apcFindVisible(strBox, 15);
+                if (box == null) {
+                    System.out.println("[APS] Pre-Screening checkbox not found for :: " + strName);
+                    takeScreenshot(driver);
+                    return false;
+                }
+                WebElement input = box.findElement(By.xpath(".//input[@type='checkbox']"));
+                boolean blChecked = input.isSelected() || "true".equals(input.getAttribute("aria-checked"))
+                        || String.valueOf(box.getAttribute("class")).contains("checkbox-checked");
+                if (blChecked != blWantOn) {
+                    jsScrollIntoView(box);
+                    jsClick(input);
+                    waitForSeconds(1);
+                    System.out.println("[APS] Pre-Screening " + (blWantOn ? "ticked" : "unticked") + " :: " + strName);
+                } else {
+                    System.out.println("[APS] Pre-Screening already " + (blWantOn ? "on" : "off") + " :: " + strName);
+                }
+            }
+            return saveAppointmentSettingsAPC();
+        } catch (Exception e) {
+            System.out.println("[APS] Failed to set Pre-Screening " + (blWantOn ? "on" : "off") + " :: " + e.getMessage());
+            takeScreenshot(driver);
+            return false;
+        }
+    }
+
+    /**
+     * Feature 04 S2 (patient side): Rule B phone booking. Same flow as NewWebSteps "I enter the phone appointment
+     * details ... Rule B ... payment {string} {string}", using an unchanged Patient AppointmentsPage instance for the
+     * shared actions (its slot fields are static, so the next steps still see the booked slot).
+     * LIVE-OBSERVED (17/12/26 run): 'The appointment is for' now defaults to 'Someone else', so the patient locator
+     * (//span[contains(text(),'Myself (...)')])[2] has only one match; this picks the option from the open list.
+     */
+    public boolean bookRuleBPhoneAppointment(List<String> lstDetails, List<String> lstAppointmentIsFor) {
+        Happy_Path_Patient_Web.pages.AppointmentsPage appointments = new Happy_Path_Patient_Web.pages.AppointmentsPage(driver);
+        try {
+            if (!appointments.VerifydeclineCovidPreScreeningPopupNotDisplayed()) { return apsFail("Pre-Screening popup shown (1)"); }
+            if (!appointments.selectHealthCenter(TestDataUtil.getValue(lstDetails.get(0)))) { return apsFail("select health centre"); }
+            if (!appointments.VerifydeclineCovidPreScreeningPopupNotDisplayed()) { return apsFail("Pre-Screening popup shown (2)"); }
+            if (!appointments.verifyPatientPhoneAppointmentsLocation(lstDetails)) { return apsFail("phone appointment locations"); }
+            if (!appointments.selectLocation(TestDataUtil.getValue(lstDetails.get(1)))) { return apsFail("select location"); }
+            if (!appointments.VerifydeclineCovidPreScreeningPopupNotDisplayed()) { return apsFail("Pre-Screening popup shown (3)"); }
+            if (!appointments.VerifyAppointmentIsForDropdownDetails(lstAppointmentIsFor)) { return apsFail("'appointment is for' options"); }
+            if (!selectAppointmentIsForOption(TestDataUtil.getValue(lstDetails.get(2)))) { return apsFail("select 'appointment is for'"); }
+            if (!appointments.selectReasonForBooking(TestDataUtil.getValue(lstDetails.get(3)))) { return apsFail("reason for booking"); }
+            if (!appointments.verifyandselectAccidentInjuryRelated()) { return apsFail("accident / injury"); }
+            if (!appointments.selectTypeOfPhoneAppointment(TestDataUtil.getValue(lstDetails.get(4)))) { return apsFail("phone appointment type"); }
+            if (!appointments.selectProvider(TestDataUtil.getValue(lstDetails.get(6)))) { return apsFail("select provider"); }
+            if (!appointments.selectFutureDateOnCalender(TestDataUtil.getValue(lstDetails.get(9)))) { return apsFail("select date"); }
+            if (!appointments.selectAvialableSlotDateTime(TestDataUtil.getValue(lstDetails.get(5)))) { return apsFail("select slot"); }
+            if (!appointments.enterPhoneNumber(TestDataUtil.getValue(lstDetails.get(8)))) { return apsFail("phone number"); }
+            if (!appointments.verifyZeroPayments()) { return apsFail("zero payments"); }
+            System.out.println("[APS] Rule B phone appointment details entered");
+            return true;
+        } catch (Exception e) {
+            return apsFail("exception :: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Feature 04 Easy Booking (user, 17/12/26): the public landing page with the 'Provider Login' tab and search box
+     * is gone on v9.3.7; Easy Booking now lives at /authentication/health-centre-gp-search (Patient test data EB_URL).
+     * The page path is kept and the host follows the portal under test (&URL&), so UAT / hotfix both work.
+     * Opens it signed out, using an unchanged Patient Easy_Booking instance.
+     */
+    public boolean openEasyBookingSearchSignedOut() {
+        try {
+            java.net.URL portal = new java.net.URL(TestDataUtil.getValue("&URL&"));
+            String strUrl = portal.getProtocol() + "://" + portal.getHost() + "/authentication/health-centre-gp-search";
+            System.out.println("[APS-EB] Opening Easy Booking search :: " + strUrl);
+            return new Happy_Path_Patient_Web.pages.Easy_Booking(driver).openPracticeSearchSignedOut(strUrl);
+        } catch (Exception e) {
+            return apsFail("open Easy Booking search :: " + e.getMessage());
+        }
+    }
+
+    /** Easy Booking: searches (e.g. 'Automation1'), checks the location is listed and opens its Book Appointment form. */
+    public boolean easyBookingSearchAndOpenBooking(String strSearch, String strPractice) {
+        Happy_Path_Patient_Web.pages.Easy_Booking easyBooking = new Happy_Path_Patient_Web.pages.Easy_Booking(driver);
+        try {
+            if (!easyBooking.searchPractice(strSearch)) { return apsFail("Easy Booking search " + strSearch); }
+            if (!easyBooking.verifyPracticeListed(strPractice)) { return apsFail("Easy Booking location not listed " + strPractice); }
+            if (!easyBooking.clickBookNow(strPractice)) { return apsFail("Easy Booking Book Appointment " + strPractice); }
+            System.out.println("[APS-EB] Book Appointment form open for :: " + strPractice);
+            return true;
+        } catch (Exception e) {
+            return apsFail("Easy Booking search/book :: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Easy Booking (user, 17/12/26): clicks a doctor shown on the Easy Booking form and selects the first free slot.
+     * Nothing is booked (Continue is not clicked). Uses an unchanged Patient Easy_Booking instance.
+     */
+    public boolean easyBookingSelectProvider(String strProvider) {
+        try {
+            boolean blSelected = new Happy_Path_Patient_Web.pages.Easy_Booking(driver).selectProviderAndFirstSlot(strProvider);
+            System.out.println("[APS-EB] Doctor clicked and first slot selected :: " + strProvider + " -> " + blSelected);
+            return blSelected;
+        } catch (Exception e) {
+            return apsFail("Easy Booking select doctor " + strProvider + " :: " + e.getMessage());
+        }
+    }
+
+    /** Easy Booking: searches and only checks the location is listed (no booking). */
+    public boolean easyBookingSearchAndVerifyListed(String strSearch, String strPractice) {
+        Happy_Path_Patient_Web.pages.Easy_Booking easyBooking = new Happy_Path_Patient_Web.pages.Easy_Booking(driver);
+        try {
+            return easyBooking.searchPractice(strSearch) && easyBooking.verifyPracticeListed(strPractice);
+        } catch (Exception e) {
+            return apsFail("Easy Booking search/verify :: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Feature 04 S5/S6 (patient side): the feature used "I navigate to Book Appointment select Default Location
+     * {string} {string}", which had no step definition. Opens Book Appointment and selects the health centre and
+     * location, using unchanged Patient HomePage / AppointmentsPage instances.
+     */
+    public boolean openPatientBookAppointmentAndSelectLocation(String strLocation, String strHealthCentre) {
+        Happy_Path_Patient_Web.pages.HomePage home = new Happy_Path_Patient_Web.pages.HomePage(driver);
+        Happy_Path_Patient_Web.pages.AppointmentsPage appointments = new Happy_Path_Patient_Web.pages.AppointmentsPage(driver);
+        try {
+            if (!home.clickDashBoard()) { return apsFail("open dashboard"); }
+            if (!home.clickPatientBookAppointment()) { return apsFail("open Book Appointment"); }
+            if (!appointments.declineCovidPreScreeningPopup()) { return apsFail("Pre-Screening popup (1)"); }
+            if (!appointments.selectHealthCenter(strHealthCentre)) { return apsFail("select health centre " + strHealthCentre); }
+            if (!appointments.declineCovidPreScreeningPopup()) { return apsFail("Pre-Screening popup (2)"); }
+            if (!appointments.selectLocation(strLocation)) { return apsFail("select location " + strLocation); }
+            if (!appointments.declineCovidPreScreeningPopup()) { return apsFail("Pre-Screening popup (3)"); }
+            System.out.println("[APS] Patient Book Appointment: health centre = " + strHealthCentre + ", location = " + strLocation);
+            return true;
+        } catch (Exception e) {
+            return apsFail("open Book Appointment and select location :: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Video booking up to the confirmation page, on the Book Appointment page that is already open.
+     * Data: HC;Location;Person;Reason;Type;Slot;VideoType;Provider;Date. The health centre is retried once
+     * because the page can re-render (stale element) right after it opens.
+     */
+    public boolean enterVideoAppointmentDetailsAPC(java.util.List<String> lstData) {
+        Happy_Path_Patient_Web.pages.AppointmentsPage appointments = new Happy_Path_Patient_Web.pages.AppointmentsPage(driver);
+        try {
+            String strHc = TestDataUtil.getValue(lstData.get(0));
+            if (!appointments.clickPatientBookAppointment()) { return apsFail("Video: open Book Appointment"); }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(3);
+            appointments.declineCovidPreScreeningPopup();
+            boolean blHc = appointments.selectHealthCenter(strHc);
+            if (!blHc) {
+                System.out.println("[APS] Video: health centre not selected (page re-rendered), retrying once");
+                waitForSeconds(3);
+                if (apcFindVisible("//mat-select[@formcontrolname='healthCenter']", 5) == null) {
+                    appointments.clickPatientBookAppointment();
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    waitForSeconds(3);
+                }
+                appointments.declineCovidPreScreeningPopup();
+                blHc = appointments.selectHealthCenter(strHc);
+            }
+            if (!blHc) { return apsFail("Video: select health centre " + strHc); }
+            if (!appointments.declineCovidPreScreeningPopup()) { return apsFail("Video: Pre-Screening popup (2)"); }
+            if (!appointments.selectLocation(TestDataUtil.getValue(lstData.get(1)))) { return apsFail("Video: select location"); }
+            if (!appointments.declineCovidPreScreeningPopup()) { return apsFail("Video: Pre-Screening popup (3)"); }
+            if (!appointments.selectAppointmentIsFor(TestDataUtil.getValue(lstData.get(2)))) { return apsFail("Video: appointment is for"); }
+            if (!appointments.selectReasonForBooking(TestDataUtil.getValue(lstData.get(3)))) { return apsFail("Video: reason"); }
+            if (!appointments.selectTypeOfAppointment(TestDataUtil.getValue(lstData.get(4)))) { return apsFail("Video: type"); }
+            if (!appointments.selectProvider(TestDataUtil.getValue(lstData.get(7)))) { return apsFail("Video: provider"); }
+            if (!appointments.selectFutureDateOnCalender(TestDataUtil.getValue(lstData.get(8)))) { return apsFail("Video: date"); }
+            if (!appointments.selectAvialableSlotDateTime(TestDataUtil.getValue(lstData.get(5)))) { return apsFail("Video: slot"); }
+            if (!appointments.clickConfirmButton()) { return apsFail("Video: confirm"); }
+            if (!appointments.selectTypeOfVideoAppointment(TestDataUtil.getValue(lstData.get(6)))) { return apsFail("Video: video type"); }
+            System.out.println("[APS] Video appointment details entered up to confirmation");
+            return true;
+        } catch (Exception e) {
+            return apsFail("Video appointment details :: " + e.getMessage());
+        }
+    }
+
+    /** Opens 'The appointment is for' and clicks the option whose text contains the value (e.g. 'Myself (AUTO AUTOCHRISC1)'). */
+    public boolean selectAppointmentIsForOption(String strPerson) {
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement field = apcFindVisible("//mat-select[@formcontrolname='personData']", 20);
+            if (field == null) {
+                System.out.println("[APS] 'The appointment is for' field not found");
+                return false;
+            }
+            if (field.getText().trim().contains(strPerson)) {
+                System.out.println("[APS] 'The appointment is for' already :: " + strPerson);
+                return true;
+            }
+            jsScrollIntoView(field);
+            jsClick(field);
+            WebElement option = apcFindVisible("//mat-option[contains(normalize-space(.),'" + strPerson + "')]", 15);
+            if (option == null) {
+                System.out.println("[APS] 'The appointment is for' option not found :: " + strPerson);
+                return false;
+            }
+            jsClick(option);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(1);
+            String strNow = field.getText().trim();
+            System.out.println("[APS] 'The appointment is for' now :: " + strNow);
+            return strNow.contains(strPerson);
+        } catch (Exception e) {
+            System.out.println("[APS] Failed to select 'The appointment is for' :: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean apsFail(String strWhat) {
+        System.out.println("[APS] Rule B phone booking failed at :: " + strWhat);
+        takeScreenshot(driver);
+        return false;
+    }
+
+    private WebElement firstVisibleElement(String strXpath) {
+        for (WebElement element : driver.findElements(By.xpath(strXpath))) {
+            try {
+                if (element.isDisplayed()) {
+                    return element;
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException ignored) {
+                // redrawn while checking
+            }
+        }
+        return null;
     }
 }

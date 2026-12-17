@@ -9,7 +9,7 @@ Feature: Repeat Request Prescription
       | TimeZone                  |
       | New Zealand Standard Time |
 
-  @WEB @Mobile @RRP  @New_Happy_Path
+  @WEB @Mobile @RRP  @New_Happy_Path @RERUN
   Scenario Template: User Successfully logs in to the MMH Portal - Repeat Request Prescription Module
 
     Given As a user I am on MMH login Page
@@ -97,7 +97,7 @@ Feature: Repeat Request Prescription
       | Medication Details                   | Payment Details       | Prescription Verification Details            |
       | &DATA MEDS PAY BY USING ONLINE CARD& | &CREDIT CARD DETAILS& | &VERIFICATION MEDS PAY BY USING ONLINE CARD& |
 
-  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-02.02 @HP-RRP-03.01
+  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-02.02 @HP-RRP-03.01 @RERUN
   Scenario Outline: S7- Request Repeat Prescription - Pay Online (A2A)- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -110,7 +110,7 @@ Feature: Repeat Request Prescription
       | Medication Details                  | Payment Details      | Prescription Verification Details             |
       | &DATA MEDS PAY BY USING ONLINE A2A& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A& |
 
-  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-01.01 @HP-RRP-05
+  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-01.01 @HP-RRP-05 @RERUN
   Scenario Outline: S8- Request Repeat Prescription - View History- Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -188,7 +188,7 @@ Feature: Repeat Request Prescription
 
   # HP-RRP-06.01 and HP-RRP-06.03 run as one scenario: the pharmacy added in 06.01 is removed in 06.03, so the saved list is left as it was.
   # The pharmacy must not already be in the patient's saved list (3 Kings Plaza / ZOOM are used by other scenarios - do not use them here).
-  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-06.01 @HP-RRP-06.03
+  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-06.01 @HP-RRP-06.03 @RERUN
   Scenario Outline: HP-RRP-06.01 / HP-RRP-06.03 - Send script to pharmacy - find a pharmacy, add it to favourites and remove it - Repeat Request Prescription Module
 
     Given As a user I am on HomePage and navigate to Repeat Medication Page in Repeat Prescription
@@ -199,11 +199,11 @@ Feature: Repeat Request Prescription
     Then the pharmacy "<Pharmacy>" is not listed in the saved pharmacies
 
     Examples:
-      | Request Details                                                             | Pharmacy |
-      | Automation1_Loc2;Gp3 White;Send Script to Pharmacy;48 Hours;Find a pharmacy | Unichem  |
+      | Request Details                                                             | Pharmacy           |
+      | Automation1_Loc2;Gp3 White;Send Script to Pharmacy;48 Hours;Find a pharmacy | Addington Pharmacy |
 
 
-  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-03.02
+  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-03.02 @RERUN
   Scenario Outline: HP-RRP-03.02 - Request Repeat Prescription as a CSC card patient - Pay by Account to Account - CSC card fee (or zero) applied consistently
 
     Given As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal
@@ -218,7 +218,7 @@ Feature: Repeat Request Prescription
       | &EMAIL_CSC_CARD& | &PASSWORD_CSC_CARD& | &DATA MEDS PAY BY USING ONLINE A2A CSC CARD& | &ACCOUNT TO ACCOUNT& | &VERIFICATION DATA FOR MEDS PAY BY USING A2A CSC CARD& |
 
 
-  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-03.03
+  @WEB @Mobile @RRP  @New_Happy_Path @HP-RRP-03.03 @RERUN
   Scenario Outline: HP-RRP-03.03 - Request Repeat Prescription as a HUHC card patient - Pay by Account to Account - HUHC card fee (or zero) applied consistently
 
     Given As a user I am on Patient Portal login Page and I enter "<Email Address>" and "<Password>" For Beta I should see user successfully logs in to the MMH portal

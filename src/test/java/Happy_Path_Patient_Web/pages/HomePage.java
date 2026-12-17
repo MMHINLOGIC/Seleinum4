@@ -210,10 +210,28 @@ public class HomePage extends BasePage {
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'14')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Chrisc4')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Test Pp_Automation')]"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Seibert Jennie')]")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Seibert Jennie')]"),
+            // LIVE-OBSERVED (17/12/26 run, feature 07): any patient dashboard, by its 'Start managing your health today' line.
+            @FindBy(how = How.XPATH, using = "//h1[contains(normalize-space(.),'Welcome')][following::*[contains(normalize-space(text()),'Start managing your health today')]]")
 
     })
     protected WebElement txtPatientWelcomePage;
+
+    /**
+     * LIVE-OBSERVED (17/12/26 run, feature 07): many HomePage methods call focusWindow(2) whenever the patient
+     * welcome heading is not matched, and threw ArrayIndexOutOfBounds when only one window was open.
+     * Here a request for a window that is not open keeps the current window.
+     */
+    @Override
+    public void focusWindow(int inWindowIndex) {
+        int inWindows = driver.getWindowHandles().size();
+        if (inWindowIndex > inWindows) {
+            System.out.println("[WINDOW] Window " + inWindowIndex + " requested but only " + inWindows
+                    + " open; staying on the current window");
+            return;
+        }
+        super.focusWindow(inWindowIndex);
+    }
 
     @FindBy(how = How.XPATH, using = "(//img[@alt='ManageMyHealth'])[1]")
     protected WebElement elmntMMHLogo;
@@ -401,7 +419,10 @@ public class HomePage extends BasePage {
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Auto Autochrisc1']"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'14')]"),
             @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[text()=' Chrisc4']"),
-            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Test Pp_Automation')]")
+            @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Welcome')]//span[contains(text(),'Test Pp_Automation')]"),
+            // LIVE-OBSERVED (17/12/26 run, feature 07 HP-RRP-03.02): the CSC/HUHC card patients (Autochrisc4/5) were
+            // not in this list (CSC patient shows 'Welcome Auto'). Match the patient dashboard by its 'Start managing your health today' line.
+            @FindBy(how = How.XPATH, using = "//h1[contains(normalize-space(.),'Welcome')][following::*[contains(normalize-space(text()),'Start managing your health today')]]")
 
     })
     protected WebElement txtWelcome;
@@ -1806,8 +1827,11 @@ public class HomePage extends BasePage {
                 visit();
             }
             clearBrowserSession();
-            waitForElement(elmntLoginBtn);
-            jsClick(elmntLoginBtn);
+            // LIVE-OBSERVED (17/12/26 run, feature 05): UAT served the landing page without its styles and the
+            // 'Sign in' button was not found in time. Retry with a reload and a case-insensitive text match.
+            if (!clickSignInWithRetry()) {
+                throw new RuntimeException("Sign in button not found on the landing page");
+            }
             driver.manage().deleteAllCookies();
             System.out.println("Try Block 1 executed");
             blResult = true;
@@ -1830,6 +1854,31 @@ public class HomePage extends BasePage {
         }
         return blResult;
 
+    }
+
+    /** Clicks the landing-page 'Sign in' button; reloads the page and retries up to 3 times. */
+    private boolean clickSignInWithRetry() {
+        By bySignIn = By.xpath("//span[translate(normalize-space(text()),'SIGN','sign')='sign in']"
+                + " | //button[translate(normalize-space(.),'SIGN','sign')='sign in']"
+                + " | //a[translate(normalize-space(.),'SIGN','sign')='sign in']");
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                WebElement btn = new org.openqa.selenium.support.ui.WebDriverWait(driver,
+                        java.time.Duration.ofSeconds(attempt == 1 ? 30 : 45))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(bySignIn));
+                jsClick(btn);
+                System.out.println("[LOGIN] Sign in clicked on attempt " + attempt);
+                return true;
+            } catch (Exception e) {
+                System.out.println("[LOGIN] Sign in not found on attempt " + attempt + ", reloading the landing page");
+                try {
+                    driver.navigate().refresh();
+                } catch (Exception ignored) {
+                }
+                waitForSeconds(3);
+            }
+        }
+        return false;
     }
 
     public boolean clickPatientandProviderLoginButton() {
@@ -2273,6 +2322,28 @@ public class HomePage extends BasePage {
         return verifyElement(elmntVerifyHomePage);
     }
 
+    /**
+     * LIVE-OBSERVED (17/12/26, hotfix v9.3.7): after the dashboard refresh the home tagline can take
+     * longer than the default 10 s. Wait up to 45 s, clicking Dashboard again once half-way.
+     */
+    private void waitForHomePageAfterRefresh() {
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            try {
+                new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(25))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOf(elmntVerifyHomePage));
+                return;
+            } catch (Exception e) {
+                System.out.println("[HOME] home page not shown after refresh (attempt " + attempt + "); clicking Dashboard again");
+                try {
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    jsClick(elmntDashboard);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        waitForElement(elmntVerifyHomePage);
+    }
+
     public boolean clickDashBoard() {
         boolean isVerified = false;
         waitForElementToAppear(driver, By.xpath(elmntSpinner));
@@ -2289,11 +2360,16 @@ public class HomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntVerifyHomePage);
+            waitForHomePageAfterRefresh();
             isVerified = verifyElement(elmntVerifyHomePage);
         }
         if (!isElementDisplayed(txtPatientWelcomePage)) {
-            focusWindow(2);
+            // LIVE-OBSERVED (17/12/26 run, feature 07): the welcome heading only matches a fixed list of patient
+            // names, so for another patient this branch ran with a single window and focusWindow(2) threw
+            // ArrayIndexOutOfBounds. Switch only when a second window is open.
+            if (driver.getWindowHandles().size() > 1) {
+                focusWindow(2);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);
@@ -2302,7 +2378,7 @@ public class HomePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             driver.navigate().refresh();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntVerifyHomePage);
+            waitForHomePageAfterRefresh();
             isVerified = verifyElement(elmntVerifyHomePage);
 
         }
@@ -2329,7 +2405,12 @@ public class HomePage extends BasePage {
             isVerified = verifyElement(elmntVerifyHomePage);
         }
         if (!isElementDisplayed(txtPatientWelcomePage)) {
-            focusWindow(2);
+            // LIVE-OBSERVED (17/12/26 run, feature 07): the welcome heading only matches a fixed list of patient
+            // names, so for another patient this branch ran with a single window and focusWindow(2) threw
+            // ArrayIndexOutOfBounds. Switch only when a second window is open.
+            if (driver.getWindowHandles().size() > 1) {
+                focusWindow(2);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntDashboard);
             waitForElement(elmntDashboard);

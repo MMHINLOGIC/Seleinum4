@@ -254,7 +254,44 @@ public class OnlinePaymentSettingsPage extends BasePage {
             waitForElement(elmntAppointmentSettingHeader);
             blresult = verifyElement(elmntAppointmentSettingHeader);
         } catch (Exception e) {
-
+            System.out.println("[OPS] clickAppointmentSetting index-based menu failed :: " + e.getMessage());
+        }
+        if (!blresult) {
+            // LIVE-OBSERVED (17/12/26 hotfix, feature 04 S3): coming from the Video Consultation page,
+            // '(//span[contains(text(),'Appointments')])[2]' did not hit the Setup Modules > Appointments link.
+            // Fallback: click the exact-text menu link and wait for the Appointment Settings heading.
+            try {
+                WebElement appointments = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated(
+                                By.xpath("//span[normalize-space(text())='Appointments']")));
+                jsScrollIntoView(appointments);
+                jsClick(appointments);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
+                // The Appointments module keeps its last tab (e.g. VIDEO CONSULTATION SETTINGS); the
+                // APPOINTMENT SETTINGS tab may be scrolled out of the tab bar, so click it directly.
+                if (driver.findElements(By.xpath("//h1[contains(text(),'Appointment Settings')]")).stream().noneMatch(WebElement::isDisplayed)) {
+                    String strUp = "translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')";
+                    java.util.List<WebElement> tabs = driver.findElements(By.xpath(
+                            "//*[@role='tab' or contains(@class,'mat-mdc-tab') or contains(@class,'mat-tab-label')]"
+                                    + "[" + strUp + "='APPOINTMENT SETTINGS']"));
+                    System.out.println("[OPS] Appointment Settings tabs found :: " + tabs.size());
+                    if (!tabs.isEmpty()) {
+                        jsScrollIntoView(tabs.get(0));
+                        jsClick(tabs.get(0));
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    }
+                }
+                WebElement heading = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(
+                                By.xpath("//h1[contains(text(),'Appointment Settings')]")));
+                waitForSeconds(2);
+                blresult = heading.isDisplayed();
+                System.out.println("[OPS] Appointment Settings opened via exact 'Appointments' link :: " + blresult);
+            } catch (Exception e2) {
+                System.out.println("[OPS] Appointment Settings fallback failed :: " + e2.getMessage());
+                takeScreenshot(driver);
+            }
         }
         return blresult;
     }

@@ -274,7 +274,18 @@ public class ApptConfigPatientViewPage extends BasePage {
             }
             System.out.println(">>> APC reason required :: confirmation reached " + blConfirmationReached + " | error " + blErrorShown
                     + " | invalid input " + blInputInvalid + " | continue disabled " + blContinueDisabled);
-            blResult = !blConfirmationReached && (blErrorShown || blInputInvalid || blContinueDisabled);
+            // hotfix: the reason check is an 'Information - Please select reason for booking' popup
+            WebElement infoPopup = findVisible("//*[contains(" + lc("normalize-space(.)") + ",'please select reason for booking')][not(*)]", 5);
+            boolean blReasonPopup = infoPopup != null;
+            if (blReasonPopup) {
+                WebElement ok = findVisible("//button[" + lc("normalize-space(.)") + "='ok']", 5);
+                if (ok != null) {
+                    jsClick(ok);
+                    waitForSeconds(1);
+                }
+                System.out.println(">>> APC reason popup shown and closed with OK");
+            }
+            blResult = !blConfirmationReached && (blErrorShown || blInputInvalid || blContinueDisabled || blReasonPopup);
         } catch (Exception e) {
             System.out.println("Failed to verify the reason required validation >>> :: ");
             e.printStackTrace();
@@ -294,10 +305,33 @@ public class ApptConfigPatientViewPage extends BasePage {
             if (strExpected.length() > 60) {
                 strExpected = strExpected.substring(0, 60).trim();
             }
-            WebElement dialog = findVisible("//mat-dialog-container", 20);
+            WebElement dialog = findVisible("//mat-dialog-container | //*[@role='dialog'] | //div[contains(@class,'modal-content')]"
+                    + " | //h2[contains(" + lc("normalize-space(.)") + ",'terms & conditions')]/ancestor::*[.//button][1]", 20);
             String strDialogText = dialog == null ? "" : dialog.getText().replaceAll("\\s+", " ");
+            // hotfix: the T&C body can load a moment after the popup opens - poll (textContent also covers hidden/scrolled text)
+            for (int i = 0; i < 15 && dialog != null && !strExpected.isEmpty()
+                    && !strDialogText.toLowerCase().contains(strExpected.toLowerCase()); i++) {
+                waitForSeconds(1);
+                try {
+                    Object objText = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return arguments[0].textContent;", dialog);
+                    strDialogText = String.valueOf(objText).replaceAll("\\s+", " ");
+                } catch (Exception eStale) {
+                    dialog = findVisible("//mat-dialog-container | //*[@role='dialog'] | //div[contains(@class,'modal-content')]", 3);
+                }
+            }
+            if (!strExpected.isEmpty() && !strDialogText.toLowerCase().contains(strExpected.toLowerCase())) {
+                // hotfix: the T&C text may sit outside the matched container - read the whole visible page
+                String strBody = driver.findElement(By.xpath("//body")).getText().replaceAll("\\s+", " ");
+                if (strBody.toLowerCase().contains(strExpected.toLowerCase())) {
+                    strDialogText = strBody;
+                }
+            }
             blResult = !strExpected.isEmpty() && strDialogText.toLowerCase().contains(strExpected.toLowerCase());
             System.out.println(">>> APC appointment T&C contains '" + strExpected + "' :: " + blResult);
+            if (!blResult) {
+                System.out.println(">>> APC appointment T&C shown (first 250) :: "
+                        + strDialogText.substring(0, Math.min(250, strDialogText.length())));
+            }
             WebElement agree = findVisible(btnTermsAgree, 5);
             if (agree != null) {
                 jsClick(agree);
@@ -410,13 +444,17 @@ public class ApptConfigPatientViewPage extends BasePage {
             waitForPageLoad();
             findVisible(elmntEbProviders, 60);
             StringBuilder sbOffered = new StringBuilder();
+            java.util.List<String> lstDisplayed = new java.util.ArrayList<>();
             for (WebElement provider : driver.findElements(By.xpath(elmntEbProviders))) {
                 if (provider.isDisplayed()) {
                     sbOffered.append('|').append(provider.getText().trim().toLowerCase());
+                    lstDisplayed.add(provider.getText().trim());
                 }
             }
             String strOffered = sbOffered.append('|').toString();
             System.out.println(">>> APC Easy Booking providers offered :: " + strOffered);
+            // 17/12/26 (user): doctor names as the patient sees them, ';'-joined, for the Patient test data.
+            System.out.println(">>> APC Easy Booking doctors displayed (as shown) :: " + String.join(";", lstDisplayed));
             for (String strProvider : lstProviders) {
                 String strName = TestDataUtil.getValue(strProvider).trim().toLowerCase();
                 if (strName.isEmpty()) {

@@ -1079,7 +1079,7 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickHealthCenterLocation(TestDataUtil.getValue(LocationData)));
         for (String strdata:strRestrictProvidersdata) {
             System.out.println(">>>>>>>strdata"+strdata);
-            Assert.assertTrue(providerPageContainer.appointmentSettingPage.selectRestrictProviderscheckbox(TestDataUtil.getValue(strdata)));
+            Assert.assertTrue(providerPageContainer.appointmentSettingPage.unselectRestrictProviderCheckbox(TestDataUtil.getValue(strdata)));
         }
         Assert.assertTrue(providerPageContainer.appointmentSettingPage.clickAppointmentsettingsRuleESaveButton());
     }
@@ -5224,6 +5224,88 @@ public class ProviderWebSteps {
     public void iClickProviderSignInButton() {
         providerPageContainer.homePage.clickProviderSignInButton();
 
+    }
+
+    // Feature 04 (17/12/26): open Appointment Settings without switching to the feature 09 service-based health centre.
+    @Given("As a Provider I am on HomePage and navigate to Appointment Setting page of the practice health centre")
+    public void asAProviderIAmOnHomePageAndNavigateToAppointmentSettingPageOfPracticeHealthCentre() {
+        Assert.assertTrue(providerPageContainer.providerHomePage.navigateToProviderHomepage());
+        Assert.assertTrue(providerPageContainer.providerHomePage.clickSecureMessaging());
+        Assert.assertTrue(providerPageContainer.providerHomePage.openSetupModules());
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.openAppointmentSettingsKeepHealthCentre());
+    }
+
+    // Feature 04 S2 (17/12/26): patient Rule B phone booking; 'The appointment is for' is picked from the open list.
+    @And("For Appointment Setting I enter the phone appointment details {string} and Verify the Rule B Default Location Default ProviderName and payment {string} {string}")
+    public void forAppointmentSettingIEnterRuleBPhoneAppointmentDetails(String strDetails, String strProviderNames, String strAppointmentIsFor) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.bookRuleBPhoneAppointment(
+                TestDataUtil.getListOfValue(strDetails), TestDataUtil.getListOfValue(strAppointmentIsFor)),
+                "Rule B phone appointment details not entered");
+    }
+
+    // Feature 04 (17/12/26): opens Edit, unticks Pre-Screening for the listed locations (only if ticked) and saves.
+    @When("I open Edit and turn off the Appointment Pre-Screening questionnaire for {string}")
+    public void iOpenEditAndTurnOffPreScreeningFor(String strLocations) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.disablePreScreeningForLocations(
+                TestDataUtil.getListOfValue(strLocations)), "Pre-Screening not turned off");
+    }
+
+    // Feature 04 Easy Booking (user, 17/12/26): v9.3.7 has no public landing search; Easy Booking is at
+    // /authentication/health-centre-gp-search. Opening it signed out (cookies/storage cleared) replaces the old logout.
+    @And("As a patient I sign out and open the Easy Booking health centre search")
+    public void asAPatientISignOutAndOpenTheEasyBookingHealthCentreSearch() {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.openEasyBookingSearchSignedOut(),
+                "Easy Booking health centre search not opened");
+    }
+
+    @And("I search Easy Booking for {string} and open Book Appointment for the location {string}")
+    public void iSearchEasyBookingForAndOpenBookAppointmentForTheLocation(String strSearch, String strPractice) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.easyBookingSearchAndOpenBooking(
+                TestDataUtil.getValue(strSearch), TestDataUtil.getValue(strPractice)),
+                "Easy Booking search / Book Appointment failed for " + strPractice);
+    }
+
+    @And("I click the Easy Booking doctor {string} and select the first available slot")
+    public void iClickTheEasyBookingDoctorAndSelectTheFirstAvailableSlot(String strProvider) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.easyBookingSelectProvider(TestDataUtil.getValue(strProvider)),
+                "Easy Booking doctor not selectable / no free slot: " + strProvider);
+    }
+
+    @And("I enter the APC video appointment details {string} on the open Book Appointment page")
+    public void iEnterTheApcVideoAppointmentDetailsOnTheOpenBookAppointmentPage(String strVideoAppointmentDetails) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.enterVideoAppointmentDetailsAPC(
+                TestDataUtil.getListOfValue(strVideoAppointmentDetails)),
+                "Video appointment details could not be entered: " + strVideoAppointmentDetails);
+    }
+
+    @And("I search Easy Booking for {string} and see the location {string} listed")
+    public void iSearchEasyBookingForAndSeeTheLocationListed(String strSearch, String strPractice) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.easyBookingSearchAndVerifyListed(
+                TestDataUtil.getValue(strSearch), TestDataUtil.getValue(strPractice)),
+                "Easy Booking location not listed: " + strPractice);
+    }
+
+    // Feature 04 S5/S6 (17/12/26): this step had no definition. Patient opens Book Appointment and selects
+    // the health centre and location (arguments: location, health centre).
+    @When("I navigate to Book Appointment select Default Location {string} {string}")
+    public void iNavigateToBookAppointmentSelectDefaultLocationAndHealthCentre(String strLocation, String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.openPatientBookAppointmentAndSelectLocation(
+                TestDataUtil.getValue(strLocation), TestDataUtil.getValue(strHealthCentre)),
+                "Book Appointment health centre/location not selected");
+    }
+
+    // Feature 04 S1 (17/12/26): the Pre-Screening form is read-only until Edit is clicked; opens Edit, ticks, saves.
+    @When("I open Edit and turn on the Appointment Pre-Screening questionnaire for {string}")
+    public void iOpenEditAndTurnOnPreScreeningFor(String strLocations) {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.enablePreScreeningForLocations(
+                TestDataUtil.getListOfValue(strLocations)), "Pre-Screening not turned on");
+    }
+
+    // Feature 04 (user, 17/12/26): signs out the patient left signed in by the previous scenario, then opens the login page.
+    @Given("As a Provider I am on MMH login Page after the patient signs out")
+    public void asAProviderIAmOnMMHLoginPageAfterPatientSignsOut() {
+        Assert.assertTrue(providerPageContainer.appointmentSettingPage.openLoginPageAfterPatientSignOut(),
+                "Login page not shown after signing out the patient");
     }
 
     // ===== SEC group (merged) =====

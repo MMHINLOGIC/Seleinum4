@@ -1077,10 +1077,93 @@ public class AppointmentsPage extends BasePage {
         return blResult;
     }
 
+    /**
+     * v9.3.7+: a "Select your Appointment Health Centre" page (dropdown + BOOK APPOINTMENT button)
+     * is shown before the booking form. If it is displayed, pick the health centre there and
+     * click BOOK APPOINTMENT so the normal booking form opens. Does nothing on older builds.
+     */
+    private void handleSelectAppointmentHealthCentrePage(String strHealthCenter) {
+        By byForm = By.xpath("//mat-select[@formcontrolname='healthCenter']");
+        By byPreHeading = By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6 or self::span or self::div]"
+                + "[normalize-space(text())='Select your Appointment Health Centre']");
+        long end = System.currentTimeMillis() + 30000;
+        boolean preShown = false;
+        while (System.currentTimeMillis() < end) {
+            try {
+                if (!driver.findElements(byForm).stream().filter(WebElement::isDisplayed).collect(java.util.stream.Collectors.toList()).isEmpty()) {
+                    return; // normal booking form already there
+                }
+                if (!driver.findElements(byPreHeading).stream().filter(WebElement::isDisplayed).collect(java.util.stream.Collectors.toList()).isEmpty()) {
+                    preShown = true;
+                    break;
+                }
+            } catch (Exception redraw) {
+                // stale element while the page redraws: check again on the next pass
+            }
+            try { Thread.sleep(500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+        }
+        if (!preShown) {
+            return;
+        }
+        System.out.println("[APPT-HC] 'Select your Appointment Health Centre' page shown; selecting: " + strHealthCenter);
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String dropXpath = "(//*[normalize-space(text())='Select your Appointment Health Centre']/following::*"
+                    + "[self::mat-select or self::select or self::kendo-dropdownlist or self::kendo-combobox or @role='combobox'"
+                    + " or contains(@class,'k-picker') or contains(@class,'mat-mdc-select') or contains(@class,'dropdown')])[1]";
+            WebElement drop = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(By.xpath(dropXpath)));
+            System.out.println("[APPT-HC] dropdown tag=" + drop.getTagName() + " class=" + drop.getAttribute("class"));
+            if (drop.getTagName().equalsIgnoreCase("select")) {
+                org.openqa.selenium.support.ui.Select sel = new org.openqa.selenium.support.ui.Select(drop);
+                boolean picked = false;
+                for (WebElement o : sel.getOptions()) {
+                    if (o.getText().trim().contains(strHealthCenter)) {
+                        sel.selectByVisibleText(o.getText());
+                        picked = true;
+                        break;
+                    }
+                }
+                if (!picked) {
+                    System.out.println("[APPT-HC] option not found in native select: " + strHealthCenter);
+                }
+            } else {
+                new org.openqa.selenium.interactions.Actions(driver).moveToElement(drop).click().perform();
+                String optXpath = "(//mat-option[contains(normalize-space(.),'" + strHealthCenter + "')]"
+                        + " | //*[contains(@class,'k-list-item')][contains(normalize-space(.),'" + strHealthCenter + "')]"
+                        + " | //*[@role='option'][contains(normalize-space(.),'" + strHealthCenter + "')]"
+                        + " | //h6[normalize-space(text())='" + strHealthCenter + "'])[1]";
+                WebElement opt = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(By.xpath(optXpath)));
+                try {
+                    new org.openqa.selenium.interactions.Actions(driver).moveToElement(opt).click().perform();
+                } catch (Exception ex) {
+                    jsClick(opt);
+                }
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println("[APPT-HC] selected text now: " + drop.getText());
+            WebElement btn = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(org.openqa.selenium.support.ui.ExpectedConditions.elementToBeClickable(By.xpath(
+                            "(//*[normalize-space(text())='Select your Appointment Health Centre']/following::*"
+                                    + "[self::button or self::a or self::span][contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'BOOK APPOINTMENT')])[1]")));
+            try {
+                btn.click();
+            } catch (Exception ex) {
+                jsClick(btn);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println("[APPT-HC] BOOK APPOINTMENT clicked on health centre page");
+        } catch (Exception e) {
+            System.out.println("[APPT-HC] failed on health centre page: " + e.getMessage());
+        }
+    }
+
     public boolean selectHealthCenter(String strHealthCenter) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            handleSelectAppointmentHealthCentrePage(strHealthCenter);
             waitForElement(elmntHealtCenter);
             click(elmntHealtCenter);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -3536,7 +3619,22 @@ public class AppointmentsPage extends BasePage {
         boolean blResult = false;
         try {
 
-            WebElement elmntPaymentOption = waitForElement(By.xpath(elmntSelectPaymentOption.replace("<<REPLACEMENT>>", strPaymentOption)));
+            WebElement elmntPaymentOption;
+            try {
+                elmntPaymentOption = waitForElement(By.xpath(elmntSelectPaymentOption.replace("<<REPLACEMENT>>", strPaymentOption)));
+            } catch (Exception primaryMissing) {
+                // LIVE-OBSERVED (17/12/26 run, feature 05): the 'PAY AT HEALTH CENTRE' option was shown, but its label is
+                // no longer a span inside a button with that exact text (case set by CSS). Match the clickable option by
+                // its visible text, ignoring case.
+                String strLower = strPaymentOption.trim().toLowerCase();
+                String strText = "translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='" + strLower + "'";
+                By byOption = By.xpath("(//button[" + strText + "] | //mat-button-toggle[" + strText + "]"
+                        + " | //*[@role='button' or @role='radio' or @role='tab'][" + strText + "]"
+                        + " | //*[" + strText + "][not(*[" + strText + "])])[1]");
+                System.out.println("[PAY] Primary payment option locator missed; using text match for: " + strPaymentOption);
+                elmntPaymentOption = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                        .until(org.openqa.selenium.support.ui.ExpectedConditions.visibilityOfElementLocated(byOption));
+            }
             jsScrollDown();
             jsScrollIntoView(elmntPaymentOption);
             waitForElement(elmntPaymentOption);

@@ -168,83 +168,83 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
 
     @PP-PAT-06.02
     Examples: Alcohol
-      | Indicator Name | Indicator |
-      | Alcohol | &PAT_06_02_ALCOHOL& |
+      | Indicator Name | Indicator           |
+      | Alcohol        | &PAT_06_02_ALCOHOL& |
 
     @PP-PAT-06.03
     Examples: Anxiety Severity
-      | Indicator Name | Indicator |
+      | Indicator Name   | Indicator                    |
       | Anxiety Severity | &PAT_06_03_ANXIETY_SEVERITY& |
 
     @PP-PAT-06.04
     Examples: Drinking Survey
-      | Indicator Name | Indicator |
+      | Indicator Name  | Indicator                   |
       | Drinking Survey | &PAT_06_04_DRINKING_SURVEY& |
 
     @PP-PAT-06.05
     Examples: Depression
-      | Indicator Name | Indicator |
-      | Depression | &PAT_06_05_DEPRESSION& |
+      | Indicator Name | Indicator              |
+      | Depression     | &PAT_06_05_DEPRESSION& |
 
     @PP-PAT-06.06
     Examples: Blood Pressure
-      | Indicator Name | Indicator |
+      | Indicator Name | Indicator                  |
       | Blood Pressure | &PAT_06_06_BLOOD_PRESSURE& |
 
     @PP-PAT-06.07
     Examples: Blood Sugar
-      | Indicator Name | Indicator |
-      | Blood Sugar | &PAT_06_07_BLOOD_SUGAR& |
+      | Indicator Name | Indicator               |
+      | Blood Sugar    | &PAT_06_07_BLOOD_SUGAR& |
 
     @PP-PAT-06.08
     Examples: BMI
-      | Indicator Name | Indicator |
-      | BMI | &PAT_06_08_BMI& |
+      | Indicator Name | Indicator       |
+      | BMI            | &PAT_06_08_BMI& |
 
     @PP-PAT-06.10
     Examples: HDL
-      | Indicator Name | Indicator |
-      | HDL | &PAT_06_10_HDL& |
+      | Indicator Name | Indicator       |
+      | HDL            | &PAT_06_10_HDL& |
 
     @PP-PAT-06.11
     Examples: LDL
-      | Indicator Name | Indicator |
-      | LDL | &PAT_06_11_LDL& |
+      | Indicator Name | Indicator       |
+      | LDL            | &PAT_06_11_LDL& |
 
     @PP-PAT-06.12
     Examples: Height
-      | Indicator Name | Indicator |
-      | Height | &PAT_06_12_HEIGHT& |
+      | Indicator Name | Indicator          |
+      | Height         | &PAT_06_12_HEIGHT& |
 
     @PP-PAT-06.13
     Examples: Peak Flow
-      | Indicator Name | Indicator |
-      | Peak Flow | &PAT_06_13_PEAK_FLOW& |
+      | Indicator Name | Indicator             |
+      | Peak Flow      | &PAT_06_13_PEAK_FLOW& |
 
     @PP-PAT-06.14
     Examples: Smoking
-      | Indicator Name | Indicator |
-      | Smoking | &PAT_06_14_SMOKING& |
+      | Indicator Name | Indicator           |
+      | Smoking        | &PAT_06_14_SMOKING& |
 
     @PP-PAT-06.15
     Examples: Total Cholesterol
-      | Indicator Name | Indicator |
+      | Indicator Name    | Indicator                     |
       | Total Cholesterol | &PAT_06_15_TOTAL_CHOLESTEROL& |
 
     @PP-PAT-06.16
     Examples: Triglycerides
-      | Indicator Name | Indicator |
-      | Triglycerides | &PAT_06_16_TRIGLYCERIDES& |
+      | Indicator Name | Indicator                 |
+      | Triglycerides  | &PAT_06_16_TRIGLYCERIDES& |
 
     @PP-PAT-06.17
     Examples: Waist Size
-      | Indicator Name | Indicator |
-      | Waist Size | &PAT_06_17_WAIST_SIZE& |
+      | Indicator Name | Indicator              |
+      | Waist Size     | &PAT_06_17_WAIST_SIZE& |
 
     @PP-PAT-06.18
     Examples: Weight
-      | Indicator Name | Indicator |
-      | Weight | &PAT_06_18_WEIGHT& |
+      | Indicator Name | Indicator          |
+      | Weight         | &PAT_06_18_WEIGHT& |
 
   # HbA1c also checks the measurement unit on the Add New form and in the grid.
   @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-06.09
@@ -287,88 +287,88 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
 
     @PP-PAT-06.02
     Examples: Alcohol
-      | Indicator Name | Indicator |
-      | Alcohol | &PAT_06_02_ALCOHOL& |
+      | Indicator Name | Indicator           |
+      | Alcohol        | &PAT_06_02_ALCOHOL& |
 
     @PP-PAT-06.03
     Examples: Anxiety Severity
-      | Indicator Name | Indicator |
+      | Indicator Name   | Indicator                    |
       | Anxiety Severity | &PAT_06_03_ANXIETY_SEVERITY& |
 
     @PP-PAT-06.04
     Examples: Drinking Survey
-      | Indicator Name | Indicator |
+      | Indicator Name  | Indicator                   |
       | Drinking Survey | &PAT_06_04_DRINKING_SURVEY& |
 
     @PP-PAT-06.05
     Examples: Depression
-      | Indicator Name | Indicator |
-      | Depression | &PAT_06_05_DEPRESSION& |
+      | Indicator Name | Indicator              |
+      | Depression     | &PAT_06_05_DEPRESSION& |
 
     @PP-PAT-06.06
     Examples: Blood Pressure
-      | Indicator Name | Indicator |
+      | Indicator Name | Indicator                  |
       | Blood Pressure | &PAT_06_06_BLOOD_PRESSURE& |
 
     @PP-PAT-06.07
     Examples: Blood Sugar
-      | Indicator Name | Indicator |
-      | Blood Sugar | &PAT_06_07_BLOOD_SUGAR& |
+      | Indicator Name | Indicator               |
+      | Blood Sugar    | &PAT_06_07_BLOOD_SUGAR& |
 
     @PP-PAT-06.08
     Examples: BMI
-      | Indicator Name | Indicator |
-      | BMI | &PAT_06_08_BMI& |
+      | Indicator Name | Indicator       |
+      | BMI            | &PAT_06_08_BMI& |
 
     @PP-PAT-06.09
     Examples: HbA1c
-      | Indicator Name | Indicator |
-      | HbA1c | &PAT_06_09_HBA1C& |
+      | Indicator Name | Indicator         |
+      | HbA1c          | &PAT_06_09_HBA1C& |
 
     @PP-PAT-06.10
     Examples: HDL
-      | Indicator Name | Indicator |
-      | HDL | &PAT_06_10_HDL& |
+      | Indicator Name | Indicator       |
+      | HDL            | &PAT_06_10_HDL& |
 
     @PP-PAT-06.11
     Examples: LDL
-      | Indicator Name | Indicator |
-      | LDL | &PAT_06_11_LDL& |
+      | Indicator Name | Indicator       |
+      | LDL            | &PAT_06_11_LDL& |
 
     @PP-PAT-06.12
     Examples: Height
-      | Indicator Name | Indicator |
-      | Height | &PAT_06_12_HEIGHT& |
+      | Indicator Name | Indicator          |
+      | Height         | &PAT_06_12_HEIGHT& |
 
     @PP-PAT-06.13
     Examples: Peak Flow
-      | Indicator Name | Indicator |
-      | Peak Flow | &PAT_06_13_PEAK_FLOW& |
+      | Indicator Name | Indicator             |
+      | Peak Flow      | &PAT_06_13_PEAK_FLOW& |
 
     @PP-PAT-06.14
     Examples: Smoking
-      | Indicator Name | Indicator |
-      | Smoking | &PAT_06_14_SMOKING& |
+      | Indicator Name | Indicator           |
+      | Smoking        | &PAT_06_14_SMOKING& |
 
     @PP-PAT-06.15
     Examples: Total Cholesterol
-      | Indicator Name | Indicator |
+      | Indicator Name    | Indicator                     |
       | Total Cholesterol | &PAT_06_15_TOTAL_CHOLESTEROL& |
 
     @PP-PAT-06.16
     Examples: Triglycerides
-      | Indicator Name | Indicator |
-      | Triglycerides | &PAT_06_16_TRIGLYCERIDES& |
+      | Indicator Name | Indicator                 |
+      | Triglycerides  | &PAT_06_16_TRIGLYCERIDES& |
 
     @PP-PAT-06.17
     Examples: Waist Size
-      | Indicator Name | Indicator |
-      | Waist Size | &PAT_06_17_WAIST_SIZE& |
+      | Indicator Name | Indicator              |
+      | Waist Size     | &PAT_06_17_WAIST_SIZE& |
 
     @PP-PAT-06.18
     Examples: Weight
-      | Indicator Name | Indicator |
-      | Weight | &PAT_06_18_WEIGHT& |
+      | Indicator Name | Indicator          |
+      | Weight         | &PAT_06_18_WEIGHT& |
 
   # ---------------------------------------------------------------- Provider: delete the entries
 
@@ -393,83 +393,83 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
 
     @PP-PAT-06.02
     Examples: Alcohol
-      | Indicator Name | Indicator |
-      | Alcohol | &PAT_06_02_ALCOHOL& |
+      | Indicator Name | Indicator           |
+      | Alcohol        | &PAT_06_02_ALCOHOL& |
 
     @PP-PAT-06.03
     Examples: Anxiety Severity
-      | Indicator Name | Indicator |
+      | Indicator Name   | Indicator                    |
       | Anxiety Severity | &PAT_06_03_ANXIETY_SEVERITY& |
 
     @PP-PAT-06.04
     Examples: Drinking Survey
-      | Indicator Name | Indicator |
+      | Indicator Name  | Indicator                   |
       | Drinking Survey | &PAT_06_04_DRINKING_SURVEY& |
 
     @PP-PAT-06.05
     Examples: Depression
-      | Indicator Name | Indicator |
-      | Depression | &PAT_06_05_DEPRESSION& |
+      | Indicator Name | Indicator              |
+      | Depression     | &PAT_06_05_DEPRESSION& |
 
     @PP-PAT-06.06
     Examples: Blood Pressure
-      | Indicator Name | Indicator |
+      | Indicator Name | Indicator                  |
       | Blood Pressure | &PAT_06_06_BLOOD_PRESSURE& |
 
     @PP-PAT-06.07
     Examples: Blood Sugar
-      | Indicator Name | Indicator |
-      | Blood Sugar | &PAT_06_07_BLOOD_SUGAR& |
+      | Indicator Name | Indicator               |
+      | Blood Sugar    | &PAT_06_07_BLOOD_SUGAR& |
 
     @PP-PAT-06.09
     Examples: HbA1c
-      | Indicator Name | Indicator |
-      | HbA1c | &PAT_06_09_HBA1C& |
+      | Indicator Name | Indicator         |
+      | HbA1c          | &PAT_06_09_HBA1C& |
 
     @PP-PAT-06.10
     Examples: HDL
-      | Indicator Name | Indicator |
-      | HDL | &PAT_06_10_HDL& |
+      | Indicator Name | Indicator       |
+      | HDL            | &PAT_06_10_HDL& |
 
     @PP-PAT-06.11
     Examples: LDL
-      | Indicator Name | Indicator |
-      | LDL | &PAT_06_11_LDL& |
+      | Indicator Name | Indicator       |
+      | LDL            | &PAT_06_11_LDL& |
 
     @PP-PAT-06.12
     Examples: Height
-      | Indicator Name | Indicator |
-      | Height | &PAT_06_12_HEIGHT& |
+      | Indicator Name | Indicator          |
+      | Height         | &PAT_06_12_HEIGHT& |
 
     @PP-PAT-06.13
     Examples: Peak Flow
-      | Indicator Name | Indicator |
-      | Peak Flow | &PAT_06_13_PEAK_FLOW& |
+      | Indicator Name | Indicator             |
+      | Peak Flow      | &PAT_06_13_PEAK_FLOW& |
 
     @PP-PAT-06.14
     Examples: Smoking
-      | Indicator Name | Indicator |
-      | Smoking | &PAT_06_14_SMOKING& |
+      | Indicator Name | Indicator           |
+      | Smoking        | &PAT_06_14_SMOKING& |
 
     @PP-PAT-06.15
     Examples: Total Cholesterol
-      | Indicator Name | Indicator |
+      | Indicator Name    | Indicator                     |
       | Total Cholesterol | &PAT_06_15_TOTAL_CHOLESTEROL& |
 
     @PP-PAT-06.16
     Examples: Triglycerides
-      | Indicator Name | Indicator |
-      | Triglycerides | &PAT_06_16_TRIGLYCERIDES& |
+      | Indicator Name | Indicator                 |
+      | Triglycerides  | &PAT_06_16_TRIGLYCERIDES& |
 
     @PP-PAT-06.17
     Examples: Waist Size
-      | Indicator Name | Indicator |
-      | Waist Size | &PAT_06_17_WAIST_SIZE& |
+      | Indicator Name | Indicator              |
+      | Waist Size     | &PAT_06_17_WAIST_SIZE& |
 
     @PP-PAT-06.18
     Examples: Weight
-      | Indicator Name | Indicator |
-      | Weight | &PAT_06_18_WEIGHT& |
+      | Indicator Name | Indicator          |
+      | Weight         | &PAT_06_18_WEIGHT& |
 
   # BMI also creates Height and Weight entries; remove those too.
   @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-06.08

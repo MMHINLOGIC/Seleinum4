@@ -34,7 +34,7 @@ public class Pharmacy_Favourites extends BasePage {
     protected String btnAddToFavourites = "//*[self::button or self::a or self::span or self::label][contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'favourite')]";
     protected String rdoSavedList = "//*[self::mat-radio-button or self::label or self::div][contains(normalize-space(),'Select from my saved list')]";
     protected String drpSavedPharmacies = "(//mat-select[@formcontrolname='PharmacyName' or @ng-reflect-placeholder='Select Pharmacy'])[1]";
-    protected String elmntSavedPharmacyOption = "//mat-option[contains(normalize-space(),'<<REPLACEMENT>>')]";
+    protected String elmntSavedPharmacyOption = "//mat-option[contains(normalize-space(),'<<REPLACEMENT>>')] | //*[contains(@class,'k-list-item') or contains(@class,'k-item')][contains(normalize-space(),'<<REPLACEMENT>>')]";
     protected String btnRemoveSavedPharmacy = "//*[contains(normalize-space(),'<<REPLACEMENT>>')]/ancestor-or-self::*[self::mat-option or self::li or self::tr or self::mat-card][1]//*[self::button or self::mat-icon or self::i or self::a][contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'delete') or contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'remove') or contains(@class,'delete') or contains(@class,'remove')]";
     protected String btnDialogConfirm = "//mat-dialog-container//button[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'yes') or contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'remove') or contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'confirm') or contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'delete')]";
 
@@ -59,17 +59,88 @@ public class Pharmacy_Favourites extends BasePage {
             System.out.println(">>> Pharmacy not found in search :: " + strPharmacy);
             return false;
         }
-        jsClick(result);
+        // LIVE-OBSERVED (17/12/26 run, feature 07): a JavaScript click on the search result did not select it in the
+        // Kendo drop-down, so 'Add to my favourites list' never appeared. Pick the item from the Kendo list with a
+        // real click, falling back to Arrow Down + Enter.
+        // LIVE-OBSERVED (17/12/26 run 2): the drop-down redraws after typing, so elements found earlier went stale.
+        // Each attempt finds the list item (and the search box) again.
+        String strKendoItem = "//*[contains(@class,'k-list-item') or contains(@class,'k-item')][contains(normalize-space(.),'" + strPharmacy + "')]";
+        String strResult = elmntSearchResult.replace("<<REPLACEMENT>>", strPharmacy);
+        boolean blPicked = false;
+        for (int attempt = 1; attempt <= 3 && !blPicked; attempt++) {
+            try {
+                WebElement item = firstVisible(strKendoItem);
+                if (item == null) {
+                    item = firstVisible(strResult);
+                }
+                if (item == null) {
+                    System.out.println(">>> Search list item not visible (attempt " + attempt + ")");
+                    waitForSeconds(2);
+                    continue;
+                }
+                String strItemText = item.getText().trim();
+                new org.openqa.selenium.interactions.Actions(driver).moveToElement(item).click().perform();
+                System.out.println(">>> Pharmacy picked from the search list (attempt " + attempt + ") :: " + strItemText);
+                blPicked = true;
+            } catch (Exception clickFailed) {
+                System.out.println(">>> Pick failed (attempt " + attempt + ") :: " + clickFailed.getClass().getSimpleName());
+                waitForSeconds(2);
+            }
+        }
+        if (!blPicked) {
+            WebElement freshSearch = firstVisible(txtPharmacySearch);
+            if (freshSearch != null) {
+                System.out.println(">>> Using Arrow Down + Enter in the search box");
+                freshSearch.sendKeys(Keys.ARROW_DOWN);
+                freshSearch.sendKeys(Keys.ENTER);
+            }
+        }
         waitForSeconds(2);
-        WebElement favourite = firstVisible(btnAddToFavourites);
+        search = firstVisible(txtPharmacySearch);
+        System.out.println(">>> Search box now holds :: " + (search == null ? "(not visible)" : search.getAttribute("value")));
+        // LIVE (user, 17/12/26): after 'Find a pharmacy' and selecting 'Addington Pharmacy' the page shows the option
+        // 'Add to my favourites list'. Prefer that exact option (its checkbox/label) before the generic match.
+        String strAddToListText = "contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'add to my favourites list')";
+        String strAddToList = "//mat-checkbox[" + strAddToListText + "]//input"
+                + " | //mat-checkbox[" + strAddToListText + "]//label"
+                + " | //label[" + strAddToListText + "]"
+                + " | //*[self::button or self::a or self::span][" + strAddToListText + "]";
+        WebElement favourite = null;
+        for (int inWait = 0; inWait < 15 && favourite == null; inWait++) {
+            favourite = firstVisible(strAddToList);
+            if (favourite == null) {
+                waitForSeconds(1);
+            }
+        }
+        if (favourite == null) {
+            favourite = firstVisible(btnAddToFavourites);
+        }
+        if (favourite == null) {
+            // LIVE-OBSERVED (17/12/26 run, feature 07): after selecting 'St Heliers Unichem Medical Pharmacy' no
+            // favourites control was found. Scroll the field into view and look again, then log every visible
+            // control in the 'script to be sent to' section so the real control can be identified.
+            if (search != null) {
+                jsScrollIntoView(search);
+            }
+            waitForSeconds(2);
+            favourite = firstVisible(btnAddToFavourites
+                    + " | //mat-icon[contains(normalize-space(.),'favorite') or contains(normalize-space(.),'star')]"
+                    + " | //*[contains(translate(@title,'" + UPPER + "','" + LOWER + "'),'favourite')"
+                    + " or contains(translate(@aria-label,'" + UPPER + "','" + LOWER + "'),'favourite')"
+                    + " or contains(translate(@mattooltip,'" + UPPER + "','" + LOWER + "'),'favourite')]");
+        }
         if (favourite == null) {
             System.out.println(">>> 'Add to my favourites' not shown");
+            logPharmacySection();
+            takeScreenshot(driver);
             return false;
         }
         jsScrollIntoView(favourite);
+        System.out.println(">>> Favourites option found :: <" + favourite.getTagName() + "> " + favourite.getText().trim());
         jsClick(favourite);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
         waitForSeconds(2);
+        takeScreenshot(driver);
         System.out.println(">>> Added to favourites :: " + strPharmacy);
         return true;
     }
@@ -113,19 +184,71 @@ public class Pharmacy_Favourites extends BasePage {
             jsClick(savedList);
             waitForSeconds(2);
         }
-        WebElement dropDown = waitForElement(By.xpath(drpSavedPharmacies), 30);
+        // LIVE-OBSERVED (17/12/26 run 3, feature 07): the mat-select 'PharmacyName' drop-down was not found after
+        // 'Select from my saved list'. The page uses Kendo controls, so also accept a Kendo drop-down/combo box
+        // placed after the 'I would like the script to be sent to' heading.
+        String strSection = "//*[contains(normalize-space(text()),'I would like the script to be sent to')]/following::";
+        String strDropDowns = drpSavedPharmacies
+                + " | " + strSection + "mat-select[1]"
+                + " | " + strSection + "*[self::kendo-dropdownlist or self::kendo-combobox or self::kendo-autocomplete][1]"
+                + " | " + strSection + "*[contains(@class,'k-dropdownlist') or contains(@class,'k-combobox') or contains(@class,'k-picker')][1]";
+        WebElement dropDown = null;
+        for (int inWait = 0; inWait < 20 && dropDown == null; inWait++) {
+            dropDown = firstVisible(strDropDowns);
+            if (dropDown == null) {
+                waitForSeconds(1);
+            }
+        }
+        if (dropDown == null) {
+            System.out.println(">>> Saved pharmacies drop-down not found");
+            logPharmacySection();
+            WebElement heading = firstVisible("//*[contains(normalize-space(text()),'I would like the script to be sent to')]");
+            if (heading != null) {
+                jsScrollIntoView(heading);
+            }
+            takeScreenshot(driver);
+            throw new org.openqa.selenium.NoSuchElementException("Saved pharmacies drop-down not found");
+        }
+        System.out.println(">>> Saved pharmacies drop-down :: <" + dropDown.getTagName() + " class='" + dropDown.getAttribute("class") + "'>");
         jsScrollIntoView(dropDown);
-        jsClick(dropDown);
+        new org.openqa.selenium.interactions.Actions(driver).moveToElement(dropDown).click().perform();
         waitForSeconds(2);
+        takeScreenshot(driver);
     }
 
     private WebElement firstVisible(String strXpath) {
         List<WebElement> lstElements = driver.findElements(By.xpath(strXpath));
         for (WebElement element : lstElements) {
-            if (element.isDisplayed()) {
-                return element;
+            try {
+                if (element.isDisplayed()) {
+                    return element;
+                }
+            } catch (org.openqa.selenium.StaleElementReferenceException stale) {
+                // redrawn while checking; skip it
             }
         }
         return null;
+    }
+
+    /** Logs every visible control in the 'I would like the script to be sent to' section, and the search panel. */
+    private void logPharmacySection() {
+        try {
+            String strSection = "//*[contains(normalize-space(text()),'I would like the script to be sent to')]/following::*"
+                    + "[self::button or self::a or self::mat-icon or self::i or self::label or self::span or self::mat-checkbox or self::input]"
+                    + "[not(ancestor::table)][position() <= 40]";
+            for (WebElement el : driver.findElements(By.xpath(strSection))) {
+                try {
+                    if (el.isDisplayed()) {
+                        String strText = el.getText().trim().replaceAll("\\s+", " ");
+                        System.out.println("[PHARM]   <" + el.getTagName() + " class='" + el.getAttribute("class")
+                                + "' title='" + el.getAttribute("title") + "' aria-label='" + el.getAttribute("aria-label")
+                                + "'> " + (strText.length() > 80 ? strText.substring(0, 80) : strText));
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("[PHARM] Could not log the pharmacy section: " + e.getMessage());
+        }
     }
 }
