@@ -30,6 +30,12 @@ public class HomeScreen extends BaseScreen {
     // last empty-text Button inside the greeting TextView's own parent, which
     // excludes the bell and any Button elsewhere on the page. Greeting
     // predicate: exact "Hi" OR "Hi <name>". 8.7.6 'log out outline' kept first.
+    // This exact union resolved 1 node through Appium's own find_element /
+    // find_elements (UiAutomator2 xpath) on the signed-in default Home
+    // (appium-mcp check 2026-12-18 15:28) and its tap opened the
+    // "Are you sure you want to logout?" dialog (Yes/No; No returned to Home);
+    // the same expression matched the ALEX Home logout Button in
+    // 881home2-alexnav2 (matches=1, dialog shown=True).
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
@@ -100,18 +106,22 @@ public class HomeScreen extends BaseScreen {
         }
     }
 
+    // Upper bound for backing out to Home before failing loudly. The previous
+    // loop tested `i <= 10000` inside the negation, so a screen that never
+    // publishes iconHome spun forever pressing back.
+    private static final int MAX_HOME_BACK_PRESSES = 5;
+
     public boolean gotoAndVerifyMMHHomeScreen() {
         waitForSecond(1);
-        int i = 1;
-        while (!(verifyElement(iconHome) && i <= 10000)) {
+        boolean homeShown = verifyElement(iconHome);
+        int backPresses = 0;
+        while (!homeShown && backPresses < MAX_HOME_BACK_PRESSES) {
             navigateToBack();
-//            waitForElement(NavigateToBack);
-//            click(NavigateToBack);
-            i++;
-//            if (verifyElement(iconHome)) {
-//                System.out.println("Loop Break 1");
-//                break;
-//            }
+            backPresses++;
+            homeShown = verifyElement(iconHome);
+        }
+        if (!homeShown) {
+            return false;
         }
         waitForSecond(3);
         click(iconHome);

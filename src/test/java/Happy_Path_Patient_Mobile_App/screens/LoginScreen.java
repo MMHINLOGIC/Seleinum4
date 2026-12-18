@@ -31,7 +31,9 @@ public class LoginScreen extends BaseScreen {
     // caption-less android.widget.Button ([973,170][1068,260] in
     // 881home-probe1-home.xml; same node for ALEX in
     // 881home2-survey-current1-home.xml where the greeting is "Hi" alone); the
-    // 8.7.6 'log out outline' caption is kept first. See HomeScreen.iconLogout.
+    // 8.7.6 'log out outline' caption is kept first. See HomeScreen.iconLogout:
+    // this exact union resolved 1 node through Appium find_element on the
+    // signed-in default Home and its tap opened the logout dialog (Yes/No).
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
@@ -537,6 +539,13 @@ public class LoginScreen extends BaseScreen {
      * value comes from the mobile test-data workbook, never from code. When no
      * expected identity is configured the account cannot be verified, and the
      * caller signs in exactly as before.
+     *
+     * <p>On MMH 8.8.1 the ALEX account's Home greeting is the bare text "Hi"
+     * (881home2-survey-current1-home.xml line 23: no account name is published
+     * by that Home), so no expected-name match can verify ALEX. The shared step
+     * deliberately keeps its safe behaviour for an unverifiable Home: sign out
+     * through the app's own logout control (now proven through Appium) and sign
+     * in as the expected account, rather than skipping the account check.</p>
      */
     private boolean isExpectedAccountShown(String expectedAccountName, int seconds) {
         if (expectedAccountName == null || expectedAccountName.trim().isEmpty()) {
