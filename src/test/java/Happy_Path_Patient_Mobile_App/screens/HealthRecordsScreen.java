@@ -116,7 +116,7 @@ public class HealthRecordsScreen extends BaseScreen {
         waitForElement(By.xpath(strButtonTextLocator.replace("<<TEXT>>", strHealthRecordOption)));
 
         for (String strRecord : lstRecords) {
-            WebElement elmntRecord = waitForElement(By.xpath(strContainsTextViewLocator.replace("<<TEXT>>", strRecord)));
+            WebElement elmntRecord = waitForRecordDisplayed(strRecord);
             System.out.println(">>>>>>>>>>>>>>>>>>>>>elmntRecord"+elmntRecord);
             blResult = verifyElement(elmntRecord);
             if (blResult == false) {
@@ -256,6 +256,11 @@ public class HealthRecordsScreen extends BaseScreen {
     // render, and a 0 ms down/up tap is sometimes ignored (probe5 vs probe6);
     // a short hold is the mechanism probe6 proved.
     private static final int HR_TAP_HOLD_MILLIS = 120;
+    // A record below the fold is published in the tree as a zero-height
+    // placeholder at the bottom edge (y=2363) and is not displayed until the
+    // list is scrolled (survey 881home2-survey-presc1-home-deep.xml: the
+    // '13 Feb 2025' row sits at [78,2363][346,2363]). Bounded scroll-down steps.
+    private static final int MAX_RECORD_LIST_SWIPES = 10;
 
     private List<String> hrLastMissing = new ArrayList<>();
 
@@ -824,6 +829,50 @@ public class HealthRecordsScreen extends BaseScreen {
         } catch (RuntimeException notPresentOrStale) {
             return false;
         }
+    }
+
+    /**
+     * The record text once it is actually displayed on a record-type list.
+     * Rows below the fold are published in the tree as zero-height placeholders
+     * at the screen's bottom edge (e.g. the '13 Feb 2025' row at
+     * [78,2363][346,2363] in 881home2-survey-presc1-home-deep.xml) and are not
+     * displayed until the list is scrolled. Waits for the text to be published
+     * at all, then scrolls the list down in bounded steps
+     * (MAX_RECORD_LIST_SWIPES) until a matching TextView is displayed with a
+     * non-zero height. Falls back to the original waitForElement so a genuinely
+     * missing record still fails loudly.
+     */
+    private WebElement waitForRecordDisplayed(String text) {
+        By locator = By.xpath("//android.widget.TextView[contains(@text," + xpathLiteral(text) + ")]");
+        long appearDeadline = System.currentTimeMillis() + HR_WAIT_SECONDS * 1000L;
+        while (System.currentTimeMillis() < appearDeadline) {
+            if (!driver.findElements(locator).isEmpty()) {
+                break;
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        for (int attempt = 0; attempt <= MAX_RECORD_LIST_SWIPES; attempt++) {
+            for (WebElement element : driver.findElements(locator)) {
+                try {
+                    Rectangle rect = element.getRect();
+                    if (element.isDisplayed() && rect.getHeight() > 0) {
+                        return element;
+                    }
+                } catch (RuntimeException stale) {
+                    // The WebView replaced the node; re-read the list.
+                }
+            }
+            if (attempt < MAX_RECORD_LIST_SWIPES) {
+                swipeUpShort();
+                waitForSecond(1);
+            }
+        }
+        return waitForElement(locator);
     }
 
     private String safeText(WebElement element) {
