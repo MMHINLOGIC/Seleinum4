@@ -392,6 +392,20 @@ public class LoginScreen extends BaseScreen {
                     + elapsedSeconds(startedAt) + "s; no credentials entered, no OTP requested");
             return;
         }
+        // The app can leave Home for the sign-in screen while the greeting wait
+        // runs (881home2-hr0102: after the relaunch it briefly showed the
+        // previous Home, then returned to the sign-in screen during the 20 s
+        // greeting poll, so signOutThroughApp looked for the logout control on
+        // the sign-in screen and timed out). Re-check the sign-in screen: when
+        // the app is now signed out there is nothing to sign out of, and the
+        // sign-in path applies exactly as before.
+        if (isSignInScreenShown()) {
+            System.out.println("[signin-skip] the app is signed out (it showed the sign-in screen"
+                    + " after the Home check; detected after " + elapsedSeconds(startedAt)
+                    + "s); signing in exactly as before");
+            signInOnLoginScreen(email, password);
+            return;
+        }
         if ("home".equals(state)) {
             System.out.println("[signin-skip] Home is shown but the expected account cannot be verified"
                     + " (detected after " + elapsedSeconds(startedAt)
@@ -448,8 +462,7 @@ public class LoginScreen extends BaseScreen {
             if (dismissExitPromptIfShown()) {
                 continue;
             }
-            if (findDisplayedWithin(ANDROID_SIGN_IN_BUTTON, 2) != null
-                    || findDisplayedWithin(ANDROID_LOGIN_LOGO, 2) != null) {
+            if (isSignInScreenShown()) {
                 return "sign-in";
             }
             if (findDisplayedWithin(ANDROID_HOME_HEADING, 2) != null
@@ -474,6 +487,17 @@ public class LoginScreen extends BaseScreen {
             waitForSecond(2);
         }
         return "unknown";
+    }
+
+    /**
+     * Whether the sign-in screen is currently displayed (its SIGN IN button or
+     * login logo). Used for the initial classification and to re-check the
+     * screen after the Home greeting wait, because the app can return to the
+     * sign-in screen while that wait is running (881home2-hr0102).
+     */
+    private boolean isSignInScreenShown() {
+        return findDisplayedWithin(ANDROID_SIGN_IN_BUTTON, 2) != null
+                || findDisplayedWithin(ANDROID_LOGIN_LOGO, 2) != null;
     }
 
     /**
