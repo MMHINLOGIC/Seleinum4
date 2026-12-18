@@ -25,7 +25,10 @@ public class HealthRecordsScreen extends BaseScreen {
         super(driver);
     }
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Health Records\"]")
+    // 8.8.1 (881home2-survey-hrlanding1-home.xml): the Health Records landing's
+    // header Button publishes text='Health Records' [7,170][509,260] (no
+    // content-desc); the 8.7.6 content-desc branch stays first.
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Health Records\"] | //android.widget.Button[@text=\"Health Records\"]")
     @iOSXCUITFindBy(id = "Health Records")
     protected WebElement elmntHealthRecords;
 
@@ -54,8 +57,13 @@ public class HealthRecordsScreen extends BaseScreen {
             .append("//XCUIElementTypeStaticText[@name='")
             .append("<<TEXT>>").append("']").toString();
 
+    // 8.8.1 record-type pages publish their header Button with text (e.g.
+    // Button text='Lab Results' [7,170][417,260] in
+    // 881home2-hrflow1-labresults.xml / 881home2-hrflow1-details.xml); 8.7.6
+    // used content-desc, kept first.
     String strButtonTextLocator = new StringBuilder()
             .append("//android.widget.Button[contains(@content-desc,'")
+            .append("<<TEXT>>").append("') or contains(@text,'")
             .append("<<TEXT>>").append("')]").toString();
 
 
@@ -71,10 +79,18 @@ public class HealthRecordsScreen extends BaseScreen {
             .append("(//android.widget.TextView[contains(@text,'")
             .append("<<TEXT>>").append("')]/following::android.widget.TextView[@text='View'])[1]").toString();
 
+    // 8.8.1 record row (881home2-hrflow1-details.xml): the record name and date
+    // are sibling TextViews inside the row; the row's View control is a
+    // TextView text='View' [847,1604][958,1664] in that same row container
+    // (tapping its centre expanded the record in the survey probe
+    // 881home2-hrflow1). The old build locator tapped the date TextView only
+    // (the row's View control is the control this page publishes).
     String strRecordsViewLocator1 = new StringBuilder()
-            .append("//android.widget.TextView[contains(@text,'")
-            .append("<<TEXT1>>").append("')]//following-sibling::android.widget.TextView[@text='")
-            .append("<<TEXT2>>").append("']").toString();
+            .append("(//android.widget.TextView[contains(@text,'")
+            .append("<<TEXT1>>").append("')]/following-sibling::android.widget.TextView[@text='")
+            .append("<<TEXT2>>").append("']")
+            .append("/ancestor::android.view.View[.//android.widget.TextView[@text='View']][1]")
+            .append("//android.widget.TextView[@text='View'])[1]").toString();
 
     //android.widget.TextView[contains(@text,'blood Test')]//following-sibling::android.widget.TextView[@text='03 Nov 2023']
 
