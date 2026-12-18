@@ -32,8 +32,8 @@ public class LoginScreen extends BaseScreen {
     // 881home-probe1-home.xml); the 8.7.6 'log out outline' caption is kept first.
     // See HomeScreen.iconLogout for the dump evidence of the structural locator.
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
-            + " | //android.widget.TextView[starts-with(@text,'Hi ')]"
-            + "/following::android.widget.Button[@text=''][last()]")
+            + " | (//android.widget.TextView[starts-with(@text,'Hi ')]"
+            + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoSignOut;
 
@@ -67,8 +67,8 @@ public class LoginScreen extends BaseScreen {
     }
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
-            + " | //android.widget.TextView[starts-with(@text,'Hi ')]"
-            + "/following::android.widget.Button[@text=''][last()]")
+            + " | (//android.widget.TextView[starts-with(@text,'Hi ')]"
+            + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"log out outline\"]")
     protected WebElement iconLogout;
 
@@ -184,11 +184,11 @@ public class LoginScreen extends BaseScreen {
     private static final By ANDROID_VERIFY_BUTTON =
             By.xpath("//android.widget.Button[@text='VERIFY & CONTINUE']");
     private static final By ANDROID_VERIFICATION_COMPLETE = By.xpath(
-            "//*[@text='home Home' or @text='log out outline' or @text='Confirm!' or @text='Home']");
-    // 8.8.1 publishes the bottom Home tab as android.view.View text='Home'
-    // [0,2215][273,2363] plus its label TextView text='Home' [91,2299][181,2336]
-    // (881home-probe1-home.xml), so @text='Home' is the 8.8.1 replacement for the
-    // merged 'home Home' caption; the 8.7.6 alternatives stay in the same OR.
+            "//*[@text='home Home' or @text='log out outline' or @text='Confirm!']"
+            + " | //android.widget.TextView[starts-with(@text,'Hi ')]"
+            + "[//android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']]");
+    // The 8.8.1 Home shell alone is insufficient: wait for dashboard content.
     // After SIGN IN the app either shows the email-verification (OTP) screen or
     // goes straight to Home. One bounded wait covers whichever appears first; a
     // fixed 30 s OTP-only wait is known too short on the remote emulators
@@ -289,17 +289,16 @@ public class LoginScreen extends BaseScreen {
     // HealthIndicatorsValueScreen.MMH_APP).
     private static final String MMH_APP = "managemyhealth.co.nz";
 
-    // Home detection mirrors HomeScreen's verifyMMHHomeScreen elements: the heading
-    // keeps iconHome's locator string, and the tab marker is the same bottom Home tab
-    // node (8.7.6: android.view.View text='home Home'; 8.8.1: the clickable
-    // android.view.View text='Home' inside android.widget.TabWidget, which is also the
-    // node iconHome resolves to there). iconHomeTab is the tab's label TextView inside
-    // that node, so a screen the skip calls "home" is still a screen verifyMMHHomeScreen
-    // accepts. Dumps: 881home-probe1-home.xml (8.8.1), hr0304-probe1-home.xml (8.7.6).
+    // Same dashboard proof as HomeScreen: legacy heading outside the tab
+    // widget, or the 8.8.1 greeting, together with the selected Home tab.
+    // Never classify a blank shell or another tab as the Home dashboard.
     private static final By ANDROID_HOME_HEADING = By.xpath(
-            "//android.widget.TextView[@text='Home'] | //android.view.View[@text='Home']");
+            "//android.widget.TextView[@text='Home' and not(ancestor::android.widget.TabWidget)]"
+            + " | //android.view.View[@text='Home' and not(ancestor::android.widget.TabWidget)]"
+            + " | //android.widget.TextView[starts-with(@text,'Hi ')]");
     private static final By ANDROID_HOME_TAB = By.xpath(
-            "//*[@text='home Home'] | //android.widget.TabWidget//android.view.View[@text='Home']");
+            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']");
     private static final By ANDROID_LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
     private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
     private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
