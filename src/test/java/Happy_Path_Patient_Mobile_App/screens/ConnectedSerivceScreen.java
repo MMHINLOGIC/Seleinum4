@@ -27,10 +27,13 @@ public class ConnectedSerivceScreen extends BaseScreen {
     // Chrome's Android package declares this address-bar resource.
     private static final By CHROME_ADDRESS = By.id(CHROME_APP + ":id/url_bar");
     // 8.8.1 publishes the bottom Home tab as the clickable android.view.View
-    // text='Home' inside android.widget.TabWidget (881home-probe1-home.xml);
-    // the 8.7.6 'home Home' container stays first in the OR.
+    // text='Home' inside tab-button-home with selected='true' on Home
+    // (881home-probe1-home.xml); the Settings tab keeps the Home tab with
+    // selected='false' (881home2-alexnav2-settings.xml). The 8.7.6 'home Home'
+    // container stays first in the OR.
     private static final By ANDROID_HOME =
-            AppiumBy.xpath("//*[@text='home Home'] | //android.widget.TabWidget//android.view.View[@text='Home']");
+            AppiumBy.xpath("//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
+                    + "/android.view.View[@text='Home' and @selected='true']");
     private static final By ANDROID_CONNECTED_SERVICES_TILE =
             AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"Connected Services\")");
     // The Connected Services page renders one "GO TO WEBSITE" action per

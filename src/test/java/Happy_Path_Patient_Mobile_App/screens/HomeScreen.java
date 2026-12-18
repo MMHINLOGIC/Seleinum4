@@ -23,11 +23,15 @@ public class HomeScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Confirm!']")
     protected WebElement confirmPopUp;
 
-    // 8.8.1 native source: 881home-probe1-home.xml. Both header buttons
-    // are unlabeled. Restrict the last-button selection to the greeting's
-    // direct parent, excluding unrelated buttons elsewhere on the page.
+    // 8.8.1 native sources: 881home-probe1-home.xml (default patient, greeting
+    // "Hi Auto Autochrisc1") and 881home2-survey-current1-home.xml (ALEX,
+    // greeting "Hi" alone - the name is absent on 8.8.1). Both header controls
+    // are unlabeled android.widget.Button nodes; the log-out control is the
+    // last empty-text Button inside the greeting TextView's own parent, which
+    // excludes the bell and any Button elsewhere on the page. Greeting
+    // predicate: exact "Hi" OR "Hi <name>". 8.7.6 'log out outline' kept first.
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
-            + " | (//android.widget.TextView[starts-with(@text,'Hi ')]"
+            + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"log out outline\"]")
     protected WebElement iconLogout;
@@ -43,13 +47,18 @@ public class HomeScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement iconHome;
 
-    // Prove dashboard content AND the selected Home tab on 8.8.1. A tab
-    // container plus its label can also exist over a blank shell or Settings.
-    // Source: 881home-probe1-home.xml; retain the 8.7.6 caption alternative.
+    // Signed-in Home proof on 8.8.1: the page WebView must show the Home
+    // header greeting (default "Hi Auto Autochrisc1" in 881home-probe1-home.xml;
+    // ALEX "Hi" alone in 881home2-survey-current1-home.xml) AND the bottom Home
+    // tab must be the selected tab. The Settings tab keeps the Home tab in the
+    // tab bar with selected='false' (881home2-alexnav2-settings.xml), so this
+    // excludes other tabs. The 8.7.6 'home Home' caption branch stays first.
+    // On ALEX 8.8.1 the dashboard tiles are absent (app state reported
+    // separately), so greeting + selected Home tab is the native Home proof.
     @AndroidFindBy(xpath = "//*[@text='home Home']"
-            + " | //android.widget.TextView[starts-with(@text,'Hi ')]"
-            + "[//android.view.View[@resource-id='tab-button-home']"
-            + "/android.view.View[@text='Home' and @selected='true']]")
+            + " | //android.webkit.WebView[.//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]]"
+            + "//android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement iconHomeTab;
 

@@ -29,10 +29,11 @@ public class LoginScreen extends BaseScreen {
 
     // The signed-in Home header's log-out control. MMH app 8.8.1 publishes it as a
     // caption-less android.widget.Button ([973,170][1068,260] in
-    // 881home-probe1-home.xml); the 8.7.6 'log out outline' caption is kept first.
-    // See HomeScreen.iconLogout for the dump evidence of the structural locator.
+    // 881home-probe1-home.xml; same node for ALEX in
+    // 881home2-survey-current1-home.xml where the greeting is "Hi" alone); the
+    // 8.7.6 'log out outline' caption is kept first. See HomeScreen.iconLogout.
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
-            + " | (//android.widget.TextView[starts-with(@text,'Hi ')]"
+            + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoSignOut;
@@ -67,7 +68,7 @@ public class LoginScreen extends BaseScreen {
     }
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
-            + " | (//android.widget.TextView[starts-with(@text,'Hi ')]"
+            + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"log out outline\"]")
     protected WebElement iconLogout;
@@ -183,12 +184,15 @@ public class LoginScreen extends BaseScreen {
 
     private static final By ANDROID_VERIFY_BUTTON =
             By.xpath("//android.widget.Button[@text='VERIFY & CONTINUE']");
+    // 8.8.1 Home: the page WebView must show the Home greeting ("Hi <name>" for
+    // the default patient, or the ALEX "Hi" alone - 881home2-survey-current1-home.xml)
+    // with the bottom Home tab selected; the Settings tab keeps the Home tab
+    // unselected (881home2-alexnav2-settings.xml). 8.7.6 alternatives stay.
     private static final By ANDROID_VERIFICATION_COMPLETE = By.xpath(
             "//*[@text='home Home' or @text='log out outline' or @text='Confirm!']"
-            + " | //android.widget.TextView[starts-with(@text,'Hi ')]"
-            + "[//android.view.View[@resource-id='tab-button-home']"
-            + "/android.view.View[@text='Home' and @selected='true']]");
-    // The 8.8.1 Home shell alone is insufficient: wait for dashboard content.
+            + " | //android.webkit.WebView[.//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]]"
+            + "//android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']");
     // After SIGN IN the app either shows the email-verification (OTP) screen or
     // goes straight to Home. One bounded wait covers whichever appears first; a
     // fixed 30 s OTP-only wait is known too short on the remote emulators
@@ -295,7 +299,7 @@ public class LoginScreen extends BaseScreen {
     private static final By ANDROID_HOME_HEADING = By.xpath(
             "//android.widget.TextView[@text='Home' and not(ancestor::android.widget.TabWidget)]"
             + " | //android.view.View[@text='Home' and not(ancestor::android.widget.TabWidget)]"
-            + " | //android.widget.TextView[starts-with(@text,'Hi ')]");
+            + " | //android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]");
     private static final By ANDROID_HOME_TAB = By.xpath(
             "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
             + "/android.view.View[@text='Home' and @selected='true']");
