@@ -55,7 +55,7 @@
                         <config>${config}</config>
                         <browser>${browser_name}</browser>
                     </systemPropertyVariables>
-                    <argLine>-Xms512m -Xmx2048m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+TieredCompilation -XX:+AlwaysPreTouch</argLine>
+                    <argLine>-Xms512m -Xmx4096m -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+TieredCompilation -XX:+AlwaysPreTouch</argLine>
                 </configuration>
             </plugin>
         </plugins>
