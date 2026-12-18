@@ -37,7 +37,8 @@ public class HelpSupportFooterScreen extends BaseScreen {
     private static final By CHROME_ADDRESS = By.id(CHROME_APP + ":id/url_bar");
     private static final By ANDROID_HELP_SUPPORT_TILE =
             AppiumBy.androidUIAutomator("new UiSelector().text(\"Help and Support\")");
-    private static final By ANDROID_HOME_TAB = By.xpath("//*[@text='home Home']");
+    private static final By ANDROID_HOME_TAB = By.xpath(
+            "//*[@text='home Home'] | //android.widget.TabWidget//android.view.View[@text='Home']");
     private static final By FOOTER_LINKS = By.xpath("//footer//a");
     private static final By FOOTER = By.xpath("//footer");
     private static final By PAGE_LINKS = By.xpath("//a");
