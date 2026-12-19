@@ -7,6 +7,11 @@ import org.openqa.selenium.Dimension;
 import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
+
+import java.time.Duration;
+import java.util.Collections;
 
 import java.util.List;
 import java.util.regex.Matcher;
@@ -874,17 +879,28 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         if (!verifyElement(checkBox)) {
             return;
         }
-        // 8.8.1 (runs 881home2-rrpS4-v2/v3 + probe holder22): the WebView
+        // 8.8.1 (runs 881home2-rrpS4-v2/v3/v4 + probe holder22): the WebView
         // CheckBox does not react to the accessibility element click (in S4
         // v3 the element click left it unticked and CONTINUE then showed
-        // '* Please select Delivery Address.'). Tap the runtime centre of the
-        // located CheckBox instead; the locator is still the CheckBox node.
+        // '* Please select Delivery Address.'), and BaseScreen.tapByCoordinates
+        // uses the legacy performTouchAction command that the W3C-only
+        // UiAutomator2 driver rejects. Tap the runtime centre of the located
+        // CheckBox with a W3C pointer sequence (same as BaseScreen.swipeUpShort).
         WebElement box = waitForElement(checkBox);
         Point location = box.getLocation();
         Dimension size = box.getSize();
-        tapByCoordinates(location.getX() + size.getWidth() / 2,
+        tapViewportPoint(location.getX() + size.getWidth() / 2,
                 location.getY() + size.getHeight() / 2);
         waitForSecond(1);
+    }
+
+    private void tapViewportPoint(int x, int y) {
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence tap = new Sequence(finger, 1);
+        tap.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, y));
+        tap.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        tap.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        ((org.openqa.selenium.remote.RemoteWebDriver) driver).perform(Collections.singletonList(tap));
     }
 
     private boolean clickContinueForNextPage(String expectedNextText) {
