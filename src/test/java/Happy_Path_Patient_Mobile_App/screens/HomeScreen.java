@@ -130,11 +130,104 @@ public class HomeScreen extends BaseScreen {
         return verifyElement(iconLogout) && verifyElement(iconNotification);
     }
 
+    // i087 (lead follow-up #30; appium-mcp probe 2026-12-20 00:31-00:35 IST):
+    // MMH 8.8.1 provider (doctor) Home can open with only its static shell - bare
+    // "Hi" greeting, bell/logout buttons, bottom tabs (Home/Settings/My
+    // Profile/More) and empty ad iframes, no dashboard tiles - and stayed blank
+    // for 3.5+ min (4.5+ min in the earlier 23:5x probes). In the live probe,
+    // re-tapping the Home tab, pull-to-refresh swipe, Settings/More round trips,
+    // the Notifications bell and background/foreground did not bring the tiles
+    // back (terminate+activate lost the session and returned to sign-in). The
+    // Inbox option tap therefore retries a bounded wait with a Home-tab
+    // re-select / pull-to-refresh between attempts, logging what Home shows,
+    // before the original waitForElement timeout fails loudly. The real 'Inbox'
+    // option must still be displayed and is the element clicked.
+    private static final int INBOX_OPTION_TOTAL_WAIT_SECONDS = 75;
+    private static final int INBOX_OPTION_ATTEMPT_POLL_SECONDS = 15;
+
     public void tapOptionsInHomeScreen(String strOptions) {
 //        reLaunchAppAndroid();
-        WebElement elmntOption = waitForElement(By.xpath(strOptionsInHomeScreenLocator.replace("<<OPTION>>", strOptions)));
+        By optionLocator = By.xpath(strOptionsInHomeScreenLocator.replace("<<OPTION>>", strOptions));
+        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")
+                && "Inbox".equalsIgnoreCase(strOptions.trim())) {
+            long startedAt = System.currentTimeMillis();
+            int attempt = 0;
+            while (System.currentTimeMillis() - startedAt < INBOX_OPTION_TOTAL_WAIT_SECONDS * 1000L) {
+                attempt++;
+                WebElement option = findDisplayedWithin(optionLocator, INBOX_OPTION_ATTEMPT_POLL_SECONDS);
+                if (option != null) {
+                    System.out.println("[home-option] '" + strOptions + "' displayed on Home after "
+                            + ((System.currentTimeMillis() - startedAt) / 1000) + " s (attempt "
+                            + attempt + ")");
+                    System.out.println(">>>>" + option);
+                    click(option);
+                    return;
+                }
+                System.out.println("[home-option] '" + strOptions + "' not shown on Home after "
+                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s (attempt "
+                        + attempt + "); re-selecting the Home tab and retrying; visible texts: "
+                        + visibleHomeTextSummary());
+                refreshHomeTab(attempt);
+                waitForSecond(2);
+            }
+        }
+        WebElement elmntOption = waitForElement(optionLocator);
         System.out.println(">>>>"+elmntOption);
         click(elmntOption);
+    }
+
+    private WebElement findDisplayedWithin(By locator, int seconds) {
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(seconds))
+                    .until(ignored -> driver.findElements(locator).stream()
+                            .filter(this::isShownElement)
+                            .findFirst().orElse(null));
+        } catch (TimeoutException notFound) {
+            return null;
+        }
+    }
+
+    private boolean isShownElement(WebElement element) {
+        try {
+            return element.isDisplayed();
+        } catch (RuntimeException notPresentOrStale) {
+            return false;
+        }
+    }
+
+    private void refreshHomeTab(int attempt) {
+        try {
+            WebElement homeTab = findDisplayedWithin(By.xpath("//*[@resource-id='tab-button-home']"), 2);
+            if (homeTab != null) {
+                homeTab.click();
+            }
+            if (attempt >= 2) {
+                swipeDown();
+            }
+        } catch (RuntimeException ignored) {
+            // the retry loop still reports the missing option and fails loudly
+        }
+    }
+
+    private String visibleHomeTextSummary() {
+        try {
+            StringBuilder summary = new StringBuilder();
+            for (WebElement element : driver.findElements(By.xpath("//*[@text!='']"))) {
+                try {
+                    if (element.isDisplayed()) {
+                        String text = element.getText();
+                        if (text != null && !text.trim().isEmpty() && summary.indexOf(text.trim()) < 0) {
+                            summary.append(text.trim()).append(" | ");
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while the page was re-rendering
+                }
+            }
+            return summary.length() == 0 ? "(none)" : summary.toString();
+        } catch (RuntimeException e) {
+            return "(unavailable)";
+        }
     }
 
     public void appRelaunch() {
