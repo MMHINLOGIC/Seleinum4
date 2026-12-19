@@ -381,15 +381,39 @@ public class MessageScreen extends BaseScreen {
         long startedAt = System.currentTimeMillis();
         By sentTab = By.xpath(strInboxTabLocator.replace("<<TEXT>>", "Sent"));
         By sendButton = By.xpath("//android.widget.Button[contains(@text,'SEND')]");
+        By successFeedback = By.xpath("//*[contains(@text,'uccess') or contains(@text,'ent Success')]");
         long nextLogAt = startedAt + 10000L;
+        boolean successSeen = false;
+        String successText = null;
         while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
             boolean sentTabShown = verifyElement(sentTab);
             boolean sendButtonShown = verifyElement(sendButton);
             if (sentTabShown || !sendButtonShown) {
                 System.out.println("[message-send] the Request compose page settled after "
                         + ((System.currentTimeMillis() - startedAt) / 1000) + " s (sentTabShown="
-                        + sentTabShown + ", sendButtonShown=" + sendButtonShown + ")");
+                        + sentTabShown + ", sendButtonShown=" + sendButtonShown
+                        + ", successFeedbackSeen=" + successSeen
+                        + (successText == null ? "" : ", successText=" + successText)
+                        + "); visible texts: "
+                        + visibleTextSummary());
                 return;
+            }
+            if (!successSeen) {
+                try {
+                    for (WebElement feedback : driver.findElements(successFeedback)) {
+                        try {
+                            if (feedback.isDisplayed()) {
+                                successSeen = true;
+                                successText = feedback.getText();
+                                break;
+                            }
+                        } catch (RuntimeException ignored) {
+                            // element went stale while the page was re-rendering
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // page source unavailable during a transition
+                }
             }
             if (System.currentTimeMillis() >= nextLogAt) {
                 System.out.println("[message-send] still on the Request compose page after "
@@ -400,7 +424,8 @@ public class MessageScreen extends BaseScreen {
             waitForSecond(1);
         }
         System.out.println("[message-send] the Request compose page did not settle within "
-                + SEND_SETTLE_TIMEOUT_SECONDS + " s; visible texts: " + visibleTextSummary());
+                + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + successSeen
+                + "; visible texts: " + visibleTextSummary());
     }
 
     private String visibleTextSummary() {

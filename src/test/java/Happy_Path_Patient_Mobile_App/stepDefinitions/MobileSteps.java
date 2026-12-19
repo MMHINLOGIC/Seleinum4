@@ -623,7 +623,14 @@ public class MobileSteps {
     @Then("I should Message sent Successfully info message")
     public void iShouldMessageSentSuccessfullyInfoMessage() {
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-//            Assert.assertTrue(demoScreenContainer.messageScreen.verifySuccessfullMessage());
+            // f425: the step used to pass unconditionally (assert commented out).
+            // 8.8.1 probe 881home2-msgFeedbackS1-v1 (2026-12-19 23:25-23:29): after SEND the
+            // Request compose page shows a loading overlay ~40-50 s and then returns to the
+            // Inbox list; no success text ('Your Message has been sent Successfully') was
+            // published in the UI tree during or after the send (successFeedbackSeen=false).
+            // The legacy assertion is restored honestly so the absence of the expected
+            // feedback fails the scenario instead of passing vacuously.
+            Assert.assertTrue(demoScreenContainer.messageScreen.verifySuccessfullMessage());
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
 //            Assert.assertTrue(demoScreenContainer.messageScreen.verifySuccessfullMessageIOS());
         }
@@ -679,7 +686,8 @@ public class MobileSteps {
     @And("I tap on on attached file and file gets downloaded")
     public void iTapOnOnAttachedFileAndFileGetsDownloaded() {
         demoScreenContainer.messageScreen.tapAttachedFile();
-        demoScreenContainer.messageScreen.verifyDownloadedFile();
+        // f425 audit: verifyDownloadedFile() returned a boolean that was never asserted.
+        Assert.assertTrue(demoScreenContainer.messageScreen.verifyDownloadedFile());
     }
 
     @When("I tap Achieve icon for the specific message")
@@ -694,7 +702,8 @@ public class MobileSteps {
         List<String> lstReceivedMessageDetails = TestDataUtil.getListOfValue(strReceivedMessageDetails);
         demoScreenContainer.messageScreen.tapTabInInbox(TestDataUtil.getValue(strTab));
         if (strReceivedMessageDetails.contains("REPLY_MESSAGE")) {
-            demoScreenContainer.messageScreen.verifyReplyMessage(lstReceivedMessageDetails);
+            // f425 audit: the reply verification result was ignored (no assert).
+            Assert.assertTrue(demoScreenContainer.messageScreen.verifyReplyMessage(lstReceivedMessageDetails));
         } else {
             Assert.assertTrue(demoScreenContainer.messageScreen.verifyReceivedMessage(lstReceivedMessageDetails));
         }
