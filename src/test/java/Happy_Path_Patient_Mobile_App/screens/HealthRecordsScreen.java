@@ -277,9 +277,35 @@ public class HealthRecordsScreen extends BaseScreen {
      * Records landing page is shown (its app-bar control carries the same
      * caption as the Home tile).
      */
+    // 8.8.1 (user check 881home2-alexpw-try2, 2026-12-20 01:54; lead follow-up
+    // #31): after a fresh ALEX sign-in the Home can come up as its blank shell
+    // (bare 'Hi' + bell/logout + bottom tabs only: [Hi, Home, Settings, My
+    // Profile, More]), so the Health Records tile was absent when this method
+    // looked for it. The same intermittent blank-Home shell was seen on the
+    // provider Home (f444). Like HomeScreen.tapOptionsInHomeScreen (277f7e3),
+    // when the tile is not shown the retry re-selects the Home bottom tab (and
+    // pulls the dashboard down from the second retry); the real tile must still
+    // be displayed and is the element tapped, and the final failure is the same.
+    private void refreshHomeTabForTile(int attempt) {
+        try {
+            WebElement homeTab = waitForElementWithin(
+                    By.xpath("//*[@resource-id='tab-button-home']"), 2);
+            if (homeTab != null) {
+                homeTab.click();
+                waitForSecond(2);
+            }
+            if (attempt >= 1) {
+                swipeDown();
+            }
+        } catch (RuntimeException ignored) {
+            // The retry loop still reports the missing tile and fails loudly.
+        }
+    }
+
     public void openHealthRecordsHome(String tileCaption) {
         By tile = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(tileCaption) + "]");
         By landing = appBarLocator(tileCaption);
+        boolean tappedOnce = false;
         for (int attempt = 0; attempt < 3; attempt++) {
             WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
             if (element == null) {
@@ -288,20 +314,38 @@ public class HealthRecordsScreen extends BaseScreen {
                 // app after the emulator host restart: the landing took longer
                 // than the first wait). Accept the page when it is now shown
                 // rather than waiting for a Home tile that has gone.
-                if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
+                if (tappedOnce && waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
                     return;
                 }
-                Assert.fail("The '" + tileCaption + "' page did not open and the Home tile is no "
-                        + "longer shown. Visible: " + visibleTexts());
+                if (attempt >= 2) {
+                    break;
+                }
+                System.out.println("The '" + tileCaption + "' Home tile is not shown on attempt "
+                        + (attempt + 1) + "; re-selecting the Home tab and retrying; visible texts: "
+                        + visibleTexts());
+                refreshHomeTabForTile(attempt);
+                continue;
             }
-            tapCentre(element, HR_TAP_HOLD_MILLIS);
+            try {
+                tapCentre(element, HR_TAP_HOLD_MILLIS);
+            } catch (StaleElementReferenceException staleTile) {
+                System.out.println("The '" + tileCaption + "' tile re-rendered before the tap on attempt "
+                        + (attempt + 1) + "; re-locating");
+                waitForSecond(1);
+                continue;
+            }
+            tappedOnce = true;
             if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
                 return;
             }
             System.out.println("The '" + tileCaption + "' page did not open on attempt "
                     + (attempt + 1) + "; retrying the located tap");
         }
-        Assert.fail("The '" + tileCaption + "' page did not open. Visible: " + visibleTexts());
+        if (tappedOnce) {
+            Assert.fail("The '" + tileCaption + "' page did not open. Visible: " + visibleTexts());
+        }
+        Assert.fail("The '" + tileCaption + "' page did not open and the Home tile is no "
+                + "longer shown. Visible: " + visibleTexts());
     }
 
     /**
@@ -405,7 +449,18 @@ public class HealthRecordsScreen extends BaseScreen {
             WebElement link = findRecordControl(itemCaption, dateCaption, viewCaption);
             Assert.assertNotNull(link,
                     "The '" + viewCaption + "' control for '" + itemCaption + "' was not found");
-            tapCentre(link, HR_TAP_HOLD_MILLIS);
+            try {
+                tapCentre(link, HR_TAP_HOLD_MILLIS);
+            } catch (StaleElementReferenceException staleLink) {
+                // 8.8.1 (881home2-alexProbeA-v1, 2026-12-20 02:27): the Allergies
+                // WebView re-rendered around the row read; re-locate the control
+                // and retry instead of failing the scenario on a stale node.
+                System.out.println("The '" + viewCaption + "' control for '" + itemCaption
+                        + "' re-rendered before the tap on attempt " + (attempt + 1)
+                        + "; re-locating");
+                waitForSecond(1);
+                continue;
+            }
             if (waitForElementWithin(hide, 10) != null) {
                 return;
             }
@@ -762,30 +817,45 @@ public class HealthRecordsScreen extends BaseScreen {
         return hrLastMissing.isEmpty();
     }
 
-    /** The View control that belongs to the record row, located by row bounds. */
+    // The View control that belongs to the record row, located by row bounds.
+    // 8.8.1 (881home2-alexProbeA-v1, 2026-12-20 02:27): the Allergies WebView
+    // re-rendered between locating the row's item/date TextViews and reading
+    // their rects, so item.getRect() threw StaleElementReferenceException and
+    // the scenario failed although the row and its View control were on screen.
+    // Re-locate the row from the fresh tree and retry, bounded.
     private WebElement findRecordControl(String itemCaption, String dateCaption, String controlCaption) {
-        WebElement item = waitForElementWithin(
-                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]"), 10);
-        WebElement date = waitForElementWithin(
-                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]"), 10);
-        if (item == null || date == null) {
-            return null;
-        }
-        Rectangle itemRect = item.getRect();
-        Rectangle dateRect = date.getRect();
-        int top = Math.min(itemRect.getY(), dateRect.getY()) - 30;
-        int bottom = Math.max(itemRect.getY() + itemRect.getHeight(),
-                dateRect.getY() + dateRect.getHeight()) + 30;
-        for (WebElement control : driver.findElements(
-                By.xpath("//android.widget.TextView[@text=" + xpathLiteral(controlCaption) + "]"))) {
+        By itemLocator = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]");
+        By dateLocator = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]");
+        By controlLocator = By.xpath("//android.widget.TextView[@text="
+                + xpathLiteral(controlCaption) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            WebElement item = waitForElementWithin(itemLocator, 10);
+            WebElement date = waitForElementWithin(dateLocator, 10);
+            if (item == null || date == null) {
+                return null;
+            }
             try {
-                Rectangle rect = control.getRect();
-                int centreY = rect.getY() + rect.getHeight() / 2;
-                if (centreY >= top && centreY <= bottom) {
-                    return control;
+                Rectangle itemRect = item.getRect();
+                Rectangle dateRect = date.getRect();
+                int top = Math.min(itemRect.getY(), dateRect.getY()) - 30;
+                int bottom = Math.max(itemRect.getY() + itemRect.getHeight(),
+                        dateRect.getY() + dateRect.getHeight()) + 30;
+                for (WebElement control : driver.findElements(controlLocator)) {
+                    try {
+                        Rectangle rect = control.getRect();
+                        int centreY = rect.getY() + rect.getHeight() / 2;
+                        if (centreY >= top && centreY <= bottom) {
+                            return control;
+                        }
+                    } catch (RuntimeException stale) {
+                        // The WebView replaced the node; the caller re-locates.
+                    }
                 }
-            } catch (RuntimeException stale) {
-                // The WebView replaced the node; the caller re-locates.
+                return null;
+            } catch (StaleElementReferenceException staleRow) {
+                System.out.println("The record row '" + itemCaption + "' re-rendered while locating the '"
+                        + controlCaption + "' control (attempt " + (attempt + 1) + "); re-locating");
+                waitForSecond(1);
             }
         }
         return null;
