@@ -24,7 +24,11 @@ public class AppointmentsScreen extends BaseScreen {
 
     //    public static String strTransactionRef = null;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Appointments\"]")
+    // 8.8.1 (appium-mcp probe 2026-12-19): the Appointments page header is a
+    // Button with text='Appointments' [7,184][485,270] (no content-desc) and
+    // the Past tab is an android.view.View text='Past' (Future is a View too).
+    // The 8.7.6 branches stay first.
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Appointments\"] | //android.widget.Button[@text=\"Appointments\"]")
     @iOSXCUITFindBy(id = "Appointments")
     protected WebElement elmntAppointments;
 
@@ -32,7 +36,7 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Future")
     protected WebElement elmntFuture;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='Past']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='Past'] | //android.view.View[@text='Past']")
     @iOSXCUITFindBy(id = "Past")
     protected WebElement elmntPast;
 
@@ -41,7 +45,8 @@ public class AppointmentsScreen extends BaseScreen {
     protected WebElement btnBookAppointment;
 
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Practice\"]")
+    // 8.8.1 Select Practice header: Button text='Select Practice' [7,170][498,260].
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Practice\"] | //android.widget.Button[@text=\"Select Practice\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Select Practice']")
     protected WebElement elmntSelectLocation;
 
@@ -65,7 +70,8 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='No']")
     protected WebElement btnNO;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Provider\"]")
+    // 8.8.1 Select Provider header: Button text='Select Provider' [7,170][506,260].
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Provider\"] | //android.widget.Button[@text=\"Select Provider\"]")
     @iOSXCUITFindBy(xpath= "//XCUIElementTypeButton[@name='Select Provider']")
     protected WebElement elmntSelectProvider;
 
@@ -96,7 +102,8 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='OK']")
     protected WebElement btnOk;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"]")
+    // 8.8.1 Confirm Appointment header: Button text='Confirm Appointment' [7,170][664,260].
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Confirm Appointment']")
     protected WebElement elmntConfirmAppointmentAppointment;
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select Reason for appointment']")
@@ -116,13 +123,18 @@ public class AppointmentsScreen extends BaseScreen {
     protected WebElement elmntAppointmentReasonDropdowm;
 
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"]")
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Confirm Appointment']")
     protected WebElement elmntConfirmAppointment;
 
+    // 8.8.1 publishes the terms toggle as an empty-text android.widget.ToggleButton
+    // [792,1848][892,1976] on the Confirm Appointment page; its tap opens the
+    // Terms & Conditions dialog with Buttons 'I Agree' and 'Cancel'. 8.7.6
+    // Switches stay first.
     @AndroidFindAll({
             @AndroidBy(xpath = "(//android.widget.Switch)[1]"),
-            @AndroidBy(xpath = "(//android.widget.Switch)[2]")
+            @AndroidBy(xpath = "(//android.widget.Switch)[2]"),
+            @AndroidBy(xpath = "(//android.widget.ToggleButton)[1]")
     })
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeSwitch")
     protected WebElement toggleTermsAndConditions;
@@ -280,8 +292,12 @@ public class AppointmentsScreen extends BaseScreen {
             .append("//android.widget.RadioButton[@text='")
             .append("<<TEXT>>").append("']").toString();
 
+    // 8.8.1 date/slot page header publishes the selected provider as a Button
+    // with text (e.g. Button text='GP1 A1 L1' [7,170][383,260]); 8.7.6 used
+    // content-desc.
     String strProviderTextLocator = new StringBuilder()
             .append("//android.widget.Button[@content-desc='")
+            .append("<<TEXT>>").append("' or @text='")
             .append("<<TEXT>>").append("']").toString();
 
     String strButtonTextLocatorIOS = new StringBuilder()
