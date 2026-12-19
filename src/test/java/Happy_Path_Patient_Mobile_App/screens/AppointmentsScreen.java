@@ -459,15 +459,20 @@ public class AppointmentsScreen extends BaseScreen {
         System.out.println("Location: " + strLocation);
         attachStepLog("Location", strLocation);
         waitForElement(elmntSelectLocation);
-        if (verifyElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation)))){
-                    WebElement elmntLocation = waitForElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation)));
-        click(elmntLocation);
+        // 8.8.1 (appium-mcp probe 2026-12-19): the practice locations are
+        // TextViews (e.g. Automation1_Loc1) and both old xpaths match the same
+        // node; one click opens the Appointment Policy dialog, after which that
+        // TextView is hidden, so the second branch (which waited for the same
+        // hidden node) timed out. Locate once: first the 8.7.6 xpath, else the
+        // second one, then click the located control once.
+        By locator = By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation));
+        if (!verifyElement(locator)) {
+            locator = By.xpath(strLocationLocator1.replace("<<LOCATION>>", strLocation));
         }
-       if (verifyElement(By.xpath(strLocationLocator1.replace("<<LOCATION>>", strLocation)))){
-                       WebElement elmntLocation1 = waitForElement(By.xpath(strLocationLocator1.replace("<<LOCATION>>", strLocation)));
-            click(elmntLocation1);
-       }
-
+        if (verifyElement(locator)) {
+            WebElement elmntLocation = waitForElement(locator);
+            click(elmntLocation);
+        }
     }
 
     public void VerifyBannerMessage(String strBannerMessages) {
