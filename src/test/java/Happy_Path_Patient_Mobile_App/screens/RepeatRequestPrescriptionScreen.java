@@ -918,13 +918,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private boolean clickContinueForNextPage(String expectedNextText) {
         By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
         By nextPage = By.xpath("//*[@text=" + xpathLiteral(expectedNextText) + "]");
-        // 8.8.1 (run 881home2-rrpS4-v5 + probe holder23): CONTINUE on the saved
-        // address list answers '* Please select Delivery Address.' when the
-        // CheckBox tap did not register; tapping the CheckBox centre once more
-        // and continuing works (verified in the holder23 probe). The CheckBox
-        // a11y checked attribute stays false even when ticked, so the
-        // validation caption is the signal to re-tick.
-        By addressNotSelected = By.xpath("//*[contains(@text,'Please select Delivery Address')]");
         for (int attempt = 0; attempt < 3; attempt++) {
             for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
                 swipeUpShort();
@@ -939,16 +932,95 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
                 if (verifyElement(nextPage)) {
                     return true;
                 }
-                if (verifyElement(addressNotSelected)) {
-                    break;
-                }
                 waitForSecond(1);
-            }
-            if (verifyElement(addressNotSelected)) {
-                tapFirstCheckBoxCentre();
             }
         }
         return verifyElement(nextPage);
+    }
+
+    // 8.8.1 (lead follow-up #22, attempt 4 of S4): the saved-address list is a
+    // WebView page that keeps settling after SELECT; a CheckBox tap issued
+    // while it is still re-rendering is lost (runs 881home2-rrpS4-v3/v5/v6).
+    // Poll until the saved-address row is displayed and the visible page
+    // signature is identical across two consecutive 1 s polls, bounded to 20 s.
+    private void waitForSavedAddressSettle(String addressStreet) {
+        By addressRow = By.xpath("//*[contains(@text," + xpathLiteral(addressStreet) + ")]");
+        long startTime = System.currentTimeMillis();
+        String previousSignature = null;
+        int polls = 0;
+        while (System.currentTimeMillis() - startTime < 20000L) {
+            boolean rowShown = verifyElement(addressRow);
+            String signature = currentPageSignature();
+            polls++;
+            if (rowShown && signature != null && signature.equals(previousSignature)) {
+                System.out.println("Saved-address page settled after " + polls + " polls");
+                return;
+            }
+            previousSignature = signature;
+            waitForSecond(1);
+        }
+        System.out.println("Saved-address page did not settle within 20 s (rowShown="
+                + verifyElement(addressRow) + ")");
+    }
+
+    private String currentPageSignature() {
+        try {
+            StringBuilder signature = new StringBuilder();
+            for (WebElement element : driver.findElements(By.xpath(
+                    "//*[@text!='' or @class='android.widget.CheckBox']"))) {
+                try {
+                    org.openqa.selenium.Rectangle rect = element.getRect();
+                    signature.append(element.getText()).append('@').append(rect.getY())
+                            .append('/').append(rect.getHeight()).append(';');
+                } catch (RuntimeException ignored) {
+                    signature.append("?;");
+                }
+            }
+            return signature.toString();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    // 8.8.1 (lead follow-up #22): the '* Please select Delivery Address.'
+    // caption is not published in the accessibility tree, and the CheckBox
+    // a11y checked attribute stays false even when ticked. Verify advancement
+    // by the real request-page condition ('Doctor name' header / Button
+    // 'SEND PRESCRIPTION REQUEST'); when the request page did not appear,
+    // re-tick the located CheckBox (runtime centre, W3C tap) and click
+    // CONTINUE again, bounded to maxCycles tick+CONTINUE cycles.
+    private boolean tickCheckBoxAndContinueToRequestPage(int maxCycles) {
+        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
+        By requestPage = By.xpath("//*[@text='Doctor name' or @text='SEND PRESCRIPTION REQUEST']");
+        for (int cycle = 1; cycle <= maxCycles; cycle++) {
+            if (verifyElement(requestPage)) {
+                System.out.println("Request page already displayed before cycle " + cycle);
+                return true;
+            }
+            boolean ticked = tapFirstCheckBoxCentre();
+            System.out.println("Address CheckBox cycle " + cycle + ": ticked=" + ticked
+                    + " continueVisible=" + verifyElement(continueButton)
+                    + " checkboxPresent=" + verifyElement(By.xpath("(//android.widget.CheckBox)[1]")));
+            for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
+                swipeUpShort();
+                waitForSecond(1);
+            }
+            if (!verifyElement(continueButton)) {
+                System.out.println("Address CheckBox cycle " + cycle + ": CONTINUE not displayed");
+                continue;
+            }
+            click(continueButton);
+            long startTime = System.currentTimeMillis();
+            while (System.currentTimeMillis() - startTime < 12000L) {
+                if (verifyElement(requestPage)) {
+                    System.out.println("Request page reached after address CheckBox cycle " + cycle);
+                    return true;
+                }
+                waitForSecond(1);
+            }
+            System.out.println("Address CheckBox cycle " + cycle + ": request page not shown after CONTINUE");
+        }
+        return verifyElement(requestPage);
     }
 
     // 8.8.1 (run 881home2-rrpS4-v2): the soft keyboard pushed the City field out
@@ -1019,8 +1091,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
                 System.out.println("selectMedByPharmacy: CONTINUE did not reach the Add Delivery Address page");
             }
             fillDeliveryAddressForm(lstPharmacy.get(1), lstPharmacy.get(2), lstPharmacy.get(3));
-            tickCheckBoxIfPresent();
-            if (!clickContinueForNextPage("Doctor name")) {
+            waitForSavedAddressSettle(lstPharmacy.get(2));
+            if (!tickCheckBoxAndContinueToRequestPage(3)) {
                 System.out.println("selectMedByPharmacy: CONTINUE did not reach the request page");
             }
             return;
@@ -1150,8 +1222,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         if (verifyElement(tabFavourites) && verifyElement(addDeliveryAddress)) {
             fillDeliveryAddressForm(lstPharmacy.get(0), lstPharmacy.get(1), lstPharmacy.get(2));
-            tickCheckBoxIfPresent();
-            if (!clickContinueForNextPage("Doctor name")) {
+            waitForSavedAddressSettle(lstPharmacy.get(1));
+            if (!tickCheckBoxAndContinueToRequestPage(3)) {
                 System.out.println("selectDeliveryAddress: CONTINUE did not reach the request page");
             }
             return;
