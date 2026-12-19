@@ -125,7 +125,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "sync")
     protected WebElement elmntSyncView;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Repeat prescription status\"]")
+    // 8.8.1 (appium-mcp probe 2026-12-19): the status page header is a Button
+    // with text='Repeat prescription status' (no content-desc). The 8.7.6
+    // content-desc branch stays first.
+    @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Repeat prescription status\"] | //android.widget.Button[@text=\"Repeat prescription status\"]")
     @iOSXCUITFindBy(id = "Repeat prescription status")
     protected WebElement elmntRepeatPrescriptionStatus;
 
@@ -417,11 +420,31 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("Medications: " + strMedications);
         attachStepLog("Medications", strMedications);
         waitForElement(elmntSelectMedications);
-//        WebElement elmntMedications = waitForElement(By.xpath(strContainsCheckedTextLocator.replace("<<TEXT>>", strMedications)));
-//        click(elmntMedications);
-        click(elmntSelectMedicationsCheckBox);
+        // 8.8.1 (appium-mcp probe 2026-12-19): each medication row carries an
+        // android.widget.CheckBox; newer prescriptions can sit above the
+        // expected medication (e.g. Miochol-E above Trasylol), so select the
+        // checkbox of the medication row named in the data. The 8.7.6
+        // first-checkbox branch is kept when the named row is not found.
+        By medCheckBox = By.xpath("(//android.widget.TextView[@text=" + xpathLiteral(strMedications)
+                + "]/ancestor::android.view.View[.//android.widget.CheckBox][1]//android.widget.CheckBox)[1]");
+        if (verifyElement(medCheckBox)) {
+            click(medCheckBox);
+        } else {
+            click(elmntSelectMedicationsCheckBox);
+        }
         waitForElement(btnContinue);
         click(btnContinue);
+    }
+
+    private static String xpathLiteral(String value) {
+        String text = value == null ? "" : value;
+        if (!text.contains("'")) {
+            return "'" + text + "'";
+        }
+        if (!text.contains("\"")) {
+            return "\"" + text + "\"";
+        }
+        return "concat('" + text.replace("'", "',\"'\",'") + "')";
     }
 
     public void selectMedicationsIOS(String strMedications) {
@@ -577,8 +600,40 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
 
     public void tapTermsAndConditions() {
         waitForSecond(2);
-        waitForElement(toggleTermsAndConditions);
-        click(toggleTermsAndConditions);
+        // 8.8.1 (appium-mcp probe 2026-12-19): the request page publishes the
+        // terms row as a clickable View content-desc='terms and conditions'
+        // around the TextView 'terms and conditions' plus an empty
+        // ToggleButton; tapping the TextView opens the 'Terms & Conditions'
+        // dialog whose Button 'OK' accepts it. The 8.7.6 Switch toggles
+        // directly (dialog confirmed with I Agree when shown).
+        By termsDialogConfirm = By.xpath("//android.widget.Button[@text='OK'] | //android.widget.Button[@text='I Agree']");
+        if (verifyElementWithoutWait(toggleTermsAndConditions)) {
+            click(toggleTermsAndConditions);
+            if (waitForTermsDialog(termsDialogConfirm, 3)) {
+                click(termsDialogConfirm);
+            }
+        } else {
+            By termsLink = By.xpath("//android.widget.TextView[@text='terms and conditions']");
+            waitForElement(termsLink);
+            click(termsLink);
+            if (waitForTermsDialog(termsDialogConfirm, 7)) {
+                click(termsDialogConfirm);
+            } else {
+                System.out.println("Terms & Conditions dialog not displayed after tapping the terms link");
+            }
+        }
+        waitForSecond(1);
+    }
+
+    private boolean waitForTermsDialog(By confirmLocator, int seconds) {
+        long startTime = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startTime < seconds * 1000L) {
+            if (verifyElement(confirmLocator)) {
+                return true;
+            }
+            waitForSecond(1);
+        }
+        return false;
     }
 
     public void tapSendPrescriptionRequest() {
