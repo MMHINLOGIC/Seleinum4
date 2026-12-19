@@ -3,6 +3,8 @@ package Happy_Path_Patient_Mobile_App.screens;
 import cap.common.BaseScreen;
 import io.appium.java_client.pagefactory.*;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -869,10 +871,20 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
 
     private void tickCheckBoxIfPresent() {
         By checkBox = By.xpath("(//android.widget.CheckBox)[1]");
-        if (verifyElement(checkBox)) {
-            click(checkBox);
-            waitForSecond(1);
+        if (!verifyElement(checkBox)) {
+            return;
         }
+        // 8.8.1 (runs 881home2-rrpS4-v2/v3 + probe holder22): the WebView
+        // CheckBox does not react to the accessibility element click (in S4
+        // v3 the element click left it unticked and CONTINUE then showed
+        // '* Please select Delivery Address.'). Tap the runtime centre of the
+        // located CheckBox instead; the locator is still the CheckBox node.
+        WebElement box = waitForElement(checkBox);
+        Point location = box.getLocation();
+        Dimension size = box.getSize();
+        tapByCoordinates(location.getX() + size.getWidth() / 2,
+                location.getY() + size.getHeight() / 2);
+        waitForSecond(1);
     }
 
     private boolean clickContinueForNextPage(String expectedNextText) {
