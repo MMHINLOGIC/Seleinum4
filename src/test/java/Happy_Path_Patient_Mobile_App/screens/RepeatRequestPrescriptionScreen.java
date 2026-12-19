@@ -601,39 +601,20 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     public void tapTermsAndConditions() {
         waitForSecond(2);
         // 8.8.1 (appium-mcp probe 2026-12-19): the request page publishes the
-        // terms row as a clickable View content-desc='terms and conditions'
-        // around the TextView 'terms and conditions' plus an empty
-        // ToggleButton; tapping the TextView opens the 'Terms & Conditions'
-        // dialog whose Button 'OK' accepts it. The 8.7.6 Switch toggles
-        // directly (dialog confirmed with I Agree when shown).
-        By termsDialogConfirm = By.xpath("//android.widget.Button[@text='OK'] | //android.widget.Button[@text='I Agree']");
-        if (verifyElementWithoutWait(toggleTermsAndConditions)) {
+        // terms switch as an empty android.widget.ToggleButton
+        // [863,1906][960,2071] (its checked attribute stays false in the
+        // accessibility tree but clicking it turns the terms on: SEND then
+        // accepts the request, while with the switch off SEND shows the
+        // 'Please select the terms and conditions for this service.' dialog).
+        // The 8.7.6 Switch branch stays first.
+        if (driver.findElements(By.xpath("//android.view.View/android.widget.Switch")).size() > 0) {
             click(toggleTermsAndConditions);
-            if (waitForTermsDialog(termsDialogConfirm, 3)) {
-                click(termsDialogConfirm);
-            }
         } else {
-            By termsLink = By.xpath("//android.widget.TextView[@text='terms and conditions']");
-            waitForElement(termsLink);
-            click(termsLink);
-            if (waitForTermsDialog(termsDialogConfirm, 7)) {
-                click(termsDialogConfirm);
-            } else {
-                System.out.println("Terms & Conditions dialog not displayed after tapping the terms link");
-            }
+            By toggle = By.xpath("(//android.widget.ToggleButton)[1]");
+            waitForElement(toggle);
+            click(toggle);
         }
         waitForSecond(1);
-    }
-
-    private boolean waitForTermsDialog(By confirmLocator, int seconds) {
-        long startTime = System.currentTimeMillis();
-        while (System.currentTimeMillis() - startTime < seconds * 1000L) {
-            if (verifyElement(confirmLocator)) {
-                return true;
-            }
-            waitForSecond(1);
-        }
-        return false;
     }
 
     public void tapSendPrescriptionRequest() {
