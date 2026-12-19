@@ -874,24 +874,36 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
     }
 
-    private void tickCheckBoxIfPresent() {
+    private boolean tapFirstCheckBoxCentre() {
         By checkBox = By.xpath("(//android.widget.CheckBox)[1]");
-        if (!verifyElement(checkBox)) {
-            return;
+        // Wait in bounded steps: after SELECT the saved-address list is still
+        // rendering, and a too-early check (run 881home2-rrpS4-v5) skipped the
+        // tick and CONTINUE then answered '* Please select Delivery Address.'.
+        for (int i = 0; i < 12 && !verifyElement(checkBox); i++) {
+            waitForSecond(1);
         }
-        // 8.8.1 (runs 881home2-rrpS4-v2/v3/v4 + probe holder22): the WebView
+        if (!verifyElement(checkBox)) {
+            return false;
+        }
+        // 8.8.1 (runs 881home2-rrpS4-v2/v3/v4 + probe holder22/23): the WebView
         // CheckBox does not react to the accessibility element click (in S4
-        // v3 the element click left it unticked and CONTINUE then showed
-        // '* Please select Delivery Address.'), and BaseScreen.tapByCoordinates
+        // v3 the element click left it unticked), and BaseScreen.tapByCoordinates
         // uses the legacy performTouchAction command that the W3C-only
         // UiAutomator2 driver rejects. Tap the runtime centre of the located
         // CheckBox with a W3C pointer sequence (same as BaseScreen.swipeUpShort).
         WebElement box = waitForElement(checkBox);
         Point location = box.getLocation();
         Dimension size = box.getSize();
-        tapViewportPoint(location.getX() + size.getWidth() / 2,
-                location.getY() + size.getHeight() / 2);
+        int x = location.getX() + size.getWidth() / 2;
+        int y = location.getY() + size.getHeight() / 2;
+        System.out.println("CheckBox tap centre: " + x + "," + y);
+        tapViewportPoint(x, y);
         waitForSecond(1);
+        return true;
+    }
+
+    private void tickCheckBoxIfPresent() {
+        tapFirstCheckBoxCentre();
     }
 
     private void tapViewportPoint(int x, int y) {
@@ -906,6 +918,13 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private boolean clickContinueForNextPage(String expectedNextText) {
         By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
         By nextPage = By.xpath("//*[@text=" + xpathLiteral(expectedNextText) + "]");
+        // 8.8.1 (run 881home2-rrpS4-v5 + probe holder23): CONTINUE on the saved
+        // address list answers '* Please select Delivery Address.' when the
+        // CheckBox tap did not register; tapping the CheckBox centre once more
+        // and continuing works (verified in the holder23 probe). The CheckBox
+        // a11y checked attribute stays false even when ticked, so the
+        // validation caption is the signal to re-tick.
+        By addressNotSelected = By.xpath("//*[contains(@text,'Please select Delivery Address')]");
         for (int attempt = 0; attempt < 3; attempt++) {
             for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
                 swipeUpShort();
@@ -920,7 +939,13 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
                 if (verifyElement(nextPage)) {
                     return true;
                 }
+                if (verifyElement(addressNotSelected)) {
+                    break;
+                }
                 waitForSecond(1);
+            }
+            if (verifyElement(addressNotSelected)) {
+                tapFirstCheckBoxCentre();
             }
         }
         return verifyElement(nextPage);
