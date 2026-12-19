@@ -18,6 +18,12 @@ import static cap.utilities.SharedDriver.strExecutionID;
 public class AppointmentsScreen extends BaseScreen {
     public static String strTimeSlot;
 
+    // The footer the Appointments Future list publishes after its last row
+    // (8.8.1: 'Book an Appointment with previously consulted doctor.'), used to
+    // stop the Service-tab row search without matching a row.
+    private static final By SERVICE_TAB_FOOTER = By.xpath(
+            "//android.widget.TextView[@text='Book an Appointment with previously consulted doctor.']");
+
     public AppointmentsScreen(WebDriver driver) {
         super(driver);
     }
@@ -768,49 +774,33 @@ System.out.println(">>>>"+lstDetails);
 
         if (strAppointment.equals("VISIT")) {
             System.out.println("Enter " + strAppointment);
-            elmntAppointmentDetails = By.xpath(strVisitAppointmentDetailsLocator
-                    .replace("<<DATE>>", strDateValue)
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(3))
-                    .replace("<<REASON>>", lstDetails.get(4)));
-
-            System.out.println(strVisitAppointmentDetailsLocator
-                    .replace("<<DATE>>", strDateValue)
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(3))
-                    .replace("<<REASON>>", lstDetails.get(4)));
+            // 8.8.1 visit summary: status, provider, location, payment status,
+            // reason (lstDetails + the appended date at the end).
+            elmntAppointmentDetails = serviceRowLocator(strDateValue, lstDetails.get(0),
+                    lstDetails.get(1), lstDetails.get(2), lstDetails.get(3), lstDetails.get(4));
+            System.out.println("Service-tab row locator: " + elmntAppointmentDetails);
 
         } else if (strAppointment.equals("PHONE") || strAppointment.equals("VIDEO")) {
             System.out.println("Enter " + strAppointment);
-            elmntAppointmentDetails = By.xpath(strPhoneAppointmentDetailsLocator
-                    .replace("<<DATE>>", strDateValue)
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(3))
-                    .replace("<<REASON>>", lstDetails.get(4)));
-
-
-
-            System.out.println(By.xpath(strPhoneAppointmentDetailsLocator
-                    .replace("<<DATE>>", strDateValue)
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(3))
-                    .replace("<<REASON>>", lstDetails.get(4))));
+            // 8.8.1 phone summary: status, 'Phone Appointment', provider,
+            // location, payment status ('Pay at Health Centre'), reason.
+            elmntAppointmentDetails = serviceRowLocator(strDateValue, lstDetails.get(0),
+                    lstDetails.get(2), lstDetails.get(3), lstDetails.get(4), lstDetails.get(5));
+            System.out.println("Service-tab row locator: " + elmntAppointmentDetails);
 
         }
 
         long startTime = System.currentTimeMillis();
-        while (!(verifyElement(elmntAppointmentDetails))) {
+        boolean rowFound = false;
+        while (!rowFound) {
+            rowFound = elmntAppointmentDetails != null && isRowShown(elmntAppointmentDetails);
+            if (rowFound) {
+                break;
+            }
             swipeUpShort();
-            if (verifyElementWithoutWait(elmntBookAnAppointment)) {
+            if (isRowShown(SERVICE_TAB_FOOTER)) {
                 System.out.println("Loop Break 1");
+                rowFound = elmntAppointmentDetails != null && isRowShown(elmntAppointmentDetails);
                 break;
             }
             if (!exitLoop(6000000, startTime)) {
@@ -820,7 +810,8 @@ System.out.println(">>>>"+lstDetails);
         }
 
         takeScreenshot(driver);
-        return true;
+        System.out.println("Service tab appointment row matched: " + rowFound);
+        return rowFound;
     }
 
     public void enterContactNumber(String strContactNumber) {
@@ -1012,48 +1003,33 @@ System.out.println(">>>>"+lstDetails);
 
         if (strAppointment.equals("VISIT")) {
             System.out.println("Enter " + strAppointment);
-            elmntAppointmentDetails = By.xpath(strVisitAppointmentDetailsLocator
-                    .replace("<<DATE>>", lstDetails.get(5))
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(4))
-                    .replace("<<REASON>>", lstDetails.get(3)));
-
-            System.out.println(By.xpath(strVisitAppointmentDetailsLocator
-                    .replace("<<DATE>>", lstDetails.get(5))
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PROVIDER>>", lstDetails.get(1))
-                    .replace("<<LOCATION>>", lstDetails.get(2))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(4))
-                    .replace("<<REASON>>", lstDetails.get(3))));
+            // The runtime-captured payment amount is printed by the Payment
+            // Options page with the Incl. GST suffix; the list row prints
+            // 'Payment Status: NZ$<amount> Paid' - strip the page-only suffix.
+            elmntAppointmentDetails = serviceRowLocator(lstDetails.get(5), lstDetails.get(0),
+                    lstDetails.get(1), lstDetails.get(2), normalizePaymentToken(lstDetails.get(4)),
+                    lstDetails.get(3));
+            System.out.println("Service-tab row locator: " + elmntAppointmentDetails);
 
         } else if (strAppointment.equals("PHONE") || strAppointment.equals("VIDEO")) {
             System.out.println("Enter " + strAppointment);
-            elmntAppointmentDetails = By.xpath(strPhoneAppointmentDetailsLocator
-                    .replace("<<DATE>>", lstDetails.get(6))
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PHONE>>", lstDetails.get(1))
-                    .replace("<<PROVIDER>>", lstDetails.get(2))
-                    .replace("<<LOCATION>>", lstDetails.get(3))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(5))
-                    .replace("<<REASON>>", lstDetails.get(4)));
-
-            System.out.println(By.xpath(strPhoneAppointmentDetailsLocator
-                    .replace("<<DATE>>", lstDetails.get(6))
-                    .replace("<<STATUS>>", lstDetails.get(0))
-                    .replace("<<PHONE>>", lstDetails.get(1))
-                    .replace("<<PROVIDER>>", lstDetails.get(2))
-                    .replace("<<LOCATION>>", lstDetails.get(3))
-                    .replace("<<PAYMENTSTATUS>>", lstDetails.get(5))
-                    .replace("<<REASON>>", lstDetails.get(4))));
+            elmntAppointmentDetails = serviceRowLocator(lstDetails.get(6), lstDetails.get(0),
+                    lstDetails.get(2), lstDetails.get(3), normalizePaymentToken(lstDetails.get(5)),
+                    lstDetails.get(4));
+            System.out.println("Service-tab row locator: " + elmntAppointmentDetails);
         }
 
         long startTime = System.currentTimeMillis();
-        while (!(verifyElement(elmntAppointmentDetails))) {
+        boolean rowFound = false;
+        while (!rowFound) {
+            rowFound = elmntAppointmentDetails != null && isRowShown(elmntAppointmentDetails);
+            if (rowFound) {
+                break;
+            }
             swipeUpShort();
-            if (verifyElementWithoutWait(elmntBookAnAppointment)) {
+            if (isRowShown(SERVICE_TAB_FOOTER)) {
                 System.out.println("Loop Break 1");
+                rowFound = elmntAppointmentDetails != null && isRowShown(elmntAppointmentDetails);
                 break;
             }
             if (!exitLoop(6000000, startTime)) {
@@ -1063,7 +1039,86 @@ System.out.println(">>>>"+lstDetails);
         }
 
         takeScreenshot(driver);
-        return true;
+        System.out.println("Service tab payment appointment row matched: " + rowFound);
+        return rowFound;
+    }
+
+    /**
+     * The appointment row on the Appointments Service (Future) tab, matched
+     * only when the whole expected row is present.
+     *
+     * <p>8.8.1 row structure (appium-mcp probe of the Future list 2026-12-19):
+     * the row's inner android.view.View holds, as direct children, the date
+     * TextView ('20 Dec 2026 12:15 AM'), a wrapper View holding the status
+     * TextView ('Approved' / 'Cancelled' / 'Pending'), the optional
+     * 'Phone Appointment' / 'Video Appointment' TextView, the provider
+     * TextView, the location TextView, the 'Duration: ...' View, the
+     * 'Payment Status: ...' TextView and the reason TextView. The 8.8.1 branch
+     * selects the date's nearest ancestor View containing the expected status,
+     * provider, location, payment status and reason (case-insensitive contains
+     * on the app's captions) and returns that row's date TextView; the legacy
+     * 8.7.6 chain stays first in the OR.</p>
+     */
+    private By serviceRowLocator(String date, String status, String provider, String location,
+                                 String paymentStatus, String reason) {
+        String legacy = strVisitAppointmentDetailsLocator
+                .replace("<<DATE>>", date)
+                .replace("<<STATUS>>", status)
+                .replace("<<PROVIDER>>", provider)
+                .replace("<<LOCATION>>", location)
+                .replace("<<PAYMENTSTATUS>>", paymentStatus)
+                .replace("<<REASON>>", reason);
+        String lower = "translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        String modern = "(//android.widget.TextView[@text=" + xpathLiteral(date) + "]"
+                + "/ancestor::android.view.View["
+                + ".//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(status)) + ")]"
+                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(provider)) + ")]"
+                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(location)) + ")]"
+                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(paymentStatus)) + ")]"
+                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(reason)) + ")]"
+                + "][1]/android.widget.TextView[@text=" + xpathLiteral(date) + "])";
+        return By.xpath(legacy + " | " + modern);
+    }
+
+    private static String lowerOf(String value) {
+        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    // The Payment Options page prints the runtime-captured amount with the
+    // Incl. GST suffix (e.g. 'NZ$35.00(Incl.GST)'); the Appointments list row
+    // prints 'Payment Status: NZ$35.00 Paid'. Strip the page-only suffix so
+    // the amount token matches the row's own format (the amount itself is
+    // still the runtime-captured payment amount; no expected value changed).
+    private static String normalizePaymentToken(String amount) {
+        return amount == null ? "" : amount.replace("(Incl.GST)", "").trim();
+    }
+
+    private boolean isRowShown(By locator) {
+        if (locator == null) {
+            return false;
+        }
+        for (WebElement element : driver.findElements(locator)) {
+            try {
+                if (element.isDisplayed()) {
+                    return true;
+                }
+            } catch (RuntimeException stale) {
+                // The list re-rendered the node between lookup and read; the
+                // next swipe/loop re-reads the list.
+            }
+        }
+        return false;
+    }
+
+    private static String xpathLiteral(String value) {
+        String text = value == null ? "" : value;
+        if (!text.contains("'")) {
+            return "'" + text + "'";
+        }
+        if (!text.contains("\"")) {
+            return "\"" + text + "\"";
+        }
+        return "concat('" + text.replace("'", "',\"'\",'") + "')";
     }
 
     public boolean verifyConfirmAppointment() {
