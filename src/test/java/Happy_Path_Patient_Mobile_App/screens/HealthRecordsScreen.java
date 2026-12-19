@@ -465,15 +465,21 @@ public class HealthRecordsScreen extends BaseScreen {
                         + bannerDate);
             }
         }
+        // i088 (881home2-alex-hr01-all-v1, 2026-12-20 02:53): the Allergies list
+        // opened with the banner already shown (new upload 20 Dec 2026) while
+        // the record row rendered just after the 20 s item wait expired - the
+        // date lookup that followed found its node and the failure screenshot
+        // shows the row on screen. Give the row/item and date the same 45 s
+        // bound as the landing page (the row must still be displayed).
         WebElement item = waitForElementWithin(
                 By.xpath("//android.widget.TextView[@text=" + xpathLiteral(itemCaption) + "]"),
-                HR_WAIT_SECONDS);
+                HR_LANDING_WAIT_SECONDS);
         if (!isShown(item)) {
             hrLastMissing.add("the record row '" + itemCaption + "'");
         }
         WebElement date = waitForElementWithin(
                 By.xpath("//android.widget.TextView[@text=" + xpathLiteral(dateCaption) + "]"),
-                HR_WAIT_SECONDS);
+                HR_LANDING_WAIT_SECONDS);
         if (!isShown(date)) {
             hrLastMissing.add("the record date '" + dateCaption + "'");
         }
