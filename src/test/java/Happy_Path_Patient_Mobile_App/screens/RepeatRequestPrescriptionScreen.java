@@ -767,6 +767,30 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     public void selectPharmacy(List<String> lstPharmacy) {
         waitForSecond(4);
         waitForElementIgnoreStale(elmntSelectPharmacyHearder);
+        // 8.8.1 (appium-mcp + probe-lib survey 2026-12-19): the Select Pharmacy
+        // page publishes Favourites / Find A Pharmacy tabs; tapping the
+        // Find A Pharmacy tab shows the pharmacy card (TextView 'Back to
+        // pharmacy list', CheckBox, 'Add to my favourite list' ToggleButton,
+        // Button 'CONTINUE') and ticking the CheckBox + CONTINUE continues the
+        // flow with that pharmacy (request page shows Pharmacy name/address).
+        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
+        By tabFindPharmacy = By.xpath("//android.view.View[@text='Find A Pharmacy']");
+        By pharmacyDetailLink = By.xpath("//android.widget.TextView[@text='Back to pharmacy list']");
+        if (verifyElement(tabFavourites) && verifyElement(tabFindPharmacy)
+                && !verifyElement(elmntSelectSuburbTown)) {
+            click(tabFindPharmacy);
+            waitForElement(pharmacyDetailLink);
+            waitForSecond(2);
+            By pharmacyCheckBox = By.xpath("(//android.widget.CheckBox)[1]");
+            waitForElement(pharmacyCheckBox);
+            click(pharmacyCheckBox);
+            waitForSecond(1);
+            By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
+            waitForElement(continueButton);
+            click(continueButton);
+            waitForSecond(4);
+            return;
+        }
         click(elmntFindAPharmacy);
 
         System.out.println("City: " + lstPharmacy.get(0));
