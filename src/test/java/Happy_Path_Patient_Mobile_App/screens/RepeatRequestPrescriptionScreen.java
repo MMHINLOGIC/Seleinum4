@@ -861,7 +861,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     // and saved with Button SELECT; the saved address list then shows the new
     // address with CheckBox + CONTINUE leading back to the request page.
     private void waitForSelectPharmacyHeader() {
-        for (int i = 0; i < 12 && !verifyElement(elmntSelectPharmacyHearder); i++) {
+        By header = By.xpath("//android.widget.TextView[@text='Select Pharmacy']");
+        for (int i = 0; i < 12 && !verifyElement(header); i++) {
             waitForSecond(1);
         }
     }
@@ -897,19 +898,48 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         return verifyElement(nextPage);
     }
 
+    // 8.8.1 (run 881home2-rrpS4-v2): the soft keyboard pushed the City field out
+    // of view after the Street entry, so enterValue(txtCity) timed out and
+    // SELECT then showed 'Please enter mandatory fields'. Hide the keyboard
+    // after every field and confirm the field carries the value.
+    private void typeAddressField(WebElement field, String value) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            enterValue(field, value);
+            try {
+                hideMobileKeyboard();
+            } catch (Exception ignored) {
+                // no keyboard shown
+            }
+            waitForSecond(1);
+            try {
+                if (value.equals(field.getText())) {
+                    break;
+                }
+            } catch (Exception ignored) {
+                // re-render; next attempt retypes
+            }
+        }
+    }
+
     private void fillDeliveryAddressForm(String unitNo, String street, String city) {
         By addDeliveryAddress = By.xpath("//android.view.View[@text='Add Delivery Address']");
         waitForElement(addDeliveryAddress);
         waitForSecond(2);
         click(addDeliveryAddress);
         waitForElement(txtUnitNo);
-        enterValue(txtUnitNo, unitNo);
-        enterValue(txtStreet, street);
-        enterValue(txtCity, city);
+        typeAddressField(txtUnitNo, unitNo);
+        typeAddressField(txtStreet, street);
+        typeAddressField(txtCity, city);
+        try {
+            hideMobileKeyboard();
+        } catch (Exception ignored) {
+            // no keyboard shown
+        }
         swipeUp();
         swipeUp();
         waitForSecond(2);
-        for (int scrolls = 0; scrolls < 4 && !verifyElement(btnSelect); scrolls++) {
+        By selectButton = By.xpath("//android.widget.Button[@text='SELECT']");
+        for (int scrolls = 0; scrolls < 4 && !verifyElement(selectButton); scrolls++) {
             swipeUpShort();
             waitForSecond(1);
         }
