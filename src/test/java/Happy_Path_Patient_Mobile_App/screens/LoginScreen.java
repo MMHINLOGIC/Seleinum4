@@ -394,6 +394,19 @@ public class LoginScreen extends BaseScreen {
                     + elapsedSeconds(startedAt) + "s; no credentials entered, no OTP requested");
             return;
         }
+        // 8.8.1 (i084 Message doctor pre-requisites, probe holder28
+        // 2026-12-19): the provider (doctor) Home publishes the provider-only
+        // tiles 'Appointment Book' / 'Search Patients' (the patient Home has
+        // 'Book Appointment' / 'Repeat Prescriptions'). Message Pre-Req 4/5
+        // run inside the provider session created by Pre-Req 3, so keep that
+        // signed-in provider Home instead of signing the doctor out and
+        // signing in as the patient.
+        if ("home".equals(state) && isProviderHomeShown()) {
+            System.out.println("[signin-skip] the app is signed in on the provider (doctor) Home"
+                    + " (provider tiles shown after " + elapsedSeconds(startedAt)
+                    + "s); keeping the signed-in provider session");
+            return;
+        }
         // The app can leave Home for the sign-in screen while the greeting wait
         // runs (881home2-hr0102: after the relaunch it briefly showed the
         // previous Home, then returned to the sign-in screen during the 20 s
@@ -547,6 +560,14 @@ public class LoginScreen extends BaseScreen {
      * through the app's own logout control (now proven through Appium) and sign
      * in as the expected account, rather than skipping the account check.</p>
      */
+    // 8.8.1 (probe holder28 2026-12-19): the provider Home publishes the
+    // provider-only tiles 'Appointment Book' and 'Search Patients'; the patient
+    // Home publishes 'Book Appointment' / 'Repeat Prescriptions' instead.
+    private boolean isProviderHomeShown() {
+        By providerTile = By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
+        return findDisplayedWithin(providerTile, 3) != null;
+    }
+
     private boolean isExpectedAccountShown(String expectedAccountName, int seconds) {
         if (expectedAccountName == null || expectedAccountName.trim().isEmpty()) {
             System.out.println("[signin-skip] no expected account name is configured in the test data;"
