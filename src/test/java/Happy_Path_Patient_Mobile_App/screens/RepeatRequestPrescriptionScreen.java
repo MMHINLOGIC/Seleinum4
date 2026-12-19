@@ -193,7 +193,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Add Delivery Address")
     protected WebElement elmntAddDeliveryAddress;
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Home']")
+    // 8.8.1 (probe 2026-12-19): the delivery-address form publishes the Home
+    // radio caption with a leading space (' Home'); the 8.7.6 caption stays
+    // first in the union.
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Home'] | //android.widget.TextView[@text=' Home']")
     @iOSXCUITFindBy(id = "Work")
     protected WebElement rdoHome;
 
@@ -850,10 +853,95 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         click(btnContinueInPharmacy);
     }
 
+    // 8.8.1 (appium-mcp probe 2026-12-19): on the Select Pharmacy page the
+    // delivery pharmacy list (e.g. ZOOM Pharmacy home delivery entries) opens
+    // a list with CheckBoxes and the Button CONTINUE below the fold; ticking
+    // the CheckBox and CONTINUE leads to the Favourites / Add Delivery
+    // Address step whose address form (Unit No *, Street *, City *) is filled
+    // and saved with Button SELECT; the saved address list then shows the new
+    // address with CheckBox + CONTINUE leading back to the request page.
+    private void waitForSelectPharmacyHeader() {
+        for (int i = 0; i < 12 && !verifyElement(elmntSelectPharmacyHearder); i++) {
+            waitForSecond(1);
+        }
+    }
+
+    private void tickCheckBoxIfPresent() {
+        By checkBox = By.xpath("(//android.widget.CheckBox)[1]");
+        if (verifyElement(checkBox)) {
+            click(checkBox);
+            waitForSecond(1);
+        }
+    }
+
+    private boolean clickContinueForNextPage(String expectedNextText) {
+        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
+        By nextPage = By.xpath("//*[@text=" + xpathLiteral(expectedNextText) + "]");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
+                swipeUpShort();
+                waitForSecond(1);
+            }
+            if (!verifyElement(continueButton)) {
+                continue;
+            }
+            click(continueButton);
+            long startTime = System.currentTimeMillis();
+            while (System.currentTimeMillis() - startTime < 12000L) {
+                if (verifyElement(nextPage)) {
+                    return true;
+                }
+                waitForSecond(1);
+            }
+        }
+        return verifyElement(nextPage);
+    }
+
+    private void fillDeliveryAddressForm(String unitNo, String street, String city) {
+        By addDeliveryAddress = By.xpath("//android.view.View[@text='Add Delivery Address']");
+        waitForElement(addDeliveryAddress);
+        waitForSecond(2);
+        click(addDeliveryAddress);
+        waitForElement(txtUnitNo);
+        enterValue(txtUnitNo, unitNo);
+        enterValue(txtStreet, street);
+        enterValue(txtCity, city);
+        swipeUp();
+        swipeUp();
+        waitForSecond(2);
+        for (int scrolls = 0; scrolls < 4 && !verifyElement(btnSelect); scrolls++) {
+            swipeUpShort();
+            waitForSecond(1);
+        }
+        waitForElement(btnSelect);
+        click(btnSelect);
+        waitForSecond(3);
+    }
+
     public void selectMedByPharmacy(List<String> lstPharmacy) {
 //        waitForElementIgnoreStale(elmntSelectDeliveryAddress);
         System.out.println("lstPharmacy >> ::" + lstPharmacy);
         waitForSecond(5);
+        waitForSelectPharmacyHeader();
+        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
+        By tabFindPharmacy = By.xpath("//android.view.View[@text='Find A Pharmacy']");
+        if (verifyElement(tabFavourites) && verifyElement(tabFindPharmacy)) {
+            By deliveryPharmacy = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(lstPharmacy.get(0)) + "]");
+            waitForElement(deliveryPharmacy);
+            waitForSecond(2);
+            click(deliveryPharmacy);
+            waitForSecond(2);
+            tickCheckBoxIfPresent();
+            if (!clickContinueForNextPage("Add Delivery Address")) {
+                System.out.println("selectMedByPharmacy: CONTINUE did not reach the Add Delivery Address page");
+            }
+            fillDeliveryAddressForm(lstPharmacy.get(1), lstPharmacy.get(2), lstPharmacy.get(3));
+            tickCheckBoxIfPresent();
+            if (!clickContinueForNextPage("Doctor name")) {
+                System.out.println("selectMedByPharmacy: CONTINUE did not reach the request page");
+            }
+            return;
+        }
         click(elmntFindAPharmacy);
 
         System.out.println("City: " + lstPharmacy.get(0));
@@ -967,6 +1055,24 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     public void selectDeliveryAddress(List<String> lstPharmacy) {
+        // 8.8.1 (probe 2026-12-19): the delivery address step (Favourites /
+        // Add Delivery Address tabs) is the same address form as the Deliver
+        // Meds flow: fill Unit No / Street / City, SELECT, tick the saved
+        // address CheckBox and CONTINUE to the request page. The legacy 8.7.6
+        // branch stays for older layouts.
+        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
+        By addDeliveryAddress = By.xpath("//android.view.View[@text='Add Delivery Address']");
+        for (int i = 0; i < 12 && !(verifyElement(tabFavourites) && verifyElement(addDeliveryAddress)); i++) {
+            waitForSecond(1);
+        }
+        if (verifyElement(tabFavourites) && verifyElement(addDeliveryAddress)) {
+            fillDeliveryAddressForm(lstPharmacy.get(0), lstPharmacy.get(1), lstPharmacy.get(2));
+            tickCheckBoxIfPresent();
+            if (!clickContinueForNextPage("Doctor name")) {
+                System.out.println("selectDeliveryAddress: CONTINUE did not reach the request page");
+            }
+            return;
+        }
         waitForElementIgnoreStale(elmntSelectDeliveryAddress);
 
         waitForElement(elmntSelectDeliveryAddress);
