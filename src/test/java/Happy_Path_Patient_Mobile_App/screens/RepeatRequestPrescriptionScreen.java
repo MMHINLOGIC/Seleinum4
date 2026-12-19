@@ -677,6 +677,19 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     public boolean verifyRepeatPrescriptionRequestInformation() {
+        // 8.8.1 (probe 2026-12-19): after PAY AT HEALTH CENTRE the app shows a
+        // loading overlay on the request page and can take longer than the
+        // default 30 s visibility wait before the success dialog is published
+        // (the dialog itself is TextView 'Information' + sibling TextView
+        // 'Repeat prescription request sent successfully!' + Button 'OK').
+        By popUp = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']");
+        long startTime = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startTime < 90000L) {
+            if (verifyElement(popUp)) {
+                break;
+            }
+            waitForSecond(2);
+        }
         waitForElement(popUpRepeatPrescriptionRequestInfo);
         System.out.println("RPR Information: " + popUpRepeatPrescriptionRequestInfo.getText());
         attachStepLog("RPR Information", popUpRepeatPrescriptionRequestInfo.getText());
