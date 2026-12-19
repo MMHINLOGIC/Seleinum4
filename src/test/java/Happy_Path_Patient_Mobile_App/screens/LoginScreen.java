@@ -403,8 +403,8 @@ public class LoginScreen extends BaseScreen {
         // signing in as the patient.
         if ("home".equals(state) && isProviderHomeShown()) {
             System.out.println("[signin-skip] the app is signed in on the provider (doctor) Home"
-                    + " (provider tiles shown after " + elapsedSeconds(startedAt)
-                    + "s); keeping the signed-in provider session");
+                    + " (provider tiles shown or provider account email verified in My Profile after "
+                    + elapsedSeconds(startedAt) + "s); keeping the signed-in provider session");
             return;
         }
         // The app can leave Home for the sign-in screen while the greeting wait
@@ -563,9 +563,83 @@ public class LoginScreen extends BaseScreen {
     // 8.8.1 (probe holder28 2026-12-19): the provider Home publishes the
     // provider-only tiles 'Appointment Book' and 'Search Patients'; the patient
     // Home publishes 'Book Appointment' / 'Repeat Prescriptions' instead.
+    //
+    // 8.8.1 (probes holder29/holder30 2026-12-19, screenshots 31638/31657 bytes):
+    // after the Pre-Req 3 doctor login the provider Home WebView can stay on its
+    // static shell - bare "Hi" greeting + bell/logout + bottom tabs, no dashboard
+    // tiles at all - for as long as observed (4.5+ minutes); re-tapping the Home
+    // tab, Settings/My Profile/More round trips, swipes and background/activate
+    // did not surface the tiles. The signed-in provider session is still
+    // verifiable: the My Profile tab loads and shows the account email, and the
+    // provider account's email is the &DOCTOR_EMAIL& workbook value (resolved
+    // per device, never a literal here). So the provider Home counts as shown
+    // when the provider-only tiles are displayed OR when the My Profile tab
+    // shows the doctor account email; the Home tab is re-selected before
+    // returning so the caller's next step starts from the Home tab.
     private boolean isProviderHomeShown() {
         By providerTile = By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
-        return findDisplayedWithin(providerTile, 3) != null;
+        if (findDisplayedWithin(providerTile, 3) != null) {
+            return true;
+        }
+        // Re-select the Home tab once and poll a little longer before falling
+        // back to the My Profile check.
+        WebElement homeTab = findDisplayedWithin(By.xpath("//*[@resource-id='tab-button-home']"), 2);
+        if (homeTab != null) {
+            try {
+                homeTab.click();
+            } catch (RuntimeException ignored) {
+                // The My Profile check below still runs.
+            }
+            if (findDisplayedWithin(providerTile, 6) != null) {
+                return true;
+            }
+        }
+        return isProviderAccountShownInMyProfile();
+    }
+
+    /**
+     * Opens the My Profile tab (8.8.1 resource-id tab-button-account) and checks
+     * whether it shows the doctor account email from the workbook. Always
+     * returns to the Home tab (resource-id tab-button-home) before returning, so
+     * the shared first step continues from Home in every outcome.
+     */
+    private boolean isProviderAccountShownInMyProfile() {
+        String doctorEmail = TestDataUtil.getValue(resolveDeviceAccountKey("&DOCTOR_EMAIL&"));
+        if (doctorEmail == null || doctorEmail.trim().isEmpty()) {
+            System.out.println("[signin-skip] no provider account email is configured in the test data"
+                    + " (&DOCTOR_EMAIL&); the provider session cannot be verified through My Profile");
+            return false;
+        }
+        By myProfileTab = By.xpath("//*[@resource-id='tab-button-account']");
+        WebElement profileTab = findDisplayedWithin(myProfileTab, 2);
+        if (profileTab == null) {
+            return false;
+        }
+        boolean provider = false;
+        try {
+            profileTab.click();
+            By profileEmail = By.xpath("//*[@text=" + xpathLiteral(doctorEmail.trim()) + "]");
+            provider = findDisplayedWithin(profileEmail, 15) != null;
+            if (provider) {
+                System.out.println("[signin-skip] the My Profile tab shows the provider account email"
+                        + " from the workbook key &DOCTOR_EMAIL&");
+            }
+        } catch (RuntimeException profileCheckFailed) {
+            System.out.println("[signin-skip] the My Profile tab could not be checked for the provider"
+                    + " account: " + profileCheckFailed.getClass().getSimpleName());
+            provider = false;
+        }
+        By homeTab = By.xpath("//*[@resource-id='tab-button-home']");
+        WebElement home = findDisplayedWithin(homeTab, 3);
+        if (home != null) {
+            try {
+                home.click();
+            } catch (RuntimeException ignored) {
+                // The caller's own Home verification reports a missing Home tab.
+            }
+            findDisplayedWithin(ANDROID_HOME_HEADING, 10);
+        }
+        return provider;
     }
 
     private boolean isExpectedAccountShown(String expectedAccountName, int seconds) {
