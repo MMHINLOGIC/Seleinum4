@@ -336,8 +336,12 @@ public class AppointmentsScreen extends BaseScreen {
             .append("//XCUIElementTypeImage[@name='cart']/preceding::XCUIElementTypeStaticText[@name='")
             .append("<<LOCATION>>").append("'][1]").toString();
 
+    // 8.8.1 (appium-mcp probe 2026-12-19): the reason dialog publishes the
+    // options as CheckBoxes with their captions (e.g. 'A New Issue'), while the
+    // workbook reason key carries 'A new issue' - compare case-insensitively so
+    // the app's own caption casing cannot hide the expected option.
     String strRadioButtonTextLocator = new StringBuilder()
-            .append("(//android.widget.CheckBox[@text='")
+            .append("(//android.widget.CheckBox[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='")
             .append("<<TEXT>>").append("']//android.widget.TextView)[2]").toString();
 
 //    (//android.widget.CheckBox[@text='A new issue']//android.widget.TextView)[1]
@@ -628,7 +632,7 @@ public class AppointmentsScreen extends BaseScreen {
      verifyElement(SelectAppointmentReason);
 //     waitForElement(SelectAppointmentReasonCheckbox);
 //     click(SelectAppointmentReasonCheckbox);
-        WebElement elmntReason = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strReason)));
+        WebElement elmntReason = waitForElement(By.xpath(strRadioButtonTextLocator.replace("<<TEXT>>", strReason.toLowerCase())));
         click(elmntReason);
         waitForSecond(2);
 //        tapByCoordinates(362,1055);
