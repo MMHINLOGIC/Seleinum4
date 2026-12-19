@@ -116,7 +116,11 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Yes")
     protected WebElement btnYes;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='return up back outline Reply']")
+    // 8.8.1 (appium-mcp probe 2026-12-19 23:08, message details page): the header publishes
+    // android.widget.Button[@text='Reply'] [493,170][737,260] next to Inbox and Archive; the 8.7.6
+    // caption stays as the first union branch.
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='return up back outline Reply']"
+            + " | //android.widget.Button[@text='Reply']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='return up back outline Reply']")
     protected WebElement iconReply;
 
@@ -124,7 +128,10 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Attach files')]/preceding:: XCUIElementTypeTextView[2]")
     protected WebElement txtReplyMessage;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='notifications']")
+    // 8.8.1 (appium-mcp probe 2026-12-19 23:09, patient Home): the header bell is the first
+    // caption-less android.widget.Button [871,170][966,260] (same locator HomeScreen.iconNotification
+    // already uses); the 8.7.6 'notifications' caption stays as the first union branch.
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='notifications'] | (//android.widget.Button)[1]")
     @iOSXCUITFindBy(id = "notifications outline")
     protected WebElement iconNotification;
 
