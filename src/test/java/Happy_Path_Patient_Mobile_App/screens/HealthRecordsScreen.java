@@ -302,44 +302,90 @@ public class HealthRecordsScreen extends BaseScreen {
         }
     }
 
+    // i088 (2026-12-20 02:27-02:49 IST; logs 881home2-alex-hr0102-v1/v2/v3,
+    // probes holder37/38/39 + 881home2-alexBlankSurvey1):
+    //  - After a fresh ALEX sign-in that follows a killed/force-launched app
+    //    session, the Home can stay the blank shell (bare 'Hi' + bottom tabs
+    //    [Hi, Home, Settings, My Profile, More]) for 5+ min. Home-tab re-tap,
+    //    pull-to-refresh, scroll, Settings/My Profile/More round trips and
+    //    background/foreground did not restore the tiles (v1/v2 FAILED).
+    //  - Signing out through the app's own logout control (Information ->
+    //    'Are you sure you want to logout?' -> Yes) and signing in again
+    //    rendered the dashboard tiles and HP-HR-01.02 passed 7/7 (v3 at
+    //    925b6e1; same clean-logout sequence passed at 02:31).
+    // So when the tile is still missing after the bounded retries, sign out
+    // through the app logout and sign in again with the ALEX workbook keys
+    // once, then retry the tile. The real tile must still be displayed and is
+    // the element tapped; the landing page assertion is unchanged.
+    private boolean reSignInAlexAfterBlankHome() {
+        try {
+            HomeScreen home = new HomeScreen(driver);
+            home.tapLogout();
+            waitForSecond(2);
+            LoginScreen login = new LoginScreen(driver);
+            login.ensureSignedInAsExpectedAccountFromTestData(
+                    "&ALEX_PATIENT_EMAIL&", "&ALEX_PASSWORD&", "&HP_HR_ALEX_ACCOUNT_NAME&");
+            boolean homeShown = home.gotoAndVerifyMMHHomeScreen();
+            System.out.println("Re-signed in with the ALEX workbook keys after the blank Home;"
+                    + " Home shown=" + homeShown);
+            return homeShown;
+        } catch (RuntimeException | AssertionError recoveryFailed) {
+            System.out.println("The blank-Home re-sign-in recovery failed: "
+                    + recoveryFailed.getClass().getSimpleName() + ": " + recoveryFailed.getMessage());
+            return false;
+        }
+    }
+
     public void openHealthRecordsHome(String tileCaption) {
         By tile = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(tileCaption) + "]");
         By landing = appBarLocator(tileCaption);
         boolean tappedOnce = false;
-        for (int attempt = 0; attempt < 3; attempt++) {
-            WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
-            if (element == null) {
-                // The previous tap may already have opened the page while the
-                // WebView was still rendering its app bar (observed on a cold
-                // app after the emulator host restart: the landing took longer
-                // than the first wait). Accept the page when it is now shown
-                // rather than waiting for a Home tile that has gone.
-                if (tappedOnce && waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
+        for (int phase = 0; phase < 2; phase++) {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
+                if (element == null) {
+                    // The previous tap may already have opened the page while the
+                    // WebView was still rendering its app bar (observed on a cold
+                    // app after the emulator host restart: the landing took longer
+                    // than the first wait). Accept the page when it is now shown
+                    // rather than waiting for a Home tile that has gone.
+                    if (tappedOnce && waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
+                        return;
+                    }
+                    if (attempt >= 2) {
+                        break;
+                    }
+                    System.out.println("The '" + tileCaption + "' Home tile is not shown on attempt "
+                            + (attempt + 1) + (phase == 0 ? "" : " (after re-sign-in)")
+                            + "; re-selecting the Home tab and retrying; visible texts: "
+                            + visibleTexts());
+                    refreshHomeTabForTile(attempt);
+                    continue;
+                }
+                try {
+                    tapCentre(element, HR_TAP_HOLD_MILLIS);
+                } catch (StaleElementReferenceException staleTile) {
+                    System.out.println("The '" + tileCaption + "' tile re-rendered before the tap on attempt "
+                            + (attempt + 1) + "; re-locating");
+                    waitForSecond(1);
+                    continue;
+                }
+                tappedOnce = true;
+                if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
                     return;
                 }
-                if (attempt >= 2) {
-                    break;
-                }
-                System.out.println("The '" + tileCaption + "' Home tile is not shown on attempt "
-                        + (attempt + 1) + "; re-selecting the Home tab and retrying; visible texts: "
-                        + visibleTexts());
-                refreshHomeTabForTile(attempt);
-                continue;
+                System.out.println("The '" + tileCaption + "' page did not open on attempt "
+                        + (attempt + 1) + "; retrying the located tap");
             }
-            try {
-                tapCentre(element, HR_TAP_HOLD_MILLIS);
-            } catch (StaleElementReferenceException staleTile) {
-                System.out.println("The '" + tileCaption + "' tile re-rendered before the tap on attempt "
-                        + (attempt + 1) + "; re-locating");
-                waitForSecond(1);
-                continue;
+            if (tappedOnce || phase == 1) {
+                break;
             }
-            tappedOnce = true;
-            if (waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
-                return;
+            System.out.println("The '" + tileCaption + "' Home tile is still not shown; signing out through"
+                    + " the app logout and signing in again with the ALEX workbook keys; visible texts: "
+                    + visibleTexts());
+            if (!reSignInAlexAfterBlankHome()) {
+                break;
             }
-            System.out.println("The '" + tileCaption + "' page did not open on attempt "
-                    + (attempt + 1) + "; retrying the located tap");
         }
         if (tappedOnce) {
             Assert.fail("The '" + tileCaption + "' page did not open. Visible: " + visibleTexts());
