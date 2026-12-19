@@ -357,6 +357,66 @@ public class MessageScreen extends BaseScreen {
         waitForSecond(5);
         waitForElement(btnSend);
         click(btnSend);
+        waitForSendToSettle();
+    }
+
+    // 8.8.1 (lead follow-up #28; Pre-Req 4 run 881home2-msgPre34-v2 run 1 at
+    // 95e91b6, failure screenshots 84687/86934 bytes): after tapping SEND the
+    // Request compose page is dimmed with the app-logo loading spinner over the
+    // message box and the Inbox tab bar (Inbox/Sent/Archive) is not published
+    // yet - 36 s after SEND the Sent-tab lookup timed out with the Request page
+    // still on screen. Wait, bounded, for the Request page to close (the SEND
+    // button no longer displayed) or the Sent tab view to be published, logging
+    // what the screen publishes every 10 s, before the caller taps the Sent tab.
+    private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
+
+    private void waitForSendToSettle() {
+        long startedAt = System.currentTimeMillis();
+        By sentTab = By.xpath(strInboxTabLocator.replace("<<TEXT>>", "Sent"));
+        By sendButton = By.xpath("//android.widget.Button[contains(@text,'SEND')]");
+        long nextLogAt = startedAt + 10000L;
+        while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
+            boolean sentTabShown = verifyElement(sentTab);
+            boolean sendButtonShown = verifyElement(sendButton);
+            if (sentTabShown || !sendButtonShown) {
+                System.out.println("[message-send] the Request compose page settled after "
+                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s (sentTabShown="
+                        + sentTabShown + ", sendButtonShown=" + sendButtonShown + ")");
+                return;
+            }
+            if (System.currentTimeMillis() >= nextLogAt) {
+                System.out.println("[message-send] still on the Request compose page after "
+                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s; visible texts: "
+                        + visibleTextSummary());
+                nextLogAt += 10000L;
+            }
+            waitForSecond(1);
+        }
+        System.out.println("[message-send] the Request compose page did not settle within "
+                + SEND_SETTLE_TIMEOUT_SECONDS + " s; visible texts: " + visibleTextSummary());
+    }
+
+    private String visibleTextSummary() {
+        try {
+            StringBuilder summary = new StringBuilder();
+            for (WebElement element : driver.findElements(By.xpath("//*[@text!='']"))) {
+                try {
+                    if (element.isDisplayed()) {
+                        String text = element.getText();
+                        if (text != null && !text.trim().isEmpty()) {
+                            if (summary.indexOf(text.trim()) < 0) {
+                                summary.append(text.trim()).append(" | ");
+                            }
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while the page was re-rendering
+                }
+            }
+            return summary.length() == 0 ? "(none)" : summary.toString();
+        } catch (RuntimeException e) {
+            return "(unavailable)";
+        }
     }
 
     public boolean verifySuccessfullMessage() {
