@@ -624,12 +624,11 @@ public class MobileSteps {
     public void iShouldMessageSentSuccessfullyInfoMessage() {
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
             // f425: the step used to pass unconditionally (assert commented out).
-            // 8.8.1 probe 881home2-msgFeedbackS1-v1 (2026-12-19 23:25-23:29): after SEND the
-            // Request compose page shows a loading overlay ~40-50 s and then returns to the
-            // Inbox list; no success text ('Your Message has been sent Successfully') was
-            // published in the UI tree during or after the send (successFeedbackSeen=false).
-            // The legacy assertion is restored honestly so the absence of the expected
-            // feedback fails the scenario instead of passing vacuously.
+            // i087 live probe 2026-12-20 00:07-00:12: after the ~35-45 s send the app
+            // returns to the Inbox list and shows the success TextView 'Your Message has
+            // been sent Successfully' (displayed=true) for a short toast-like window.
+            // tapSend() now polls for that TextView together with the page settle and
+            // captures its exact text, so this assertion checks real UI feedback.
             Assert.assertTrue(demoScreenContainer.messageScreen.verifySuccessfullMessage());
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
 //            Assert.assertTrue(demoScreenContainer.messageScreen.verifySuccessfullMessageIOS());

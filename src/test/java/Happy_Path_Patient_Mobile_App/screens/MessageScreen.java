@@ -360,7 +360,25 @@ public class MessageScreen extends BaseScreen {
         click(btnAdd);
     }
 
+    // Lead follow-up #30 (i087) live appium-mcp probe on 8.8.1, 2026-12-20
+    // 00:07-00:12: after SEND the Request compose page stays dimmed ~35-45 s and
+    // then returns to the Inbox list, where the app publishes a transient
+    // android.widget.TextView 'Your Message has been sent Successfully'
+    // (bounds [63,2249][1021,2307], displayed=true) at the same moment the
+    // Inbox/Sent/Archive tabs appear; it stays only a short toast-like window
+    // (seen at 35.3 s and 36.5 s after SEND, gone before 43 s). The old loop
+    // returned on the poll that saw the Inbox/Sent tab appear, before checking
+    // for the success text, and verifySuccessfullMessage() looked for it 3+ s
+    // later when it was already gone.
+    private static final String SEND_SUCCESS_MESSAGE = "Your Message has been sent Successfully";
+    private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
+    private static final long SEND_SUCCESS_GRACE_MILLIS = 10000L;
+    private boolean sendSuccessMessageSeen = false;
+    private String sendSuccessMessageText = null;
+
     public void tapSend() {
+        sendSuccessMessageSeen = false;
+        sendSuccessMessageText = null;
         waitForSecond(5);
         waitForElement(btnSend);
         click(btnSend);
@@ -371,61 +389,107 @@ public class MessageScreen extends BaseScreen {
     // 95e91b6, failure screenshots 84687/86934 bytes): after tapping SEND the
     // Request compose page is dimmed with the app-logo loading spinner over the
     // message box and the Inbox tab bar (Inbox/Sent/Archive) is not published
-    // yet - 36 s after SEND the Sent-tab lookup timed out with the Request page
-    // still on screen. Wait, bounded, for the Request page to close (the SEND
-    // button no longer displayed) or the Sent tab view to be published, logging
-    // what the screen publishes every 10 s, before the caller taps the Sent tab.
-    private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
-
+    // yet. Wait, bounded, for the Request page to close (the SEND button no
+    // longer displayed) or the Sent tab view to be published, polling for the
+    // transient success TextView in the same loop (and for a short grace window
+    // after the page settles), and logging what the screen publishes every 10 s.
     private void waitForSendToSettle() {
         long startedAt = System.currentTimeMillis();
         By sentTab = By.xpath(strInboxTabLocator.replace("<<TEXT>>", "Sent"));
         By sendButton = By.xpath("//android.widget.Button[contains(@text,'SEND')]");
-        By successFeedback = By.xpath("//*[contains(@text,'uccess') or contains(@text,'ent Success')]");
+        By successMessage = By.xpath("//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
         long nextLogAt = startedAt + 10000L;
-        boolean successSeen = false;
-        String successText = null;
+        boolean settled = false;
+        long settledAt = 0L;
         while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
-            boolean sentTabShown = verifyElement(sentTab);
-            boolean sendButtonShown = verifyElement(sendButton);
-            if (sentTabShown || !sendButtonShown) {
+            boolean successShown = pollSuccessMessage(successMessage);
+            boolean sentTabShown = isAnyDisplayed(driver.findElements(sentTab));
+            boolean sendButtonShown = isAnyDisplayed(driver.findElements(sendButton));
+            if (!settled && (sentTabShown || !sendButtonShown)) {
+                settled = true;
+                settledAt = System.currentTimeMillis();
                 System.out.println("[message-send] the Request compose page settled after "
-                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s (sentTabShown="
-                        + sentTabShown + ", sendButtonShown=" + sendButtonShown
-                        + ", successFeedbackSeen=" + successSeen
-                        + (successText == null ? "" : ", successText=" + successText)
-                        + "); visible texts: "
+                        + ((settledAt - startedAt) / 1000) + " s (sentTabShown=" + sentTabShown
+                        + ", sendButtonShown=" + sendButtonShown
+                        + ", successFeedbackSeen=" + sendSuccessMessageSeen + "); visible texts: "
                         + visibleTextSummary());
-                return;
             }
-            if (!successSeen) {
-                try {
-                    for (WebElement feedback : driver.findElements(successFeedback)) {
-                        try {
-                            if (feedback.isDisplayed()) {
-                                successSeen = true;
-                                successText = feedback.getText();
-                                break;
-                            }
-                        } catch (RuntimeException ignored) {
-                            // element went stale while the page was re-rendering
-                        }
-                    }
-                } catch (RuntimeException ignored) {
-                    // page source unavailable during a transition
-                }
+            if (settled && successShown) {
+                break;
             }
-            if (System.currentTimeMillis() >= nextLogAt) {
+            if (settled && !successShown
+                    && (System.currentTimeMillis() - settledAt) > SEND_SUCCESS_GRACE_MILLIS) {
+                break;
+            }
+            if (!settled && System.currentTimeMillis() >= nextLogAt) {
                 System.out.println("[message-send] still on the Request compose page after "
                         + ((System.currentTimeMillis() - startedAt) / 1000) + " s; visible texts: "
                         + visibleTextSummary());
                 nextLogAt += 10000L;
             }
-            waitForSecond(1);
+            sleepQuietly(300);
         }
-        System.out.println("[message-send] the Request compose page did not settle within "
-                + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + successSeen
-                + "; visible texts: " + visibleTextSummary());
+        if (!settled) {
+            System.out.println("[message-send] the Request compose page did not settle within "
+                    + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + sendSuccessMessageSeen
+                    + "; visible texts: " + visibleTextSummary());
+        }
+        System.out.println("[message-send] send wait finished after "
+                + ((System.currentTimeMillis() - startedAt) / 1000) + " s; settled=" + settled
+                + ", successFeedbackSeen=" + sendSuccessMessageSeen
+                + ", successText=" + sendSuccessMessageText);
+    }
+
+    private boolean pollSuccessMessage(By successMessage) {
+        if (sendSuccessMessageSeen) {
+            return true;
+        }
+        try {
+            for (WebElement feedback : driver.findElements(successMessage)) {
+                try {
+                    if (feedback.isDisplayed()) {
+                        String text = feedback.getText();
+                        if (text != null && SEND_SUCCESS_MESSAGE.equals(text.trim())) {
+                            sendSuccessMessageSeen = true;
+                            sendSuccessMessageText = text.trim();
+                            takeScreenshot(driver);
+                            System.out.println("[message-send] success message displayed after "
+                                    + "send: '" + sendSuccessMessageText + "'");
+                            return true;
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while the page was re-rendering
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page source unavailable during a transition
+        }
+        return false;
+    }
+
+    private boolean isAnyDisplayed(List<WebElement> elements) {
+        if (elements == null) {
+            return false;
+        }
+        for (WebElement element : elements) {
+            try {
+                if (element.isDisplayed()) {
+                    return true;
+                }
+            } catch (RuntimeException ignored) {
+                // element went stale while the page was re-rendering
+            }
+        }
+        return false;
+    }
+
+    private void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private String visibleTextSummary() {
@@ -451,11 +515,26 @@ public class MessageScreen extends BaseScreen {
         }
     }
 
+    // i087: the success TextView is transient (see tapSend note). Assert the
+    // exact text captured while it was displayed after SEND; if the send poll
+    // did not capture it (direct call), make a short bounded check for it.
     public boolean verifySuccessfullMessage() {
-        waitForSecond(3);
-        takeScreenshot(driver);
-        waitForElementIgnoreStale(lblSuccessfullMessage);
-        return verifyElement(lblSuccessfullMessage);
+        if (!sendSuccessMessageSeen) {
+            By successMessage = By.xpath("//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
+            long until = System.currentTimeMillis() + 5000L;
+            while (System.currentTimeMillis() < until && !sendSuccessMessageSeen) {
+                pollSuccessMessage(successMessage);
+                if (!sendSuccessMessageSeen) {
+                    sleepQuietly(300);
+                }
+            }
+        }
+        boolean verified = sendSuccessMessageSeen
+                && SEND_SUCCESS_MESSAGE.equals(sendSuccessMessageText);
+        System.out.println("[message-send] verify success message: seen=" + sendSuccessMessageSeen
+                + ", text=" + sendSuccessMessageText + ", expected='" + SEND_SUCCESS_MESSAGE
+                + "', verified=" + verified);
+        return verified;
     }
 
     public boolean verifySuccessfullMessageIOS() {
