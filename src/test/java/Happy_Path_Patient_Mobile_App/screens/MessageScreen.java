@@ -393,17 +393,22 @@ public class MessageScreen extends BaseScreen {
     // longer displayed) or the Sent tab view to be published, polling for the
     // transient success TextView in the same loop (and for a short grace window
     // after the page settles), and logging what the screen publishes every 10 s.
-    // 8.8.1 Job B (probe 881home2-jobB-probe3, 2026-12-20): the transient success
-    // TextView 'Your Message has been sent Successfully' is published when the
-    // compose page closes and stays only ~2 s (probe send1: compose settled at
-    // 41.8 s, success TextView still displayed at 43.8 s, gone by ~45 s). Each
-    // driver.findElements round trip on this WebView costs ~0.4-1.3 s (up to
-    // ~2.3 s at the page swap), so the old loop (success check + Sent tab + SEND
-    // button + 300 ms sleep) polled the success TextView only once every ~2.5-3 s
-    // and missed it (v2: successFeedbackSeen=false in 3 of 4 sends; caught only
-    // when the poll happened to land inside the toast window). For THIS loop
-    // only: clear the implicit wait and lower the UiAutomator2 idle wait (both
-    // restored in finally), poll the success TextView on every round trip and
+    // 8.8.1 Job B (probe 881home2-jobB-probe3 and run 881home2-jobB-patient1,
+    // 2026-12-20): the transient success TextView 'Your Message has been sent
+    // Successfully' is published when the compose page closes and stays only
+    // ~2 s (probe send1: compose settled at 41.8 s, success TextView still
+    // displayed at 43.8 s, gone by ~45 s). Each driver.findElements round trip
+    // on this WebView costs ~0.7-1.3 s (up to ~3.3 s at the page swap), and the
+    // old loop's diagnostic visibleTextSummary() (findElements of every
+    // TextView + isDisplayed + getText over HTTP for ~100 nodes) took ~8-10 s
+    // per call every 10 s and once more at settle, so the success TextView was
+    // blind-polled across the whole toast window (patient1 run: ok call ended
+    // at 52 s during the page swap, the settle log summary then blocked until
+    // 63 s and the toast was gone; v2: successFeedbackSeen=false in 3 of 4
+    // sends, caught only when the page swap happened to fall inside an ok
+    // poll). For THIS loop only: clear the implicit wait and lower the
+    // UiAutomator2 idle wait (both restored in finally), poll the success
+    // TextView on every round trip with no expensive tree dump inside the loop,
     // log the time of every poll, detect the settle from the SEND button alone
     // (two consecutive polls without it) and after settle poll the success
     // TextView alone with a 50 ms pause. The assertion is unchanged.
@@ -440,6 +445,7 @@ public class MessageScreen extends BaseScreen {
         long settledAt = 0L;
         int polls = 0;
         int consecutiveNoSend = 0;
+        boolean sendButtonSeen = false;
         long okCallTotalMs = 0L;
         long okCallMaxMs = 0L;
         java.time.Duration previousImplicitWait = null;
@@ -474,8 +480,7 @@ public class MessageScreen extends BaseScreen {
                         System.out.println("[message-send] the Request compose page settled after "
                                 + ((settledAt - startedAt) / 1000) + " s (successFeedbackSeen=true, "
                                 + "settled by the success feedback); polls=" + polls
-                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
-                                + "; visible texts: " + visibleTextSummary());
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs);
                     }
                     break;
                 }
@@ -484,23 +489,25 @@ public class MessageScreen extends BaseScreen {
                     boolean sendButtonShown = isAnyDisplayed(driver.findElements(sendButton));
                     long sendMs = System.currentTimeMillis() - sendStart;
                     consecutiveNoSend = sendButtonShown ? 0 : consecutiveNoSend + 1;
+                    if (sendButtonShown) {
+                        sendButtonSeen = true;
+                    }
                     System.out.println("[message-send] poll " + polls + " t="
                             + ((now - startedAt) / 1000) + " s okCallMs=" + okMs + " sendCallMs=" + sendMs
                             + " success=false sendButton=" + sendButtonShown
                             + " successFeedbackSeen=" + sendSuccessMessageSeen);
-                    if (consecutiveNoSend >= 2) {
+                    if (consecutiveNoSend >= 2
+                            && (sendButtonSeen || (System.currentTimeMillis() - startedAt) >= 5000L)) {
                         settled = true;
                         settledAt = System.currentTimeMillis();
                         System.out.println("[message-send] the Request compose page settled after "
                                 + ((settledAt - startedAt) / 1000) + " s (sendButtonShown=false, "
                                 + "successFeedbackSeen=" + sendSuccessMessageSeen + "); polls=" + polls
-                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
-                                + "; visible texts: " + visibleTextSummary());
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs);
                     } else if (System.currentTimeMillis() >= nextLogAt) {
                         System.out.println("[message-send] still on the Request compose page after "
                                 + ((System.currentTimeMillis() - startedAt) / 1000) + " s; polls=" + polls
-                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
-                                + "; visible texts: " + visibleTextSummary());
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs);
                         nextLogAt += 10000L;
                     }
                 } else {
@@ -532,7 +539,7 @@ public class MessageScreen extends BaseScreen {
         if (!settled) {
             System.out.println("[message-send] the Request compose page did not settle within "
                     + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + sendSuccessMessageSeen
-                    + "; polls=" + polls + "; visible texts: " + visibleTextSummary());
+                    + "; polls=" + polls);
         }
         System.out.println("[message-send] send wait finished after "
                 + ((System.currentTimeMillis() - startedAt) / 1000) + " s; settled=" + settled
@@ -592,29 +599,6 @@ public class MessageScreen extends BaseScreen {
             Thread.sleep(millis);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
-    }
-
-    private String visibleTextSummary() {
-        try {
-            StringBuilder summary = new StringBuilder();
-            for (WebElement element : driver.findElements(By.xpath("//*[@text!='']"))) {
-                try {
-                    if (element.isDisplayed()) {
-                        String text = element.getText();
-                        if (text != null && !text.trim().isEmpty()) {
-                            if (summary.indexOf(text.trim()) < 0) {
-                                summary.append(text.trim()).append(" | ");
-                            }
-                        }
-                    }
-                } catch (RuntimeException ignored) {
-                    // element went stale while the page was re-rendering
-                }
-            }
-            return summary.length() == 0 ? "(none)" : summary.toString();
-        } catch (RuntimeException e) {
-            return "(unavailable)";
         }
     }
 
