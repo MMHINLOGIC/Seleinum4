@@ -362,14 +362,142 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("<<TEXT>>").append("')]").toString();
 
 
+    // 8.8.1 (MMH-881 Job A survey probe 881home2-jobA-probe2, 2026-12-20): the RRP
+    // wizard is a WebView SPA. After a tap the app normally opens the next step
+    // page, but in some runs it either drops the tap (stays on the same page) or
+    // races ahead and lands further down the wizard without the test's tap (a
+    // single tap on 'Repeat New Prescription' was seen on Select Medications with
+    // steps 1 and 2 green; v2 failures of S1/S2/S5/Rule A/Rule C/Named Provider all
+    // ended on Select Medications while the test still looked for the provider or
+    // for Select Location). The three selection methods below therefore wait for
+    // the real page instead of a fixed 4 s sleep, re-tap (bounded) only while the
+    // app is still on the same page, and when the app skipped a page they go back
+    // (wizard stepper circle '2' -> Select Provider, header back button -> landing)
+    // and select the data's location/provider. A skipped page is never accepted.
+    private static final String RP_PAGE_LANDING = "landing";
+    private static final String RP_PAGE_LOCATION = "location";
+    private static final String RP_PAGE_PROVIDER = "provider";
+    private static final String RP_PAGE_MEDICATIONS = "medications";
+    private static final String RP_PAGE_LATER = "later";
+    private static final String RP_PAGE_UNKNOWN = "unknown";
+
+    private void pauseMillis(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Interrupted during pauseMillis: " + e.getMessage());
+        }
+    }
+
+    private boolean isRpShown(By by) {
+        try {
+            return !driver.findElements(by).isEmpty();
+        } catch (RuntimeException e) {
+            // page is mid-transition; treated as not identified on this poll only
+            return false;
+        }
+    }
+
+    private String currentRpPage() {
+        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select pickup method']"))
+                || isRpShown(By.xpath("//android.widget.TextView[@text='Select script urgency']"))
+                || isRpShown(By.xpath("//android.widget.Button[@text='SEND PRESCRIPTION REQUEST']"))
+                || isRpShown(By.xpath("//android.widget.TextView[@text='Select Pharmacy']"))) {
+            return RP_PAGE_LATER;
+        }
+        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Medications']"))) {
+            return RP_PAGE_MEDICATIONS;
+        }
+        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Provider']"))) {
+            return RP_PAGE_PROVIDER;
+        }
+        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Location']"))) {
+            return RP_PAGE_LOCATION;
+        }
+        if (isRpShown(By.xpath("//android.widget.TextView[@text='Repeat New Prescription']"))) {
+            return RP_PAGE_LANDING;
+        }
+        return RP_PAGE_UNKNOWN;
+    }
+
+    private String waitForRpPage(String expected, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        String page = currentRpPage();
+        while (!expected.equals(page) && System.currentTimeMillis() - start < timeoutMs) {
+            pauseMillis(250L);
+            page = currentRpPage();
+        }
+        return page;
+    }
+
+    // Waits until a known page other than fromPage is displayed (transitional
+    // 'unknown' polls are skipped); returns the last identified page on timeout.
+    private String waitForRpPageAfter(String fromPage, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        String page = currentRpPage();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            page = currentRpPage();
+            if (!fromPage.equals(page) && !RP_PAGE_UNKNOWN.equals(page)) {
+                return page;
+            }
+            pauseMillis(250L);
+        }
+        return currentRpPage();
+    }
+
+    private boolean tapHeaderBackToLanding() {
+        if (isRpShown(By.xpath("//android.widget.Button[@text='Repeat Prescriptions']"))) {
+            click(elmntRepeatPrescriptions);
+            System.out.println("[rrp] tapped the RRP header back button ('Repeat Prescriptions') to return to the landing page");
+            return true;
+        }
+        return false;
+    }
+
     public void selectLocation(String strLocation) {
         System.out.println("Location: " + strLocation);
         attachStepLog("Location", strLocation);
-        waitForSecond(4);
-//        waitForElementIgnoreStale(elmntRepeatPrescriptions);
-//        waitForElement(elmntSelectLocation);
-        WebElement elmntLocation = waitForElement(By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation)));
-        click(elmntLocation);
+        // 8.8.1 Job A: wait for the real Select Location page instead of a fixed 4 s sleep.
+        String page = currentRpPage();
+        if (RP_PAGE_UNKNOWN.equals(page)) {
+            page = waitForRpPage(RP_PAGE_LOCATION, 30000L);
+        }
+        if (RP_PAGE_LANDING.equals(page)) {
+            // the wizard has not started (e.g. the landing tap was dropped earlier)
+            selectRepeatNewPrescription();
+            page = RP_PAGE_LOCATION;
+        } else if (RP_PAGE_PROVIDER.equals(page) || RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
+            // the app ran ahead of the test without a location tap: return to the landing
+            // page and enter the wizard again so the data's location is really selected.
+            System.out.println("[rrp] app is past Select Location before a location tap (page=" + page + "); returning to landing");
+            if (tapHeaderBackToLanding()) {
+                page = waitForRpPage(RP_PAGE_LANDING, 15000L);
+            }
+            if (RP_PAGE_LANDING.equals(page)) {
+                selectRepeatNewPrescription();
+                page = RP_PAGE_LOCATION;
+            }
+        }
+        if (!RP_PAGE_LOCATION.equals(page)) {
+            throw new IllegalStateException("Select Location page is not displayed before selecting the location (page=" + page + ")");
+        }
+        By locationRow = By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation));
+        String history = page;
+        for (int tap = 1; tap <= 3; tap++) {
+            WebElement elmntLocation = waitForElement(locationRow);
+            click(elmntLocation);
+            page = waitForRpPageAfter(RP_PAGE_LOCATION, 15000L);
+            history = history + " -> " + page;
+            System.out.println("[rrp] after location tap " + tap + ": page=" + page);
+            if (!RP_PAGE_LOCATION.equals(page)) {
+                break;
+            }
+            System.out.println("[rrp] still on Select Location after the location tap (dropped tap) - re-tapping");
+        }
+        if (!RP_PAGE_PROVIDER.equals(page) && !RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
+            throw new IllegalStateException("Location selection did not advance the RRP wizard (page history: " + history + ")");
+        }
     }
 
     public void verifyAllLocationDisplayed(List<String> strLocation) {
@@ -392,10 +520,51 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     public void selectRepeatNewPrescription() {
-        waitForSecond(4);
-        waitForElement(elmntSelectRepeatNewPrescriptionOption);
-        click(elmntSelectRepeatNewPrescriptionOption);
-
+        // 8.8.1 Job A: page-aware entry into the RRP wizard. The page reached after
+        // tapping 'Repeat New Prescription' is observed instead of assuming a fixed
+        // 4 s wait: landing (tap dropped -> re-tap), Select Location (done) or further
+        // down the wizard (app raced ahead -> header back to landing and re-enter).
+        // The method only returns once the Select Location page is really displayed,
+        // so Rule A's verifyAllLocationDisplayed checks the real locations page and
+        // the following steps select the data's location/provider.
+        String page = currentRpPage();
+        if (RP_PAGE_UNKNOWN.equals(page)) {
+            page = waitForRpPage(RP_PAGE_LANDING, 30000L);
+        }
+        if (RP_PAGE_PROVIDER.equals(page) || RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
+            System.out.println("[rrp] app opened inside the wizard (page=" + page + "); returning to the landing page");
+            if (tapHeaderBackToLanding()) {
+                page = waitForRpPage(RP_PAGE_LANDING, 15000L);
+            }
+        }
+        String history = page;
+        for (int tap = 1; tap <= 3; tap++) {
+            if (RP_PAGE_LOCATION.equals(page)) {
+                return;
+            }
+            if (RP_PAGE_PROVIDER.equals(page) || RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
+                System.out.println("[rrp] app skipped Select Location after Repeat New Prescription (page=" + page + "); returning to landing and re-entering");
+                if (!tapHeaderBackToLanding()) {
+                    break;
+                }
+                page = waitForRpPage(RP_PAGE_LANDING, 15000L);
+                history = history + " -> " + page;
+                if (!RP_PAGE_LANDING.equals(page)) {
+                    break;
+                }
+            }
+            if (!RP_PAGE_LANDING.equals(page)) {
+                break;
+            }
+            waitForElement(elmntSelectRepeatNewPrescriptionOption);
+            click(elmntSelectRepeatNewPrescriptionOption);
+            page = waitForRpPageAfter(RP_PAGE_LANDING, 15000L);
+            history = history + " -> " + page;
+            System.out.println("[rrp] after Repeat New Prescription tap " + tap + ": page=" + page);
+        }
+        if (!RP_PAGE_LOCATION.equals(page)) {
+            throw new IllegalStateException("Select Location page did not open after tapping Repeat New Prescription (page history: " + history + ")");
+        }
     }
 
     public void selectLocationIOS(String strLocation) {
@@ -409,12 +578,68 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         click(elmntLocation);
     }
 
+    // When the app skipped Select Provider after the location tap and landed on
+    // Select Medications (survey probe 881home2-jobA-probe2: stepper circle '2' is
+    // clickable on Select Medications and opens Select Provider for the same
+    // location), go back to Select Provider so the data's provider is selected.
+    private String goBackToRpProvider() {
+        String page = currentRpPage();
+        String history = page;
+        By stepper2 = By.xpath("//android.view.View[@clickable='true' and @text='2']");
+        for (int cycle = 1; cycle <= 3; cycle++) {
+            if (!RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
+                break;
+            }
+            if (!isRpShown(stepper2)) {
+                System.out.println("[rrp] stepper circle '2' is not displayed on page=" + page + "; cannot return to Select Provider");
+                break;
+            }
+            System.out.println("[rrp] app skipped Select Provider (page=" + page + "); tapping wizard stepper '2' to return to Select Provider");
+            click(stepper2);
+            page = waitForRpPageAfter(page, 10000L);
+            history = history + " -> " + page;
+        }
+        System.out.println("[rrp] goBackToRpProvider page history: " + history);
+        return page;
+    }
+
     public void selectProvider(String strProvider) {
         System.out.println("Provider: " + strProvider);
         attachStepLog("Provider", strProvider);
-//        waitForElement(elmntSelectProvider);
-        WebElement elmntProvider = waitForElement(By.xpath(strTextViewLocator.replace("<<TEXT>>", strProvider)));
-        click(elmntProvider);
+        // 8.8.1 Job A: page-aware provider step. If the app is already on Select
+        // Medications (it raced past Select Provider after the location tap), go
+        // back through the stepper to Select Provider and choose the data's
+        // provider; never accept a skipped provider page.
+        String page = currentRpPage();
+        if (RP_PAGE_UNKNOWN.equals(page)) {
+            page = waitForRpPage(RP_PAGE_PROVIDER, 30000L);
+        }
+        if (!RP_PAGE_PROVIDER.equals(page) && (RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page))) {
+            page = goBackToRpProvider();
+        }
+        if (!RP_PAGE_PROVIDER.equals(page)) {
+            throw new IllegalStateException("Select Provider page is not displayed before selecting the provider (page=" + page + ")");
+        }
+        By providerRow = By.xpath(strTextViewLocator.replace("<<TEXT>>", strProvider));
+        String history = page;
+        for (int tap = 1; tap <= 3; tap++) {
+            WebElement elmntProvider = waitForElement(providerRow);
+            click(elmntProvider);
+            page = waitForRpPageAfter(RP_PAGE_PROVIDER, 15000L);
+            history = history + " -> " + page;
+            System.out.println("[rrp] after provider tap " + tap + ": page=" + page);
+            if (!RP_PAGE_PROVIDER.equals(page)) {
+                break;
+            }
+            System.out.println("[rrp] still on Select Provider after the provider tap (dropped tap) - re-tapping");
+        }
+        if (RP_PAGE_UNKNOWN.equals(page)) {
+            page = waitForRpPage(RP_PAGE_MEDICATIONS, 10000L);
+            history = history + " -> " + page;
+        }
+        if (!RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
+            throw new IllegalStateException("Provider selection did not advance the RRP wizard to Select Medications (page history: " + history + ")");
+        }
     }
 
     public void selectProviderIOS(String strProvider) {
