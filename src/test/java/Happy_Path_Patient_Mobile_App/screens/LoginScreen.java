@@ -325,7 +325,11 @@ public class LoginScreen extends BaseScreen {
     // and fails loudly. A cold app start (fresh launch after an emulator
     // restart, f251) is also covered by this budget: the loop keeps polling
     // while the app renders and never presses back into a launching app.
-    private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 120;
+    // i090 (verify runs 881home2-recFix-verify-v1/v2 at 4be423f): backing out
+    // from a failed payment page to Home took 98-100 s inside this budget, so
+    // the budget is raised to 180 s to leave headroom for deeper inner pages
+    // (the loop stays bounded and logs each recovery step as before).
+    private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 180;
     // How long the current screen is given to settle before the first back
     // press and between back presses.
     private static final int SIGNIN_SKIP_SETTLE_SECONDS = 8;
@@ -515,9 +519,22 @@ public class LoginScreen extends BaseScreen {
      * bounded, for the control to clear after the tap. Returns true when a
      * blocking modal was dismissed.
      */
+    private WebElement firstDisplayedNow(By locator) {
+        try {
+            for (WebElement element : driver.findElements(locator)) {
+                if (isShown(element)) {
+                    return element;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page source unavailable during a transition; the caller's loop retries
+        }
+        return null;
+    }
+
     private boolean dismissBlockingAppModal() {
-        WebElement ok = findDisplayedWithin(ANDROID_ALERT_OK_BUTTON, 1);
-        if (ok != null && findDisplayedWithin(ANDROID_ALERT_INFORMATION_HEADER, 1) != null) {
+        WebElement ok = firstDisplayedNow(ANDROID_ALERT_OK_BUTTON);
+        if (ok != null && firstDisplayedNow(ANDROID_ALERT_INFORMATION_HEADER) != null) {
             System.out.println("[signin-skip] dismissing the blocking app Information alert with OK;"
                     + " visible texts: " + visibleTextSummary());
             try {
@@ -530,8 +547,8 @@ public class LoginScreen extends BaseScreen {
             waitForControlToClear(ANDROID_ALERT_OK_BUTTON);
             return true;
         }
-        WebElement close = findDisplayedWithin(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON, 1);
-        if (close != null && findDisplayedWithin(ANDROID_PAYMENT_SHEET_TITLE, 1) != null) {
+        WebElement close = firstDisplayedNow(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON);
+        if (close != null && firstDisplayedNow(ANDROID_PAYMENT_SHEET_TITLE) != null) {
             System.out.println("[signin-skip] closing the blocking app Payment Options sheet with Close;"
                     + " visible texts: " + visibleTextSummary());
             try {
