@@ -1529,14 +1529,154 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
 
+    // 8.8.1 Job D (2026-12-20; v2 run S2 line 47 / S3 line 77 and jobD-s2base1
+    // at 89396c0): the 8.8.1 payment status page shows 'Payment Status: APPROVED'
+    // below 'Transaction Ref: ...'. In the earlier passing runs the WebView
+    // published ONE TextView carrying both paragraphs ("Transaction Ref: ...\n\n
+    // Payment Status: APPROVED", log 881home2-apptS2pay-v1.log), but in the
+    // failing runs no TextView contained that joined string, so the old
+    // single-TextView contains(@text,'Payment Status: APPROVED') locator timed
+    // out for 30 s while the screen clearly showed 'Payment Status: APPROVED'.
+    // The check below requires BOTH the 'Payment Status' label AND the APPROVED
+    // value - on the same node (earlier passing shape) or as label directly
+    // followed / preceded by the value node (split nodes) - so a bare 'APPROVED'
+    // or a bare label can never pass. Payment page nodes are dumped while
+    // waiting (log marker [payment-status]).
+    private static final String PAYMENT_APPROVED_UPPER = "APPROVED";
+    private static final String PAYMENT_APPROVED_MIXED = "Approved";
+
+    private boolean paymentTextHasLabelAndApproved(String text) {
+        if (text == null) {
+            return false;
+        }
+        String t = text.trim();
+        if (!t.contains("Payment Status")) {
+            return false;
+        }
+        return t.contains(PAYMENT_APPROVED_UPPER) || t.contains(PAYMENT_APPROVED_MIXED);
+    }
+
+    private String paymentStatusPageDump() {
+        StringBuilder sb = new StringBuilder();
+        try {
+            for (WebElement el : driver.findElements(By.xpath("//*[@text!='']"))) {
+                try {
+                    String text = el.getText();
+                    if (text == null) {
+                        continue;
+                    }
+                    String t = text.trim();
+                    if (t.contains("Payment Status") || t.contains("APPROVED") || t.contains("Approved")
+                            || t.contains("Transaction Ref") || t.contains("processed successfully")) {
+                        String cls = "";
+                        try {
+                            cls = el.getAttribute("class");
+                        } catch (RuntimeException ignored) {
+                            // class attribute unavailable
+                        }
+                        sb.append('[').append(cls).append("] '").append(t.replace("\n", "\\n")).append("' | ");
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while re-rendering
+                }
+            }
+        } catch (RuntimeException e) {
+            sb.append("(dump unavailable: ").append(e.getMessage()).append(')');
+        }
+        return sb.length() == 0 ? "(no payment-status nodes)" : sb.toString();
+    }
+
+    private WebElement findApprovedPaymentStatus() {
+        // 1. one node carrying both the label and the APPROVED value (earlier passing shape)
+        try {
+            for (WebElement el : driver.findElements(By.xpath(
+                    "//*[contains(@text,'Payment Status') and (contains(@text,'APPROVED') or contains(@text,'Approved'))]"))) {
+                try {
+                    if (el.isDisplayed() && paymentTextHasLabelAndApproved(el.getText())) {
+                        System.out.println("[payment-status] matched combined label+value node: '"
+                                + el.getText().trim().replace("\n", "\\n") + "'");
+                        return el;
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while re-rendering
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page unavailable during a transition
+        }
+        // 2. label node directly followed by the APPROVED value node (split nodes)
+        try {
+            for (WebElement el : driver.findElements(By.xpath(
+                    "//*[contains(@text,'Payment Status')]/following-sibling::*[1][@text='APPROVED' or @text='Approved']"))) {
+                try {
+                    if (el.isDisplayed()) {
+                        System.out.println("[payment-status] matched 'Payment Status' label followed by value node '"
+                                + el.getText().trim() + "'");
+                        return el;
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while re-rendering
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page unavailable during a transition
+        }
+        // 3. APPROVED value node directly preceded by the label node (reverse order)
+        try {
+            for (WebElement el : driver.findElements(By.xpath(
+                    "//*[@text='APPROVED' or @text='Approved']/preceding-sibling::*[1][contains(@text,'Payment Status')]"))) {
+                try {
+                    if (el.isDisplayed()) {
+                        System.out.println("[payment-status] matched value node APPROVED preceded by 'Payment Status' label");
+                        return el;
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while re-rendering
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page unavailable during a transition
+        }
+        return null;
+    }
+
+    private WebElement waitForApprovedPaymentStatus(long timeoutMs) {
+        long start = System.currentTimeMillis();
+        String lastDump = null;
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            WebElement matched = findApprovedPaymentStatus();
+            if (matched != null) {
+                return matched;
+            }
+            String dump = paymentStatusPageDump();
+            if (!dump.equals(lastDump)) {
+                System.out.println("[payment-status] waiting for 'Payment Status' + APPROVED; current payment nodes: " + dump);
+                lastDump = dump;
+            }
+            try {
+                Thread.sleep(300L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        System.out.println("[payment-status] 'Payment Status' + APPROVED not found after " + (timeoutMs / 1000)
+                + " s; last payment nodes: " + lastDump);
+        return null;
+    }
+
     public boolean verifyPaymentStatus() {
         waitForSecond(5);
         takeScreenshot(driver);
         waitForElement(btnNext);
         click(btnNext);
-        waitForElementIgnoreStale(elmntStatusApproved);
-        attachStepLog("Payment Status: ", elmntStatusApproved.getText());
-        System.out.println("Payment Status: " + elmntStatusApproved.getText());
+        WebElement approvedStatus = waitForApprovedPaymentStatus(30000L);
+        if (approvedStatus == null) {
+            throw new org.openqa.selenium.TimeoutException(
+                    "Payment Status page did not show both the 'Payment Status' label and the APPROVED value");
+        }
+        attachStepLog("Payment Status: ", approvedStatus.getText());
+        System.out.println("Payment Status: " + approvedStatus.getText());
 
 //        String strPaymentStatus = elmntStatusApproved.getText().trim();
 //        Matcher matcher = Pattern.compile("(\\d+)-(\\d+)-(\\d+)-(\\d+)").matcher(strPaymentStatus);
@@ -1547,7 +1687,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
 //            attachStepLog("Transaction Ref", strTransactionRef);
 //        }
         takeScreenshot(driver);
-        return verifyElement(elmntStatusApproved);
+        return verifyElementWithoutWait(approvedStatus);
     }
 
     public void selectDeliveryAddress(List<String> lstPharmacy) {
