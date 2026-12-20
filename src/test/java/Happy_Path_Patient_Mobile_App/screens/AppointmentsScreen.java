@@ -8,9 +8,14 @@ import io.appium.java_client.pagefactory.AndroidFindAll;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 
+import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
 
 import static cap.utilities.SharedDriver.strExecutionID;
@@ -562,6 +567,107 @@ public class AppointmentsScreen extends BaseScreen {
         click(elmntProvider);
     }
 
+    // 8.8.1 Job E (survey probe 881home2-jobE-probe1, 2026-12-20): the booking
+    // date strip is a horizontal row of android.view.View chips ('December Sun
+    // 20' .. 'December Thu 24', bounds y 520-758, x 42-1042; the right-hand chips
+    // are clipped by the strip). The S0 workbook date 'December Fri 25' (date
+    // directive AFTER_FIVE_DAYS, format 'MMMM E d' unchanged) is off screen to
+    // the right; ONE left swipe inside the strip row brings it fully into view
+    // (x 354-593) and the Video slot list then shows slots (12:15 AM .. 2:45 AM).
+    // selectAppointmentDate keeps the old direct path when the chip is already
+    // on screen, otherwise scrolls the strip sideways in bounded steps (max 6
+    // swipes, swipe bounds computed at run time from the located date-chip
+    // nodes) until the target chip is fully visible, then clicks it by its
+    // visible text xpath (//android.view.View[@text='<date>']) exactly as before.
+    private static final int DATE_STRIP_MAX_SWIPES = 6;
+
+    private By dateStripChipsLocator() {
+        return By.xpath("//android.view.View[starts-with(@text,'January ') or starts-with(@text,'February ') or starts-with(@text,'March ') or starts-with(@text,'April ') or starts-with(@text,'May ') or starts-with(@text,'June ') or starts-with(@text,'July ') or starts-with(@text,'August ') or starts-with(@text,'September ') or starts-with(@text,'October ') or starts-with(@text,'November ') or starts-with(@text,'December ')]");
+    }
+
+    private List<WebElement> findDateStripChips() {
+        try {
+            return driver.findElements(dateStripChipsLocator());
+        } catch (RuntimeException e) {
+            return java.util.Collections.emptyList();
+        }
+    }
+
+    private boolean isDateChipFullyShown(WebElement chip, List<WebElement> chips) {
+        try {
+            if (!chip.isDisplayed()) {
+                return false;
+            }
+            int maxWidth = 0;
+            for (WebElement c : chips) {
+                try {
+                    maxWidth = Math.max(maxWidth, c.getSize().getWidth());
+                } catch (RuntimeException ignored) {
+                    // chip went stale while the strip was animating
+                }
+            }
+            int chipWidth = chip.getSize().getWidth();
+            return maxWidth > 0 && chipWidth >= (maxWidth * 7) / 10;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private WebElement findFullyShownDateChip(By chipLocator) {
+        List<WebElement> chips = findDateStripChips();
+        try {
+            for (WebElement chip : driver.findElements(chipLocator)) {
+                if (isDateChipFullyShown(chip, chips)) {
+                    return chip;
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page re-rendering
+        }
+        return null;
+    }
+
+    private boolean swipeDateStripLeft() {
+        List<WebElement> chips = findDateStripChips();
+        int minX = Integer.MAX_VALUE;
+        int maxX = 0;
+        int minY = Integer.MAX_VALUE;
+        int maxY = 0;
+        for (WebElement chip : chips) {
+            try {
+                org.openqa.selenium.Rectangle r = chip.getRect();
+                if (r.getWidth() <= 0 || r.getHeight() <= 0) {
+                    continue;
+                }
+                minX = Math.min(minX, r.getX());
+                maxX = Math.max(maxX, r.getX() + r.getWidth());
+                minY = Math.min(minY, r.getY());
+                maxY = Math.max(maxY, r.getY() + r.getHeight());
+            } catch (RuntimeException ignored) {
+                // chip went stale while the strip was animating
+            }
+        }
+        if (maxX == 0 || minX == Integer.MAX_VALUE) {
+            System.out.println("[appt-date] no date-strip chips found to compute the horizontal swipe bounds");
+            return false;
+        }
+        Dimension screen = driver.manage().window().getSize();
+        int y = (minY + maxY) / 2;
+        int fromX = Math.max(0, Math.min(maxX, screen.getWidth()) - 60);
+        int toX = Math.min(screen.getWidth() - 1, Math.max(0, minX + 60));
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence swipe = new Sequence(finger, 1);
+        swipe.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), fromX, y));
+        swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        swipe.addAction(finger.createPointerMove(Duration.ofMillis(500), PointerInput.Origin.viewport(), toX, y));
+        swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        ((org.openqa.selenium.remote.RemoteWebDriver) driver).perform(java.util.Collections.singletonList(swipe));
+        System.out.println("[appt-date] swiped the date strip left from (" + fromX + "," + y + ") to (" + toX + "," + y
+                + ") (chips x=" + minX + ".." + maxX + ", y=" + minY + ".." + maxY + ")");
+        waitForSecond(1);
+        return true;
+    }
+
     public void selectAppointmentDate(String strProvider, String strFutureDate) {
         waitForElement(By.xpath(strProviderTextLocator.replace("<<TEXT>>", strProvider)));
         String strDatePattern1 = "MMMM E d";
@@ -570,7 +676,37 @@ public class AppointmentsScreen extends BaseScreen {
 
         String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
         System.out.println("DATE: " + strDateValue);
-        WebElement elmntDate = waitForElement(By.xpath(strButtonTextLocator.replace("<<TEXT>>", strDateValue)));
+        By dateChip = By.xpath(strButtonTextLocator.replace("<<TEXT>>", strDateValue));
+        // Old behaviour first: the date chip is already on screen (short bounded wait for the page).
+        WebElement elmntDate = null;
+        long directUntil = System.currentTimeMillis() + 3000L;
+        while (System.currentTimeMillis() < directUntil) {
+            elmntDate = findFullyShownDateChip(dateChip);
+            if (elmntDate != null) {
+                break;
+            }
+            if (!findDateStripChips().isEmpty()) {
+                // the strip is rendered but the target chip is off screen or clipped: scroll to it
+                break;
+            }
+            waitForSecond(1);
+        }
+        if (elmntDate == null) {
+            for (int swipe = 1; swipe <= DATE_STRIP_MAX_SWIPES; swipe++) {
+                if (!swipeDateStripLeft()) {
+                    break;
+                }
+                elmntDate = findFullyShownDateChip(dateChip);
+                if (elmntDate != null) {
+                    System.out.println("[appt-date] date chip '" + strDateValue + "' fully visible after " + swipe + " left swipe(s)");
+                    break;
+                }
+            }
+        }
+        if (elmntDate == null) {
+            throw new IllegalStateException("Appointment date '" + strDateValue + "' is not shown in the date strip after "
+                    + DATE_STRIP_MAX_SWIPES + " left swipe(s)");
+        }
         click(elmntDate);
     }
 
