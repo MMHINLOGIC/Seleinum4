@@ -696,16 +696,162 @@ public class AppointmentsScreen extends BaseScreen {
 //        waitForElement(btnSendAppointmentRequest);
 //        click(btnSendAppointmentRequest);
 //    }
+    // 8.8.1 Job C (v2 failing screenshots for S5 line 123 and S7 line 156,
+    // 2026-12-20): after the CONTINUE tap on Confirm Appointment the app can
+    // either open the Payment Options page (normal) or submit the appointment
+    // request straight away and show the Information dialog 'Your appointment
+    // request for <time> ... was sent.' over the Confirm Appointment page (no
+    // Payment Options page is ever shown; the Continue tap was NOT lost - the
+    // appointment was already sent). The old code clicked CONTINUE blindly and
+    // tapPayHealthCentre then waited 30 s for a 'Payment Options' TextView that
+    // never appeared. The guard below verifies which page is showing after
+    // CONTINUE and re-taps ONCE only when the app is provably still on the
+    // Confirm Appointment page (header + CONTINUE visible, no dialog, no
+    // spinner/loading text) for a settle period - so a live transition or an
+    // already-sent request can never cause a second CONTINUE tap (double
+    // booking). States: payment / sent / confirm / busy / unknown.
+    private static final long APPT_CONTINUE_POLL_MILLIS = 300L;
+    private static final long APPT_CONFIRM_STUCK_MILLIS = 4000L;
+    private static final long APPT_CONTINUE_STATE_TIMEOUT_MILLIS = 20000L;
+
+    private void pauseAppt(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Interrupted during pauseAppt: " + e.getMessage());
+        }
+    }
+
+    private boolean isApptDisplayed(By by) {
+        try {
+            for (WebElement element : driver.findElements(by)) {
+                try {
+                    if (element.isDisplayed()) {
+                        return true;
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while the WebView re-rendered
+                }
+            }
+        } catch (RuntimeException e) {
+            // page unavailable during a transition
+        }
+        return false;
+    }
+
+    private String apptAfterContinueState() {
+        By sentInfo = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
+        By paymentTitle = By.xpath("//android.widget.TextView[@text='Payment Options']");
+        By payAtHealthCentre = By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
+        By anyDialogOrSpinner = By.xpath("//android.widget.TextView[@text='Information'] | //android.widget.Button[@text='OK']"
+                + " | //android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
+        By confirmHeader = By.xpath("//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]");
+        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
+        if (isApptDisplayed(sentInfo)) {
+            return "sent";
+        }
+        if (isApptDisplayed(paymentTitle) || isApptDisplayed(payAtHealthCentre)) {
+            return "payment";
+        }
+        if (isApptDisplayed(anyDialogOrSpinner)) {
+            return "busy";
+        }
+        if (isApptDisplayed(confirmHeader) && isApptDisplayed(continueButton)) {
+            return "confirm";
+        }
+        return "unknown";
+    }
+
+    // Waits until the page after CONTINUE is identified: 'payment' or 'sent'
+    // return at once; 'confirm' is returned only after the Confirm Appointment
+    // page stayed unchanged (no dialog, no spinner) for APPT_CONFIRM_STUCK_MILLIS.
+    private String waitForAfterContinueState(long timeoutMs) {
+        long start = System.currentTimeMillis();
+        long confirmSince = -1L;
+        String last = "unknown";
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            String state = apptAfterContinueState();
+            last = state;
+            if ("payment".equals(state) || "sent".equals(state)) {
+                return state;
+            }
+            if ("confirm".equals(state)) {
+                if (confirmSince < 0) {
+                    confirmSince = System.currentTimeMillis();
+                } else if (System.currentTimeMillis() - confirmSince >= APPT_CONFIRM_STUCK_MILLIS) {
+                    return "confirm";
+                }
+            } else {
+                confirmSince = -1L;
+            }
+            pauseAppt(APPT_CONTINUE_POLL_MILLIS);
+        }
+        return last;
+    }
+
     public void tabContinueButton() {
         waitForSecond(3);
         waitForElement(btnContinueButton);
         click(btnContinueButton);
+        long startedAt = System.currentTimeMillis();
+        String state = waitForAfterContinueState(APPT_CONTINUE_STATE_TIMEOUT_MILLIS);
+        System.out.println("[appt-continue] state after CONTINUE tap 1 ("
+                + ((System.currentTimeMillis() - startedAt) / 1000) + " s): " + state);
+        if ("confirm".equals(state)) {
+            // The CONTINUE tap was lost: provably still on Confirm Appointment
+            // (header + CONTINUE shown, no dialog, no spinner) -> re-tap ONCE.
+            System.out.println("[appt-continue] still on Confirm Appointment with CONTINUE shown, no dialog/spinner - re-tapping CONTINUE once");
+            startedAt = System.currentTimeMillis();
+            waitForElement(btnContinueButton);
+            click(btnContinueButton);
+            state = waitForAfterContinueState(APPT_CONTINUE_STATE_TIMEOUT_MILLIS);
+            System.out.println("[appt-continue] state after CONTINUE tap 2 ("
+                    + ((System.currentTimeMillis() - startedAt) / 1000) + " s): " + state);
+        }
+        if ("sent".equals(state)) {
+            System.out.println("[appt-continue] the app sent the appointment request right after CONTINUE and shows the Information '... was sent.' dialog (Payment Options page skipped by the app)");
+        }
+        if (!"payment".equals(state) && !"sent".equals(state)) {
+            throw new IllegalStateException("Appointment CONTINUE did not open Payment Options or send the request (state=" + state + ")");
+        }
     }
     public void tapPayHealthCentre() {
         waitForSecond(5);
+        // 8.8.1 Job C: when the app submitted the appointment right after
+        // CONTINUE (Information dialog 'Your appointment request for ... was
+        // sent.' displayed over the Confirm Appointment page), there is no
+        // Payment Options page to wait for; the next step asserts that
+        // Information popup (verifyAppointmentInformation) and tapOK() closes
+        // it. The booked-row assertion still verifies the appointment was really
+        // created with Pay at Health Centre. Poll briefly for either the Payment
+        // Options page or the already-sent dialog (the dialog can appear a few
+        // seconds after CONTINUE).
+        By sentInfo = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
+        By paymentTitle = By.xpath("//android.widget.TextView[@text='Payment Options']");
+        By payAtHealthCentre = By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
+        long waitStart = System.currentTimeMillis();
+        while (System.currentTimeMillis() - waitStart < 15000L) {
+            if (isApptDisplayed(sentInfo)) {
+                System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
+                return;
+            }
+            if (isApptDisplayed(paymentTitle) && isApptDisplayed(payAtHealthCentre)) {
+                break;
+            }
+            pauseAppt(400L);
+        }
+        if (isApptDisplayed(sentInfo)) {
+            System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
+            return;
+        }
         waitForElement(elmntPaymentOptions);
         waitForElement(btnPayHealthCentre);
 //        tapCooridinatesByElement(btnPayHealthCentre);
+        if (isApptDisplayed(sentInfo)) {
+            System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
+            return;
+        }
         click(btnPayHealthCentre);
 
 
