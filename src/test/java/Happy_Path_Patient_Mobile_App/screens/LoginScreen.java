@@ -664,12 +664,42 @@ public class LoginScreen extends BaseScreen {
             return false;
         }
         By dismiss = byButtonTextFromKey("&HP_HI_EXIT_DISMISS&");
-        WebElement no = dismiss == null ? null : findDisplayedWithin(dismiss, 3);
-        if (no != null) {
-            no.click();
-            waitForSecond(1);
+        // 8.8.1 Job F (881home2-jobA-v2: StaleElementReferenceException on the
+        // exit prompt's 'No' button between being found and being clicked, which
+        // failed the scenario at login): on a stale or vanished 'No' button look
+        // the prompt up again. If the prompt is gone, treat it as dismissed
+        // (true). If it is still shown, find the button again and click, at most
+        // 3 attempts in total; if the prompt is still shown after that, fail
+        // with a clear message. Only stale and not-found errors are caught.
+        if (dismiss == null) {
+            return true;
         }
-        return true;
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            WebElement no = null;
+            try {
+                no = findDisplayedWithin(dismiss, attempt == 1 ? 3 : 2);
+            } catch (org.openqa.selenium.StaleElementReferenceException | org.openqa.selenium.NoSuchElementException e) {
+                System.out.println("[login-exit-prompt] exit prompt button lookup stale/not found on attempt "
+                        + attempt + " (" + e.getClass().getSimpleName() + "); re-checking the prompt");
+            }
+            if (no != null) {
+                try {
+                    no.click();
+                    waitForSecond(1);
+                } catch (org.openqa.selenium.StaleElementReferenceException | org.openqa.selenium.NoSuchElementException e) {
+                    System.out.println("[login-exit-prompt] exit prompt button click stale/not found on attempt "
+                            + attempt + " (" + e.getClass().getSimpleName() + "); re-checking the prompt");
+                }
+            }
+            // Prompt gone means dismissed; still shown means retry the button.
+            if (findDisplayedWithin(prompt, 1) == null) {
+                return true;
+            }
+            System.out.println("[login-exit-prompt] exit prompt still shown after attempt " + attempt
+                    + " to click the dismissal button");
+        }
+        throw new IllegalStateException("Exit prompt (HP_HI_EXIT_PROMPT) is still shown after 3 attempts to click the "
+                + "dismissal button (HP_HI_EXIT_DISMISS, stale or vanished); visible texts: " + visibleTextSummary());
     }
 
     /**
