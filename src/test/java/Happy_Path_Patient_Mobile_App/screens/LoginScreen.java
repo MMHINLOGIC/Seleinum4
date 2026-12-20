@@ -120,6 +120,17 @@ public class LoginScreen extends BaseScreen {
             waitForElement(logoMMH);
             blruselts = true;
         } else {
+            // 8.8.1 (i090): the previous scenario can leave a blocking modal
+            // (Information/OK or Payment Options/Close) or an inner page on
+            // screen. Use the bounded state classification first - it dismisses
+            // the known blocking modals and backs out to Home/sign-in - then
+            // run the unchanged logout-to-login-screen step so the Login
+            // Pre-Req scenarios recover instead of cascading.
+            String state = classifyAppState();
+            if ("sign-in".equals(state) && verifyElement(logoMMH)) {
+                waitForElement(logoMMH);
+                return true;
+            }
             waitForElement(logoSignOut);
             verifyElement(logoSignOut);
             click(logoSignOut);
@@ -470,11 +481,108 @@ public class LoginScreen extends BaseScreen {
      * @return "sign-in", "home", or "unknown" when neither is reachable in the
      *         bound
      */
+    // ------------------------------------------------------------------
+    // 8.8.1 (i090 probes holder41/holder42, 2026-12-20 14:40-14:52 IST):
+    // Two app modals block the shared recovery completely: BACK does not
+    // dismiss either and the accessibility tree publishes only the modal, so
+    // classifyAppState could not identify the screen (bounded back-navigation
+    // ended "unknown") and signOutThroughApp timed out behind it - cascading
+    // every later scenario in the combined run (i089, f454/f455).
+    //  1. 'Information' alert ('Your appointment request for ... was sent.' +
+    //     OK button [162,1354][921,1462]) left over the Confirm Appointment
+    //     page after an appointment request send; tapping OK landed on the
+    //     Appointments page after ~4.8 s and one BACK reached Home.
+    //  2. 'Payment Options' bottom sheet ('Close' button [966,1310][1073,1367])
+    //     left open after a Repeat Prescription request; tapping Close landed
+    //     on the Repeat Prescriptions page after ~0.9 s and one BACK reached
+    //     Home.
+    // Both are dismissed from their proved controls before any back press.
+    // ------------------------------------------------------------------
+    private static final By ANDROID_ALERT_OK_BUTTON = By.xpath("//android.widget.Button[@text='OK']");
+    private static final By ANDROID_ALERT_INFORMATION_HEADER =
+            By.xpath("//android.widget.TextView[@text='Information']");
+    private static final By ANDROID_PAYMENT_SHEET_CLOSE_BUTTON =
+            By.xpath("//android.widget.Button[@text='Close']");
+    private static final By ANDROID_PAYMENT_SHEET_TITLE =
+            By.xpath("//android.widget.TextView[@text='Payment Options']");
+    private static final int MODAL_DISMISS_SETTLE_SECONDS = 10;
+    private static final int MAX_MODAL_DISMISSALS_PER_RECOVERY = 4;
+
+    /**
+     * Dismisses a blocking app modal when the 8.8.1 tree publishes one of the
+     * two known recovery blockers: the 'Information' alert with its OK button,
+     * or the 'Payment Options' bottom sheet with its Close button. Waits,
+     * bounded, for the control to clear after the tap. Returns true when a
+     * blocking modal was dismissed.
+     */
+    private boolean dismissBlockingAppModal() {
+        WebElement ok = findDisplayedWithin(ANDROID_ALERT_OK_BUTTON, 1);
+        if (ok != null && findDisplayedWithin(ANDROID_ALERT_INFORMATION_HEADER, 1) != null) {
+            System.out.println("[signin-skip] dismissing the blocking app Information alert with OK;"
+                    + " visible texts: " + visibleTextSummary());
+            try {
+                ok.click();
+            } catch (RuntimeException clickFailed) {
+                System.out.println("[signin-skip] the Information alert OK tap threw "
+                        + clickFailed.getClass().getSimpleName());
+                return false;
+            }
+            waitForControlToClear(ANDROID_ALERT_OK_BUTTON);
+            return true;
+        }
+        WebElement close = findDisplayedWithin(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON, 1);
+        if (close != null && findDisplayedWithin(ANDROID_PAYMENT_SHEET_TITLE, 1) != null) {
+            System.out.println("[signin-skip] closing the blocking app Payment Options sheet with Close;"
+                    + " visible texts: " + visibleTextSummary());
+            try {
+                close.click();
+            } catch (RuntimeException clickFailed) {
+                System.out.println("[signin-skip] the Payment Options Close tap threw "
+                        + clickFailed.getClass().getSimpleName());
+                return false;
+            }
+            waitForControlToClear(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON);
+            return true;
+        }
+        return false;
+    }
+
+    private void waitForControlToClear(By locator) {
+        long deadline = System.currentTimeMillis() + MODAL_DISMISS_SETTLE_SECONDS * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (findDisplayedWithin(locator, 1) == null) {
+                return;
+            }
+        }
+    }
+
+    private String visibleTextSummary() {
+        try {
+            StringBuilder summary = new StringBuilder();
+            for (WebElement element : driver.findElements(ANDROID_ANY_TEXT)) {
+                if (isShown(element)) {
+                    String text = element.getText();
+                    if (text != null && !text.trim().isEmpty() && summary.indexOf(text.trim()) < 0) {
+                        summary.append(text.trim()).append(" | ");
+                    }
+                }
+            }
+            return summary.length() == 0 ? "(none)" : summary.toString();
+        } catch (RuntimeException e) {
+            return "(unavailable)";
+        }
+    }
+
     private String classifyAppState() {
         long deadline = System.currentTimeMillis() + SIGNIN_SKIP_STATE_BUDGET_SECONDS * 1000L;
         long nextBackAt = System.currentTimeMillis() + SIGNIN_SKIP_SETTLE_SECONDS * 1000L;
+        int modalsDismissed = 0;
         while (System.currentTimeMillis() < deadline) {
             if (dismissExitPromptIfShown()) {
+                continue;
+            }
+            if (modalsDismissed < MAX_MODAL_DISMISSALS_PER_RECOVERY && dismissBlockingAppModal()) {
+                modalsDismissed++;
                 continue;
             }
             if (isSignInScreenShown()) {
