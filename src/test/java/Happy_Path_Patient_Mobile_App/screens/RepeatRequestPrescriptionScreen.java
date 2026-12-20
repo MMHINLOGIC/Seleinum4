@@ -1556,26 +1556,57 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         return t.contains(PAYMENT_APPROVED_UPPER) || t.contains(PAYMENT_APPROVED_MIXED);
     }
 
-    private String paymentStatusPageDump() {
+    // text + content-desc of a node (the WebView sometimes publishes captions as content-desc)
+    private String paymentNodeText(WebElement el) {
+        try {
+            String text = el.getText();
+            String desc = null;
+            try {
+                desc = el.getAttribute("content-desc");
+            } catch (RuntimeException ignored) {
+                // content-desc unavailable
+            }
+            StringBuilder sb = new StringBuilder();
+            if (text != null) {
+                sb.append(text);
+            }
+            if (desc != null && !desc.trim().isEmpty()) {
+                if (sb.length() > 0) {
+                    sb.append('\n');
+                }
+                sb.append(desc);
+            }
+            return sb.toString();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    // one-off full page dump (capped) used only when the check times out
+    private String paymentPageFullDump() {
         StringBuilder sb = new StringBuilder();
         try {
-            for (WebElement el : driver.findElements(By.xpath("//*[@text!='']"))) {
+            List<WebElement> all = driver.findElements(By.xpath("//*[@text!='' or @content-desc!='']"));
+            sb.append("nodes-with-text-or-desc=").append(all.size()).append(" | ");
+            int count = 0;
+            for (WebElement el : all) {
                 try {
                     String text = el.getText();
-                    if (text == null) {
+                    String desc = el.getAttribute("content-desc");
+                    boolean hasText = text != null && !text.trim().isEmpty();
+                    boolean hasDesc = desc != null && !desc.trim().isEmpty();
+                    if (!hasText && !hasDesc) {
                         continue;
                     }
-                    String t = text.trim();
-                    if (t.contains("Payment Status") || t.contains("APPROVED") || t.contains("Approved")
-                            || t.contains("Transaction Ref") || t.contains("processed successfully")) {
-                        String cls = "";
-                        try {
-                            cls = el.getAttribute("class");
-                        } catch (RuntimeException ignored) {
-                            // class attribute unavailable
-                        }
-                        sb.append('[').append(cls).append("] '").append(t.replace("\n", "\\n")).append("' | ");
+                    if (count >= 30) {
+                        sb.append("...");
+                        break;
                     }
+                    String cls = el.getAttribute("class");
+                    sb.append('[').append(cls == null ? "" : cls.replace("android.widget.", "").replace("android.view.", ""))
+                            .append("] '").append(hasText ? text.trim().replace("\n", "\\n") : "").append("' desc='")
+                            .append(hasDesc ? desc.trim().replace("\n", "\\n") : "").append("' | ");
+                    count++;
                 } catch (RuntimeException ignored) {
                     // element went stale while re-rendering
                 }
@@ -1583,18 +1614,21 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         } catch (RuntimeException e) {
             sb.append("(dump unavailable: ").append(e.getMessage()).append(')');
         }
-        return sb.length() == 0 ? "(no payment-status nodes)" : sb.toString();
+        return sb.toString();
     }
 
     private WebElement findApprovedPaymentStatus() {
         // 1. one node carrying both the label and the APPROVED value (earlier passing shape)
         try {
             for (WebElement el : driver.findElements(By.xpath(
-                    "//*[contains(@text,'Payment Status') and (contains(@text,'APPROVED') or contains(@text,'Approved'))]"))) {
+                    "//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))"
+                            + " and (contains(@text,'APPROVED') or contains(@text,'Approved')"
+                            + " or contains(@content-desc,'APPROVED') or contains(@content-desc,'Approved'))]"))) {
                 try {
-                    if (el.isDisplayed() && paymentTextHasLabelAndApproved(el.getText())) {
+                    String combined = paymentNodeText(el);
+                    if (el.isDisplayed() && paymentTextHasLabelAndApproved(combined)) {
                         System.out.println("[payment-status] matched combined label+value node: '"
-                                + el.getText().trim().replace("\n", "\\n") + "'");
+                                + combined.trim().replace("\n", "\\n") + "'");
                         return el;
                     }
                 } catch (RuntimeException ignored) {
@@ -1607,11 +1641,13 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // 2. label node directly followed by the APPROVED value node (split nodes)
         try {
             for (WebElement el : driver.findElements(By.xpath(
-                    "//*[contains(@text,'Payment Status')]/following-sibling::*[1][@text='APPROVED' or @text='Approved']"))) {
+                    "//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))]"
+                            + "/following-sibling::*[1][@text='APPROVED' or @text='Approved'"
+                            + " or @content-desc='APPROVED' or @content-desc='Approved']"))) {
                 try {
                     if (el.isDisplayed()) {
                         System.out.println("[payment-status] matched 'Payment Status' label followed by value node '"
-                                + el.getText().trim() + "'");
+                                + paymentNodeText(el).trim().replace("\n", "\\n") + "'");
                         return el;
                     }
                 } catch (RuntimeException ignored) {
@@ -1624,7 +1660,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // 3. APPROVED value node directly preceded by the label node (reverse order)
         try {
             for (WebElement el : driver.findElements(By.xpath(
-                    "//*[@text='APPROVED' or @text='Approved']/preceding-sibling::*[1][contains(@text,'Payment Status')]"))) {
+                    "//*[@text='APPROVED' or @text='Approved' or @content-desc='APPROVED' or @content-desc='Approved']"
+                            + "/preceding-sibling::*[1][contains(@text,'Payment Status') or contains(@content-desc,'Payment Status')]"))) {
                 try {
                     if (el.isDisplayed()) {
                         System.out.println("[payment-status] matched value node APPROVED preceded by 'Payment Status' label");
@@ -1640,28 +1677,113 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         return null;
     }
 
+    private java.util.Map<?, ?> readAppiumSettings() {
+        try {
+            Object settings = ((io.appium.java_client.HasSettings) driver).getSettings();
+            if (settings instanceof java.util.Map) {
+                return (java.util.Map<?, ?>) settings;
+            }
+        } catch (RuntimeException e) {
+            System.out.println("[payment-status] could not read UiAutomator2 settings: " + e.getMessage());
+        }
+        return null;
+    }
+
+    private boolean isSettingKey(Object key, String enumName, String settingName) {
+        if (key == null) {
+            return false;
+        }
+        String k = String.valueOf(key);
+        return k.equals(enumName) || k.equals(settingName);
+    }
+
+    private void applyDeepTreeSettingsForPayment() {
+        try {
+            io.appium.java_client.HasSettings hs = (io.appium.java_client.HasSettings) driver;
+            hs.setSetting(io.appium.java_client.Setting.ALLOW_INVISIBLE_ELEMENTS, true);
+            hs.setSetting(io.appium.java_client.Setting.IGNORE_UNIMPORTANT_VIEWS, false);
+            System.out.println("[payment-status] applied deep UiAutomator2 settings for the payment page check (allowInvisibleElements=true, ignoreUnimportantViews=false)");
+        } catch (RuntimeException e) {
+            System.out.println("[payment-status] could not apply deep UiAutomator2 settings: " + e.getMessage());
+        }
+    }
+
+    private void restoreSettingsAfterPayment(java.util.Map<?, ?> before) {
+        if (before == null) {
+            return;
+        }
+        try {
+            io.appium.java_client.HasSettings hs = (io.appium.java_client.HasSettings) driver;
+            boolean restoredAllow = false;
+            boolean restoredIgnore = false;
+            for (java.util.Map.Entry<?, ?> entry : before.entrySet()) {
+                if (isSettingKey(entry.getKey(), "ALLOW_INVISIBLE_ELEMENTS", "allowInvisibleElements")) {
+                    hs.setSetting(io.appium.java_client.Setting.ALLOW_INVISIBLE_ELEMENTS, entry.getValue());
+                    restoredAllow = true;
+                } else if (isSettingKey(entry.getKey(), "IGNORE_UNIMPORTANT_VIEWS", "ignoreUnimportantViews")) {
+                    hs.setSetting(io.appium.java_client.Setting.IGNORE_UNIMPORTANT_VIEWS, entry.getValue());
+                    restoredIgnore = true;
+                }
+            }
+            if (!restoredAllow) {
+                hs.setSetting(io.appium.java_client.Setting.ALLOW_INVISIBLE_ELEMENTS, false);
+            }
+            if (!restoredIgnore) {
+                hs.setSetting(io.appium.java_client.Setting.IGNORE_UNIMPORTANT_VIEWS, true);
+            }
+            System.out.println("[payment-status] restored UiAutomator2 settings after the payment page check");
+        } catch (RuntimeException e) {
+            System.out.println("[payment-status] could not restore UiAutomator2 settings: " + e.getMessage());
+        }
+    }
+
     private WebElement waitForApprovedPaymentStatus(long timeoutMs) {
         long start = System.currentTimeMillis();
-        String lastDump = null;
-        while (System.currentTimeMillis() - start < timeoutMs) {
-            WebElement matched = findApprovedPaymentStatus();
-            if (matched != null) {
-                return matched;
+        java.util.Map<?, ?> settingsBefore = null;
+        boolean deepApplied = false;
+        long nextProgressLog = start + 5000L;
+        try {
+            while (System.currentTimeMillis() - start < timeoutMs) {
+                WebElement matched = findApprovedPaymentStatus();
+                if (matched != null) {
+                    return matched;
+                }
+                long elapsed = System.currentTimeMillis() - start;
+                if (!deepApplied && elapsed > 2000L) {
+                    // fallback 2 (skill section 2): deeper UiAutomator2 dump for this check only
+                    settingsBefore = readAppiumSettings();
+                    applyDeepTreeSettingsForPayment();
+                    deepApplied = true;
+                    continue;
+                }
+                if (System.currentTimeMillis() >= nextProgressLog) {
+                    String signature = "";
+                    try {
+                        String source = driver.getPageSource();
+                        signature = "sourceLength=" + (source == null ? -1 : source.length())
+                                + " hasPaymentStatus=" + (source != null && source.contains("Payment Status"))
+                                + " hasApproved=" + (source != null && (source.contains("APPROVED") || source.contains("Approved")));
+                    } catch (RuntimeException e) {
+                        signature = "source unavailable: " + e.getMessage();
+                    }
+                    System.out.println("[payment-status] t=" + (elapsed / 1000)
+                            + " s waiting for 'Payment Status' + APPROVED; " + signature);
+                    nextProgressLog += 5000L;
+                }
+                try {
+                    Thread.sleep(300L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
-            String dump = paymentStatusPageDump();
-            if (!dump.equals(lastDump)) {
-                System.out.println("[payment-status] waiting for 'Payment Status' + APPROVED; current payment nodes: " + dump);
-                lastDump = dump;
-            }
-            try {
-                Thread.sleep(300L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
+        } finally {
+            if (deepApplied) {
+                restoreSettingsAfterPayment(settingsBefore);
             }
         }
         System.out.println("[payment-status] 'Payment Status' + APPROVED not found after " + (timeoutMs / 1000)
-                + " s; last payment nodes: " + lastDump);
+                + " s; page dump: " + paymentPageFullDump());
         return null;
     }
 
