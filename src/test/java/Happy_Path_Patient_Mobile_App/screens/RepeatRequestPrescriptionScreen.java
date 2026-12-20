@@ -446,6 +446,51 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         return currentRpPage();
     }
 
+    // Waits until `expected` is displayed continuously for stableMs. A page the
+    // app only flashes before racing on (v2 run Rule A: Select Location was seen
+    // and then the app was on Select Medications with steps 1 and 2 green before
+    // verifyAllLocationDisplayed could read it) is not accepted: the helper
+    // returns the page the app moved to instead. `fromPage` and 'unknown' polls
+    // are treated as transitional and ignored.
+    private String waitForStableRpPage(String expected, String fromPage, long stableMs, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        long since = -1L;
+        String page = currentRpPage();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            page = currentRpPage();
+            if (expected.equals(page)) {
+                if (since < 0) {
+                    since = System.currentTimeMillis();
+                } else if (System.currentTimeMillis() - since >= stableMs) {
+                    return expected;
+                }
+            } else if (!fromPage.equals(page) && !RP_PAGE_UNKNOWN.equals(page)) {
+                return page;
+            } else {
+                since = -1L;
+            }
+            pauseMillis(250L);
+        }
+        return currentRpPage();
+    }
+
+    // Polls for a row on the expected page: returns true as soon as the row is
+    // visible, false as soon as the app has moved to another known page.
+    private boolean waitForRpRowOnPage(By row, String expectedPage, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            if (verifyElement(row)) {
+                return true;
+            }
+            String p = currentRpPage();
+            if (!expectedPage.equals(p) && !RP_PAGE_UNKNOWN.equals(p)) {
+                return false;
+            }
+            pauseMillis(250L);
+        }
+        return verifyElement(row);
+    }
+
     private boolean tapHeaderBackToLanding() {
         if (isRpShown(By.xpath("//android.widget.Button[@text='Repeat Prescriptions']"))) {
             click(elmntRepeatPrescriptions);
@@ -484,13 +529,46 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         By locationRow = By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation));
         String history = page;
-        for (int tap = 1; tap <= 3; tap++) {
+        int tap = 1;
+        int recoveries = 0;
+        while (tap <= 3) {
+            page = currentRpPage();
+            if (RP_PAGE_UNKNOWN.equals(page)) {
+                page = waitForRpPage(RP_PAGE_LOCATION, 5000L);
+            }
+            if (!RP_PAGE_LOCATION.equals(page)) {
+                // the app raced past Select Location before the location tap: go back
+                // to the landing page and enter the wizard again (bounded).
+                recoveries++;
+                System.out.println("[rrp] app left Select Location before the location tap (page=" + page + "); recovery " + recoveries);
+                history = history + " [left:" + page + "]";
+                if (recoveries > 3 || !tapHeaderBackToLanding()) {
+                    break;
+                }
+                page = waitForRpPage(RP_PAGE_LANDING, 15000L);
+                history = history + " -> " + page;
+                if (!RP_PAGE_LANDING.equals(page)) {
+                    break;
+                }
+                selectRepeatNewPrescription();
+                page = RP_PAGE_LOCATION;
+            }
+            if (!waitForRpRowOnPage(locationRow, RP_PAGE_LOCATION, 30000L)) {
+                String afterWait = currentRpPage();
+                if (!RP_PAGE_LOCATION.equals(afterWait) && !RP_PAGE_UNKNOWN.equals(afterWait)) {
+                    // app moved away while the location list was still rendering
+                    System.out.println("[rrp] app left Select Location while waiting for the location row (page=" + afterWait + ")");
+                    history = history + " [left:" + afterWait + "]";
+                    continue;
+                }
+            }
             WebElement elmntLocation = waitForElement(locationRow);
             click(elmntLocation);
+            tap++;
             page = waitForRpPageAfter(RP_PAGE_LOCATION, 15000L);
             history = history + " -> " + page;
-            System.out.println("[rrp] after location tap " + tap + ": page=" + page);
-            if (!RP_PAGE_LOCATION.equals(page)) {
+            System.out.println("[rrp] after location tap " + (tap - 1) + ": page=" + page);
+            if (RP_PAGE_PROVIDER.equals(page) || RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
                 break;
             }
             System.out.println("[rrp] still on Select Location after the location tap (dropped tap) - re-tapping");
@@ -540,7 +618,14 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         String history = page;
         for (int tap = 1; tap <= 3; tap++) {
             if (RP_PAGE_LOCATION.equals(page)) {
-                return;
+                // only return once Select Location stays displayed (a transient page
+                // that the app leaves on its own is treated as a skip)
+                page = waitForStableRpPage(RP_PAGE_LOCATION, RP_PAGE_LANDING, 2500L, 10000L);
+                if (RP_PAGE_LOCATION.equals(page)) {
+                    return;
+                }
+                history = history + " [unstable:" + page + "]";
+                System.out.println("[rrp] Select Location did not stay displayed (page=" + page + ")");
             }
             if (RP_PAGE_PROVIDER.equals(page) || RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
                 System.out.println("[rrp] app skipped Select Location after Repeat New Prescription (page=" + page + "); returning to landing and re-entering");
@@ -558,12 +643,15 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             }
             waitForElement(elmntSelectRepeatNewPrescriptionOption);
             click(elmntSelectRepeatNewPrescriptionOption);
-            page = waitForRpPageAfter(RP_PAGE_LANDING, 15000L);
+            page = waitForStableRpPage(RP_PAGE_LOCATION, RP_PAGE_LANDING, 2500L, 20000L);
             history = history + " -> " + page;
             System.out.println("[rrp] after Repeat New Prescription tap " + tap + ": page=" + page);
+            if (RP_PAGE_LOCATION.equals(page)) {
+                return;
+            }
         }
         if (!RP_PAGE_LOCATION.equals(page)) {
-            throw new IllegalStateException("Select Location page did not open after tapping Repeat New Prescription (page history: " + history + ")");
+            throw new IllegalStateException("Select Location page did not stay displayed after tapping Repeat New Prescription (page history: " + history + ")");
         }
     }
 
@@ -622,13 +710,41 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         By providerRow = By.xpath(strTextViewLocator.replace("<<TEXT>>", strProvider));
         String history = page;
-        for (int tap = 1; tap <= 3; tap++) {
+        int tap = 1;
+        int recoveries = 0;
+        while (tap <= 3) {
+            page = currentRpPage();
+            if (RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
+                recoveries++;
+                if (recoveries > 3) {
+                    break;
+                }
+                System.out.println("[rrp] app left Select Provider before the provider tap (page=" + page + "); recovery " + recoveries);
+                page = goBackToRpProvider();
+                history = history + " [back:" + page + "]";
+                if (!RP_PAGE_PROVIDER.equals(page)) {
+                    break;
+                }
+            }
+            if (!RP_PAGE_PROVIDER.equals(page)) {
+                break;
+            }
+            if (!waitForRpRowOnPage(providerRow, RP_PAGE_PROVIDER, 30000L)) {
+                String afterWait = currentRpPage();
+                if (!RP_PAGE_PROVIDER.equals(afterWait) && !RP_PAGE_UNKNOWN.equals(afterWait)) {
+                    // app moved away while the provider list was still rendering
+                    System.out.println("[rrp] app left Select Provider while waiting for the provider row (page=" + afterWait + ")");
+                    history = history + " [left:" + afterWait + "]";
+                    continue;
+                }
+            }
             WebElement elmntProvider = waitForElement(providerRow);
             click(elmntProvider);
+            tap++;
             page = waitForRpPageAfter(RP_PAGE_PROVIDER, 15000L);
             history = history + " -> " + page;
-            System.out.println("[rrp] after provider tap " + tap + ": page=" + page);
-            if (!RP_PAGE_PROVIDER.equals(page)) {
+            System.out.println("[rrp] after provider tap " + (tap - 1) + ": page=" + page);
+            if (RP_PAGE_MEDICATIONS.equals(page) || RP_PAGE_LATER.equals(page)) {
                 break;
             }
             System.out.println("[rrp] still on Select Provider after the provider tap (dropped tap) - re-tapping");
