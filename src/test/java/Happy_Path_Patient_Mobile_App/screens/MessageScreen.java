@@ -393,6 +393,43 @@ public class MessageScreen extends BaseScreen {
     // longer displayed) or the Sent tab view to be published, polling for the
     // transient success TextView in the same loop (and for a short grace window
     // after the page settles), and logging what the screen publishes every 10 s.
+    // 8.8.1 Job B (probe 881home2-jobB-probe3, 2026-12-20): the transient success
+    // TextView 'Your Message has been sent Successfully' is published when the
+    // compose page closes and stays only ~2 s (probe send1: compose settled at
+    // 41.8 s, success TextView still displayed at 43.8 s, gone by ~45 s). Each
+    // driver.findElements round trip on this WebView costs ~0.4-1.3 s (up to
+    // ~2.3 s at the page swap), so the old loop (success check + Sent tab + SEND
+    // button + 300 ms sleep) polled the success TextView only once every ~2.5-3 s
+    // and missed it (v2: successFeedbackSeen=false in 3 of 4 sends; caught only
+    // when the poll happened to land inside the toast window). For THIS loop
+    // only: clear the implicit wait and lower the UiAutomator2 idle wait (both
+    // restored in finally), poll the success TextView on every round trip and
+    // log the time of every poll, detect the settle from the SEND button alone
+    // (two consecutive polls without it) and after settle poll the success
+    // TextView alone with a 50 ms pause. The assertion is unchanged.
+    private static final long SEND_POLL_FAST_WAIT_MILLIS = 100L;
+    private static final long SEND_POLL_PAUSE_MILLIS = 50L;
+
+    private Object readWaitForIdleTimeout() {
+        try {
+            Object settings = ((io.appium.java_client.HasSettings) driver).getSettings();
+            if (settings instanceof java.util.Map) {
+                for (java.util.Map.Entry<?, ?> entry : ((java.util.Map<?, ?>) settings).entrySet()) {
+                    if (io.appium.java_client.Setting.WAIT_FOR_IDLE_TIMEOUT.equals(entry.getKey())) {
+                        return entry.getValue();
+                    }
+                    String key = entry.getKey() == null ? "" : String.valueOf(entry.getKey());
+                    if (key.contains("waitForIdleTimeout") || key.contains("WAIT_FOR_IDLE_TIMEOUT")) {
+                        return entry.getValue();
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            System.out.println("[message-send] could not read waitForIdleTimeout: " + e.getMessage());
+        }
+        return null;
+    }
+
     private void waitForSendToSettle() {
         long startedAt = System.currentTimeMillis();
         By sentTab = By.xpath(strInboxTabLocator.replace("<<TEXT>>", "Sent"));
@@ -401,43 +438,109 @@ public class MessageScreen extends BaseScreen {
         long nextLogAt = startedAt + 10000L;
         boolean settled = false;
         long settledAt = 0L;
-        while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
-            boolean successShown = pollSuccessMessage(successMessage);
-            boolean sentTabShown = isAnyDisplayed(driver.findElements(sentTab));
-            boolean sendButtonShown = isAnyDisplayed(driver.findElements(sendButton));
-            if (!settled && (sentTabShown || !sendButtonShown)) {
-                settled = true;
-                settledAt = System.currentTimeMillis();
-                System.out.println("[message-send] the Request compose page settled after "
-                        + ((settledAt - startedAt) / 1000) + " s (sentTabShown=" + sentTabShown
-                        + ", sendButtonShown=" + sendButtonShown
-                        + ", successFeedbackSeen=" + sendSuccessMessageSeen + "); visible texts: "
-                        + visibleTextSummary());
+        int polls = 0;
+        int consecutiveNoSend = 0;
+        long okCallTotalMs = 0L;
+        long okCallMaxMs = 0L;
+        java.time.Duration previousImplicitWait = null;
+        Object previousIdleTimeout = null;
+        try {
+            try {
+                previousImplicitWait = driver.manage().timeouts().getImplicitWaitTimeout();
+                driver.manage().timeouts().implicitlyWait(java.time.Duration.ofMillis(0));
+            } catch (RuntimeException e) {
+                previousImplicitWait = null;
+                System.out.println("[message-send] implicit wait unchanged: " + e.getMessage());
             }
-            if (settled && successShown) {
-                break;
+            previousIdleTimeout = readWaitForIdleTimeout();
+            try {
+                ((io.appium.java_client.HasSettings) driver)
+                        .setSetting(io.appium.java_client.Setting.WAIT_FOR_IDLE_TIMEOUT, SEND_POLL_FAST_WAIT_MILLIS);
+            } catch (RuntimeException e) {
+                System.out.println("[message-send] waitForIdleTimeout unchanged: " + e.getMessage());
             }
-            if (settled && !successShown
-                    && (System.currentTimeMillis() - settledAt) > SEND_SUCCESS_GRACE_MILLIS) {
-                break;
+            while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
+                long okStart = System.currentTimeMillis();
+                boolean successShown = pollSuccessMessage(successMessage);
+                long okMs = System.currentTimeMillis() - okStart;
+                polls++;
+                okCallTotalMs += okMs;
+                okCallMaxMs = Math.max(okCallMaxMs, okMs);
+                long now = System.currentTimeMillis();
+                if (successShown) {
+                    if (!settled) {
+                        settled = true;
+                        settledAt = now;
+                        System.out.println("[message-send] the Request compose page settled after "
+                                + ((settledAt - startedAt) / 1000) + " s (successFeedbackSeen=true, "
+                                + "settled by the success feedback); polls=" + polls
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
+                                + "; visible texts: " + visibleTextSummary());
+                    }
+                    break;
+                }
+                if (!settled) {
+                    long sendStart = System.currentTimeMillis();
+                    boolean sendButtonShown = isAnyDisplayed(driver.findElements(sendButton));
+                    long sendMs = System.currentTimeMillis() - sendStart;
+                    consecutiveNoSend = sendButtonShown ? 0 : consecutiveNoSend + 1;
+                    System.out.println("[message-send] poll " + polls + " t="
+                            + ((now - startedAt) / 1000) + " s okCallMs=" + okMs + " sendCallMs=" + sendMs
+                            + " success=false sendButton=" + sendButtonShown
+                            + " successFeedbackSeen=" + sendSuccessMessageSeen);
+                    if (consecutiveNoSend >= 2) {
+                        settled = true;
+                        settledAt = System.currentTimeMillis();
+                        System.out.println("[message-send] the Request compose page settled after "
+                                + ((settledAt - startedAt) / 1000) + " s (sendButtonShown=false, "
+                                + "successFeedbackSeen=" + sendSuccessMessageSeen + "); polls=" + polls
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
+                                + "; visible texts: " + visibleTextSummary());
+                    } else if (System.currentTimeMillis() >= nextLogAt) {
+                        System.out.println("[message-send] still on the Request compose page after "
+                                + ((System.currentTimeMillis() - startedAt) / 1000) + " s; polls=" + polls
+                                + ", avgOkCallMs=" + (okCallTotalMs / polls) + ", maxOkCallMs=" + okCallMaxMs
+                                + "; visible texts: " + visibleTextSummary());
+                        nextLogAt += 10000L;
+                    }
+                } else {
+                    System.out.println("[message-send] poll " + polls + " t="
+                            + ((now - startedAt) / 1000) + " s okCallMs=" + okMs
+                            + " success=false (grace after settle)");
+                    if ((System.currentTimeMillis() - settledAt) > SEND_SUCCESS_GRACE_MILLIS) {
+                        break;
+                    }
+                }
+                sleepQuietly(SEND_POLL_PAUSE_MILLIS);
             }
-            if (!settled && System.currentTimeMillis() >= nextLogAt) {
-                System.out.println("[message-send] still on the Request compose page after "
-                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s; visible texts: "
-                        + visibleTextSummary());
-                nextLogAt += 10000L;
+        } finally {
+            try {
+                Object restoreIdle = previousIdleTimeout != null ? previousIdleTimeout : 10000;
+                ((io.appium.java_client.HasSettings) driver)
+                        .setSetting(io.appium.java_client.Setting.WAIT_FOR_IDLE_TIMEOUT, restoreIdle);
+            } catch (RuntimeException e) {
+                System.out.println("[message-send] could not restore waitForIdleTimeout: " + e.getMessage());
             }
-            sleepQuietly(300);
+            try {
+                if (previousImplicitWait != null) {
+                    driver.manage().timeouts().implicitlyWait(previousImplicitWait);
+                }
+            } catch (RuntimeException e) {
+                System.out.println("[message-send] could not restore implicit wait: " + e.getMessage());
+            }
         }
         if (!settled) {
             System.out.println("[message-send] the Request compose page did not settle within "
                     + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + sendSuccessMessageSeen
-                    + "; visible texts: " + visibleTextSummary());
+                    + "; polls=" + polls + "; visible texts: " + visibleTextSummary());
         }
         System.out.println("[message-send] send wait finished after "
                 + ((System.currentTimeMillis() - startedAt) / 1000) + " s; settled=" + settled
+                + ", sentTabShown=" + isAnyDisplayed(driver.findElements(sentTab))
                 + ", successFeedbackSeen=" + sendSuccessMessageSeen
-                + ", successText=" + sendSuccessMessageText);
+                + ", successText=" + sendSuccessMessageText
+                + ", polls=" + polls + ", avgOkCallMs=" + (polls > 0 ? (okCallTotalMs / polls) : 0L)
+                + ", maxOkCallMs=" + okCallMaxMs);
     }
 
     private boolean pollSuccessMessage(By successMessage) {
