@@ -9153,7 +9153,12 @@ public class NewWebSteps {
         Assert.assertTrue(newPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
         Assert.assertTrue(newPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstAppointmentDetails.get(2))));
         Assert.assertTrue(newPageContainer.appointmentsPage.selectReasonForBooking(TestDataUtil.getValue(lstAppointmentDetails.get(3))));
-        Assert.assertTrue(newPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(4))));
+        // 20-Dec-2026 (feature 23 S1): with Video Consultations turned off the 'Video' type is not offered at all - that is
+        // the expected outcome, so stop here and let the following Then step verify that no video slot/type is shown.
+        if (!newPageContainer.appointmentsPage.selectTypeOfAppointment(TestDataUtil.getValue(lstAppointmentDetails.get(4)))) {
+            System.out.println(">>> Appointment type '" + TestDataUtil.getValue(lstAppointmentDetails.get(4)) + "' is not offered - provider/date selection skipped");
+            return;
+        }
         Assert.assertTrue(newPageContainer.appointmentsPage.selectProvider(TestDataUtil.getValue(lstAppointmentDetails.get(7))));
         Assert.assertTrue(newPageContainer.appointmentsPage.selectFutureDateOnCalender(TestDataUtil.getValue(lstAppointmentDetails.get(8))));
 

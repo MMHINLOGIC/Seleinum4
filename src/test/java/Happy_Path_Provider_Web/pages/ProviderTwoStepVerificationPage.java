@@ -110,6 +110,48 @@ public class ProviderTwoStepVerificationPage extends BasePage {
     /* EMAIL, AUTHENTICATOR or NONE (no verification page) at the last sign-in. */
     private String strLastOtpType = "";
 
+    /*
+     * Verification code source of the login in use, set by the scenario (one at a time; setting one clears the others):
+     * a fixed (hard-coded) code, the login's own mailbox + app password (Email OTP), or the Authenticator secret key.
+     * When none is set the defaults below apply (configured mailbox / &PROVIDER_OTP&, captured or configured secret).
+     */
+    private String strFixedOtp;
+    private String strMailboxUser;
+    private String strMailboxPassword;
+    private String strAuthenticatorSecret;
+
+    private void clearCodeSource() {
+        strFixedOtp = null;
+        strMailboxUser = null;
+        strMailboxPassword = null;
+        strAuthenticatorSecret = null;
+    }
+
+    /** Every verification page of the next sign-ins is answered with this fixed code (e.g. &PROVIDER_OTP&). */
+    public boolean useFixedVerificationCode(String strCode) {
+        clearCodeSource();
+        strFixedOtp = strCode == null ? "" : strCode.trim();
+        System.out.println(">>> Verification code source :: fixed test-data code");
+        return !strFixedOtp.isEmpty();
+    }
+
+    /** Email OTP of the next sign-ins is read from this mailbox (login email + Gmail app password). */
+    public boolean useEmailMailbox(String strUser, String strAppPassword) {
+        clearCodeSource();
+        strMailboxUser = strUser == null ? "" : strUser.trim();
+        strMailboxPassword = strAppPassword == null ? "" : strAppPassword.replace(" ", "").trim();
+        System.out.println(">>> Verification code source :: mailbox " + strMailboxUser);
+        return !strMailboxUser.isEmpty() && !strMailboxPassword.isEmpty();
+    }
+
+    /** Authenticator App code of the next sign-ins is the TOTP of this Base32 secret key. */
+    public boolean useAuthenticatorSecret(String strSecret) {
+        clearCodeSource();
+        strAuthenticatorSecret = strSecret == null ? "" : strSecret.replace(" ", "").trim().toUpperCase();
+        System.out.println(">>> Verification code source :: Authenticator secret key from test data");
+        return !strAuthenticatorSecret.isEmpty();
+    }
+
     private void waitForSpinner() {
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
     }
@@ -126,6 +168,33 @@ public class ProviderTwoStepVerificationPage extends BasePage {
     // Sign in / sign out
     // ------------------------------------------------------------------
 
+    /**
+     * Opens the portal landing page as a signed-out visitor: the previous login of this browser (cookies, local and
+     * session storage, which also holds the trusted-device mark) is cleared first. True when Sign in or the login
+     * form is shown; the page is reloaded up to 3 times.
+     */
+    public boolean openProviderLoginPage() {
+        String strUrl = TestDataUtil.getValue("&URL&");
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            try {
+                driver.get(strUrl);
+                driver.manage().deleteAllCookies();
+                ((JavascriptExecutor) driver).executeScript("try{window.localStorage.clear();}catch(e){} try{window.sessionStorage.clear();}catch(e){}");
+                driver.get(strUrl);
+                waitForSpinner();
+                if (waitForElementToAppear(driver, By.xpath(btnSignIn + " | " + txtEmail), 45)) {
+                    strLastOtpType = "";
+                    System.out.println(">>> Provider login page shown (signed out) on attempt " + attempt);
+                    return true;
+                }
+                System.out.println(">>> Sign in not shown on attempt " + attempt + " :: " + driver.getCurrentUrl());
+            } catch (Exception e) {
+                System.out.println(">>> Provider login page not opened on attempt " + attempt + " :: " + e.getMessage());
+            }
+        }
+        return false;
+    }
+
     /** Types the credentials on the login form already shown (or opens it from the public page); cookies kept. */
     public boolean enterCredentials(String strEmail, String strPassword) {
         try {
@@ -141,13 +210,28 @@ public class ProviderTwoStepVerificationPage extends BasePage {
                 }
                 waitForSpinner();
             }
-            WebElement email = waitForElement(By.xpath(txtEmail), 30);
-            email.clear();
-            email.sendKeys(strEmail);
-            WebElement password = waitForElement(By.xpath(txtPassword), 30);
-            password.clear();
-            password.sendKeys(strPassword);
-            return true;
+            // LIVE-OBSERVED (18 Dec 2026): on the login page left by Sign Out the form re-renders after the first
+            // keystrokes and the password came out empty (SIGN IN stayed disabled). Type, read back, retry.
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                waitForSeconds(2);
+                WebElement email = waitForElement(By.xpath(txtEmail), 30);
+                email.clear();
+                email.sendKeys(strEmail);
+                WebElement password = waitForElement(By.xpath(txtPassword), 30);
+                password.clear();
+                password.sendKeys(strPassword);
+                waitForSeconds(1);
+                String strEmailValue = driver.findElement(By.xpath(txtEmail)).getAttribute("value");
+                String strPasswordValue = driver.findElement(By.xpath(txtPassword)).getAttribute("value");
+                boolean blFilled = strEmail.equals(strEmailValue) && strPassword.equals(strPasswordValue);
+                List<WebElement> lstButton = driver.findElements(By.xpath(btnSignIn + "/ancestor::button[1]"));
+                boolean blEnabled = lstButton.isEmpty() || lstButton.get(0).isEnabled();
+                System.out.println(">>> Provider credentials entered (attempt " + attempt + ") :: filled=" + blFilled + " signInEnabled=" + blEnabled);
+                if (blFilled && blEnabled) {
+                    return true;
+                }
+            }
+            return false;
         } catch (Exception e) {
             System.out.println(">>> Provider credentials not entered :: " + e.getMessage());
             return false;
@@ -192,6 +276,22 @@ public class ProviderTwoStepVerificationPage extends BasePage {
         boolean blOtpAsked = waitForElementToAppear(driver, By.xpath(elmntAnyOtpPage), 20);
         System.out.println(">>> Verification code asked on the trusted browser = " + blOtpAsked);
         return !blOtpAsked && waitForDashboard();
+    }
+
+    /**
+     * Sign in where no verification page may be shown: the Dashboard opens directly. If the portal still shows
+     * "Trust This Device?" it is answered with the given choice. False when a verification page appears.
+     */
+    public boolean signInDirectlyToDashboard(String strTrustChoice) {
+        clickSignIn();
+        if (waitForElementToAppear(driver, By.xpath(elmntAnyOtpPage), 20)) {
+            strLastOtpType = driver.findElements(By.xpath(elmntAuthenticatorOtpPage)).isEmpty() ? "EMAIL" : "AUTHENTICATOR";
+            System.out.println(">>> A " + strLastOtpType + " verification page was shown; expected the Dashboard directly");
+            return false;
+        }
+        strLastOtpType = "NONE";
+        answerTrustThisDevice(strTrustChoice);
+        return waitForDashboard();
     }
 
     public String getLastOtpType() {
@@ -258,25 +358,58 @@ public class ProviderTwoStepVerificationPage extends BasePage {
         }
     }
 
-    /** Trusted Devices: revokes the current browser and confirms. */
+    /*
+     * LIVE-CERTIFIED (18 Dec 2026, /myaccount/two-step-verification): "Trusted Devices" card, "<n> active trusted
+     * devices", one card per device ("Windows Device ACTIVE Chrome ... Last used: Just now") with a REVOKE button.
+     * The page does not mark which card is this browser, so every listed device is revoked.
+     */
+    protected String elmntTrustedDevicesHeading = "//*[normalize-space(text())='Trusted Devices']";
+    protected String btnRevokeDevice = "//button[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'revoke')]";
+    /* LIVE-CERTIFIED (18 Dec 2026): confirmation box "Revoke Trusted Device ... Are you sure you want to continue?" CANCEL / REVOKE. */
+    protected String elmntRevokeDialogTitle = "//*[normalize-space(text())='Revoke Trusted Device']";
+    protected String btnRevokeDialogConfirm = elmntRevokeDialogTitle
+            + "/ancestor::*[.//button[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'cancel')]][1]"
+            + "//button[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'revoke')]";
+
+    /**
+     * Trusted Devices: revokes the trust of this browser. The portal does not show which listed device is the
+     * current one, so every trusted device of the account is revoked (each REVOKE confirmed if a dialog asks).
+     * True when no REVOKE button is left.
+     */
     public boolean revokeCurrentTrustedDevice() {
         try {
-            List<WebElement> lstSection = driver.findElements(By.xpath(elmntTrustedDevicesSection));
-            if (!lstSection.isEmpty()) {
-                jsScrollIntoView(lstSection.get(0));
-                jsClick(lstSection.get(0));
+            WebElement heading = waitForElement(By.xpath(elmntTrustedDevicesHeading), 30);
+            jsScrollIntoView(heading);
+            waitForSeconds(2);
+            for (int i = 0; i < 10; i++) {
+                List<WebElement> lstRevoke = visible(By.xpath(btnRevokeDevice));
+                if (lstRevoke.isEmpty()) {
+                    break;
+                }
+                WebElement revoke = lstRevoke.get(0);
+                String strDevice = "";
+                List<WebElement> lstCard = revoke.findElements(By.xpath("./ancestor::*[.//*[contains(normalize-space(.),'Trusted on')]][1]"));
+                if (!lstCard.isEmpty()) {
+                    strDevice = lstCard.get(0).getText().replaceAll("\\s+", " ");
+                }
+                System.out.println(">>> Trusted device to revoke :: " + strDevice);
+                jsScrollIntoView(revoke);
+                jsClick(revoke);
+                if (waitForElementToAppear(driver, By.xpath(btnRevokeDialogConfirm), 15)) {
+                    waitForSeconds(1);
+                    jsClick(driver.findElement(By.xpath(btnRevokeDialogConfirm)));
+                    System.out.println(">>> Revoke Trusted Device confirmed");
+                } else if (waitForElementToAppear(driver, By.xpath(btnDialogConfirm), 3)) {
+                    jsClick(driver.findElement(By.xpath(btnDialogConfirm)));
+                } else {
+                    System.out.println(">>> Revoke confirmation box not shown");
+                }
                 waitForSpinner();
+                waitForElementDisappear(driver, By.xpath(elmntRevokeDialogTitle));
+                waitForSeconds(3);
             }
-            WebElement row = waitForElement(By.xpath(elmntCurrentDeviceRow), 30);
-            System.out.println(">>> Trusted device to revoke :: " + row.getText().replaceAll("\\s+", " "));
-            jsClick(row.findElement(By.xpath(btnRevokeInRow)));
-            if (waitForElementToAppear(driver, By.xpath(btnDialogConfirm), 10)) {
-                jsClick(driver.findElement(By.xpath(btnDialogConfirm)));
-            }
-            waitForSpinner();
-            waitForSeconds(3);
-            boolean blRevoked = driver.findElements(By.xpath(elmntCurrentDeviceRow)).isEmpty();
-            System.out.println(">>> Current trusted device revoked = " + blRevoked);
+            boolean blRevoked = visible(By.xpath(btnRevokeDevice)).isEmpty();
+            System.out.println(">>> Trusted devices revoked = " + blRevoked);
             return blRevoked;
         } catch (Exception e) {
             System.out.println(">>> Trusted device not revoked :: " + e.getMessage());
@@ -424,7 +557,14 @@ public class ProviderTwoStepVerificationPage extends BasePage {
 
     private boolean waitForDashboard() {
         waitForSpinner();
-        boolean blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardMenu), 60);
+        boolean blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardMenu), 90);
+        if (!blDashboard) {
+            // LIVE-OBSERVED (18 Dec 2026): the trusted-browser sign in stayed on the loading overlay; one refresh.
+            System.out.println(">>> Dashboard not shown after 90s (" + driver.getCurrentUrl() + "); refreshing once");
+            driver.navigate().refresh();
+            waitForSpinner();
+            blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardMenu), 60);
+        }
         System.out.println(">>> Provider Dashboard shown after sign-in = " + blDashboard);
         return blDashboard;
     }
@@ -442,6 +582,12 @@ public class ProviderTwoStepVerificationPage extends BasePage {
     }
 
     private String currentEmailCode(Instant requestedAfter) {
+        if (strFixedOtp != null) {
+            return strFixedOtp;
+        }
+        if (strMailboxUser != null) {
+            return EmailOtp.fetchLatestCode(requestedAfter, strMailboxUser, strMailboxPassword);
+        }
         if (EmailOtp.isConfigured()) {
             return EmailOtp.fetchLatestCode(requestedAfter);
         }
@@ -450,6 +596,12 @@ public class ProviderTwoStepVerificationPage extends BasePage {
     }
 
     private String currentAuthenticatorCode() {
+        if (strFixedOtp != null) {
+            return strFixedOtp;
+        }
+        if (strAuthenticatorSecret != null) {
+            return AuthenticatorApp.generateCode(strAuthenticatorSecret);
+        }
         String strSecret = capturedAuthenticatorSecret;
         if (strSecret == null) {
             String strData = TestDataUtil.getValue("&PROVIDER_AUTHENTICATOR_SECRET&");

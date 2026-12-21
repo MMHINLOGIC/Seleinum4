@@ -4,10 +4,9 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -28,7 +27,8 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -50,10 +50,9 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -71,7 +70,8 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -92,10 +92,9 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -114,7 +113,8 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -135,10 +135,9 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -156,7 +155,8 @@ Feature: Repeat Script Setting
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -186,11 +186,11 @@ Feature: Repeat Script Setting
 
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.12
   Scenario Outline: S6- RRP Script Settings - Reason for RRP is optional for the patient
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<Fee_Menu>"
+    And I navigate to RRP Script Instructions Settings and click the edit button Select Health center "&LOCATION&"
     And I set the provider RRP location-wise fee setup to "No"
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and set the provider RRP reason as non-mandatory "<Details>"
@@ -203,10 +203,9 @@ Feature: Repeat Script Setting
     Then I should see the patient New RRP reason field is optional
     And I submit the patient New RRP for the medication "<Medication>" without a reason and pay at the health centre
     # Restore: reason for RRP back to mandatory
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and set the provider RRP reason as mandatory "<Details>"
 
@@ -216,11 +215,11 @@ Feature: Repeat Script Setting
 
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-01.17
   Scenario Outline: S7- RRP Script Settings - Same Patient to Collect Script fees at every location
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<Fee_Menu>"
+    And I navigate to RRP Script Instructions Settings and click the edit button Select Health center "&LOCATION&"
     And I set the provider RRP location-wise fee setup to "No"
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data as per Rule A"<Details>"
@@ -241,11 +240,11 @@ Feature: Repeat Script Setting
 
   @WEB @PROVIDER_RRPS @PROVIDER_HAPPY_PATH @PP-RRP-02.06
   Scenario Outline: S8- RRP Script Settings - No Under 14 charges when location-wise fees are off
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<Fee_Menu>"
+    And I navigate to RRP Script Instructions Settings and click the edit button Select Health center "&LOCATION&"
     And I set the provider RRP location-wise fee setup to "No"
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and set the provider RRP Under 14 charges "No" and Under 14 fee "0" for "<Details>"

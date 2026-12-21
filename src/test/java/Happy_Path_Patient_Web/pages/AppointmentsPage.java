@@ -36,6 +36,51 @@ public class AppointmentsPage extends BasePage {
     public static String strSlotDate;
 
     public static String TemporarySlotCheck;
+
+    /**
+     * LIVE-OBSERVED (19-Dec-2026, UAT 9.3.7): the booking summary reads "22 Dec 2026 | 12:00 AM". A fixed substring
+     * returned "2:00 AM" for two-digit hours, so the Upcoming card was searched as "02:00 AM". Take the text after "|".
+     */
+    public static String bookedTimeFromSummary(String strSummary) {
+        String strText = strSummary == null ? "" : strSummary.replace('\u00A0', ' ').replace('\u202F', ' ');
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2}:\\d{2}\\s*[AaPp][Mm])").matcher(strText.contains("|") ? strText.substring(strText.indexOf('|')) : strText);
+        return m.find() ? m.group(1).replaceAll("\\s+", " ").trim() : strText.trim();
+    }
+
+    /** Upcoming cards show a two-digit hour: "9:00 AM" becomes "09:00 AM", "12:00 AM" stays as it is. */
+    public static String padHourForCard(String strTime) {
+        String strValue = strTime == null ? "" : strTime.trim();
+        return strValue.matches("\\d:.*") ? "0" + strValue : strValue;
+    }
+
+    /**
+     * LIVE-OBSERVED (19-Dec-2026, feature 07 S3/S4): Upcoming Appointments holds many cancelled cards from earlier
+     * runs and the newly booked card was not found. Scrolls the page (and any scrollable list) to the bottom until
+     * the number of cards stops growing, so every card is loaded before it is looked up.
+     */
+    protected void loadAllUpcomingCards() {
+        try {
+            org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+            long lnPrevious = -1;
+            for (int i = 0; i < 10; i++) {
+                Object count = js.executeScript(
+                        "window.scrollTo(0, document.body.scrollHeight);"
+                                + "document.querySelectorAll('*').forEach(function(e){if(e.scrollHeight>e.clientHeight+20){var s=getComputedStyle(e).overflowY;"
+                                + "if(s==='auto'||s==='scroll'){e.scrollTop=e.scrollHeight;}}});"
+                                + "return document.querySelectorAll('mat-card').length;");
+                long lnCount = count instanceof Number ? ((Number) count).longValue() : 0;
+                if (lnCount == lnPrevious) {
+                    break;
+                }
+                lnPrevious = lnCount;
+                waitForSeconds(2);
+            }
+            System.out.println(">>> Upcoming appointment cards loaded :: " + lnPrevious);
+            js.executeScript("window.scrollTo(0, 0);");
+        } catch (Exception e) {
+            System.out.println(">>> Could not scroll the Upcoming appointment cards :: " + e.getMessage());
+        }
+    }
     public static String strTime;
     public static int AppointmentslotTimecount;
 
@@ -207,7 +252,9 @@ public class AppointmentsPage extends BasePage {
     // LIVE-CERTIFIED (diag-manage-providers.html): the location filter on the
     // Manage Providers page is formcontrolname='locations' (plural; the legacy
     // 'location'-singular and typo'd 'formcontolname' locators never matched).
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='locations']")
+    // LIVE-OBSERVED (19-Dec-2026, feature 12 S1): the provider My Appointments page Location filter is not
+    // formcontrolname='locations'; also match the select in the form field labelled "Location".
+    @FindBy(how = How.XPATH, using = "(//mat-select[@formcontrolname='locations'] | //mat-form-field[.//mat-label[normalize-space(.)='Location']]//mat-select)[1]")
     protected WebElement elmntProviderLocationCenter;
 
     @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='provider']")
@@ -570,13 +617,19 @@ public class AppointmentsPage extends BasePage {
             .append("<<REPLACEMENT3>>")
             .append("')]").toString();
 
-    protected String btnCancelForCreatedAppointment = new StringBuilder().append("//mat-card//following-sibling::div//mat-card-title[contains(text(),'")
+    // LIVE-OBSERVED (19/12/26, feature 07 S3 second run): the card was found but mat-card-content/div/button was not;
+    // the card's Cancel button is also matched anywhere inside the same card (old path kept as the first choice).
+    protected String btnCancelForCreatedAppointmentCard = new StringBuilder().append("//mat-card//following-sibling::div//mat-card-title[contains(text(),'")
             .append("<<REPLACEMENT1>>")
             .append("')]/ancestor::mat-card//child::mat-card-actions//p[contains(text(),'")
             .append("<<REPLACEMENT2>>")
             .append("')]/ancestor::mat-card//child::div/p[contains(text(),'")
             .append("<<REPLACEMENT3>>")
-            .append("')]/ancestor::mat-card/child::mat-card-content/div/button").toString();
+            .append("')]/ancestor::mat-card").toString();
+
+    protected String btnCancelForCreatedAppointment = "(" + btnCancelForCreatedAppointmentCard + "/child::mat-card-content/div/button | "
+            + btnCancelForCreatedAppointmentCard
+            + "//button[contains(translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'CANCEL')])[1]";
 
     @FindBy(how = How.XPATH, using = "//button[@aria-label='Open calendar']")
     protected WebElement elmntCalendar;
@@ -587,7 +640,8 @@ public class AppointmentsPage extends BasePage {
     public String futureDate = new StringBuilder()
             .append("//td/div[contains(text(),'")
             .append("<<REPLACEMENT>>")
-            .append("')]").toString();
+            .append("')] | //td//*[contains(@class,'mat-calendar-body-cell-content')][translate(normalize-space(text()),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='<<REPLACEMENT>>']")
+            .toString(); // 9.3.7 MDC calendar: td > button > span.mat-calendar-body-cell-content
     protected String btnJoinVideoConsultingForCreatedAppointment = new StringBuilder().append("//mat-card//following-sibling::div//mat-card-title[contains(text(),'")
             .append("<<REPLACEMENT1>>")
             .append("')]/ancestor::mat-card//child::mat-card-actions//p[contains(text(),'")
@@ -828,13 +882,17 @@ public class AppointmentsPage extends BasePage {
 
     protected String strMyAppointmentContentLocator = new StringBuilder()
             .append("(//td[contains(text(),'")
-            .append("<<REPLACEMENT1>>").append("')]//following::td[contains(text(),'")
+            // LIVE-OBSERVED (20/12/26, feature 12 S1 re3): the grid time has a narrow no-break space ("1:00 AM") while
+            // the expected time is normalised to a plain space - compare the time cell with both spaces normalised.
+            .append("<<REPLACEMENT1>>").append("')]//following::td[contains(translate(text(),'  ','  '),'")
             .append("<<REPLACEMENT2>>").append("')]//following::td[contains(text(),'")
             .append("<<REPLACEMENT3>>").append("')]//following::td/p[contains(text(),'")
             .append("<<REPLACEMENT4>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT5>>").append("')]//following::td//following::td[contains(text(),'")
-            .append("<<REPLACEMENT6>>").append("')]//following::td[contains(text(),'")
-            .append("<<REPLACEMENT7>>").append("')])[1]").toString();
+            // LIVE-OBSERVED (20/12/26, feature 12 S1 re4 screenshot, app 9.3.7): the grid shows the reason as 'A New Issue'
+            // (test data 'A new issue') and no longer has a payment column - reason compared case-insensitively, payment
+            // (<<REPLACEMENT7>>) no longer required.
+            .append("<<REPLACEMENT5>>").append("')]//following::td//following::td[contains(translate(text(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),translate('")
+            .append("<<REPLACEMENT6>>").append("','ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'))])[1]").toString();
 
     protected String elmntVideoAppointment = new StringBuilder().append("//td[contains(text(),'")
             .append("<<REPLACEMENT1>>")
@@ -2277,15 +2335,15 @@ public class AppointmentsPage extends BasePage {
                 verifyElement(elmntAppointmentDetails);
                 System.out.println("Appointment Type ::" + lstDetails.get(0));
                 if (lstDetails.get(0).contains("Visit")) {
-                    TemporarySlotCheck = elmntAppointmentDetails.getText().substring(15, 22).trim();
+                    TemporarySlotCheck = bookedTimeFromSummary(elmntAppointmentDetails.getText());
                     System.out.println("TemporarySlotCheck ::" + TemporarySlotCheck);
                 }
                 if (lstDetails.get(0).contains("Video")) {
-                    TemporarySlotCheck = elmntAppointmentDetails.getText().substring(14, 22).trim();
+                    TemporarySlotCheck = bookedTimeFromSummary(elmntAppointmentDetails.getText());
                     System.out.println("TemporarySlotCheck ::" + TemporarySlotCheck);
                 }
                 if (lstDetails.get(0).contains("Phone")) {
-                    TemporarySlotCheck = elmntAppointmentDetails.getText().substring(14, 22).trim();
+                    TemporarySlotCheck = bookedTimeFromSummary(elmntAppointmentDetails.getText());
                     System.out.println("TemporarySlotCheck ::" + TemporarySlotCheck);
                 }
 
@@ -2316,7 +2374,7 @@ public class AppointmentsPage extends BasePage {
 
                 String strConvertedTime = TemporarySlotCheck;
 
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
 
                 String strFinalOutDateTime = strConvertedTime;
 
@@ -2574,7 +2632,7 @@ public class AppointmentsPage extends BasePage {
 
                 String strConvertedTime = strTime;
 
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
 
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
 
@@ -2846,6 +2904,7 @@ public class AppointmentsPage extends BasePage {
         try {
             waitForSeconds(2);
             waitForElement(elmntFutureAppointmentTab);
+            loadAllUpcomingCards();
             String strDatePattern1 = "dd MMM yyyy";
             String strDate = TestDataUtil.getValue(lstDetails.get(2));
             String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
@@ -2857,7 +2916,7 @@ public class AppointmentsPage extends BasePage {
 
             String strConvertedTime = strTime;
 
-            strConvertedTime = "0" + strConvertedTime;
+            strConvertedTime = padHourForCard(strConvertedTime);
 
             String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
 
@@ -2947,7 +3006,7 @@ public class AppointmentsPage extends BasePage {
 
             String strConvertedTime = strTime;
 
-            strConvertedTime = "0" + strConvertedTime;
+            strConvertedTime = padHourForCard(strConvertedTime);
 
             String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
 
@@ -3923,6 +3982,7 @@ public class AppointmentsPage extends BasePage {
 
             waitForSeconds(2);
             waitForElement(elmntFutureAppointmentTab);
+            loadAllUpcomingCards();
             String strDatePattern1 = "dd MMM yyyy";
             String strDate = TestDataUtil.getValue(lstDetails.get(2));
             String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
@@ -3969,7 +4029,7 @@ public class AppointmentsPage extends BasePage {
                 String strTime = TemporarySlotCheck;
                 System.out.println("CANCEL TIME : " + strTime);
                 String strConvertedTime = strTime;
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
                 System.out.println(strFinalOutDateTime);
 //                    String strFinalOutDateTime = strDateMonth + " " + strTime;
@@ -3990,11 +4050,94 @@ public class AppointmentsPage extends BasePage {
                 waitForSeconds(3);
                 blResult = true;
             } catch (Exception d) {
-                e.printStackTrace();
+                blResult = clickCancelInsideCard(lstDetails);
+                if (!blResult) {
+                    e.printStackTrace();
+                }
             }
 
         }
         return blResult;
+    }
+
+    /*
+     * LIVE-OBSERVED (20/12/26, feature 07 S3/S4 re3): the booked card ('22 Dec 2026 12:00 AM', Pending, GP2WHITE) was
+     * verified, but no <button> with CANCEL text was inside it. Last fallback: any clickable cancel control in the card,
+     * else the card's more/menu button then a "Cancel" menu item. Logs the card's controls when nothing matches.
+     */
+    private boolean clickCancelInsideCard(List<String> lstDetails) {
+        try {
+            String strDateValue = DateUtil.getDate(TestDataUtil.getValue(lstDetails.get(2)), "dd MMM yyyy");
+            String strTimeValue = padHourForCard(TemporarySlotCheck == null ? "" : TemporarySlotCheck.replace(' ', ' ').replace(' ', ' '));
+            String strUp = "'ABCDEFGHIJKLMNOPQRSTUVWXYZ'", strLow = "'abcdefghijklmnopqrstuvwxyz'";
+            String strCard = "//mat-card[.//mat-card-title[contains(normalize-space(translate(.,'  ','  ')),'" + strDateValue + "')"
+                    + " and contains(normalize-space(translate(.,'  ','  ')),'" + strTimeValue.trim() + "')]"
+                    + " and .//p[contains(.,'" + lstDetails.get(0) + "')] and .//p[contains(.,'" + lstDetails.get(1) + "')]]";
+            List<WebElement> lstCards = driver.findElements(By.xpath(strCard));
+            System.out.println(">>> Cancel fallback cards matched :: " + lstCards.size());
+            if (lstCards.isEmpty()) {
+                return false;
+            }
+            WebElement elmntCard = lstCards.get(lstCards.size() - 1);
+            jsScrollIntoView(elmntCard);
+            List<WebElement> lstCancel = elmntCard.findElements(By.xpath(".//*[self::button or self::a or @role='button' or self::mat-icon or self::span or self::p]"
+                    + "[contains(translate(normalize-space(.)," + strUp + "," + strLow + "),'cancel') and string-length(normalize-space(.))<40]"));
+            if (!lstCancel.isEmpty()) {
+                takeScreenshot(driver);
+                jsClick(lstCancel.get(0));
+                waitForSeconds(3);
+                System.out.println(">>> Cancel fallback clicked card control :: " + lstCancel.get(0).getTagName());
+                return true;
+            }
+            List<WebElement> lstMenu = elmntCard.findElements(By.xpath(".//button[.//mat-icon[contains(.,'more')] or contains(@aria-label,'menu') or contains(@class,'menu')]"));
+            if (!lstMenu.isEmpty()) {
+                jsClick(lstMenu.get(0));
+                waitForSeconds(1);
+                List<WebElement> lstItems = driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay')]//*[self::button or @role='menuitem']"
+                        + "[contains(translate(normalize-space(.)," + strUp + "," + strLow + "),'cancel')]"));
+                if (!lstItems.isEmpty()) {
+                    takeScreenshot(driver);
+                    jsClick(lstItems.get(0));
+                    waitForSeconds(3);
+                    System.out.println(">>> Cancel fallback clicked menu item");
+                    return true;
+                }
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+            }
+            StringBuilder sbControls = new StringBuilder();
+            for (WebElement elmnt : elmntCard.findElements(By.xpath(".//button | .//a | .//mat-icon | .//*[@role='button']"))) {
+                sbControls.append("[").append(elmnt.getTagName()).append(":").append(elmnt.getText().trim()).append("] ");
+            }
+            System.out.println(">>> Cancel fallback: no cancel control. Card text :: " + elmntCard.getText().replace('\n', '|') + " :: controls " + sbControls);
+            takeScreenshot(driver);
+            // LIVE-OBSERVED (20/12/26, feature 07 S3 re4): the Pending card only shows ADD TO CALENDAR. Open the card and
+            // look for Cancel in its detail view.
+            String strUrlBefore = driver.getCurrentUrl();
+            jsClick(elmntCard.findElement(By.xpath(".//mat-card-title")));
+            waitForSeconds(3);
+            List<WebElement> lstDetailCancel = driver.findElements(By.xpath("//*[self::button or self::a or @role='button']"
+                    + "[contains(translate(normalize-space(.)," + strUp + "," + strLow + "),'cancel') and string-length(normalize-space(.))<40]"));
+            for (WebElement elmnt : lstDetailCancel) {
+                if (elmnt.isDisplayed()) {
+                    takeScreenshot(driver);
+                    jsClick(elmnt);
+                    waitForSeconds(3);
+                    System.out.println(">>> Cancel fallback clicked detail-view control :: " + elmnt.getText().trim());
+                    return true;
+                }
+            }
+            StringBuilder sbButtons = new StringBuilder();
+            for (WebElement elmnt : driver.findElements(By.xpath("//button | //a[@href]"))) {
+                if (elmnt.isDisplayed() && !elmnt.getText().trim().isEmpty()) {
+                    sbButtons.append("[").append(elmnt.getText().trim()).append("] ");
+                }
+            }
+            System.out.println(">>> Cancel fallback: after opening the card, url " + strUrlBefore + " -> " + driver.getCurrentUrl() + " :: visible controls " + sbButtons);
+            takeScreenshot(driver);
+        } catch (Exception ex) {
+            System.out.println(">>> Cancel fallback failed :: " + ex.getMessage());
+        }
+        return false;
     }
 
     /*
@@ -4049,7 +4192,7 @@ public class AppointmentsPage extends BasePage {
 
             System.out.println("CANCEL TIME : " + strTime);
             String strConvertedTime = strTime;
-            strConvertedTime = "0" + strConvertedTime;
+            strConvertedTime = padHourForCard(strConvertedTime);
             String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
             System.out.println(strFinalOutDateTime);
 //            String strFinalOutDateTime = strDateMonth + " " + strTime;
@@ -4174,6 +4317,7 @@ public class AppointmentsPage extends BasePage {
         boolean blResult = false;
 
         try {
+            loadAllUpcomingCards();
 
             String strDatePattern1 = "dd MMM yyyy";
             String strDate = TestDataUtil.getValue(lstDetails.get(2));
@@ -4218,7 +4362,7 @@ public class AppointmentsPage extends BasePage {
 //                String strTime = strSlotDate;
                 String strTime = TemporarySlotCheck;
                 String strConvertedTime = strTime;
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
                 System.out.println(strFinalOutDateTime);
 //                String strFinalOutDateTime = strDateMonth + " " + strTime;
@@ -4354,7 +4498,7 @@ public class AppointmentsPage extends BasePage {
 
                 String strConvertedTime = strTime;
 
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
 
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
 
@@ -4418,7 +4562,7 @@ public class AppointmentsPage extends BasePage {
 
             String strConvertedTime = strTime;
 
-            strConvertedTime = "0" + strConvertedTime;
+            strConvertedTime = padHourForCard(strConvertedTime);
 
             String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
 
@@ -4612,7 +4756,7 @@ public class AppointmentsPage extends BasePage {
                 String strTime = TemporarySlotCheck;
                 String strConvertedTime = strTime;
 //                String strFinalOutDateTime = strDateMonth + " " + strTime;
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
                 System.out.println(strFinalOutDateTime);
                 WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
@@ -5717,15 +5861,46 @@ public class AppointmentsPage extends BasePage {
 
     public boolean clickBlockAppointmentsForProvider() {
         boolean blresult = false;
+        String strLc = "translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        String strTab = "//*[self::span or self::a or self::div or self::button][contains(" + strLc + ",'block') and contains(" + strLc
+                + ",'provider') and string-length(normalize-space(.))<60 and not(.//*[self::span or self::a or self::div or self::button][contains(" + strLc + ",'block')])]";
+        String strHeader = "//*[self::h1 or self::h2 or self::h3][contains(" + strLc + ",'block') and contains(" + strLc + ",'appointment')]";
         try {
-            waitForElement(elmntBlockAppointmentsForProvider);
-            jsClick(elmntBlockAppointmentsForProvider);
+            WebElement elmntTab = null;
+            for (int i = 0; i < 20 && elmntTab == null; i++) {
+                for (WebElement element : driver.findElements(By.xpath(strTab))) {
+                    try { if (element.isDisplayed()) { elmntTab = element; break; } } catch (Exception ignored) { }
+                }
+                if (elmntTab == null) {
+                    for (WebElement arrow : driver.findElements(By.xpath("//*[contains(@class,'tab-header-pagination-after') and not(contains(@class,'disabled'))]"))) {
+                        try { if (arrow.isDisplayed()) { jsClick(arrow); break; } } catch (Exception ignored) { }
+                    }
+                    Thread.sleep(1000);
+                }
+            }
+            if (elmntTab == null) {
+                java.util.List<String> lstTabs = new java.util.ArrayList<>();
+                for (WebElement element : driver.findElements(By.xpath("//*[@role='tab' or contains(@class,'mat-mdc-tab') or contains(@class,'mat-tab-label')]"))) {
+                    try { if (element.isDisplayed()) lstTabs.add(element.getText().trim()); } catch (Exception ignored) { }
+                }
+                System.out.println(">>> Block Appointments tab not found; visible tabs :: " + lstTabs);
+                takeScreenshot(driver);
+                return false;
+            }
+            jsClick(elmntTab);
             takeScreenshot(driver);
-            waitForElement(elmntBlockAppointmentsForProviderHeader);
-            verifyElement(elmntBlockAppointmentsForProviderHeader);
-            blresult = true;
+            boolean blHeader = false;
+            for (int i = 0; i < 20 && !blHeader; i++) {
+                for (WebElement element : driver.findElements(By.xpath(strHeader))) {
+                    try { if (element.isDisplayed()) { blHeader = true; break; } } catch (Exception ignored) { }
+                }
+                if (!blHeader) Thread.sleep(1000);
+            }
+            System.out.println(">>> Block Appointments tab clicked :: '" + elmntTab.getText().trim() + "' header shown = " + blHeader);
+            blresult = blHeader;
         } catch (Exception e) {
             System.out.println("Failed to click Block Appointments For Provider >>> :: ");
+            e.printStackTrace();
         }
         return blresult;
     }
@@ -5838,6 +6013,7 @@ public class AppointmentsPage extends BasePage {
         try {
             waitForSeconds(2);
             waitForElement(elmntFutureAppointmentTab);
+            loadAllUpcomingCards();
             String strDatePattern1 = "dd MMM yyyy";
             String strDate = TestDataUtil.getValue(lstDetails.get(2));
             String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
@@ -5880,7 +6056,7 @@ public class AppointmentsPage extends BasePage {
                 String strTime = TemporarySlotCheck;
 
                 String strConvertedTime = strTime;
-                strConvertedTime = "0" + strConvertedTime;
+                strConvertedTime = padHourForCard(strConvertedTime);
                 String strFinalOutDateTime = strDateMonth + " " + strConvertedTime;
                 System.out.println(strFinalOutDateTime);
                 WebElement elmntAppointmentDetails = waitForElement(By.xpath(elmntFutureAppointmentDetail.replace("<<REPLACEMENT1>>", strFinalOutDateTime).replace("<<REPLACEMENT2>>", lstDetails.get(0))));
@@ -6014,7 +6190,7 @@ public class AppointmentsPage extends BasePage {
             String AfterFourDaysDate = getDate("AFTER_THREE_DAYS", "dd MMM yyyy");
             WebElement elmntMyAppointmentTableData = waitForElementFewSeconds(By.xpath(strMyAppointmentContentLocator
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(AfterFourDaysDate))
-                    .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(strSlotDate))
+                    .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(strSlotDate).replace('\u202F', ' ').replace('\u00A0', ' '))
                     .replace("<<REPLACEMENT3>>", TestDataUtil.getValue(lstDetails.get(3)))
                     .replace("<<REPLACEMENT4>>", TestDataUtil.getValue(lstDetails.get(4)))
                     .replace("<<REPLACEMENT5>>", TestDataUtil.getValue(lstDetails.get(5)))
@@ -6026,6 +6202,26 @@ public class AppointmentsPage extends BasePage {
         } catch (Exception e) {
             System.out.println("Failed to Verify MyAppointment Table Data >>> :: ");
             e.printStackTrace();
+            // Diagnostic (20/12/26, feature 12 S1 re4): show the grid rows for the expected date.
+            try {
+                String strDate = getDate("AFTER_THREE_DAYS", "dd MMM yyyy");
+                java.util.List<WebElement> lstRows = driver.findElements(By.xpath("//tr[td]"));
+                System.out.println(">>> My Appointments grid rows :: " + lstRows.size());
+                int inShown = 0;
+                for (WebElement elmntRow : lstRows) {
+                    String strRow = elmntRow.getText().replace('\n', '|');
+                    if (strRow.contains(strDate) || inShown < 3) {
+                        System.out.println(">>> grid row :: " + strRow.replace(' ', '~').replace(' ', '^'));
+                        inShown++;
+                    }
+                    if (inShown >= 12) {
+                        break;
+                    }
+                }
+                takeScreenshot(driver);
+            } catch (Exception eDiag) {
+                System.out.println(">>> My Appointments grid not read :: " + eDiag.getMessage());
+            }
         }
 
         return blResult;

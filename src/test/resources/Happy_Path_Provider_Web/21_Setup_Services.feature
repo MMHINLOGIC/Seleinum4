@@ -4,10 +4,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -26,7 +25,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -50,10 +50,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -71,7 +70,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -94,10 +94,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -113,10 +112,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -133,7 +131,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -158,10 +157,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -179,10 +177,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -200,7 +197,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -222,10 +220,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -244,7 +241,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -268,10 +266,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -287,10 +284,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -309,7 +305,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -334,10 +331,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_SETUP_SERVICES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -357,7 +353,8 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -383,10 +380,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.01
   Scenario Template: PP-MSG-05.01 Provider views the existing active and inactive Secure Messaging services
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     When I select the health centre "<Health Centre>" on the provider Setup Services list
     Then the provider Setup Services list should show the services with Active and Inactive status, description and terms
@@ -398,10 +394,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.02
   Scenario Template: PP-MSG-05.02 Only active services applied to each audience are shown in provider and patient Compose
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;NameSuffix=MSG0502 Inactive"
     And I remember the created provider Secure Messaging service as "INACTIVE"
@@ -418,7 +413,8 @@ Feature: Setup_Services
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     Then the Compose Service Name list for "<Health Centre And Location>" should offer the provider Secure Messaging service "ACTIVE STAFF"
     And the Compose Service Name list for "<Health Centre And Location>" should not offer the provider Secure Messaging service "INACTIVE"
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -434,14 +430,14 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.09
   Scenario Template: PP-MSG-05.09 Restrict to patient default location Yes offers the service only at the default location
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;Restrict=Yes;NameSuffix=MSG0509 Default Loc"
     And I remember the created provider Secure Messaging service as "RESTRICTED"
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -456,14 +452,14 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.11
   Scenario Template: PP-MSG-05.11 Chargeable Secure Messaging service shows the cost and terms to the patient
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;Chargeable=Yes;Cost=<Cost>;Terms=<Terms>;NameSuffix=MSG0511 Chargeable"
     And I remember the created provider Secure Messaging service as "CHARGEABLE"
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -478,10 +474,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.12
   Scenario Template: PP-MSG-05.12 Edited Secure Messaging service changes are shown in Compose
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;NameSuffix=MSG0512 Edit"
     And I remember the created provider Secure Messaging service as "EDITED"
@@ -490,7 +485,8 @@ Feature: Setup_Services
     When I open the provider Secure Messaging service "EDITED" for edit from the Setup Services list
     And I rename the opened provider Secure Messaging service with the suffix "<Edited Suffix>" and save it
     Then I should see the provider Secure Messaging service "EDITED" on the Setup Services list
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -504,10 +500,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.13
   Scenario Template: PP-MSG-05.13 Message reply time limit Yes is saved with the selected time limit
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;AllowReply=Yes;ReplyTimeLimit=<Reply Time Limit>;NameSuffix=MSG0513 Reply Limit"
     And I remember the created provider Secure Messaging service as "REPLY LIMIT YES"
@@ -523,10 +518,9 @@ Feature: Setup_Services
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_SETUP_SERVICES @PP-MSG-05.14
   Scenario Template: PP-MSG-05.14 Message reply time limit No is saved without a time limit
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a Provider I am on HomePage and navigate to Setup services in "<Setup_Modules>"
     And I click the Add new Button then create the provider Secure Messaging service "<Setup_Service>" with the options "AppliesTo=Patient;AllowReply=Yes;ReplyTimeLimit=No;NameSuffix=MSG0514 No Reply Limit"
     And I remember the created provider Secure Messaging service as "REPLY LIMIT NO"

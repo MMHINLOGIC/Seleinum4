@@ -4,7 +4,8 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -27,10 +28,9 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -51,7 +51,8 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -75,10 +76,8 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS @PP-APC-03.02
   Scenario Template:S1-Turn off - verify the unavailable message on Easy Booking
 
-    Given As a user I am on HomePage
-    And As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    When I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    And I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     Then the APC page shows the text "<Unavailable_Message>"
     And the APC page shows the text "<Contact_Message>"
 
@@ -89,10 +88,9 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -113,7 +111,8 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -138,10 +137,8 @@ Feature: Turn Off Online Appointments
   @WEB @PROVIDER_HAPPY_PATH @TURN_OFF_ONLINE_APPOINTMENTS @PP-APC-03.04
   Scenario Template:S2-Turn on - verify the slots are available again on Easy Booking
 
-    Given As a user I am on HomePage
-    And As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    And I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    And I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     When I enter the APC Easy Booking reason "<Reason>" and appointment type "<Appointment_Type>"
     Then the APC Easy Booking page shows available slots
 

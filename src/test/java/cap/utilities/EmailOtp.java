@@ -110,7 +110,21 @@ public final class EmailOtp {
         if (loginTriggeredAt == null) {
             throw new IllegalArgumentException("The moment the OTP was requested is required to avoid reading a stale code");
         }
-        Settings settings = settings();
+        return fetchLatestCode(loginTriggeredAt, settings());
+    }
+
+    /**
+     * Same as {@link #fetchLatestCode(Instant)} but reads the given mailbox (e.g. a provider account whose login email
+     * is its own Gmail inbox, with a Gmail app password). Host, sender, pattern and timeouts stay as configured.
+     */
+    public static String fetchLatestCode(Instant loginTriggeredAt, String mailboxUser, String mailboxPassword) {
+        if (loginTriggeredAt == null) {
+            throw new IllegalArgumentException("The moment the OTP was requested is required to avoid reading a stale code");
+        }
+        return fetchLatestCode(loginTriggeredAt, settings().withMailbox(mailboxUser, mailboxPassword));
+    }
+
+    private static String fetchLatestCode(Instant loginTriggeredAt, Settings settings) {
         requireCredentials(settings);
 
         Instant threshold = loginTriggeredAt.minusSeconds(settings.marginSeconds);
@@ -496,6 +510,14 @@ public final class EmailOtp {
             this.subjectPattern = subjectPattern;
             this.fallbackPattern = fallbackPattern;
             this.sourceLabel = sourceLabel;
+        }
+
+        /* Copy of these settings for another mailbox (spaces of a Gmail app password removed). */
+        private Settings withMailbox(String mailboxUser, String mailboxPassword) {
+            return new Settings(host, port, mailboxUser == null ? "" : mailboxUser.trim(),
+                    mailboxPassword == null ? "" : mailboxPassword.replace(" ", "").trim(), senders, folder,
+                    timeoutSeconds, pollSeconds, marginSeconds, markSeen, subjectPattern, fallbackPattern,
+                    "scenario test data (" + mailboxUser + ")");
         }
 
         private static Settings load() {

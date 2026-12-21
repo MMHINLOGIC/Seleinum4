@@ -5,10 +5,9 @@ Feature: RRP_Script_Fee_Settings
   @WEB @PROVIDER_RRP_SCRIPT_FEE_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -40,7 +39,8 @@ Feature: RRP_Script_Fee_Settings
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -107,10 +107,9 @@ Feature: RRP_Script_Fee_Settings
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.05
   Scenario Template: S7-Location-wise Deliver via Zoom Pharmacy fee is shown to the patient
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
     And I set the provider RRP location-wise fee setup to "Yes"
     And I navigate to RRP Script Instructions Settings and click the edit button Select Health center "<Health_Centre>"
@@ -128,10 +127,9 @@ Feature: RRP_Script_Fee_Settings
     And I select the patient New RRP script urgency containing "<Urgency>"
     Then I should see the patient New RRP fee "<Expected_Fee>" displayed
     # Restore: location-wise fee setup back to No
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
     And I set the provider RRP location-wise fee setup to "No"
 
@@ -142,10 +140,9 @@ Feature: RRP_Script_Fee_Settings
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_RRP_SCRIPT_FEE_SETTING @PP-RRP-02.07
   Scenario Template: S8-Location-wise fees with no Under 14 charges show no fee to an under 14 patient
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
     And I set the provider RRP location-wise fee setup to "Yes"
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<Settings_Menu>"
@@ -158,10 +155,9 @@ Feature: RRP_Script_Fee_Settings
     And I fill the patient New RRP request location, provider and script instruction "<RRP_Request>"
     Then I should see the patient New RRP script urgency fees "<Expected_Fees>"
     # Restore: location-wise fee setup back to No
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to RRP Script Instructions in "<System_Menu>"
     And I set the provider RRP location-wise fee setup to "No"
 

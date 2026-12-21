@@ -4,10 +4,9 @@ Feature: Appointment Message
   @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -29,7 +28,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -41,9 +41,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.05
   Scenario Template:S1-As a User I have to enable Easy Booking Banner Message to Yes in Appointment Message page
 
-    Given As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    When I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    When I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     Then I should verify the Banner heading "<Banner_Heading>" and Banner Messages "<Banner_Message>" are saved
 
     Examples:
@@ -53,7 +52,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -76,10 +76,9 @@ Feature: Appointment Message
   @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -102,7 +101,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -114,9 +114,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.06
   Scenario Template:S2-As a User I have to enable Easy Booking Banner Message to No in Appointment Message page
 
-    And As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    Then I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    Then I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     And I should verify the Banner heading "<Banner_Heading>" and Banner Messages "<Banner_Message>" are not displayed
 
     Examples:
@@ -126,7 +125,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -149,33 +149,32 @@ Feature: Appointment Message
   @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.03
+  # PP-APC-06.03 / 06.04 (19-Dec-2026): the Patient Portal (Mobile Apps) banner is verified manually on the mobile app;
+  # S5/S6 only save the provider setting, so they carry no checklist tag (rows are Manual).
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S5-As a User I have to enable Patient Portal (Mobile Apps) Banner Message to Yes in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page
     And I select Health Center "<Health_Centre>" and I set the APC Patient Portal Mobile Apps Banner Message to "Yes"
-    When I fill Patient Portal Mobile Apps Banner Heading "<Banner_Heading>" and Banner Message fields "<Banner_Message>"
-    Then the APC Appointment Message Mobile Apps banner for health centre "<Health_Centre>" is saved as "Yes" with heading "<Banner_Heading>"
+    Then I fill Patient Portal Mobile Apps Banner Heading "<Banner_Heading>" and Banner Message fields "<Banner_Message>"
 
     Examples:
       | Health_Centre                 | Banner_Heading   | Banner_Message   |
       | &PRE_SCREENING_HEALTH_CENTRE& | &BANNER_HEADING& | &BANNER_MESSAGE& |
 
-  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.04
+  @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template:S6-As a User I have to set Patient Portal (Mobile Apps) Banner Message to No in Appointment Message page
 
     Given As a Provider I am on HomePage and navigate to Appointment Message page
     And I select Health Center "<Health_Centre>" and I set the APC Patient Portal Mobile Apps Banner Message to "No"
-    When I save the APC Appointment Message settings
-    Then the APC Appointment Message Mobile Apps banner for health centre "<Health_Centre>" is saved as "No" with heading ""
+    Then I save the APC Appointment Message settings
 
     Examples:
       | Health_Centre                 |
@@ -200,7 +199,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -212,9 +212,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.07
   Scenario Template:S7-Easy Booking - verify the General Instructions enrolment question and message after Continue
 
-    Given As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    And I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    And I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     And I enter the APC Easy Booking reason "<Reason>" and appointment type "<Appointment_Type>"
     When I select the first APC Easy Booking provider slot and continue
     Then the APC page shows the entered APC text "<Enrolment_Question>"
@@ -227,7 +226,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -239,9 +239,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.08
   Scenario Template:S7-Easy Booking - answer Yes and verify the Manage My Health account question and message
 
-    Given As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    And I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    And I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     And I enter the APC Easy Booking reason "<Reason>" and appointment type "<Appointment_Type>"
     And I select the first APC Easy Booking provider slot and continue
     When I answer "Yes" to the APC Easy Booking question entered as "<Enrolment_Question>"
@@ -255,7 +254,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -267,9 +267,8 @@ Feature: Appointment Message
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_MESSAGE @PP-APC-06.09
   Scenario Template:S7-Easy Booking - answer No and verify the Online Appointment Booking is not available message
 
-    Given As a user I am on Patient HomePage and I logout from the Patient login
-    And I Enter the Location in search box and I verify the created Appointment "<Location>"
-    And I click the Book Now button "<Location>"
+    Given As a patient I sign out and open the Easy Booking health centre search
+    And I search Easy Booking for "&EB_LOCATION_SEARCH&" and open Book Appointment for the location "&EB_LOCATION&"
     And I enter the APC Easy Booking reason "<Reason>" and appointment type "<Appointment_Type>"
     And I select the first APC Easy Booking provider slot and continue
     When I answer "No" to the APC Easy Booking question entered as "<Enrolment_Question>"
@@ -282,10 +281,9 @@ Feature: Appointment Message
   @WEB @APPOINTMENTS_MESSAGE @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |

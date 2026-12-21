@@ -81,7 +81,15 @@ public class AppointmentReasonPage extends BasePage {
             waitForElement(elmtAppointmentReasonHealthcentre);
             jsClick(elmtAppointmentReasonHealthcentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntAppointmentReasonHealthCentreDrop.replace("<<REPLACEMENT>>", Strdata)));
+            // Prefer the option inside the open dropdown panel; the positional [3] span only matches
+            // when the centre name appears exactly that many times on the page (Automation1_HC1).
+            By byOption = By.xpath("//mat-option[contains(normalize-space(),'" + Strdata + "')]");
+            WebElement elmntEntriesFromHealthCentre;
+            if (waitForElementToAppear(driver, byOption, 10)) {
+                elmntEntriesFromHealthCentre = driver.findElement(byOption);
+            } else {
+                elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntAppointmentReasonHealthCentreDrop.replace("<<REPLACEMENT>>", Strdata)));
+            }
             System.out.printf("elmntEntriesFromHealthCentre" + elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
@@ -287,5 +295,33 @@ public class AppointmentReasonPage extends BasePage {
         return blresult;
     }
 
+    /**
+     * Patient Book New Appointment page for a patient registered at a single health centre:
+     * the Health Centre is a fixed field (no dropdown). Passes when that field shows the expected centre.
+     * LIVE-OBSERVED (18-Dec-2026): ALEX patient (Jenny) sees only "Rainbow Medical Centre" here.
+     */
+    public boolean verifyPatientBookingFixedHealthCentre(String strHealthCentre) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // The fixed field can be a read-only input (name held in .value) or plain text, so check both through JS.
+            String js = "var want=arguments[0].trim().toLowerCase();"
+                    + "var els=document.querySelectorAll('input,textarea,mat-select,span,div,p');"
+                    + "for(var i=0;i<els.length;i++){var e=els[i];var r=e.getBoundingClientRect();"
+                    + "if(r.width===0||r.height===0)continue;"
+                    + "var v=(e.value!==undefined&&e.tagName!=='DIV'&&e.tagName!=='SPAN'&&e.tagName!=='P')?String(e.value):"
+                    + "(e.children.length===0?e.textContent:'');"
+                    + "if(v&&v.trim().toLowerCase()===want)return true;}return false;";
+            for (int i = 0; i < 30 && !blResult; i++) {
+                Object found = ((JavascriptExecutor) driver).executeScript(js, strHealthCentre);
+                blResult = Boolean.TRUE.equals(found);
+                if (!blResult) waitForSeconds(1);
+            }
+            System.out.println(">>> Patient booking fixed health centre '" + strHealthCentre + "' shown=" + blResult);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return blResult;
+    }
 
 }

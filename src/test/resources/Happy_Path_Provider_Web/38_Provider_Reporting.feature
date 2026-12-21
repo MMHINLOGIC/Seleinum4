@@ -4,10 +4,9 @@ Feature: Provider Reporting - Usage Query, Usage Reports and Staff List
   @WEB @PROVIDER_REPORTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -211,8 +210,7 @@ Feature: Provider Reporting - Usage Query, Usage Reports and Staff List
     When I select the health centre "&RPT_HEALTH_CENTRE&" on the report page
     And I select the usage report "Report 20: Data Breach Report" and click Search when required
     Then the report grid must show the columns "&RPT_02_20_COLUMNS&"
-    And I export the report to "PDF" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
-    And I export the report to "Excel" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
+    # Export steps removed (19-Dec-2026, user decision): Report 20 has no Export button in UAT 9.3.7.
 
   @WEB @PROVIDER_REPORTING @PROVIDER_HAPPY_PATH @PP-RPT-02.21
   Scenario: PP-RPT-02.21 - Report 21: NES-Based Data Breach Report
@@ -220,8 +218,7 @@ Feature: Provider Reporting - Usage Query, Usage Reports and Staff List
     When I select the health centre "&RPT_HEALTH_CENTRE&" on the report page
     And I select the usage report "Report 21: NES-Based Data Breach Report" and click Search when required
     Then the report grid must show the columns "&RPT_02_21_COLUMNS&"
-    And I export the report to "PDF" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
-    And I export the report to "Excel" and should see the message "&RPT_EXPORT_SUCCESS_MESSAGE&"
+    # Export steps removed (19-Dec-2026, user decision): Report 21 has no Export button in UAT 9.3.7.
 
   # ---------------------------------------------------------------- Staff List
 

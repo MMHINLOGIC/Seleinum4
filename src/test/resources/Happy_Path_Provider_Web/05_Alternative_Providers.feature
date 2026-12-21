@@ -29,10 +29,9 @@ Feature: Appointment Reminder Setting Page
   @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -51,7 +50,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -74,10 +74,9 @@ Feature: Appointment Reminder Setting Page
   @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -95,7 +94,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @ALTERNATIVE_PROVIDER @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -120,13 +120,13 @@ Feature: Appointment Reminder Setting Page
   @WEB @PROVIDER_HAPPY_PATH @ALTERNATIVE_PROVIDER @PP-APC-09.01
   Scenario Template: PP-APC-09.01 Enable Alternative Providers and verify the patient is redirected to the external practice booking page after consent
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to Alternative Provider page
     And I click Edit button Enable alternative provider details page and verify changed saved successfully Popup "<Location>"
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal

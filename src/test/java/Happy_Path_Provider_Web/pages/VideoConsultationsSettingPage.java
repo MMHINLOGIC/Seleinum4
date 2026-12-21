@@ -99,23 +99,60 @@ public class VideoConsultationsSettingPage extends BasePage {
             waitForElement(elmntAppointments);
             click(elmntAppointments);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntVideoConsultationSetting);
-            waitForElement(elmntVideoConsultationSetting);
-            jsClick(elmntVideoConsultationSetting);
+            WebElement videoTab = findVideoConsultationTab();
+            jsScrollIntoView(videoTab);
+            jsClick(videoTab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntVideoConsultationSettingHeader);
-            click(elmntVideoConsultationSettingHeader);
             jsScrollIntoView(elmntAppointmentSettingEditButton);
             waitForElementClickable(elmntAppointmentSettingEditButton);
             jsClick(elmntAppointmentSettingEditButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             System.out.println("Successfully see the VideoConsultation Setting");
-            blresult = verifyElement(elmntVideoConsultationSettingHeader);
+            blresult = findVideoConsultationTab() != null;
         } catch (Exception e) {
             e.printStackTrace();
 
         }
         return blresult;
+    }
+
+    /** Finds the visible Video Consultation settings tab or menu item (label wording differs between versions). */
+    private WebElement findVideoConsultationTab() throws InterruptedException {
+        String strLower = "translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        String strXpath = "//*[self::span or self::a or self::div or self::button or self::h1 or self::h2][contains(" + strLower + ",'video consultation')][not(contains(" + strLower + ",'on demand'))][string-length(normalize-space(.)) < 45]";
+        for (int inTry = 0; inTry < 20; inTry++) {
+            for (WebElement e : driver.findElements(By.xpath(strXpath))) {
+                try { if (e.isDisplayed()) { System.out.println(">>> Video consultation tab found :: " + e.getText()); return e; } } catch (Exception ignore) { }
+            }
+            if (inTry == 10) { System.out.println(">>> Video consultation tab not shown yet, clicking Appointments menu again"); try { jsClick(elmntAppointments); } catch (Exception ignore) { } }
+            // LIVE-OBSERVED (20/12/26, feature 23 second run): only the first 5 Appointments tabs were visible; the tab strip
+            // scrolls, so page it with the header's "after" chevron and also accept a hidden matching tab (scrolled into view).
+            if (inTry >= 2) {
+                for (WebElement e : driver.findElements(By.xpath("//*[contains(@class,'mat-mdc-tab-header-pagination-after') or contains(@class,'mat-tab-header-pagination-after')][not(contains(@class,'disabled'))]"))) {
+                    try { if (e.isDisplayed()) { jsClick(e); System.out.println(">>> Tab strip paged right (try " + inTry + ")"); break; } } catch (Exception ignore) { }
+                }
+                for (WebElement e : driver.findElements(By.xpath("//*[@role='tab' or self::a][contains(" + strLower + ",'video consultation')][not(contains(" + strLower + ",'on demand'))]"))) {
+                    try {
+                        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center',inline:'center'});", e);
+                        System.out.println(">>> Video consultation tab found (hidden in tab strip) :: " + e.getAttribute("textContent").trim());
+                        return e;
+                    } catch (Exception ignore) { }
+                }
+            }
+            Thread.sleep(1000);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (WebElement e : driver.findElements(By.xpath("//*[@role='tab'] | //a[contains(@class,'tab')]"))) {
+            try { sb.append(e.getAttribute("textContent").trim()).append(e.isDisplayed() ? "" : " (hidden)").append(" | "); } catch (Exception ignore) { }
+        }
+        try {
+            for (WebElement e : driver.findElements(By.xpath("//a[contains(" + strLower + ",'video')] | //mat-list-item[contains(" + strLower + ",'video')] | //button[contains(" + strLower + ",'video')]"))) {
+                sb.append(" [video-link: ").append(e.getAttribute("textContent").trim()).append(e.isDisplayed() ? "" : " (hidden)").append("]");
+            }
+        } catch (Exception ignore) { }
+        System.out.println(">>> Video consultation tab NOT found; visible tabs :: " + sb);
+        takeScreenshot(driver);
+        throw new RuntimeException("Video consultation tab not found");
     }
 
     public boolean clickHealthCenterLocation(String Strdata) {
@@ -193,6 +230,14 @@ public class VideoConsultationsSettingPage extends BasePage {
             blresult = !verifyElement(elmntVideoAppointmentHeader);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult1 = !verifyElement(elmntVideoAppointmentIcons);
+            // Also: no 'Video' appointment type may be offered in the patient booking form.
+            boolean blVideoTypeShown = false;
+            for (WebElement e : driver.findElements(By.xpath("//span[normalize-space(text())='Video'] | //mat-option[normalize-space(.)='Video'] | //mat-radio-button[normalize-space(.)='Video']"))) {
+                try { if (e.isDisplayed()) { blVideoTypeShown = true; break; } } catch (Exception ignore) { }
+            }
+            System.out.println(">>> Patient video check :: video icon shown=" + !blresult + " ; 'Video' type offered=" + blVideoTypeShown);
+            blresult1 = blresult1 && !blVideoTypeShown;
+            takeScreenshot(driver);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -235,13 +280,36 @@ public class VideoConsultationsSettingPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntVideoConsultationSaveButton);
-            waitForElement(elmntVideoConsultationSaveButton);
-            jsClick(elmntVideoConsultationSaveButton);
+            // LIVE-OBSERVED (20-Dec-2026, feature 23 S5 OnDemand tab): '(//span[contains(text(),'Save')])' first match can be
+            // another tab's hidden Save. Click the VISIBLE Save, then accept any 'saved successfully'/'success' text.
+            WebElement save = null;
+            for (WebElement e : driver.findElements(By.xpath("//span[contains(text(),'Save')] | //button[normalize-space(.)='Save' or normalize-space(.)='SAVE']"))) {
+                try { if (e.isDisplayed()) { save = e; break; } } catch (Exception ignore) { }
+            }
+            if (save == null) save = elmntVideoConsultationSaveButton;
+            jsScrollIntoView(save);
+            jsClick(save);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForSeconds(2);
-            waitForElement(elmntSavedSuccessfulyPopup);
-            blresult = verifyElement(elmntSavedSuccessfulyPopup);
+            String strLower = "translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+            By bySuccess = By.xpath("//*[contains(" + strLower + ",'saved successfully') or contains(" + strLower + ",'success')]");
+            for (int inTry = 0; inTry < 20 && !blresult; inTry++) {
+                for (WebElement e : driver.findElements(bySuccess)) {
+                    try { if (e.isDisplayed()) { blresult = true; System.out.println(">>> Video settings save message :: " + e.getText().trim()); break; } } catch (Exception ignore) { }
+                }
+                if (!blresult && inTry >= 5) {
+                    // OnDemand / SMS invite tabs show no toast - the form returns to view mode (EDIT button) once saved.
+                    for (WebElement e : driver.findElements(By.xpath("//button[normalize-space(.)='EDIT' or normalize-space(.)='Edit'] | //span[normalize-space(text())='EDIT' or normalize-space(text())='Edit']"))) {
+                        try { if (e.isDisplayed()) { blresult = true; System.out.println(">>> Video settings saved: form back in view mode (EDIT shown)"); break; } } catch (Exception ignore) { }
+                    }
+                }
+                if (!blresult) waitForSeconds(1);
+            }
+            if (!blresult) {
+                System.out.println(">>> Video settings save: no success message; visible errors :: "
+                        + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "return [].slice.call(document.querySelectorAll('mat-error, .toast-message, .mat-mdc-snack-bar-label, simple-snack-bar')).map(function(e){return (e.innerText||'').trim();}).join(' | ');"));
+                takeScreenshot(driver);
+            }
         } catch (Exception e) {
 
             e.printStackTrace();
@@ -432,6 +500,17 @@ public class VideoConsultationsSettingPage extends BasePage {
     }
 
     private WebElement findVcField(String strLabel) {
+        // LIVE-OBSERVED (20-Dec-2026, feature 23 S9/S10, app 9.3.7): the page labels read 'Terms & Conditions' and
+        // 'Video Invite Appointment Time' - try the label as given, then its known variants.
+        java.util.List<String> lstLabels = new java.util.ArrayList<>();
+        lstLabels.add(vcLower(strLabel));
+        if (vcLower(strLabel).contains(" and ")) lstLabels.add(vcLower(strLabel).replace(" and ", " & "));
+        if (vcLower(strLabel).equals("slot interval")) lstLabels.add("video invite appointment time");
+        for (String strCandidate : lstLabels) {
+            for (WebElement e : driver.findElements(By.xpath(vcFieldByLabel.replace("<<LABEL>>", strCandidate)))) {
+                try { if (e.isDisplayed() || e.isEnabled()) { return e; } } catch (Exception ignore) { }
+            }
+        }
         return waitForElement(By.xpath(vcFieldByLabel.replace("<<LABEL>>", vcLower(strLabel))));
     }
 

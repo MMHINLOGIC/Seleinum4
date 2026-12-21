@@ -110,6 +110,40 @@ public class CareKioskPage extends BasePage {
      * Opens Setup Modules -> Care Kiosk and verifies the setup page opens
      * (source steps 1 and expected result 1 of both cases).
      */
+    /** Finds the Care Kiosk menu entry: Setup Modules, then Setup Practice, then the Navigation Search box. */
+    private WebElement findCareKioskMenuEntry() throws InterruptedException {
+        String strXpath = "//*[self::span or self::a][contains(normalize-space(.),'Care Kiosk')][string-length(normalize-space(.)) < 30]";
+        for (int inPass = 0; inPass < 3; inPass++) {
+            for (WebElement e : driver.findElements(By.xpath(strXpath))) {
+                try { if (e.isDisplayed()) { System.out.println(">>> Care Kiosk menu found :: pass " + inPass); jsScrollIntoView(e); return e; } } catch (Exception ignore) { }
+            }
+            if (inPass == 0) {
+                // Setup Modules may have been collapsed by the toggle click; open it again, then try Setup Practice.
+                for (String strMenu : new String[] {"Setup Modules", "Setup Practice"}) {
+                    try { jsClick(driver.findElement(By.xpath("(//span[normalize-space(text())='" + strMenu + "'])[1]"))); Thread.sleep(1500); } catch (Exception ignore) { }
+                    for (WebElement e : driver.findElements(By.xpath(strXpath))) {
+                        try { if (e.isDisplayed()) { System.out.println(">>> Care Kiosk menu found under " + strMenu); jsScrollIntoView(e); return e; } } catch (Exception ignore) { }
+                    }
+                }
+            } else if (inPass == 1) {
+                try {
+                    WebElement search = driver.findElement(By.xpath("(//input[contains(@placeholder,'Navigation Search')] | //*[normalize-space(text())='Navigation Search']/ancestor::*[.//input][1]//input)[1]"));
+                    jsClick(search);
+                    search.clear();
+                    search.sendKeys("Care Kiosk");
+                    Thread.sleep(2000);
+                } catch (Exception e) { System.out.println(">>> Navigation Search not usable :: " + e.getMessage()); }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (WebElement e : driver.findElements(By.xpath("//mat-sidenav//span | //nav//span"))) {
+            try { if (e.isDisplayed() && !e.getText().trim().isEmpty()) sb.append(e.getText().trim()).append(" | "); } catch (Exception ignore) { }
+        }
+        System.out.println(">>> Care Kiosk menu NOT found; visible menu items :: " + sb);
+        takeScreenshot(driver);
+        throw new RuntimeException("Care Kiosk menu not found");
+    }
+
     public boolean navigateToCareKioskSetup() {
         boolean blResult = false;
         try {
@@ -118,9 +152,7 @@ public class CareKioskPage extends BasePage {
             waitForElement(elmntSetupModules);
             jsClick(elmntSetupModules);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntCareKioskMenu);
-            waitForElement(elmntCareKioskMenu);
-            jsClick(elmntCareKioskMenu);
+            jsClick(findCareKioskMenuEntry());
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntCareKioskHeader);
             takeScreenshot(driver);

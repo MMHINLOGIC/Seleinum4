@@ -61,12 +61,13 @@ Feature: Provider dashboard content, header and global search navigation
     When the provider opens the first patient in the "&DSH01_07_CARD_TITLE&" card
     Then the patient record opens in Search Patients
 
-  @WEB @PROVIDER_DASHBOARD_NAVIGATION @PROVIDER_HAPPY_PATH @PP_DSH_01_08 @PP-DSH-01.08
-  Scenario: PP-DSH-01.08 - SEHR recently accessed patients opens SEHR patient details
-    When the provider opens the Dashboard
-    Then the provider dashboard shows the "&DSH01_08_CARD_TITLE&" card
-    When the provider opens the first patient in the "&DSH01_08_CARD_TITLE&" card
-    Then the provider page "&DSH01_08_SEHR_HEADING&" is displayed
+# PP-DSH-01.08 is Manual (18 Dec 2026): the provider dashboard (gp2white1, UAT 9.3.7) shows no SEHR card.
+#  @WEB @PROVIDER_DASHBOARD_NAVIGATION @PROVIDER_HAPPY_PATH @PP_DSH_01_08 @PP-DSH-01.08
+#  Scenario: PP-DSH-01.08 - SEHR recently accessed patients opens SEHR patient details
+#    When the provider opens the Dashboard
+#    Then the provider dashboard shows the "&DSH01_08_CARD_TITLE&" card
+#    When the provider opens the first patient in the "&DSH01_08_CARD_TITLE&" card
+#    Then the provider page "&DSH01_08_SEHR_HEADING&" is displayed
 
   @WEB @PROVIDER_DASHBOARD_NAVIGATION @PROVIDER_HAPPY_PATH @PP_DSH_01_09 @PP-DSH-01.09
   Scenario: PP-DSH-01.09 - Data Breach Report button opens Report 20

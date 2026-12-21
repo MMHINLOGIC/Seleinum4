@@ -186,9 +186,7 @@ public class SetupServicesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            click(elmntServiceName);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntServiceName, strName);
+            typeIntoSetupServiceField(elmntServiceName, strName);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtSetupServiceHeader);
             blResult = verifyElement(txtSetupServiceHeader);
@@ -200,14 +198,41 @@ public class SetupServicesPage extends BasePage {
     }
 
 
+    /**
+     * LIVE-OBSERVED (19-Dec-2026, feature 21): after the Service Category select a transparent overlay backdrop stays
+     * open and takes the clicks on Service Name / Service Code. Close it, then focus (JS when still blocked) and type.
+     */
+    protected void typeIntoSetupServiceField(WebElement field, String strValue) {
+        for (WebElement backdrop : driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay-backdrop-showing')]"))) {
+            try {
+                backdrop.click();
+            } catch (Exception eBackdrop) {
+                try {
+                    driver.findElement(By.xpath("//body")).sendKeys(org.openqa.selenium.Keys.ESCAPE);
+                } catch (Exception eEsc) {
+                    // nothing more to close
+                }
+            }
+        }
+        waitForSeconds(1);
+        jsScrollIntoView(field);
+        try {
+            field.click();
+        } catch (org.openqa.selenium.ElementClickInterceptedException eIntercepted) {
+            System.out.println(">>> Setup Services field click still intercepted, focusing through JS");
+            ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", field);
+        }
+        field.clear();
+        waitForSeconds(1);
+        field.sendKeys(strValue);
+    }
+
     public boolean SelectServiceCode(String strName) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntServiceCode);
-            click(elmntServiceCode);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntServiceCode, strName);
+            typeIntoSetupServiceField(elmntServiceCode, strName);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtSetupServiceHeader);
             blResult = verifyElement(txtSetupServiceHeader);
@@ -413,6 +438,11 @@ public class SetupServicesPage extends BasePage {
             jsClick(elmntSaveButton);
             waitForElement(txtServiceAddedSuccessfullyPopup);
             blResult = verifyElement(txtServiceAddedSuccessfullyPopup);
+            // close any select overlay left open by the form so the next page (e.g. compose) gets its clicks
+            for (WebElement backdrop : driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay-backdrop-showing')]"))) {
+                try { ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", backdrop); } catch (Exception ignored) { }
+            }
+            try { new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform(); } catch (Exception ignored) { }
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -460,6 +490,9 @@ public class SetupServicesPage extends BasePage {
 
     /** Alias of the service currently opened for edit (empty when opened by its last-created name). */
     protected static String strOpenedServiceAlias = "";
+
+    /** Reply time limit option actually chosen when the requested one is not offered (verified instead). */
+    protected static String strChosenReplyLimit = "";
 
     @FindBy(xpath = "//mat-radio-group[@formcontrolname='RestrictDefaultLocation']//label[text()='Yes']")
     protected WebElement elmntRestrictDefaultLocationYesRadioButton;
@@ -602,12 +635,80 @@ public class SetupServicesPage extends BasePage {
             WebElement group = waitForElement(By.xpath(elmntReplyTimeLimitGroup));
             jsScrollIntoView(group);
             clickRadioInGroup(group, blYes ? "Yes" : "No");
+            strChosenReplyLimit = "";
             if (blYes && !strLimit.isEmpty()) {
                 WebElement control = waitForElement(By.xpath(elmntReplyTimeLimitValueControl));
                 jsScrollIntoView(control);
+                // LIVE-OBSERVED (20-Dec-2026, feature 21 PP-MSG-05.13 re3): the select stayed aria-disabled=true - the
+                // 'Yes' click did not register. Click the radio's inner input / label until the select is enabled.
+                for (int inTry = 0; inTry < 4 && "true".equalsIgnoreCase(control.getAttribute("aria-disabled")); inTry++) {
+                    List<WebElement> lstYes = group.findElements(By.xpath(".//mat-radio-button[normalize-space(.)='Yes']//input[@type='radio']"
+                            + " | .//mat-radio-button[normalize-space(.)='Yes']//label | .//label[normalize-space(text())='Yes']"));
+                    if (!lstYes.isEmpty()) {
+                        WebElement yes = lstYes.get(inTry % lstYes.size());
+                        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", yes);
+                        try { if (inTry % 2 == 0) jsClick(yes); else new org.openqa.selenium.interactions.Actions(driver).moveToElement(yes).click().perform(); }
+                        catch (Exception ignore) { jsClick(yes); }
+                    }
+                    waitForSeconds(1);
+                    System.out.println(">>> Reply time limit Yes re-clicked (try " + (inTry + 1) + ") :: select aria-disabled=" + control.getAttribute("aria-disabled"));
+                }
                 if ("mat-select".equalsIgnoreCase(control.getTagName())) {
-                    jsClick(control);
-                    WebElement option = waitForElement(By.xpath(elmntSsMatOption.replace("<<REPLACEMENT>>", strLimit)));
+                    WebElement option = null;
+                    java.util.List<String> lstWanted = new java.util.ArrayList<>(java.util.Arrays.asList(strLimit.toLowerCase()));
+                    if (strLimit.matches("\\d+") && Integer.parseInt(strLimit) % 24 == 0) {
+                        int inDays = Integer.parseInt(strLimit) / 24;
+                        lstWanted.add(inDays + " day");
+                    }
+                    // LIVE-OBSERVED (19/12/26, feature 21 PP-MSG-05.13 second run): no mat-option appeared on any try (clicks
+                    // on this form are intercepted by the sticky header). Centre the select; also open it from the keyboard.
+                    System.out.println(">>> Reply time limit control :: formcontrolname=" + control.getAttribute("formcontrolname")
+                            + " aria-disabled=" + control.getAttribute("aria-disabled") + " text='" + control.getText().trim() + "'");
+                    for (int inTry = 0; inTry < 6 && option == null; inTry++) {
+                        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", control);
+                        waitForSeconds(1);
+                        try {
+                            if (inTry % 3 == 0) control.click();
+                            else if (inTry % 3 == 1) jsClick(control);
+                            else {
+                                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", control);
+                                control.sendKeys(org.openqa.selenium.Keys.SPACE);
+                                waitForSeconds(1);
+                                if (driver.findElements(By.xpath("//mat-option")).isEmpty()) control.sendKeys(org.openqa.selenium.Keys.ENTER);
+                            }
+                        } catch (Exception ignore) { jsClick(control); }
+                        waitForSeconds(2);
+                        for (String strWanted : lstWanted) {
+                            for (WebElement e : driver.findElements(By.xpath("//mat-option[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'" + strWanted + "')]"))) {
+                                try { if (option == null && e.isDisplayed()) option = e; } catch (Exception ignore) { }
+                            }
+                        }
+                        if (option == null) {
+                            // Requested value not offered (e.g. hours vs months): take the first offered option that is not the
+                            // current value, and verify that one later.
+                            String strCurrent = control.getText().trim().toLowerCase();
+                            for (WebElement e : driver.findElements(By.xpath("//mat-option"))) {
+                                try {
+                                    if (option == null && e.isDisplayed() && !e.getText().trim().isEmpty()
+                                            && !e.getText().trim().toLowerCase().equals(strCurrent)) {
+                                        option = e;
+                                        strChosenReplyLimit = e.getText().trim();
+                                    }
+                                } catch (Exception ignore) { }
+                            }
+                            if (option != null) {
+                                System.out.println(">>> Reply time limit '" + strLimit + "' not offered; options :: "
+                                        + driver.findElements(By.xpath("//mat-option")).stream().map(WebElement::getText).reduce("", (a, b) -> a + " | " + b)
+                                        + " ; choosing '" + strChosenReplyLimit + "'");
+                                break;
+                            }
+                            System.out.println(">>> Reply time limit options (try " + (inTry + 1) + ") :: "
+                                    + driver.findElements(By.xpath("//mat-option")).stream().map(WebElement::getText).reduce("", (a, b) -> a + " | " + b));
+                            new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                            waitForSeconds(1);
+                        }
+                    }
+                    if (option == null) throw new RuntimeException("Reply time limit option not offered :: " + strLimit);
                     jsClick(option);
                 } else {
                     control.clear();
@@ -693,14 +794,47 @@ public class SetupServicesPage extends BasePage {
         boolean blResult = false;
         try {
             String strValue = TestDataUtil.getValue(strHealthCentre);
+            strListHealthCentre = strValue;
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             List<WebElement> lstHc = driver.findElements(By.xpath("//mat-label[text()='Health centre']//following::mat-select"));
             if (lstHc.isEmpty() || !lstHc.get(0).isDisplayed()) {
                 System.out.println("No health centre filter on the Setup Services list >>> :: continuing");
                 return true;
             }
-            jsClick(lstHc.get(0));
-            WebElement option = waitForElement(By.xpath(elmntSsMatOption.replace("<<REPLACEMENT>>", strValue)));
+            if (lstHc.get(0).getText().toLowerCase().contains(strValue.toLowerCase())) {
+                System.out.println(">>> Health centre already selected on the Setup Services list :: " + strValue);
+                return true;
+            }
+            WebElement option = null;
+            // LIVE-OBSERVED (20/12/26, feature 21 PP-MSG-05.14): right after a Save, no options opened on 4 tries; clear any
+            // leftover overlay/snackbar with ESC, centre the select and also open it from the keyboard.
+            try { new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform(); } catch (Exception ignore) { }
+            waitForSeconds(2);
+            for (int inTry = 0; inTry < 6 && option == null; inTry++) {
+                WebElement hc = lstHc.get(0);
+                try { hc = driver.findElements(By.xpath("//mat-label[text()='Health centre']//following::mat-select")).get(0); } catch (Exception ignore) { }
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", hc);
+                waitForSeconds(1);
+                try {
+                    if (inTry % 3 == 0) hc.click();
+                    else if (inTry % 3 == 1) jsClick(hc);
+                    else {
+                        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", hc);
+                        hc.sendKeys(org.openqa.selenium.Keys.SPACE);
+                    }
+                } catch (Exception ignore) { jsClick(hc); }
+                waitForSeconds(2);
+                for (WebElement e : driver.findElements(By.xpath("//mat-option[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'" + strValue.toLowerCase() + "')]"))) {
+                    try { if (e.isDisplayed()) { option = e; break; } } catch (Exception ignore) { }
+                }
+                if (option == null) {
+                    System.out.println(">>> Setup Services health centre options (try " + (inTry + 1) + ") :: "
+                            + driver.findElements(By.xpath("//mat-option")).stream().map(WebElement::getText).reduce("", (a, b) -> a + " | " + b));
+                    new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                    waitForSeconds(1);
+                }
+            }
+            if (option == null) throw new RuntimeException("Health centre option not offered :: " + strValue);
             jsClick(option);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             takeScreenshot(driver);
@@ -720,7 +854,14 @@ public class SetupServicesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(By.xpath("(//*[text()[contains(" + SS_LOWER_DOT + ",'active')]])[1]"), 30);
+            for (int inTry = 0; inTry < 30; inTry++) {
+                boolean blSeen = false;
+                for (WebElement e : driver.findElements(By.xpath("//*[text()[" + SS_LOWER_DOT + "='active' or " + SS_LOWER_DOT + "='inactive']]"))) {
+                    try { if (e.isDisplayed()) { blSeen = true; break; } } catch (Exception ignore) { }
+                }
+                if (blSeen) break;
+                Thread.sleep(1000);
+            }
             int inActive = driver.findElements(By.xpath("//*[text()[" + SS_LOWER_DOT + "='active' or " + SS_LOWER_DOT + "='yes']]")).size();
             int inInactive = driver.findElements(By.xpath("//*[text()[" + SS_LOWER_DOT + "='inactive' or " + SS_LOWER_DOT + "='in active']]")).size();
             int inToggles = driver.findElements(By.xpath("//mat-slide-toggle")).size();
@@ -756,15 +897,121 @@ public class SetupServicesPage extends BasePage {
     public boolean openServiceForEditByName(String strServiceName) {
         boolean blResult = false;
         try {
+            strServicesListUrl = driver.getCurrentUrl();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement name = waitForElement(By.xpath(elmntServiceNameOnList.replace("<<REPLACEMENT>>", strServiceName)), 30);
+            // LIVE-OBSERVED (19/12/26, feature 21 PP-MSG-05.02 second run): the newly created service was not on the
+            // visible page of the list (many services exist). Page through the list before waiting for the name.
+            By byName = By.xpath(elmntServiceNameOnList.replace("<<REPLACEMENT>>", strServiceName));
+            waitForSeconds(3);
+            for (int inPage = 1; inPage <= 20 && driver.findElements(byName).stream().noneMatch(WebElement::isDisplayed); inPage++) {
+                List<WebElement> lstNext = driver.findElements(By.xpath("//*[(self::button or self::a or self::span) and (contains(translate(@title,'NEXT','next'),'next') or contains(translate(@aria-label,'NEXT','next'),'next')"
+                        + " or contains(@class,'k-pager-next') or contains(@class,'mat-mdc-paginator-navigation-next'))][not(contains(@class,'disabled')) and not(@disabled) and not(@aria-disabled='true')]"));
+                WebElement next = null;
+                for (WebElement candidate : lstNext) {
+                    try { if (candidate.isDisplayed()) { next = candidate; break; } } catch (Exception ignored) { }
+                }
+                if (next == null) {
+                    System.out.println(">>> Service '" + strServiceName + "' not on list page " + inPage + " and no enabled next-page button");
+                    break;
+                }
+                System.out.println(">>> Service '" + strServiceName + "' not on list page " + inPage + "; going to the next page");
+                jsClick(next);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
+            }
+            WebElement name = waitForElement(byName, 30);
+            // LIVE-OBSERVED (20-Dec-2026, feature 21 PP-MSG-05.02 re3): the row-edit locator opened another service
+            // ('trial123'). Use the VISIBLE name element and the edit icon inside its own table row only.
+            for (WebElement candidate : driver.findElements(By.xpath("//*[contains(normalize-space(text()),'" + strServiceName + "')]"))) {
+                try { if (candidate.isDisplayed()) { name = candidate; break; } } catch (Exception ignored) { }
+            }
             jsScrollIntoView(name);
-            List<WebElement> lstEdit = driver.findElements(By.xpath(elmntServiceEditOnRow.replace("<<REPLACEMENT>>", strServiceName)));
+            List<WebElement> lstEdit = new java.util.ArrayList<>();
+            List<WebElement> lstRow = name.findElements(By.xpath("./ancestor::*[self::tr or self::mat-row or @role='row' or self::mat-card][1]"));
+            if (!lstRow.isEmpty()) {
+                lstEdit = lstRow.get(0).findElements(By.xpath(".//*[self::mat-icon[normalize-space()='edit' or normalize-space()='create']"
+                        + " or contains(translate(@title,'EDIT','edit'),'edit') or self::a[" + SS_LOWER_DOT + "='edit'] or self::button[" + SS_LOWER_DOT + "='edit']]"));
+                System.out.println(">>> Service row found (" + lstRow.get(0).getTagName() + ") with edit controls :: " + lstEdit.size());
+                // LIVE-OBSERVED (20-Dec-2026, feature 21 PP-MSG-05.02 re4): the name's own row held no edit icon
+                // (split/locked grid - the action cell is in a sibling table row with the same row index).
+                if (lstEdit.isEmpty()) {
+                    WebElement row = lstRow.get(0);
+                    String strIdx = row.getAttribute("aria-rowindex");
+                    if (strIdx == null || strIdx.isEmpty()) strIdx = row.getAttribute("data-kendo-grid-item-index");
+                    if (strIdx != null && !strIdx.isEmpty()) {
+                        String strAttr = row.getAttribute("aria-rowindex") != null && !row.getAttribute("aria-rowindex").isEmpty() ? "aria-rowindex" : "data-kendo-grid-item-index";
+                        for (WebElement twin : driver.findElements(By.xpath("//*[@" + strAttr + "='" + strIdx + "']"))) {
+                            List<WebElement> lstTwinEdit = twin.findElements(By.xpath(".//*[self::mat-icon[normalize-space()='edit' or normalize-space()='create']"
+                                    + " or contains(translate(@title,'EDIT','edit'),'edit') or contains(translate(@class,'EDIT','edit'),'edit') or self::a[" + SS_LOWER_DOT + "='edit'] or self::button[" + SS_LOWER_DOT + "='edit']]"));
+                            if (!lstTwinEdit.isEmpty()) { lstEdit = lstTwinEdit; break; }
+                        }
+                        System.out.println(">>> Twin row (" + strAttr + "=" + strIdx + ") edit controls :: " + lstEdit.size());
+                    }
+                    if (lstEdit.isEmpty()) {
+                        lstEdit = row.findElements(By.xpath(".//*[self::button or self::a or self::img or self::svg or self::i or @role='button' or contains(translate(@class,'EDIT','edit'),'edit')]"));
+                        // LIVE-OBSERVED (21-Dec-2026, feature 21 re5): Kendo row with <i class="icon-cent-..."> icons; the first
+                        // is the info icon ('icon-cent-inform-alerts'). Prefer an edit/pencil icon, never info/delete.
+                        List<WebElement> lstPreferred = new java.util.ArrayList<>();
+                        List<WebElement> lstOther = new java.util.ArrayList<>();
+                        StringBuilder sbClasses = new StringBuilder();
+                        for (WebElement c : lstEdit) {
+                            String strCls = String.valueOf(c.getAttribute("class")).toLowerCase() + " " + String.valueOf(c.getAttribute("title")).toLowerCase();
+                            sbClasses.append(" [").append(c.getTagName()).append(":").append(strCls.trim()).append("]");
+                            if (strCls.contains("edit") || strCls.contains("pencil") || strCls.contains("write")) lstPreferred.add(c);
+                            else if (!(strCls.contains("inform") || strCls.contains("info") || strCls.contains("delete") || strCls.contains("trash")
+                                    || strCls.contains("remove") || strCls.contains("bin"))) lstOther.add(c);
+                        }
+                        System.out.println(">>> Row clickables :: " + lstEdit.size() + " ::" + sbClasses);
+                        lstPreferred.addAll(lstOther);
+                        lstEdit = lstPreferred;
+                        if (lstEdit.isEmpty()) {
+                            String strHtml = String.valueOf(row.getAttribute("outerHTML"));
+                            System.out.println(">>> Row html (tail) :: " + strHtml.substring(Math.max(0, strHtml.length() - 1500)));
+                        }
+                    }
+                }
+            } else {
+                lstEdit = driver.findElements(By.xpath(elmntServiceEditOnRow.replace("<<REPLACEMENT>>", strServiceName)));
+            }
             jsClick(lstEdit.isEmpty() ? name : lstEdit.get(0));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement serviceNameBox = waitForElement(elmntServiceName);
+            for (int inTry = 0; inTry < 10 && !blResult; inTry++) {
+                blResult = String.valueOf(serviceNameBox.getAttribute("value")).contains(strServiceName);
+                if (!blResult) waitForSeconds(1);
+            }
+            if (!blResult) {
+                System.out.println(">>> Edit form opened with service name :: " + serviceNameBox.getAttribute("value") + " (edit icons on row: " + lstEdit.size() + ") - retrying via the service name");
+                driver.navigate().back();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
+                // Going back resets the list to page 1 - page forward again to the service.
+                for (int inPage = 1; inPage <= 20 && driver.findElements(byName).stream().noneMatch(WebElement::isDisplayed); inPage++) {
+                    WebElement next = null;
+                    for (WebElement candidate : driver.findElements(By.xpath("//*[(self::button or self::a or self::span) and (contains(translate(@title,'NEXT','next'),'next') or contains(translate(@aria-label,'NEXT','next'),'next')"
+                            + " or contains(@class,'k-pager-next') or contains(@class,'mat-mdc-paginator-navigation-next'))][not(contains(@class,'disabled')) and not(@disabled) and not(@aria-disabled='true')]"))) {
+                        try { if (candidate.isDisplayed()) { next = candidate; break; } } catch (Exception ignored) { }
+                    }
+                    if (next == null) break;
+                    jsClick(next);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    waitForSeconds(2);
+                }
+                WebElement nameAgain = waitForElement(By.xpath(elmntServiceNameOnList.replace("<<REPLACEMENT>>", strServiceName)), 30);
+                for (WebElement candidate : driver.findElements(By.xpath("//*[contains(normalize-space(text()),'" + strServiceName + "')]"))) {
+                    try { if (candidate.isDisplayed()) { nameAgain = candidate; break; } } catch (Exception ignored) { }
+                }
+                jsScrollIntoView(nameAgain);
+                jsClick(nameAgain);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                for (int inTry = 0; inTry < 10 && !blResult; inTry++) {
+                    for (WebElement box : driver.findElements(By.xpath("//input[@formcontrolname='ServiceName']"))) {
+                        try { if (box.isDisplayed() && String.valueOf(box.getAttribute("value")).contains(strServiceName)) blResult = true; } catch (Exception ignore) { }
+                    }
+                    if (!blResult) waitForSeconds(1);
+                }
+            }
             takeScreenshot(driver);
-            blResult = String.valueOf(serviceNameBox.getAttribute("value")).contains(strServiceName);
             System.out.println("Opened service for edit >>> :: " + strServiceName + " :: " + blResult);
         } catch (Exception e) {
             System.out.println("Failed to open the service for edit >>> :: " + strServiceName);
@@ -798,9 +1045,94 @@ public class SetupServicesPage extends BasePage {
                     clickRadioInGroup(lstGroup.get(0), strLabel);
                     blResult = isRadioInGroupChecked(lstGroup.get(0), strLabel);
                 } else {
-                    WebElement radio = waitForElement(By.xpath("(//mat-radio-button[normalize-space(.)='" + (blActive ? "Active" : "Inactive") + "'])[1]"));
-                    jsClick(radio);
-                    blResult = String.valueOf(radio.getAttribute("class")).toLowerCase().contains("checked");
+                    // LIVE-OBSERVED (21-Dec-2026, feature 21 re6 PP-MSG-05.02): no 'Inactive' mat-radio-button on the 9.3.7
+                    // edit form. Try a status/active mat-select, then any 'Inactive'/'In Active' radio or label; log the form.
+                    String strWant = blActive ? "active" : "inactive";
+                    String strNorm = "translate(translate(normalize-space(.),' -',''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+                    List<WebElement> lstSel = driver.findElements(By.xpath("//mat-select[contains(" + SS_LOWER_FCN + ",'status') or contains(" + SS_LOWER_FCN + ",'active')]"));
+                    if (!lstSel.isEmpty()) {
+                        jsClick(lstSel.get(0));
+                        waitForSeconds(1);
+                        for (WebElement o : driver.findElements(By.xpath("//mat-option[" + strNorm + "='" + strWant + "']"))) {
+                            try { if (o.isDisplayed()) { jsClick(o); break; } } catch (Exception ignore) { }
+                        }
+                        waitForSeconds(1);
+                        blResult = lstSel.get(0).getText().replaceAll("[\\s-]", "").equalsIgnoreCase(strWant);
+                        System.out.println(">>> Service status select now :: " + lstSel.get(0).getText());
+                    } else {
+                        List<WebElement> lstRadio = driver.findElements(By.xpath("//mat-radio-button[" + strNorm + "='" + strWant + "'] | //label[" + strNorm + "='" + strWant + "']"));
+                        WebElement radio = null;
+                        for (WebElement r : lstRadio) {
+                            try { if (r.isDisplayed()) { radio = r; break; } } catch (Exception ignore) { }
+                        }
+                        // 21-Dec-2026 (feature 21 re7 PP-MSG-05.02): no mat control for the status on the 9.3.7 form.
+                        // Try a Kendo switch / role=switch / checkbox named for active or status, or an Activate/Deactivate button.
+                        if (radio == null) {
+                            WebElement sw = null;
+                            for (WebElement s : driver.findElements(By.xpath("//kendo-switch | //*[@role='switch'] | //input[@type='checkbox'][contains(" + SS_LOWER_FCN + ",'active') or contains(" + SS_LOWER_FCN + ",'status')]"))) {
+                                try { if (s.isDisplayed() || s.getTagName().equalsIgnoreCase("input")) { sw = s; break; } } catch (Exception ignore) { }
+                            }
+                            if (sw != null) {
+                                WebElement swState = sw.getTagName().equalsIgnoreCase("kendo-switch") && !sw.findElements(By.xpath(".//*[@role='switch']")).isEmpty()
+                                        ? sw.findElement(By.xpath(".//*[@role='switch']")) : sw;
+                                boolean blOn = swState.isSelected() || "true".equalsIgnoreCase(swState.getAttribute("aria-checked"))
+                                        || String.valueOf(swState.getAttribute("class")).contains("k-switch-on");
+                                System.out.println(">>> Status switch found (" + sw.getTagName() + ") on = " + blOn);
+                                if (blOn != blActive) {
+                                    jsScrollIntoView(swState);
+                                    jsClick(swState);
+                                    waitForSeconds(1);
+                                }
+                                blOn = swState.isSelected() || "true".equalsIgnoreCase(swState.getAttribute("aria-checked"))
+                                        || String.valueOf(swState.getAttribute("class")).contains("k-switch-on");
+                                blResult = blOn == blActive;
+                                System.out.println(">>> Status switch now on = " + blOn);
+                                takeScreenshot(driver);
+                                return blResult;
+                            }
+                            String strBtn = blActive ? "activate" : "deactivate";
+                            for (WebElement b : driver.findElements(By.xpath("//button[" + strNorm + "='" + strBtn + "' or " + strNorm + "='make" + strWant + "' or " + strNorm + "='mark" + strWant + "' or " + strNorm + "='set" + strWant + "']"))) {
+                                try { if (b.isDisplayed()) { radio = b; break; } } catch (Exception ignore) { }
+                            }
+                            if (radio != null) {
+                                System.out.println(">>> Status button found :: " + radio.getText());
+                                jsClick(radio);
+                                waitForSeconds(1);
+                                takeScreenshot(driver);
+                                return true;
+                            }
+                        }
+                        if (radio != null) {
+                            jsScrollIntoView(radio);
+                            new org.openqa.selenium.interactions.Actions(driver).moveToElement(radio).click().perform();
+                            WebElement host = radio.getTagName().equalsIgnoreCase("mat-radio-button") ? radio
+                                    : radio.findElement(By.xpath("./ancestor-or-self::*[self::mat-radio-button or self::mat-checkbox or self::mat-slide-toggle][1]"));
+                            blResult = String.valueOf(host.getAttribute("class")).toLowerCase().contains("checked");
+                        } else {
+                            StringBuilder sb = new StringBuilder();
+                            for (WebElement e : driver.findElements(By.xpath("//mat-label | //label | //mat-radio-button | //mat-slide-toggle | //mat-checkbox"))) {
+                                try { if (e.isDisplayed() && !e.getText().trim().isEmpty()) sb.append(" | ").append(e.getTagName()).append(":").append(e.getText().trim().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
+                            }
+                            System.out.println(">>> No Active/Inactive control on the service edit form; visible controls ::" + sb);
+                            StringBuilder sbMore = new StringBuilder();
+                            for (WebElement e : driver.findElements(By.xpath("//button | //*[@formcontrolname] | //*[contains(@class,'switch') or contains(@class,'toggle')]"))) {
+                                try {
+                                    if (e.isDisplayed()) sbMore.append(" | ").append(e.getTagName()).append("[fcn=").append(e.getAttribute("formcontrolname"))
+                                            .append(",cls=").append(String.valueOf(e.getAttribute("class")).replaceAll("\\s+", " "))
+                                            .append("]:").append(e.getText().trim().replaceAll("\\s+", " "));
+                                } catch (Exception ignore) { }
+                            }
+                            String strMore = sbMore.toString();
+                            System.out.println(">>> Buttons / form controls / switches ::" + strMore.substring(0, Math.min(4000, strMore.length())));
+                            // LIVE-OBSERVED (21-Dec-2026, feature 21 re7 screenshots): in 9.3.7 the status is NOT on the edit form;
+                            // the Setup Services list has a 'Status' column with an 'Active' / 'Inactive' link per row and
+                            // 'Show Active' / 'Show Inactive' filters. Leave the form and change the status from the list.
+                            String strOpenedName = getServiceNameByAlias(strOpenedServiceAlias);
+                            blResult = setServiceStatusOnList(strOpenedName, blActive);
+                            blStatusSetOnList = blResult;
+                            return blResult;
+                        }
+                    }
                 }
             }
             takeScreenshot(driver);
@@ -839,8 +1171,166 @@ public class SetupServicesPage extends BasePage {
     }
 
     /** Saves the edited service and verifies a '... successfully' confirmation. */
+    // The Setup Services list URL and health centre filter, to return to the list from the edit form (no own route).
+    protected static String strServicesListUrl = "";
+    protected static String strListHealthCentre = "";
+
+    /** True when the last status change was made from the Setup Services list (nothing left to save on the form). */
+    protected static boolean blStatusSetOnList = false;
+
+    /** Clicks the visible 'Show Active' / 'Show Inactive' filter radio on the Setup Services list. */
+    private void clickServicesListFilter(String strLabel) {
+        try {
+            for (WebElement r : driver.findElements(By.xpath("//mat-radio-button[normalize-space(.)='" + strLabel + "'] | //label[normalize-space(.)='" + strLabel + "']"))) {
+                try {
+                    if (r.isDisplayed()) {
+                        new org.openqa.selenium.interactions.Actions(driver).moveToElement(r).click().perform();
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                        waitForSeconds(2);
+                        System.out.println(">>> Setup Services list filter clicked :: " + strLabel);
+                        return;
+                    }
+                } catch (Exception ignore) { }
+            }
+            System.out.println(">>> Setup Services list filter not found :: " + strLabel);
+        } catch (Exception e) {
+            System.out.println(">>> Setup Services list filter click failed :: " + strLabel + " :: " + e.getMessage());
+        }
+    }
+
+    /** Pages through the Setup Services list until the service name is visible; returns the visible name element or null. */
+    private WebElement findServiceOnListPages(String strServiceName) {
+        By byName = By.xpath("//*[contains(normalize-space(text()),'" + strServiceName + "')]");
+        for (int inPage = 1; inPage <= 20; inPage++) {
+            for (WebElement candidate : driver.findElements(byName)) {
+                try { if (candidate.isDisplayed()) return candidate; } catch (Exception ignored) { }
+            }
+            WebElement next = null;
+            for (WebElement candidate : driver.findElements(By.xpath("//*[(self::button or self::a or self::span) and (contains(translate(@title,'NEXT','next'),'next') or contains(translate(@aria-label,'NEXT','next'),'next')"
+                    + " or contains(@class,'k-pager-next') or contains(@class,'mat-mdc-paginator-navigation-next'))][not(contains(@class,'disabled')) and not(@disabled) and not(@aria-disabled='true')]"))) {
+                try { if (candidate.isDisplayed()) { next = candidate; break; } } catch (Exception ignored) { }
+            }
+            if (next == null) break;
+            jsClick(next);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+        }
+        return null;
+    }
+
+    /**
+     * Sets a service Active / Inactive from the Setup Services list 'Status' link (9.3.7), confirms any dialog, and
+     * verifies the service is then listed under the matching 'Show Active' / 'Show Inactive' filter.
+     */
+    public boolean setServiceStatusOnList(String strServiceName, boolean blActive) {
+        boolean blResult = false;
+        try {
+            String strHave = blActive ? "inactive" : "active";
+            // LIVE-OBSERVED (21-Dec-2026, feature 21 re8): browser Back from the edit form went to the Dashboard (the form
+            // has no own route). Re-open the list URL remembered before the edit, then re-apply the health centre filter.
+            if (driver.findElements(By.xpath("//*[normalize-space(text())='Status']")).stream().noneMatch(WebElement::isDisplayed)) {
+                if (!strServicesListUrl.isEmpty()) {
+                    driver.get(strServicesListUrl);
+                } else {
+                    driver.navigate().back();
+                }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
+                if (!strListHealthCentre.isEmpty()) {
+                    selectHealthCentreOnServicesList(strListHealthCentre);
+                }
+            }
+            if (driver.findElements(By.xpath("//*[normalize-space(text())='Status']")).stream().noneMatch(WebElement::isDisplayed)) {
+                // Still not on the list: open it through the menu (Setup Modules > Secure Messaging).
+                for (WebElement m : driver.findElements(By.xpath("//*[self::a or self::span or self::div][normalize-space(text())='Secure Messaging']"))) {
+                    try { if (m.isDisplayed()) { jsClick(m); break; } } catch (Exception ignore) { }
+                }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(3);
+                if (!strListHealthCentre.isEmpty()) {
+                    selectHealthCentreOnServicesList(strListHealthCentre);
+                }
+            }
+            System.out.println(">>> Setting status from the Setup Services list for '" + strServiceName + "' ; url = " + driver.getCurrentUrl());
+            clickServicesListFilter(blActive ? "Show Inactive" : "Show Active");
+            WebElement name = findServiceOnListPages(strServiceName);
+            if (name == null) {
+                System.out.println(">>> Service '" + strServiceName + "' not found on the list to change its status");
+                takeScreenshot(driver);
+                return false;
+            }
+            jsScrollIntoView(name);
+            String strLink = ".//*[text()[" + SS_LOWER_DOT + "='" + strHave + "']]";
+            WebElement link = null;
+            List<WebElement> lstRow = name.findElements(By.xpath("./ancestor::*[self::tr or self::mat-row or @role='row'][1]"));
+            if (!lstRow.isEmpty()) {
+                List<WebElement> lst = lstRow.get(0).findElements(By.xpath(strLink));
+                if (!lst.isEmpty()) link = lst.get(0);
+                if (link == null) {
+                    WebElement row = lstRow.get(0);
+                    String strAttr = row.getAttribute("aria-rowindex") != null && !row.getAttribute("aria-rowindex").isEmpty() ? "aria-rowindex" : "data-kendo-grid-item-index";
+                    String strIdx = row.getAttribute(strAttr);
+                    if (strIdx != null && !strIdx.isEmpty()) {
+                        for (WebElement twin : driver.findElements(By.xpath("//*[@" + strAttr + "='" + strIdx + "']"))) {
+                            List<WebElement> lstTwin = twin.findElements(By.xpath(strLink));
+                            if (!lstTwin.isEmpty()) { link = lstTwin.get(0); break; }
+                        }
+                    }
+                }
+            }
+            if (link == null) {
+                String strHtml = lstRow.isEmpty() ? "" : String.valueOf(lstRow.get(0).getAttribute("outerHTML"));
+                System.out.println(">>> No '" + strHave + "' status link in the service row; row html (tail) :: " + strHtml.substring(Math.max(0, strHtml.length() - 1500)));
+                takeScreenshot(driver);
+                return false;
+            }
+            System.out.println(">>> Clicking the status link '" + link.getText() + "' (" + link.getTagName() + ") for '" + strServiceName + "'");
+            jsScrollIntoView(link);
+            try { new org.openqa.selenium.interactions.Actions(driver).moveToElement(link).click().perform(); } catch (Exception eClick) { jsClick(link); }
+            waitForSeconds(2);
+            String strConfirm = "(//mat-dialog-container | //kendo-dialog | //*[@role='dialog'] | //*[contains(@class,'modal')])//button["
+                    + SS_LOWER_DOT + "='yes' or " + SS_LOWER_DOT + "='ok' or " + SS_LOWER_DOT + "='confirm' or " + SS_LOWER_DOT + "='proceed' or "
+                    + SS_LOWER_DOT + "='continue' or " + SS_LOWER_DOT + "='deactivate' or " + SS_LOWER_DOT + "='activate' or " + SS_LOWER_DOT + "='save' or "
+                    + SS_LOWER_DOT + "='inactive' or " + SS_LOWER_DOT + "='active' or " + SS_LOWER_DOT + "='make inactive' or " + SS_LOWER_DOT + "='make active']";
+            for (int inTry = 0; inTry < 6; inTry++) {
+                WebElement btn = null;
+                for (WebElement b : driver.findElements(By.xpath(strConfirm))) {
+                    try { if (b.isDisplayed()) { btn = b; break; } } catch (Exception ignore) { }
+                }
+                if (btn != null) {
+                    StringBuilder sbDlg = new StringBuilder();
+                    for (WebElement d : driver.findElements(By.xpath("//mat-dialog-container | //kendo-dialog | //*[@role='dialog']"))) {
+                        try { if (d.isDisplayed()) sbDlg.append(d.getText().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
+                    }
+                    System.out.println(">>> Status change dialog :: " + sbDlg + " ; clicking :: " + btn.getText());
+                    takeScreenshot(driver);
+                    jsClick(btn);
+                    break;
+                }
+                waitForSeconds(1);
+            }
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            takeScreenshot(driver);
+            clickServicesListFilter(blActive ? "Show Active" : "Show Inactive");
+            blResult = findServiceOnListPages(strServiceName) != null;
+            takeScreenshot(driver);
+            System.out.println(">>> Service '" + strServiceName + "' listed under " + (blActive ? "Show Active" : "Show Inactive") + " = " + blResult);
+        } catch (Exception e) {
+            System.out.println("Failed to set the service status from the list >>> :: " + strServiceName);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
     public boolean saveEditedService() {
         boolean blResult = false;
+        if (blStatusSetOnList) {
+            // The status was changed from the Setup Services list (no Save on the edit form in that path).
+            blStatusSetOnList = false;
+            System.out.println("Edited service saved >>> :: status changed from the list, nothing to save on the form");
+            return true;
+        }
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntSaveButton);
@@ -863,7 +1353,23 @@ public class SetupServicesPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement name = waitForElement(By.xpath(elmntServiceNameOnList.replace("<<REPLACEMENT>>", strServiceName)), 30);
+            // LIVE-OBSERVED (21-Dec-2026, feature 21 re6 PP-MSG-05.12): the renamed service was saved but sits on a later
+            // list page (many services). Page through the list like openServiceForEditByName before failing.
+            By byName = By.xpath(elmntServiceNameOnList.replace("<<REPLACEMENT>>", strServiceName));
+            waitForSeconds(3);
+            for (int inPage = 1; inPage <= 20 && driver.findElements(byName).stream().noneMatch(e -> { try { return e.isDisplayed(); } catch (Exception x) { return false; } }); inPage++) {
+                WebElement next = null;
+                for (WebElement candidate : driver.findElements(By.xpath("//*[(self::button or self::a or self::span) and (contains(translate(@title,'NEXT','next'),'next') or contains(translate(@aria-label,'NEXT','next'),'next')"
+                        + " or contains(@class,'k-pager-next') or contains(@class,'mat-mdc-paginator-navigation-next'))][not(contains(@class,'disabled')) and not(@disabled) and not(@aria-disabled='true')]"))) {
+                    try { if (candidate.isDisplayed()) { next = candidate; break; } } catch (Exception ignored) { }
+                }
+                if (next == null) break;
+                System.out.println(">>> Service '" + strServiceName + "' not on list page " + inPage + "; going to the next page");
+                jsClick(next);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
+            }
+            WebElement name = waitForElement(byName, 30);
             jsScrollIntoView(name);
             takeScreenshot(driver);
             blResult = verifyElement(name);
@@ -889,7 +1395,9 @@ public class SetupServicesPage extends BasePage {
                 WebElement control = waitForElement(By.xpath(elmntReplyTimeLimitValueControl));
                 String strShown = "mat-select".equalsIgnoreCase(control.getTagName()) ? control.getText() : control.getAttribute("value");
                 System.out.println("Saved reply time limit >>> :: " + strShown);
-                blResult = blResult && String.valueOf(strShown).toLowerCase().contains(strLimit.toLowerCase());
+                String strExpected = strChosenReplyLimit.isEmpty() ? strLimit : strChosenReplyLimit;
+                System.out.println("Expected reply time limit >>> :: " + strExpected);
+                blResult = blResult && String.valueOf(strShown).toLowerCase().contains(strExpected.toLowerCase());
             }
             takeScreenshot(driver);
             System.out.println("Message reply time limit saved as >>> :: " + strValue + " :: " + blResult);

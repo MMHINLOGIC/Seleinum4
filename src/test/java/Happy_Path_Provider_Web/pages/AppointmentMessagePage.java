@@ -108,10 +108,14 @@ public class AppointmentMessagePage extends BasePage {
 
 
     protected String elmntVerifyBannerHeading = new StringBuilder()
-            .append("//h4/b[text()='").append("<<REPLACEMENT>>").append(":']").toString();
+            // LIVE-OBSERVED (19-Dec-2026, v9.3.7): the heading is plain bold text in the Appointment Booking Terms box
+            // (no h4, no colon); match either layout.
+            .append("//*[normalize-space(text())='").append("<<REPLACEMENT>>").append("' or normalize-space(text())='")
+            .append("<<REPLACEMENT>>").append(":']").toString();
 
     protected String elmntVerifyWebBannerHeading = new StringBuilder()
-            .append("//div[text()='").append("<<REPLACEMENT>>").append("']").toString();
+            .append("//*[normalize-space(text())='").append("<<REPLACEMENT>>").append("' or normalize-space(text())='")
+            .append("<<REPLACEMENT>>").append(":']").toString();
 
     protected String elmntVerifyWebBannerMessage = new StringBuilder()
             .append("//p[text()='").append("<<REPLACEMENT>>").append("']").toString();
@@ -238,6 +242,8 @@ public class AppointmentMessagePage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // Evidence for the save result (19-Dec-2026: Web banner saved here was not shown on the patient page).
+            takeScreenshot(driver);
             verifyElement(elmntAppointmentMssgHeading);
             jsScrollIntoView(elmntCloseSuccessLogin);
             click(elmntCloseSuccessLogin);
@@ -447,13 +453,29 @@ public class AppointmentMessagePage extends BasePage {
     }
 
 
+    /**
+     * LIVE-OBSERVED (19-Dec-2026, v9.3.7): the Web banner radios were located as the 4th/5th label after the
+     * Easy Booking banner group, but General Instructions fields now sit in between, so that label is no longer
+     * the Web banner radio. Finds the radio in the group that follows the "Patient Portal(Web)" heading.
+     */
+    protected WebElement webBannerRadio(String strYesNo) {
+        String strHeading = "(//*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ ','abcdefghijklmnopqrstuvwxyz'),'patientportal(web)')])[1]";
+        WebElement radio = apcFindVisible(strHeading + "/following::mat-radio-group[1]//label[" + apcLc("normalize-space(.)") + "="
+                + apcLiteral(strYesNo.trim().toLowerCase()) + "]", 15);
+        System.out.println(">>> Patient Portal (Web) banner radio '" + strYesNo + "' found by heading :: " + (radio != null));
+        if (radio == null) {
+            radio = strYesNo.trim().equalsIgnoreCase("yes") ? elmntEnableWebBannerMessage : elmntDisableWebBannerMessage;
+        }
+        return radio;
+    }
+
     public boolean clickPatientWebBannerMessageYesRadioBtn() {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-//            jsScrollIntoView(elmntEnableWebBannerMessage);
-            waitForElement(elmntEnableWebBannerMessage);
-            jsClick(elmntEnableWebBannerMessage);
+            WebElement radio = webBannerRadio("Yes");
+            jsScrollIntoView(radio);
+            jsClick(radio);
             takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
@@ -668,8 +690,9 @@ public class AppointmentMessagePage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntDisableWebBannerMessage);
-            jsClick(elmntDisableWebBannerMessage);
+            WebElement radio = webBannerRadio("No");
+            jsScrollIntoView(radio);
+            jsClick(radio);
             takeScreenshot(driver);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
@@ -725,9 +748,30 @@ public class AppointmentMessagePage extends BasePage {
             jsScrollIntoView(elmntSelectHealthCentre);
             waitForSeconds(2);
             waitForElementClickable(elmntSelectHealthCentre);
-            click(elmntSelectHealthCentre);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntHealthCentreLocation = waitForElement(By.xpath(strHealthCentreLocation.replaceAll("<<REPLACEMENT>>", TestDataUtil.getValue(strHealthCentre))));
+            String strCentre = TestDataUtil.getValue(strHealthCentre);
+            // LIVE-OBSERVED (19-Dec-2026, feature 08 S5): the first click did not always open the dropdown, so the
+            // option never appeared. Skip when already selected; otherwise open it up to 3 times.
+            if (elmntSelectHealthCentre.getText().trim().equalsIgnoreCase(strCentre.trim())) {
+                System.out.println(">>> Appointment Message health centre already selected :: " + strCentre);
+                return true;
+            }
+            String strOptionXpath = "//mat-option[normalize-space(.)=" + apcLiteral(strCentre.trim()) + "] | "
+                    + strHealthCentreLocation.replaceAll("<<REPLACEMENT>>", strCentre);
+            By byOption = By.xpath(strOptionXpath);
+            WebElement elmntHealthCentreLocation = null;
+            for (int attempt = 1; attempt <= 3 && elmntHealthCentreLocation == null; attempt++) {
+                if (attempt == 1) {
+                    click(elmntSelectHealthCentre);
+                } else {
+                    jsClick(elmntSelectHealthCentre);
+                }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                elmntHealthCentreLocation = apcFindVisible(strOptionXpath, 8);
+                System.out.println(">>> Appointment Message health centre option attempt " + attempt + " :: shown=" + (elmntHealthCentreLocation != null));
+            }
+            if (elmntHealthCentreLocation == null) {
+                elmntHealthCentreLocation = waitForElement(byOption);
+            }
             click(elmntHealthCentreLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blresult = true;
@@ -833,10 +877,39 @@ public class AppointmentMessagePage extends BasePage {
         try {
             refreshPage();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // LIVE-OBSERVED (19-Dec-2026, feature 08 S5): after the refresh the page is in view mode and the
+            // health-centre select is only shown after Edit (as on first navigation).
+            if (apcFindVisible("//mat-select[@formcontrolname='healthCenter']", 10) == null) {
+                WebElement edit = apcFindVisible("//span[contains(text(),'Edit')]", 20);
+                if (edit != null) {
+                    jsScrollIntoView(edit);
+                    jsClick(edit);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    apcFindVisible("//mat-select[@formcontrolname='healthCenter']", 20);
+                }
+            }
             if (!selectHealthCentre(strHealthCentre)) {
                 return false;
             }
             WebElement radio = apcMobileBannerRadio(strYesNo);
+            if (radio == null) {
+                // LIVE-OBSERVED (19-Dec-2026, run08d S5): health centre shown but the banner radios are not -
+                // the page is still in view mode. Click Edit and look again.
+                WebElement edit = apcFindVisible("//span[contains(text(),'Edit')]", 15);
+                System.out.println(">>> Mobile Apps banner radios not shown, Edit button found :: " + (edit != null));
+                if (edit != null) {
+                    jsScrollIntoView(edit);
+                    jsClick(edit);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    selectHealthCentre(strHealthCentre);
+                }
+                radio = apcMobileBannerRadio(strYesNo);
+            }
+            if (radio == null) {
+                takeScreenshot(driver);
+                System.out.println(">>> Mobile Apps banner radio '" + strYesNo + "' not found");
+                return false;
+            }
             WebElement radioButton = radio.findElement(By.xpath("./ancestor::mat-radio-button[1]"));
             String strClass = String.valueOf(radioButton.getAttribute("class"));
             boolean blChecked = strClass.contains("checked");
@@ -869,35 +942,101 @@ public class AppointmentMessagePage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             String strSectionCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strSection.toLowerCase().trim()) + ")";
             String strFieldCondition = "contains(" + apcLc("normalize-space(.)") + "," + apcLiteral(strField.toLowerCase().trim()) + ")";
-            String strSectionXpath = "(//*[" + strSectionCondition + "][not(*[" + strSectionCondition + "])])[1]";
+            // LIVE-OBSERVED (19/12/26, feature 08 S7 runs re/re2): the first element holding the section name lies above
+            // the Easy Booking sections, so every section 'Message' resolved to the web banner heading input
+            // (WebAppointmentBannerHeading) and the section messages were never set. Use the last visible match.
+            String strSectionLeaves = "//*[" + strSectionCondition + "][not(*[" + strSectionCondition + "])]";
+            int inSectionIndex = 1;
+            java.util.List<WebElement> lstSectionLeaves = driver.findElements(By.xpath(strSectionLeaves));
+            for (int i = lstSectionLeaves.size() - 1; i >= 0; i--) {
+                if (lstSectionLeaves.get(i).isDisplayed()) {
+                    inSectionIndex = i + 1;
+                    break;
+                }
+            }
+            System.out.println(">>> APC section '" + strSection + "' matches :: " + lstSectionLeaves.size() + " | using match #" + inSectionIndex);
+            String strSectionXpath = "(" + strSectionLeaves + ")[" + inSectionIndex + "]";
             String strFieldLabel = "(" + strSectionXpath + "/following::*[" + strFieldCondition + "][not(*[" + strFieldCondition + "])])[1]";
             String strFieldXpath = strFieldLabel + "/following::*[self::input[not(@type='radio') and not(@type='checkbox') and not(@type='hidden')]"
-                    + " or self::textarea or self::iframe[contains(@class,'k-iframe')]][1]";
+                    + " or self::textarea or @contenteditable='true' or self::iframe][1]";
             WebElement field = apcFindVisible(strFieldXpath, 20);
             if (field == null) {
                 /* Section heading not found as a separate element - use the field label alone. */
                 field = apcFindVisible("(//*[" + strFieldCondition + "][not(*[" + strFieldCondition + "])])[1]/following::*[self::input[not(@type='radio')"
-                        + " and not(@type='checkbox') and not(@type='hidden')] or self::textarea or self::iframe[contains(@class,'k-iframe')]][1]", 10);
+                        + " and not(@type='checkbox') and not(@type='hidden')] or self::textarea or @contenteditable='true' or self::iframe][1]", 10);
+            }
+            String strFieldControl = String.valueOf(field.getAttribute("formcontrolname"));
+            if (strFieldControl.contains("BannerHeading") && !strSection.toLowerCase().contains("banner")
+                    && strField.toLowerCase().contains("message")) {
+                // LIVE-OBSERVED (20/12/26, feature 08 S7 re3): the section message is a rich-text editor without a
+                // 'Message' label, so the label search ran on to the web banner heading. Use the first editor after the section.
+                WebElement editor = apcFindVisible("(" + strSectionXpath + "/following::*[self::textarea or @contenteditable='true' or self::iframe][1])", 10);
+                if (editor != null && !String.valueOf(editor.getAttribute("formcontrolname")).contains("BannerHeading")) {
+                    System.out.println(">>> APC field for '" + strSection + " / " + strField + "' re-resolved to the section editor <" + editor.getTagName() + ">");
+                    field = editor;
+                    strFieldControl = String.valueOf(field.getAttribute("formcontrolname"));
+                }
+            }
+            if (strFieldControl.contains("BannerHeading") && !strSection.toLowerCase().contains("banner")) {
+                // The banner heading is never part of an Easy Booking section: do not overwrite it.
+                takeScreenshot(driver);
+                System.out.println(">>> APC field for '" + strSection + " / " + strField + "' resolved to the banner heading ("
+                        + strFieldControl + "); not typing into it");
+                return false;
             }
             jsScrollIntoView(field);
+            try {
+                Object html = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var e=arguments[0],out=e.outerHTML.substring(0,300);for(var i=0;i<4&&e.parentElement;i++){e=e.parentElement;"
+                                + "out+=' <<'+e.tagName+'.'+e.className+'['+(e.getAttribute('formcontrolname')||'')+']';}return out;", field);
+                System.out.println(">>> APC field DOM '" + strSection + " / " + strField + "' :: " + html);
+            } catch (Exception eDom) {
+                System.out.println(">>> APC field DOM not read :: " + eDom.getMessage());
+            }
             String strText = TestDataUtil.getValue(strValue).concat(strExecutionID);
             if (field.getTagName().equalsIgnoreCase("iframe")) {
                 driver.switchTo().frame(field);
                 try {
-                    WebElement body = waitForElement(By.xpath("//div[contains(@class,'ProseMirror')] | //body"));
-                    body.click();
+                    // LIVE-OBSERVED (20/12/26, feature 08 S7 re4): the union picked <body> (document order) and the typed
+                    // section messages never reached the patient page. Type into the ProseMirror editable and read it back.
+                    java.util.List<WebElement> lstEditable = driver.findElements(By.xpath("//*[@contenteditable='true']"));
+                    WebElement body = lstEditable.isEmpty() ? waitForElement(By.xpath("//body")) : lstEditable.get(0);
+                    ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", body);
+                    try {
+                        body.click();
+                    } catch (Exception eClick) {
+                        System.out.println(">>> APC editor click not possible, focused through JS :: " + eClick.getMessage());
+                    }
                     body.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
                     body.sendKeys(strText);
+                    waitForSeconds(1);
+                    String strTyped = String.valueOf(((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return arguments[0].innerText;", body));
+                    if (!strTyped.contains(strText)) {
+                        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                                "var e=arguments[0];e.focus();document.execCommand('selectAll',false,null);document.execCommand('insertText',false,arguments[1]);",
+                                body, strText);
+                        waitForSeconds(1);
+                        strTyped = String.valueOf(((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return arguments[0].innerText;", body));
+                    }
+                    System.out.println(">>> APC editor <" + body.getTagName() + " contenteditable=" + !lstEditable.isEmpty() + "> now holds :: " + strTyped.trim());
                 } finally {
                     driver.switchTo().defaultContent();
                 }
             } else {
-                field.click();
+                // LIVE-OBSERVED (19-Dec-2026, feature 08 S7): scrollIntoView put the input under the sticky header
+                // (click at y=14 intercepted). Centre it; focus it through JS if the click is still intercepted.
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", field);
+                waitForSeconds(1);
+                try {
+                    field.click();
+                } catch (org.openqa.selenium.ElementClickInterceptedException eIntercepted) {
+                    ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", field);
+                }
                 field.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"), org.openqa.selenium.Keys.DELETE);
                 field.sendKeys(strText);
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            System.out.println(">>> APC appointment message '" + strSection + " / " + strField + "' set to :: " + strText);
+            System.out.println(">>> APC appointment message '" + strSection + " / " + strField + "' set to :: " + strText + " (field <" + field.getTagName() + ">)");
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to set the appointment message field >>> :: " + strSection + " / " + strField);

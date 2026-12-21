@@ -5,10 +5,9 @@ Feature: Care Kiosk setup
   @WEB @CARE_KIOSK_SETUP @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -18,6 +17,7 @@ Feature: Care Kiosk setup
     Given As a Provider I am on HomePage and navigate to the Care Kiosk setup page
     And I verify the Care Kiosk Facility ID is mapped with the health centre "&HEALTH_CENTRE&"
     When I enable the Care Kiosk toggle and click the Save button
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "&URL&"
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     And I click login button
@@ -29,6 +29,7 @@ Feature: Care Kiosk setup
     Given As a Provider I am on HomePage and navigate to the Care Kiosk setup page
     And I verify the Care Kiosk Facility ID is mapped with the health centre "&HEALTH_CENTRE&"
     When I disable the Care Kiosk toggle and click the Save button
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "&URL&"
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     And I click login button

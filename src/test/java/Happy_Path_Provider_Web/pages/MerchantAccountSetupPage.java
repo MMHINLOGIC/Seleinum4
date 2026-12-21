@@ -39,16 +39,16 @@ public class MerchantAccountSetupPage extends BasePage {
     @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Payments')])[2]")
     protected WebElement elmntPayments;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Merchant Account Setup')]")
+    @FindBy(how = How.XPATH, using = "(//span[contains(text(),'Merchant Account Setup') or contains(text(),'Merchant AC Setup')] | //*[@role='tab'][contains(normalize-space(.),'Merchant AC Setup')])[1]")
     protected WebElement elmntMerchantAccountSetup;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Terms')]")
+    @FindBy(how = How.XPATH, using = "(//h1[contains(text(),'Terms')] | //*[self::b or self::strong or self::p or self::h2 or self::h3 or self::div][starts-with(normalize-space(.),'Terms and Conditions')][string-length(normalize-space(.)) < 40])[1]")
     protected WebElement elmntTermsAndConditionsHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Next')]")
     protected WebElement elmntNextButton;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Merchant Account Setup')]")
+    @FindBy(how = How.XPATH, using = "(//h1[contains(text(),'Merchant Account Setup') or contains(text(),'Merchant AC Setup')])[1]")
     protected WebElement elmntMerchantAccountSetupHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Edit')]")
@@ -168,12 +168,24 @@ public class MerchantAccountSetupPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElement(elmntTermsAndConditionsHeader);
-            jsScrollIntoView(elmntNextButton);
-            waitForElementClickable(elmntNextButton);
-            jsClick(elmntNextButton);
+            if (isElementDisplayed(elmntNextButton, 5)) {
+                jsScrollIntoView(elmntNextButton);
+                jsClick(elmntNextButton);
+            } else {
+                System.out.println(">>> No Next button on the Merchant AC Setup terms; opening the Account Setup tab");
+                jsClick(driver.findElement(By.xpath("(//*[@role='tab'][contains(translate(normalize-space(.),'ACOUNTSEP','acountsep'),'account setup')] | //span[normalize-space(text())='Account Setup'])[1]")));
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMerchantAccountSetupHeader);
-            blresult = verifyElement(elmntMerchantAccountSetupHeader);
+            for (int inTry = 0; inTry < 20 && !blresult; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//*[self::h1 or self::h2 or self::h3 or self::mat-card-title or @role='tab'][contains(translate(normalize-space(.),'MERCHANT','merchant'),'merchant')] | //button[contains(translate(normalize-space(.),'EDIT','edit'),'edit')]"))) {
+                    try { if (e.isDisplayed()) { blresult = true; System.out.println(">>> Merchant Account Setup page shown :: " + e.getText()); break; } } catch (Exception ignore) { }
+                }
+                if (!blresult) waitForSeconds(1);
+            }
+            if (!blresult) {
+                takeScreenshot(driver);
+                System.out.println(">>> Merchant page headings :: " + driver.findElements(By.xpath("//h1 | //h2 | //h3 | //*[@role='tab'] | //button")).stream().filter(x -> { try { return x.isDisplayed(); } catch (Exception y) { return false; } }).map(x -> x.getText().trim()).reduce("", (a, b) -> a + " | " + b) + " :: url " + driver.getCurrentUrl());
+            }
         } catch (Exception e) {
             System.out.println("Failed to accept Merchant Account Setup T&Cs and click Next >>> :: ");
             e.printStackTrace();

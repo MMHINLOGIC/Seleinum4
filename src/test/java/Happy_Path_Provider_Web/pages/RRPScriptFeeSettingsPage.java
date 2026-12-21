@@ -1195,8 +1195,23 @@ public class RRPScriptFeeSettingsPage extends BasePage {
                 jsClick(lstMenu.get(0));
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
-            clickEditButton();
-            WebElement elmntOption = waitForElement(By.xpath(rdoLocationWiseFeeOption.replace("<<OPTION>>", strOption.trim())));
+            // LIVE-OBSERVED (19-Dec-2026, features 18/19): Edit may already be open; click it only when shown.
+            if (isElementDisplayed(elmntRRPScriptInstructionsEditButton, 5)) {
+                clickEditButton();
+            }
+            WebElement elmntOption;
+            java.util.List<WebElement> lstYesNo = driver.findElements(By.xpath(rdoLocationWiseFeeOption.replace("<<OPTION>>", strOption.trim())));
+            if (!lstYesNo.isEmpty() && lstYesNo.get(0).isDisplayed()) {
+                elmntOption = lstYesNo.get(0);
+            } else {
+                // 9.3.7: the fee setup is offered as 'Health Centre - Multiple Locations' (location-wise = Yes)
+                // and the other option of the same group (location-wise = No).
+                String strMulti = "(//label[contains(normalize-space(.),'Multiple Locations')])[1]";
+                String strXpath = strOption.trim().equalsIgnoreCase("yes") ? strMulti
+                        : "(//label[contains(normalize-space(.),'Multiple Locations')]/ancestor::mat-radio-group[1]//label[not(contains(normalize-space(.),'Multiple Locations'))])[1]";
+                System.out.println(">>> Location-wise fee Yes/No labels not shown, using :: " + strXpath);
+                elmntOption = waitForElement(By.xpath(strXpath));
+            }
             jsScrollIntoView(elmntOption);
             jsClick(elmntOption);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

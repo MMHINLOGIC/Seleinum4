@@ -6,10 +6,9 @@ Feature: Post to Notice Board
   @WEB @POST_TO_NOTICED_BOARD @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -20,6 +19,7 @@ Feature: Post to Notice Board
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with existing content type "&PP_COM_01_EXISTING_CONTENT_TYPE&" and content header "&PP_COM_01_EXISTING_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&"
     And I preview the post and publish it
     Then I should see the post created successfully on the Notice Board
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "&URL&"
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     And I click login button
@@ -29,9 +29,13 @@ Feature: Post to Notice Board
 
   @WEB @PROVIDER_HAPPY_PATH @POST_TO_NOTICED_BOARD @PP-COM-01.02
   Scenario: PP-COM-01.02 - New post with new content type and header
-    Given As a Provider I am on HomePage and navigate to the Post to Notice Board page
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "&EMAIL FOR DOCTOR&" and "&PASSWORD&" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
+    And As a Provider I am on HomePage and navigate to the Post to Notice Board page
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with new content type "&PP_COM_01_NEW_CONTENT_TYPE&" and new content header "&PP_COM_01_NEW_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&" and publish it
     Then I should see the post created successfully on the Notice Board
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "&URL&"
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     And I click login button
@@ -41,11 +45,15 @@ Feature: Post to Notice Board
 
   @WEB @PROVIDER_HAPPY_PATH @POST_TO_NOTICED_BOARD @PP-COM-01.03
   Scenario: PP-COM-01.03 - Edit post
-    Given As a Provider I am on HomePage and navigate to the Post to Notice Board page
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "&EMAIL FOR DOCTOR&" and "&PASSWORD&" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
+    And As a Provider I am on HomePage and navigate to the Post to Notice Board page
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with new content type "&PP_COM_01_NEW_CONTENT_TYPE&" and new content header "&PP_COM_01_NEW_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&" and publish it
     And I edit the automation-owned post with content type "&PP_COM_01_EDITED_CONTENT_TYPE&" and content header "&PP_COM_01_EDITED_CONTENT_HEADER&" and message "&PP_COM_01_EDITED_POST_MESSAGE&"
     And I save the edited post
     Then I should see the edited post changes on the Notice Board
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "&URL&"
     And I enter "&PATIENT_USER_LOGIN&" and "&PASSWORD FOR DOCTOR&"
     And I click login button
@@ -55,7 +63,10 @@ Feature: Post to Notice Board
 
   @WEB @PROVIDER_HAPPY_PATH @POST_TO_NOTICED_BOARD @PP-COM-01.04
   Scenario: PP-COM-01.04 - Delete post
-    Given As a Provider I am on HomePage and navigate to the Post to Notice Board page
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "&EMAIL FOR DOCTOR&" and "&PASSWORD&" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
+    And As a Provider I am on HomePage and navigate to the Post to Notice Board page
     When I create a new post for health centre "&PP_COM_01_HEALTH_CENTRE&" with new content type "&PP_COM_01_NEW_CONTENT_TYPE&" and new content header "&PP_COM_01_NEW_CONTENT_HEADER&" and message "&PP_COM_01_POST_MESSAGE&" and publish it
     And I click the Delete action on the automation-owned post
     And I confirm the post deletion

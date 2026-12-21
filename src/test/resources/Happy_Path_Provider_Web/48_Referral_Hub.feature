@@ -8,10 +8,9 @@ Feature: Referral Hub
   @WEB @PROVIDER_HAPPY_PATH @REFERRAL_HUB @PP-REF-01.01
   Scenario Template:S1-Quitline Referral Hub admin sees and downloads the PMS submitted referral
 
-    Given As a user I am on MMH login Page
-    And I enter "<Admin_Email>" and "<Admin_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Admin_Email>" and "<Admin_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     When I open the Referral Hub New Referrals
     Then I should see the PMS submitted referral "<Referral_Patient>" under Referral Hub New Referrals
     And I download the Referral Hub referral "<Referral_Patient>" and the referral PDF is downloaded
@@ -24,10 +23,9 @@ Feature: Referral Hub
   @WEB @PROVIDER_HAPPY_PATH @REFERRAL_HUB @PP-REF-02.01
   Scenario Template:S2-Pacific Radiology Referral Hub admin sees and downloads the PMS submitted referral
 
-    Given As a user I am on MMH login Page
-    And I enter "<Admin_Email>" and "<Admin_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Admin_Email>" and "<Admin_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     When I open the Referral Hub New Referrals
     Then I should see the PMS submitted referral "<Referral_Patient>" under Referral Hub New Referrals
     And I download the Referral Hub referral "<Referral_Patient>" and the referral PDF is downloaded
@@ -40,10 +38,9 @@ Feature: Referral Hub
   @WEB @PROVIDER_HAPPY_PATH @REFERRAL_HUB @PP-REF-03.01
   Scenario Template:S3-Referral Hub admin acknowledges a referral and filters the Acknowledged Referrals
 
-    Given As a user I am on MMH login Page
-    And I enter "<Admin_Email>" and "<Admin_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Admin_Email>" and "<Admin_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And I open the Referral Hub New Referrals
     When I click Edit on the Referral Hub referral "<Referral_Patient>"
     And I tick Acknowledge Referral and click Acknowledge then I see the Referral Hub success toaster

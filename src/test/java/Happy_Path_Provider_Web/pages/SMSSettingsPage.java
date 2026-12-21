@@ -24,7 +24,7 @@ public class SMSSettingsPage extends BasePage {
     @FindBy(xpath = "//span[contains(text(),'Setup Modules')]")
     protected WebElement elmtSecureMessaging;
 
-    @FindBy(how = How.XPATH, using = "//h1[text()='SMS Settings']")
+    @FindBy(how = How.XPATH, using = "(//*[self::h1 or self::h2 or self::h3][contains(normalize-space(.),'SMS')])[1]")
     protected WebElement elmntSMSHeader;
 
     @FindBy(how = How.XPATH, using = "//button[contains(text(),'EDIT')]")
@@ -39,7 +39,7 @@ public class SMSSettingsPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-select[@name='SMSModuleID']")
     protected WebElement SelectModule;
 
-    @FindBy(how = How.XPATH, using = "//button[contains(text(),'SAVE')]")
+    @FindBy(how = How.XPATH, using = "(//button[contains(translate(normalize-space(.),'save','SAVE'),'SAVE')])[last()]")
     protected WebElement SelectSaveButton;
 
     @FindBy(how = How.XPATH, using = "(//mat-radio-group[@name='IsSMSEnabled']//label)[1]")
@@ -70,6 +70,12 @@ public class SMSSettingsPage extends BasePage {
             waitForElement(elmntSMS);
             click(elmntSMS);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (!isElementDisplayed(elmntSMSHeader, 20)) {
+                System.out.println(">>> SMS page heading not shown, clicking SMS menu again");
+                jsClick(driver.findElement(By.xpath("(//span[normalize-space(text())='SMS'])[1]")));
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(elmntSMSHeader);
+            }
             jsScrollIntoView(elmntSMSHeader);
             blResult = verifyElement(elmntSMSHeader);
         } catch (Exception e) {
@@ -155,11 +161,45 @@ public class SMSSettingsPage extends BasePage {
         boolean blresult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntEditButton);
-            jsClick(elmntEditButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(SelectSaveButton);
-            blresult = verifyElement(SelectSaveButton);
+            WebElement editButton = null;
+            for (int inTry = 0; inTry < 20 && editButton == null; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//button[contains(translate(normalize-space(.),'edit','EDIT'),'EDIT')] | //a[translate(normalize-space(.),'edit','EDIT')='EDIT'] | //mat-icon[normalize-space()='edit']"))) {
+                    try { if (e.isDisplayed()) { editButton = e; break; } } catch (Exception ignore) { }
+                }
+                if (editButton == null) {
+                    for (WebElement e : driver.findElements(By.xpath("//button[contains(translate(normalize-space(.),'save','SAVE'),'SAVE')]"))) {
+                        try { if (e.isDisplayed() && e.isEnabled()) { System.out.println(">>> SMS Settings form is already editable (no Edit button)"); return true; } } catch (Exception ignore) { }
+                    }
+                    waitForSeconds(1);
+                }
+            }
+            if (editButton == null) {
+                System.out.println(">>> SMS Settings visible buttons :: " + driver.findElements(By.xpath("//button")).stream().filter(b -> { try { return b.isDisplayed(); } catch (Exception x) { return false; } }).map(b -> b.getText().trim()).reduce("", (a, b) -> a + " | " + b) + " :: url " + driver.getCurrentUrl());
+                takeScreenshot(driver);
+                throw new RuntimeException("SMS Settings Edit button not found");
+            }
+            // LIVE-OBSERVED (20/12/26, feature 22 S1 second run): after the Edit JS click no Save button appeared within 10 s.
+            // Retry with a native click on the Edit element and then on its ancestor button; Save is matched case-insensitively.
+            By bySave = By.xpath("//button[contains(translate(normalize-space(.),'save','SAVE'),'SAVE')]");
+            for (int inTry = 0; inTry < 3 && !blresult; inTry++) {
+                try {
+                    if (inTry == 0) jsClick(editButton);
+                    else if (inTry == 1) editButton.click();
+                    else jsClick(editButton.findElement(By.xpath("./ancestor-or-self::button[1]")));
+                } catch (Exception ignore) { }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                for (int inWait = 0; inWait < 8 && !blresult; inWait++) {
+                    for (WebElement e : driver.findElements(bySave)) {
+                        try { if (e.isDisplayed()) { blresult = true; break; } } catch (Exception ignore) { }
+                    }
+                    if (!blresult) waitForSeconds(1);
+                }
+                System.out.println(">>> SMS Settings Edit click try " + (inTry + 1) + " :: Save shown = " + blresult);
+            }
+            if (!blresult) {
+                System.out.println(">>> SMS Settings visible buttons after Edit :: " + driver.findElements(By.xpath("//button")).stream().filter(b -> { try { return b.isDisplayed(); } catch (Exception x) { return false; } }).map(b -> b.getText().trim()).reduce("", (a, b) -> a + " | " + b));
+                takeScreenshot(driver);
+            }
         } catch (Exception e) {
             e.printStackTrace();
 

@@ -4,10 +4,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -39,7 +38,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -64,10 +64,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -97,7 +96,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -118,10 +118,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -176,7 +175,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_MESSAGES @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -201,10 +201,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.03
   Scenario Template: PP-MSG-01.03 Provider sends a saved Draft message and it is removed from Draft
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     And As I enter the Compose "<Compose Details>"
     When I Click the Draft message and verify success pop up
@@ -219,10 +218,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.04
   Scenario Template: PP-MSG-01.04 Provider deletes all Draft messages
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given As a user I am on Doctor portal homepage and Navigate to Compose in Inbox module
     And As I enter the Compose "<Compose Details>"
     When I Click the Draft message and verify success pop up
@@ -237,7 +235,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.07
   Scenario Template: PP-MSG-01.07 Provider archives an Inbox message with the archive icon
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -245,10 +244,9 @@ Feature: Provider_Messages
     When I enter the "<Patient Message>" to compose an email
     And I Click Send Message Button
     Then I should see message sent Successfully popup
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     When the provider archives the provider Inbox message "<Patient Message>" using the archive icon
     Then the provider should see the message "<Patient Message>" in the provider "Archive" folder
@@ -261,7 +259,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.08
   Scenario Template: PP-MSG-01.08 Provider moves an archived message back to the Inbox
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -269,10 +268,9 @@ Feature: Provider_Messages
     When I enter the "<Patient Message>" to compose an email
     And I Click Send Message Button
     Then I should see message sent Successfully popup
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     And the provider archives the provider Inbox message "<Patient Message>" using the archive icon
     And the provider should see the message "<Patient Message>" in the provider "Archive" folder
@@ -287,7 +285,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.09
   Scenario Template: PP-MSG-01.09 Provider bulk marks Inbox messages as read and unread
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -299,10 +298,9 @@ Feature: Provider_Messages
     When I enter the "<Second Message>" to compose an email
     And I Click Send Message Button
     Then I should see message sent Successfully popup
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     When the provider selects the messages "<First Message>" and "<Second Message>" in the provider "Inbox" folder and clicks "Mark as read"
     Then the provider messages "<First Message>" and "<Second Message>" should be shown as "read" in the provider Inbox
@@ -316,7 +314,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.10
   Scenario Template: PP-MSG-01.10 Provider bulk moves Inbox messages to archive
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -328,10 +327,9 @@ Feature: Provider_Messages
     When I enter the "<Second Message>" to compose an email
     And I Click Send Message Button
     Then I should see message sent Successfully popup
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     When the provider selects the messages "<First Message>" and "<Second Message>" in the provider "Inbox" folder and clicks "Move to archive"
     Then the provider should see the message "<First Message>" in the provider "Archive" folder
@@ -344,10 +342,9 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.11
   Scenario Template: PP-MSG-01.11 Provider message type filters All, SMS and Email in Inbox, Sent and Archive
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     When the provider opens the provider "<Folder>" message folder
     Then the provider message type filter should be "All" by default
@@ -364,7 +361,8 @@ Feature: Provider_Messages
   @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-01.12
   Scenario Template: PP-MSG-01.12 Provider searches the messages
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Patient Email>" and "<Patient Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -372,10 +370,9 @@ Feature: Provider_Messages
     When I enter the "<Patient Message>" to compose an email
     And I Click Send Message Button
     Then I should see message sent Successfully popup
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Given the provider navigates to the provider Inbox messages list
     When the provider searches the provider messages for the subject of "<Patient Message>"
     Then the provider message search results should show the message "<Patient Message>"
@@ -384,18 +381,18 @@ Feature: Provider_Messages
       | V1 Portal | Patient Email        | Patient Password      | Email Address      | Password   | Patient Message                                                                                                                    |
       | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& | &EMAIL FOR DOCTOR& | &PASSWORD& | Automation1_HC1;Automation1_Loc1;Lab Result enquiry;Clinical Staff;Gp2White;MSG0112 Search Msg_RANDOM;MSG0112 Search Body_RANDOM;MMHtest.jpg |
 
-  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-03.01
-  Scenario Template: PP-MSG-03.01 Provider Inbox Session Settings keep me logged in
+  # N/A (20-Dec-2026, user decision): the Inbox Session Settings "keep me logged in" section is not present in 9.3.7; PP-MSG-03.01 marked N/A in the checklist.
+  #  @WEB @PROVIDER_HAPPY_PATH @PROVIDER_MESSAGES @PP-MSG-03.01
+  #  Scenario Template: PP-MSG-03.01 Provider Inbox Session Settings keep me logged in
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
-    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
-    When the provider sets the Inbox Session Settings keep me logged in option to "<Keep Me Logged In>"
-    And the provider saves the Inbox Settings and verifies the changes are saved
-    Then the provider Inbox Session Settings keep me logged in option should be saved as "<Keep Me Logged In>"
+  #    Given the provider is on the MMH login page with a cleared browser session
+  #    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+  #    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
+  #    Given As a user I am on Doctor portal HomePage and navigate to Messages Setting
+  #    When the provider sets the Inbox Session Settings keep me logged in option to "<Keep Me Logged In>"
+  #    And the provider saves the Inbox Settings and verifies the changes are saved
+  #    Then the provider Inbox Session Settings keep me logged in option should be saved as "<Keep Me Logged In>"
 
-    Examples:
-      | Email Address      | Password   | Keep Me Logged In |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& | ON                |
+  #    Examples:
+  #      | Email Address      | Password   | Keep Me Logged In |
+  #      | &EMAIL FOR DOCTOR& | &PASSWORD& | ON                |

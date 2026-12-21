@@ -121,6 +121,20 @@ public class ApptConfigPatientViewPage extends BasePage {
             WebElement element = findVisible(deepestTextXpath(strText), 30);
             blResult = element != null;
             System.out.println(">>> APC text displayed '" + strText + "' :: " + blResult);
+            if (!blResult) {
+                // Diagnostic: show visible lines that start like the expected text (e.g. the message saved without
+                // the execution id, split by rich-text markup, or shown only after an answer).
+                String strProbe = strText.length() > 12 ? strText.substring(0, 12).toLowerCase() : strText.toLowerCase();
+                Object objText = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("return document.body.innerText;");
+                StringBuilder sbLines = new StringBuilder();
+                for (String strLine : String.valueOf(objText).split("\n")) {
+                    if (strLine.toLowerCase().contains(strProbe) || strLine.toLowerCase().startsWith("apc")) {
+                        sbLines.append("[").append(strLine.trim()).append("] ");
+                    }
+                }
+                System.out.println(">>> APC text not found; similar visible lines :: " + sbLines);
+                takeScreenshot(driver);
+            }
         } catch (Exception e) {
             System.out.println("Failed to verify the text is displayed >>> :: " + strText);
             e.printStackTrace();
@@ -176,8 +190,9 @@ public class ApptConfigPatientViewPage extends BasePage {
         try {
             waitForPageLoad();
             String strTimeLower = literal(strTime.toLowerCase().replaceAll("^0", "").trim());
-            String strXpath = "//div[@class='slot-start-time']//*[contains(" + lc("normalize-space(.)") + "," + strTimeLower + ")]"
-                    + " | //mat-chip[contains(" + lc("normalize-space(.)") + "," + strTimeLower + ")]";
+            String strText = lc("normalize-space(translate(.,'\u202F\u00A0','  '))");
+            String strXpath = "//div[contains(@class,'slot-start-time')]//*[contains(" + strText + "," + strTimeLower + ")]"
+                    + " | //mat-chip[contains(" + strText + "," + strTimeLower + ")]";
             boolean blDisplayed = findVisible(strXpath, blExpected ? 30 : 8) != null;
             System.out.println(">>> APC slot '" + strTime + "' displayed :: " + blDisplayed + " (expected " + blExpected + ")");
             blResult = blDisplayed == blExpected;
@@ -358,12 +373,59 @@ public class ApptConfigPatientViewPage extends BasePage {
             waitForSeconds(3);
             String strOptionXpath = elmntReasonOptions + "[contains(" + lc("normalize-space(.)") + "," + literal(strFullReason.toLowerCase()) + ")]";
             boolean blOffered = findVisible(strOptionXpath, blExpected ? 20 : 6) != null;
+            // LIVE-OBSERVED (18-Dec-2026, UAT 9.3.7): the list always echoes the typed text with a "+"
+            // (add your own reason). When the reason is not configured for the centre it also shows
+            // "NO DATA FOUND", so the echoed line alone does not mean the reason is offered.
+            String strNoData = "//*[not(*)][" + lc("normalize-space(.)") + "='no data found']";
+            if (blOffered && findVisible(strNoData, 2) != null) {
+                System.out.println(">>> APC reason list shows NO DATA FOUND - only the typed text is echoed");
+                blOffered = false;
+            }
             System.out.println(">>> APC reason '" + strFullReason + "' offered :: " + blOffered + " (expected " + blExpected + ")");
             reasonInput.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
             reasonInput.sendKeys(Keys.ESCAPE);
             blResult = blOffered == blExpected;
         } catch (Exception e) {
             System.out.println("Failed to verify the appointment reason list >>> :: " + strReason);
+            e.printStackTrace();
+        }
+        return blResult;
+    }
+
+    /**
+     * A reason configured for another health centre is not in the list ("NO DATA FOUND"), but the patient can
+     * still type it and add it as their own reason through the "+" line. Adds it and checks it is the chosen reason.
+     */
+    public boolean addTypedReasonAsOwn(String strReason) {
+        boolean blResult = false;
+        try {
+            waitForPageLoad();
+            String strFullReason = TestDataUtil.getValue(strReason).concat(strExecutionID);
+            WebElement reasonInput = findVisible(txtReasonInput, 30);
+            jsScrollIntoView(reasonInput);
+            reasonInput.click();
+            reasonInput.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+            reasonInput.sendKeys(strFullReason);
+            waitForSeconds(3);
+            String strOptionXpath = elmntReasonOptions + "[contains(" + lc("normalize-space(.)") + "," + literal(strFullReason.toLowerCase()) + ")]";
+            WebElement addOption = findVisible(strOptionXpath, 10);
+            if (addOption == null) {
+                System.out.println(">>> APC typed reason '" + strFullReason + "' - no '+' line to add it");
+                return false;
+            }
+            jsClick(addOption);
+            waitForSeconds(2);
+            // Chosen reason: shown outside the open list (chip or input value), case ignored
+            String strChosen = "//*[not(ancestor-or-self::li)][contains(" + lc("normalize-space(.)") + "," + literal(strFullReason.toLowerCase()) + ")][not(*)]";
+            boolean blChip = findVisible(strChosen, 10) != null;
+            String strValue = reasonInput.getAttribute("value");
+            boolean blValue = strValue != null && strValue.toLowerCase().contains(strFullReason.toLowerCase());
+            blResult = blChip || blValue;
+            System.out.println(">>> APC typed reason '" + strFullReason + "' added as own reason :: " + blResult
+                    + " (chip=" + blChip + ", input value=" + blValue + ")");
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println("Failed to add the typed appointment reason >>> :: " + strReason);
             e.printStackTrace();
         }
         return blResult;

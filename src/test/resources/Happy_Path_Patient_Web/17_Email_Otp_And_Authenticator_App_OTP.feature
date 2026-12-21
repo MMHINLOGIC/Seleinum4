@@ -78,8 +78,8 @@ Feature: OTP
     When the patient opens Two-Step Verification from the Profile menu
     Then the patient revokes the current trusted device
     Examples:
-      | Email Address           | Password                 | Trust Choice      | OTP Setup                          |
-      | &EMAIL_OTP_LOGIN&       | &EMAIL_OTP_PASSWORD&     | TRUST THIS DEVICE | Email OTP is configured            |
+      | Email Address           | Password                 | Trust Choice      | OTP Setup                             |
+      | &EMAIL_OTP_LOGIN&       | &EMAIL_OTP_PASSWORD&     | TRUST THIS DEVICE | Email OTP is configured               |
       | &AUTHENTICATOR_PATIENT& | &AUTHENTICATOR_PASSWORD& | TRUST THIS DEVICE | Microsoft Authenticator is configured |
 
 

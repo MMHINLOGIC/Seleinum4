@@ -246,12 +246,35 @@ public class ProviderDashboardNavigationPages extends BasePage {
 
     /** Clicks the first view icon in the named card. */
     public void openFirstPatientInCard(String cardTitle) {
-        By viewIcon = By.xpath("(" + "//mat-card[.//*[self::mat-card-title or self::h3 or self::h4]"
-                + "[contains(normalize-space(.)," + xpathLiteral(cardTitle) + ")]]"
-                + "//*[self::mat-icon[normalize-space(.)='visibility' or normalize-space(.)='remove_red_eye']"
+        // LIVE-OBSERVED (18 Dec 2026, UAT 9.3.7): "Recently Viewed Patients" card lists avatar + NAME + eye icon per
+        // row; the eye is not a mat-icon with the text 'visibility', so any icon form (ligature text, fontIcon /
+        // svgIcon attribute, img, svg, titled button) is accepted, and the patient name is the fallback.
+        String strCard = "//mat-card[.//*[self::mat-card-title or self::h3 or self::h4]"
+                + "[contains(normalize-space(.)," + xpathLiteral(cardTitle) + ")]]";
+        By viewIcon = By.xpath("(" + strCard
+                + "//*[normalize-space(text())='visibility' or normalize-space(text())='remove_red_eye'"
+                + " or contains(@fonticon,'visib') or contains(@svgicon,'visib') or contains(@svgicon,'eye')"
+                + " or contains(@data-mat-icon-name,'visib') or contains(@data-mat-icon-name,'eye')"
                 + " or self::img[contains(@src,'view') or contains(@src,'eye')]"
-                + " or self::button[contains(@title,'View') or contains(@mattooltip,'View')]])[1]");
-        WebElement icon = waitForElementClickable(viewIcon);
+                + " or self::button[contains(@title,'View') or contains(@mattooltip,'View') or contains(@aria-label,'View')]"
+                + " or contains(@class,'eye') or contains(@class,'visib')])[1]");
+        WebElement icon = null;
+        try {
+            icon = new WebDriverWait(driver, Duration.ofSeconds(15)).until(ExpectedConditions.presenceOfElementLocated(viewIcon));
+        } catch (TimeoutException e) {
+            List<WebElement> lstRows = driver.findElements(By.xpath(strCard
+                    + "//*[contains(@class,'item') or self::li or self::tr][.//*[normalize-space(text())!='']][1]"));
+            System.out.println(">>> View icon not found in '" + cardTitle + "'; first row HTML :: "
+                    + (lstRows.isEmpty() ? "(none)" : String.valueOf(lstRows.get(0).getAttribute("outerHTML")).replaceAll("\\s+", " ")));
+            List<WebElement> lstNames = driver.findElements(By.xpath(strCard
+                    + "//*[self::span or self::p or self::div or self::a][normalize-space(text())!=''][not(*)]"
+                    + "[not(contains(normalize-space(.)," + xpathLiteral(cardTitle) + "))]"));
+            if (lstNames.isEmpty()) {
+                throw e;
+            }
+            icon = lstNames.get(0);
+            System.out.println(">>> Opening the first patient by name :: " + icon.getText());
+        }
         jsScrollIntoView(icon);
         jsClick(icon);
         waitForElementDisappear(driver, By.xpath(SPINNER));
@@ -259,8 +282,29 @@ public class ProviderDashboardNavigationPages extends BasePage {
 
     public boolean isPatientRecordOpen() {
         try {
-            pageWait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.xpath("//span[contains(text(),'Send a Message')]")));
+            // Search card layout has 'Send a Message'; the record opened from the dashboard card (LIVE-OBSERVED
+            // 18 Dec 2026) shows 'Back to search' + patient details + a 'Patient Record' heading + NHI instead.
+            By record = By.xpath("//span[contains(text(),'Send a Message')]"
+                    + " | //*[contains(normalize-space(text()),'Patient Record')]"
+                    + " | //*[contains(normalize-space(text()),'NHI')]");
+            By backToSearch = By.xpath("//*[contains(normalize-space(text()),'Back to search')]");
+            new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> {
+                for (WebElement element : d.findElements(record)) {
+                    try {
+                        if (element.isDisplayed()) {
+                            String text = element.getText();
+                            boolean blSearchCard = text.contains("Send a Message");
+                            if (blSearchCard || !d.findElements(backToSearch).isEmpty()) {
+                                System.out.println(">>> Patient record shown :: " + text.replaceAll("\\s+", " "));
+                                return true;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        // stale while the page renders
+                    }
+                }
+                return false;
+            });
             return true;
         } catch (TimeoutException e) {
             return false;

@@ -129,6 +129,17 @@ public class ProviderSupportCentrePage extends BasePage {
             section = findClickable(strShort);
         }
         if (section == null) {
+            // 9.3.7 Support Centre sections: Support Centre, Help Centre, Latest FAQs, Webinars.
+            String strLower = lower(strSection);
+            String strAlias = strLower.contains("help") ? "Help Centre"
+                    : (strLower.contains("training") || strLower.contains("video")) ? "Webinars"
+                    : strLower.contains("faq") ? "Latest FAQs" : null;
+            if (strAlias != null) {
+                section = findClickable(strAlias);
+                if (section != null) System.out.println(">>> Support Centre section '" + strSection + "' is now '" + strAlias + "'");
+            }
+        }
+        if (section == null) {
             System.out.println(">>> Support Centre section not found :: " + strSection);
             return false;
         }
@@ -402,6 +413,8 @@ public class ProviderSupportCentrePage extends BasePage {
                 }
             }
             // Required selects.
+            // Two passes: choosing a poster reveals a "poster quantity" select. Multi-selects stay open, so ESC closes them.
+            for (int inPass = 0; inPass < 2; inPass++) {
             for (WebElement select : form.findElements(By.xpath(".//mat-select[@required or @aria-required='true' or ancestor::mat-form-field[.//*[contains(@class,'required-marker') or contains(text(),'*')]]]"))) {
                 if (!select.isDisplayed() || !lower(select.getText()).isEmpty() && !lower(select.getText()).startsWith("select")) {
                     continue;
@@ -413,6 +426,9 @@ public class ProviderSupportCentrePage extends BasePage {
                 }
                 jsClick(option);
                 waitForSeconds(1);
+                try { driver.findElement(By.tagName("body")).sendKeys(org.openqa.selenium.Keys.ESCAPE); } catch (Exception ignore) { }
+                waitForSeconds(1);
+            }
             }
             for (WebElement select : form.findElements(By.xpath(".//select[@required]"))) {
                 new org.openqa.selenium.support.ui.Select(select).selectByIndex(1);
@@ -431,6 +447,19 @@ public class ProviderSupportCentrePage extends BasePage {
                 if (input.isDisplayed() && String.valueOf(input.getAttribute("value")).trim().isEmpty()) {
                     input.sendKeys(strQuantity);
                 }
+            }
+            // 9.3.7: a poster's quantity is a "1 / 2" checkbox row ("Please select poster quantity"); tick the first.
+            List<WebElement> lstPosterQty = form.findElements(By.xpath(".//*[contains(translate(normalize-space(text()),'" + UPPER + "','" + LOWER + "'),'poster quantity')]"
+                    + "/following::*[self::mat-checkbox or self::input[@type='checkbox'] or @role='checkbox'][1]"));
+            for (WebElement box : lstPosterQty) {
+                try {
+                    boolean blChecked = String.valueOf(box.getAttribute("class")).contains("checked") || box.isSelected();
+                    if (!blChecked) {
+                        List<WebElement> lstInner = box.findElements(By.xpath(".//input | .//label"));
+                        jsClick(lstInner.isEmpty() ? box : lstInner.get(0));
+                        System.out.println(">>> Poster quantity 1 ticked");
+                    }
+                } catch (Exception e) { System.out.println(">>> Poster quantity tick failed :: " + e.getMessage()); }
             }
             List<WebElement> lstSubmit = form.findElements(By.xpath(".//button[contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'submit')"
                     + " or contains(translate(normalize-space(.),'" + UPPER + "','" + LOWER + "'),'order')"

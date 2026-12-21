@@ -1158,9 +1158,17 @@ public class ProviderHomePage extends BasePage {
                 throw new IllegalStateException(
                         "SVC01_HEALTH_CENTRE key did not resolve from the workbook; refusing to guess a health centre");
             }
-            if (!selectHealthCentre(strSvcHealthCentre)) {
-                System.out.println("Failed to select the service-based health centre");
-                return false;
+            try {
+                if (!selectHealthCentre(strSvcHealthCentre)) {
+                    System.out.println("Failed to select the service-based health centre");
+                    return false;
+                }
+            } catch (IllegalStateException notOffered) {
+                // Features 45/46 sign in as GP2WHITE, whose practice does not have the feature 09 (ALEX)
+                // service-based health centre. Keep the practice's own health centre and carry on.
+                if (!String.valueOf(notOffered.getMessage()).contains("is not offered")) { throw notOffered; }
+                System.out.println(">>> " + strSvcHealthCentre + " is not offered for this login; keeping the current health centre");
+                try { driver.findElement(By.tagName("body")).sendKeys(org.openqa.selenium.Keys.ESCAPE); } catch (Exception ignore) { }
             }
             blresult = verifyElement(appointmentSettingsHeading);
         } catch (IllegalStateException e) {
@@ -1346,16 +1354,84 @@ public class ProviderHomePage extends BasePage {
                 + " - re-capture the page and fix the locator from the new dump instead of guessing.");
     }
 
+    /* JS visibility: isDisplayed() reports items of a collapsed side-menu group as shown. */
+    private WebElement getShownMenuItem(By by) {
+        try {
+            for (WebElement elmnt : driver.findElements(by)) {
+                Object objShown = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var e=arguments[0], r=e.getBoundingClientRect();"
+                                + "var v = e.checkVisibility ? e.checkVisibility({checkOpacity:true, checkVisibilityCSS:true}) : e.offsetParent !== null;"
+                                + "return v && r.height > 0 && r.width > 0;", elmnt);
+                if (Boolean.TRUE.equals(objShown)) {
+                    return elmnt;
+                }
+            }
+        } catch (Exception e) {
+            // stale or detached element - treat as not shown
+        }
+        return null;
+    }
+
+    private boolean waitUntilMenuItemShown(By by, int inSeconds) {
+        for (int i = 0; i < inSeconds * 2; i++) {
+            if (getShownMenuItem(by) != null) {
+                return true;
+            }
+            waitForMillis(500);
+        }
+        return getShownMenuItem(by) != null;
+    }
+
+    private void waitForMillis(long lnMillis) {
+        try {
+            Thread.sleep(lnMillis);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
+     * LIVE-OBSERVED (19-Dec-2026, UAT 9.3.7): the Appointments group under Setup Modules can be collapsed (or
+     * toggled shut by a click), so its sub-item is in the DOM but hidden. Opens the group until the item is shown.
+     */
+    private boolean openAppointmentsSubMenuItem(By byItem) {
+        By bySetupModules = By.xpath("//span[contains(text(),'Setup Modules')]");
+        By byAppointments = By.xpath("//span[text()='Appointments']");
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            if (getShownMenuItem(byItem) != null) {
+                return true;
+            }
+            if (getShownMenuItem(byAppointments) == null) {
+                WebElement setup = getShownMenuItem(bySetupModules);
+                if (setup != null) {
+                    jsScrollIntoView(setup);
+                    jsClick(setup);
+                    waitUntilMenuItemShown(byAppointments, 5);
+                }
+            }
+            WebElement appointments = getShownMenuItem(byAppointments);
+            if (appointments != null) {
+                jsScrollIntoView(appointments);
+                jsClick(appointments);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitUntilMenuItemShown(byItem, 5);
+            }
+            System.out.println(">>> Appointments sub-menu attempt " + attempt + " :: item shown=" + (getShownMenuItem(byItem) != null));
+        }
+        return getShownMenuItem(byItem) != null;
+    }
+
     public boolean clickAppointmentMessage() {
         boolean blresult = false;
         try {
-            jsScrollIntoView(elmntAppointments);
-            waitForElement(elmntAppointments);
-            click(elmntAppointments);
-            waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntAppoitmentMssgHeading);
-            waitForElement(elmntAppoitmentMssgHeading);
-            jsClick(elmntAppoitmentMssgHeading);
+            By byAppointmentMessage = By.xpath("//span[contains(text(),'Appointment Message')]");
+            openAppointmentsSubMenuItem(byAppointmentMessage);
+            WebElement elmntMenuItem = getShownMenuItem(byAppointmentMessage);
+            if (elmntMenuItem == null) {
+                elmntMenuItem = elmntAppoitmentMssgHeading;
+            }
+            jsScrollIntoView(elmntMenuItem);
+            jsClick(elmntMenuItem);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
             waitForElement(elmntAppointmentMessageHeader);
             verifyElement(elmntAppointmentMessageHeader);

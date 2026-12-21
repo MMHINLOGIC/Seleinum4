@@ -6,10 +6,9 @@ Feature: Group Message Email
   @WEB @PROVIDER_HAPPY_PATH @GROUP_MESSAGE_EMAIL @PP-COM-02.02
   Scenario Template:S1-Provider sends a Group Message email with an attachment to registered but not activated patients
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a user I am on Doctor portal homepage and Navigate to GroupMessage
     And I enter the Compose GroupMessage "<Message Details>"
     And I enter the provider Group Message email age range "<Age_Range>"
@@ -20,15 +19,14 @@ Feature: Group Message Email
 
     Examples:
       | Provider_Email     | Provider_Password | Message Details                                                                                                                                    | Age_Range | Attachment  | Subject                       |
-      | &EMAIL FOR DOCTOR& | &PASSWORD&        | Automation1_HC1;Any provider;No Preference;All Patients (Registered but not Activated) to Patient Portal;GroupEmailNotActivated_RANDOM;Group Email Body_RANDOM | 18;99     | MMHtest.jpg | GroupEmailNotActivated_RANDOM |
+      | &EMAIL FOR DOCTOR& | &PASSWORD&        | Automation1_HC1;Any provider;No Preference;All Patients (Registered but not yet activated) to Patient Portal;GroupEmailNotActivated_RANDOM;Group Email Body_RANDOM | 18;99     | MMHtest.jpg | GroupEmailNotActivated_RANDOM |
 
   @WEB @PROVIDER_HAPPY_PATH @GROUP_MESSAGE_EMAIL @PP-COM-02.03
   Scenario Template:S2-Patient reads the Group Message email and the provider checks the read count and attachment
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a user I am on Doctor portal homepage and Navigate to GroupMessage
     And I enter the Compose GroupMessage "<Message Details>"
     And I attach the file "<Attachment>" to the provider Group Message email
@@ -39,10 +37,9 @@ Feature: Group Message Email
     And I should see user successfully logs in to the MMH portal
     And As a user I am on HomePage and navigate to GroupMessage
     And I verify the provider sent "<Message Details>"
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a user I am on Doctor portal homepage and Navigate to GroupMessage
     Then I should see the provider Group Message email "<Subject>" in the Sent tab
     And I should see the recipient read count of the provider Group Message email "<Subject>" is at least 1

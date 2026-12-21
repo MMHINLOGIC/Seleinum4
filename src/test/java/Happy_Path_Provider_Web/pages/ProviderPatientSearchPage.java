@@ -41,7 +41,7 @@ public class ProviderPatientSearchPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Search Patients')]")
     protected WebElement elmntSearchPatients;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Search Patients')]")
+    @FindBy(how = How.XPATH, using = "(//h1[contains(normalize-space(.),'Search Patients')])[1]")
     protected WebElement txtSearchPatients;
 
     // ---------- Search Patients form (mirrors ProfilesPage) ----------

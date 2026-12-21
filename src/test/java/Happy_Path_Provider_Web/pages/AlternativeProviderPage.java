@@ -124,13 +124,69 @@ public class AlternativeProviderPage extends BasePage {
             jsScrollIntoView(elmtAlternativeAppointmentProvider);
             verifyElement(elmtAlternativeAppointmentProvider);
             click(elmtAlternativeAppointmentProvider);
-            jsScrollIntoView(elmtAlternativeAppointmentProviderHeader);
-            blResult = verifyElement(elmtAlternativeAppointmentProviderHeader);
+            // Feature 05 (18/12/26): the header can render a few seconds after the menu click; wait for it and
+            // click the menu item once more if the page did not open.
+            By byHeader = By.xpath("//h1[normalize-space()='Alternative Appointment Providers']");
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            blResult = waitForElementToAppear(driver, byHeader, 20);
+            if (!blResult) {
+                System.out.println(">>> Alternative Appointment Providers page not open, clicking the menu again");
+                jsScrollIntoView(elmtAlternativeAppointmentProvider);
+                jsClick(elmtAlternativeAppointmentProvider);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult = waitForElementToAppear(driver, byHeader, 30);
+            }
         } catch (Exception e) {
             System.out.println("Failed to click Secure Messages >>> :: ");
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    // Feature 06 (18/12/26): the first element matching the locator that is really on screen (collapsed side-menu
+    // items still report isDisplayed() = true, so use the browser's own visibility check and a non-zero height).
+    private WebElement getShown(By by) {
+        try {
+            for (WebElement elmnt : driver.findElements(by)) {
+                Object objShown = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "var e=arguments[0], r=e.getBoundingClientRect();"
+                                + "var v = e.checkVisibility ? e.checkVisibility({checkOpacity:true, checkVisibilityCSS:true}) : e.offsetParent !== null;"
+                                + "return v && r.height > 0 && r.width > 0;", elmnt);
+                if (Boolean.TRUE.equals(objShown)) {
+                    return elmnt;
+                }
+            }
+        } catch (Exception e) {
+            // stale or detached element - treat as not shown
+        }
+        return null;
+    }
+
+    private boolean isShown(By by) {
+        return getShown(by) != null;
+    }
+
+    private boolean waitUntilShown(By by, int inSeconds) {
+        for (int i = 0; i < inSeconds * 2; i++) {
+            if (isShown(by)) {
+                return true;
+            }
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        return isShown(by);
+    }
+
+    private void clickShown(By by) {
+        WebElement elmnt = getShown(by);
+        if (elmnt != null) {
+            jsScrollIntoView(elmnt);
+            jsClick(elmnt);
+        }
     }
 
     public boolean clickAppointmentReason() {
@@ -141,17 +197,43 @@ public class AlternativeProviderPage extends BasePage {
 //            waitForElement(elmntDashboard);
             click(elmntDashboard);
             waitForElementDisappear(driver,By.xpath(elmntSpinner));
-            jsScrollIntoView(elmtSetupModules);
-            waitForSeconds(2);
-            waitForElementClickable(elmtSetupModules);
-            jsClick(elmtSetupModules);
-            waitForElement(elmntAppointments);
-         jsClick(elmntAppointments);
-            jsScrollIntoView(elmtAppointmentReasons);
-            verifyElement(elmtAppointmentReasons);
-            jsClick(elmtAppointmentReasons);
-            jsScrollIntoView(elmtAppointmentReasonHeader);
-            blResult = verifyElement(elmtAppointmentReasonHeader);
+            // Feature 06 (18/12/26): the Setup Modules / Appointments menus are toggles - clicking one that is
+            // already open closes it and hides "Appointment Reasons". Expand only what is not visible, then wait
+            // for the page header; up to 3 attempts.
+            By bySetupModules = By.xpath("//span[contains(text(),'Setup Modules')]");
+            By byAppointments = By.xpath("//span[text()='Appointments']");
+            By byMenuItem = By.xpath("//span[contains(text(),'Appointment Reasons')]");
+            By byHeader = By.xpath("//h1[contains(normalize-space(),'Appointment Reasons')]");
+            for (int attempt = 1; attempt <= 3 && !blResult; attempt++) {
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                if (!isShown(byMenuItem)) {
+                    if (!isShown(byAppointments)) {
+                        clickShown(bySetupModules);
+                        waitUntilShown(byAppointments, 5);
+                    }
+                    if (isShown(byAppointments)) {
+                        clickShown(byAppointments);
+                        if (!waitUntilShown(byMenuItem, 5)) {
+                            // the Appointments group may have been open already and the click closed it
+                            clickShown(byAppointments);
+                            waitUntilShown(byMenuItem, 5);
+                        }
+                    }
+                }
+                System.out.println(">>> Appointment Reasons navigation attempt " + attempt + " :: Setup Modules shown="
+                        + isShown(bySetupModules) + ", Appointments shown=" + isShown(byAppointments)
+                        + ", Appointment Reasons shown=" + isShown(byMenuItem));
+                if (!isShown(byMenuItem)) {
+                    System.out.println(">>> Appointment Reasons menu item not shown on attempt " + attempt);
+                    continue;
+                }
+                clickShown(byMenuItem);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blResult = waitForElementToAppear(driver, byHeader, 20);
+                if (!blResult) {
+                    System.out.println(">>> Appointment Reasons page not open on attempt " + attempt);
+                }
+            }
         } catch (Exception e) {
             System.out.println("Failed to click Secure Messages >>> :: ");
             e.printStackTrace();

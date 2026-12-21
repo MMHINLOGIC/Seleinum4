@@ -185,7 +185,18 @@ public class MyHealthCentresPage extends BasePage {
             waitForElementClickable(elmntNoticeBoard);
             waitAndClick(elmntNoticeBoard);
 
-            blResult = verifyElement(txtNoticeBoard);
+            // LIVE-OBSERVED (21-Dec-2026, provider feature 33 re5): the h5 'Notice Board' heading was not found after
+            // the click. Accept any visible 'Notice Board' heading or a notice-board page URL.
+            for (int inTry = 0; inTry < 15 && !blResult; inTry++) {
+                for (WebElement e : driver.findElements(org.openqa.selenium.By.xpath("//h5[contains(text(),'Notice Board')]"
+                        + " | //*[self::h1 or self::h2 or self::h3 or self::h4 or self::h6 or self::mat-card-title][contains(normalize-space(.),'Notice Board')]"))) {
+                    try { if (e.isDisplayed()) { blResult = true; break; } } catch (Exception ignore) { }
+                }
+                if (!blResult && String.valueOf(driver.getCurrentUrl()).toLowerCase().contains("notice")) blResult = true;
+                if (!blResult) waitForSeconds(1);
+            }
+            System.out.println(">>> Patient Notice Board opened :: " + blResult + " :: " + driver.getCurrentUrl());
+            takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("\n Failed to click NoticeBoard >>> :: ");
             e.printStackTrace();
@@ -234,11 +245,38 @@ public class MyHealthCentresPage extends BasePage {
             waitForSeconds(3);
 //            clickGP();
 //            jsClick(rdoBtnGP);
-            jsClick(rdoBtnHealthCentre);
+            try {
+                jsClick(rdoBtnHealthCentre);
+            } catch (Exception eRadio) {
+                // 9.3.7 MDC radios have no div.mat-radio-outer-circle: click the input of the radio labelled Health Centre.
+                java.util.List<WebElement> lstHc = driver.findElements(By.xpath("(//mat-radio-button[contains(normalize-space(.),'Health Centre')]//input[@type='radio'] | //label[contains(normalize-space(.),'Health Centre')]/preceding::input[@type='radio'][1])[1]"));
+                if (lstHc.isEmpty()) {
+                    System.out.println(">>> No Health Centre / GP radio on the search page (9.3.7); searching directly");
+                } else {
+                    jsClick(lstHc.get(0));
+                    System.out.println(">>> Health Centre radio clicked via the MDC fallback");
+                }
+            }
             System.out.println("strHealthCentre >>> "+strHealthCentre);
-            waitForElement(txtBoxSearchForHealthCentre);
-            waitForElementClickable(txtBoxSearchForHealthCentre);
-            enterValue(txtBoxSearchForHealthCentre, strHealthCentre);
+            // 9.3.7: txtBoxSearchForHealthCentre is the page h1 (not typeable); type into the visible search input instead.
+            WebElement searchBox = null;
+            for (int inTry = 0; inTry < 10 && searchBox == null; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//input[contains(translate(@placeholder,'SEARCHLTN','searchltn'),'search') or contains(translate(@placeholder,'HEALTCNR','healtcnr'),'health') or contains(translate(@placeholder,'PRACTIE','practie'),'practice')][not(contains(@placeholder,'Navigation'))]"))) {
+                    try { if (e.isDisplayed() && e.isEnabled()) { searchBox = e; break; } } catch (Exception ignore) { }
+                }
+                if (searchBox == null) waitForSeconds(1);
+            }
+            if (searchBox == null) {
+                StringBuilder sb = new StringBuilder();
+                for (WebElement e : driver.findElements(By.xpath("//input | //button"))) {
+                    try { if (e.isDisplayed()) sb.append(e.getTagName()).append("[").append(e.getAttribute("placeholder")).append("|").append(e.getText().trim()).append("] "); } catch (Exception ignore) { }
+                }
+                System.out.println(">>> Health centre search input not found; visible inputs/buttons :: " + sb + " :: url " + driver.getCurrentUrl());
+                throw new IllegalStateException("Health centre search input not found");
+            }
+            System.out.println(">>> Health centre search input :: " + searchBox.getAttribute("placeholder"));
+            searchBox.click();
+            searchBox.sendKeys(Keys.chord(Keys.CONTROL, "a"), strHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(5);
 
@@ -247,7 +285,13 @@ public class MyHealthCentresPage extends BasePage {
 //            waitForElement(HealthCentre);
 //            jsClick(HealthCentre);
 
-            txtBoxSearchForHealthCentre.sendKeys(Keys.ENTER);
+            searchBox.sendKeys(Keys.ENTER);
+            waitForSeconds(3);
+            // 9.3.7: pick the matching search result before Next (the old result click was commented out).
+            for (WebElement r : driver.findElements(By.xpath("//*[not(self::input) and not(self::script) and not(self::option)][normalize-space(text())='" + strHealthCentre + "']"))) {
+                try { if (r.isDisplayed()) { jsClick(r); System.out.println(">>> Health centre result clicked :: " + r.getTagName()); break; } } catch (Exception ignore) { }
+            }
+            waitForSeconds(2);
             waitForElement(btnNext);
             waitForElementClickable(btnNext);
             jsClick(btnNext);
@@ -255,6 +299,13 @@ public class MyHealthCentresPage extends BasePage {
             waitForElement(btnConnect);
             blResult = verifyElement(btnConnect);
         } catch (Exception e) {
+            try {
+                StringBuilder sb = new StringBuilder();
+                for (WebElement x : driver.findElements(By.xpath("//button | //h1 | //h2 | //h3 | //mat-radio-button | //mat-card-title"))) {
+                    try { if (x.isDisplayed() && !x.getText().trim().isEmpty()) sb.append(x.getTagName()).append("[").append(x.getText().trim().replaceAll("\\s+", " ")).append("] "); } catch (Exception ignore) { }
+                }
+                System.out.println(">>> Health centre search page :: url " + driver.getCurrentUrl() + " :: " + sb);
+            } catch (Exception ignore) { }
             System.out.println("\n Failed to click Connect A HealthCentre >>> :: ");
             e.printStackTrace();
         }

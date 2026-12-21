@@ -5,10 +5,9 @@ Feature: Recall Setting
   @WEB @RECALL_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -32,6 +31,7 @@ Feature: Recall Setting
     And I click edit button select the Recall Setting Health centre "<Location>" Disable Recalls Remainder No button
     When I save the Recall Settings with recall reminders disabled
     Then I should see the Recall Settings recall reminders disabled for the health centre "<Location>"
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "<V1 Portal>"
     And I enter "<Patient_Email>" and "<Patient_Password>"
     And I click login button
@@ -39,10 +39,9 @@ Feature: Recall Setting
     And As a user I am on HomePage and navigate to Inbox
     And I should not see the recall reminder message "<Recall_Reminder_Subject>" in the patient Inbox
     # Restore: recall reminders back on (S1 state)
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to Recall Setting page
     And I click edit button select the Recall Setting Health centre "<Location>"
     And I enter the number of days recall reminder text box and click save button "<Recall_Reminder_Details>"
@@ -72,10 +71,9 @@ Feature: Recall Setting
   @WEB @PROVIDER_HAPPY_PATH @RECALL_SETTING @PP-SSR-04.04
   Scenario Template:S4-Patient books an appointment from the recall reminder message
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to Recall Setting page
     And I click edit button select the Recall Setting Health centre "<Location>"
     And I enter the number of days recall reminder text box and click save button "<Recall_Reminder_Details>"

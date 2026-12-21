@@ -27,10 +27,9 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -51,7 +50,8 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_SINGLE_SCREEN
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -76,10 +76,9 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -101,7 +100,8 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -127,10 +127,9 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -153,7 +152,8 @@ Feature: Appointment Reason
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -179,16 +179,17 @@ Feature: Appointment Reason
 
 
 
+  # PP-APC-08.04 (18 Dec 2026): runs as the ALEX provider (health centres Rainbow Medical Centre and Evo_3_46_Dev_HC)
+  # and the ALEX patient; gp2white1 has only Automation1_HC1.
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+  Scenario Template: User Successfully logs in to the MMH Provider Portal as the ALEX provider.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    And the provider verification code is the fixed code "<OTP>"
+    Then signing in again as the provider with "<Email Address>" and "<Password>" enters the verification code if asked and goes to the Dashboard
     Examples:
-      | Email Address      | Password   |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+      | Email Address         | Password                 | OTP                 |
+      | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& |
 
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.04
   Scenario Template:S4- Add Appointment Reasons for multiple health centres
@@ -202,49 +203,46 @@ Feature: Appointment Reason
     Then click on Save Button & verify new reason got added in the list "<Second_Reason>"
 
     Examples:
-      | First_Health_Centre | First_Reason   | Second_Health_Centre        | Second_Reason  |
-      | &LOCATION&          | APC HC1 Reason | &APC_SECOND_HEALTH_CENTRE& | APC HC2 Reason |
+      | First_Health_Centre            | First_Reason   | Second_Health_Centre            | Second_Reason  |
+      | &APC_ALEX_FIRST_HEALTH_CENTRE& | APC HC1 Reason | &APC_ALEX_SECOND_HEALTH_CENTRE& | APC HC2 Reason |
 
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Patient Portal.
+  Scenario Template: User Successfully logs in to the MMH Patient Portal as the ALEX patient.
 
-    Given As a user Launch the "<V1 Portal>"
-    And I enter "<Email Address>" and "<Password>"
-    When I click login button
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
+    And I enter "<Email Address>" and "<Password>" For Beta
+    When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
 
     Examples:
-      | V1 Portal | Email Address        | Password              |
-      | &URL&     | &PATIENT_USER_LOGIN& | &PASSWORD FOR DOCTOR& |
+      | V1 Portal | Email Address        | Password        |
+      | &URL&     | &ALEX_PATIENT_EMAIL& | &ALEX_PASSWORD& |
 
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON @PP-APC-08.04
-  Scenario Template:S4- Verify each health centre shows its own Appointment Reasons
+  # Jenny (ALEX patient) is registered at Rainbow Medical Centre only, so the patient check covers that centre.
+  Scenario Template:S4- Verify the patient sees only the Rainbow Medical Centre Appointment Reason
 
-    Given As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
+    Given As a user I am on Patient HomePage
     And I navigate to the "<Appointment>" page
-    And I select the APC patient booking health centre, location and patient "<First_Health_Centre_Booking>"
-    And the APC patient reason list offers the reason "<First_Reason>"
+    And the APC patient booking health centre is fixed to "<First_Health_Centre_Booking>"
+    Then the APC patient reason list offers the reason "<First_Reason>"
     And the APC patient reason list does not offer the reason "<Second_Reason>"
-    When As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
-    And I navigate to the "<Appointment>" page
-    And I select the APC patient booking health centre, location and patient "<Second_Health_Centre_Booking>"
-    Then the APC patient reason list offers the reason "<Second_Reason>"
-    And the APC patient reason list does not offer the reason "<First_Reason>"
+    And the APC patient can type the reason "<Second_Reason>" and add it as their own reason
 
     Examples:
-      | Appointment      | First_Health_Centre_Booking | First_Reason   | Second_Health_Centre_Booking       | Second_Reason  |
-      | Book Appointment | &BOOK_VISIT_APPOINTMENT&    | APC HC1 Reason | &APC_SECOND_HC_VISIT_APPOINTMENT& | APC HC2 Reason |
+      | Appointment      | First_Health_Centre_Booking | First_Reason   | Second_Reason  |
+      | Book Appointment | &APC_ALEX_FIRST_HC_BOOKING& | APC HC1 Reason | APC HC2 Reason |
 
   @WEB @APPOINTMENTS_REASON @PROVIDER_HAPPY_PATH
-  Scenario Template: User Successfully logs in to the MMH Provider Portal.
+  Scenario Template: User Successfully logs in to the MMH Provider Portal as the ALEX provider.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    And the provider verification code is the fixed code "<OTP>"
+    Then signing in again as the provider with "<Email Address>" and "<Password>" enters the verification code if asked and goes to the Dashboard
     Examples:
-      | Email Address      | Password   |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+      | Email Address         | Password                 | OTP                 |
+      | &ALEX_PROVIDER_EMAIL& | &ALEX_PROVIDER_PASSWORD& | &ALEX_PROVIDER_OTP& |
 
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REASON
   Scenario Template:S4- Clean up - delete the Appointment Reasons added for multiple health centres
@@ -256,5 +254,5 @@ Feature: Appointment Reason
     Then I click Delete icon select yes to delete and verify deleted reason is not updated in the list "<Second_Reason>"
 
     Examples:
-      | First_Health_Centre | First_Reason   | Second_Health_Centre        | Second_Reason  |
-      | &LOCATION&          | APC HC1 Reason | &APC_SECOND_HEALTH_CENTRE& | APC HC2 Reason |
+      | First_Health_Centre            | First_Reason   | Second_Health_Centre            | Second_Reason  |
+      | &APC_ALEX_FIRST_HEALTH_CENTRE& | APC HC1 Reason | &APC_ALEX_SECOND_HEALTH_CENTRE& | APC HC2 Reason |

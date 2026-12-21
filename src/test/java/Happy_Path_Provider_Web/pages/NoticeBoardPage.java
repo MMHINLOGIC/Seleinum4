@@ -104,10 +104,14 @@ public class NoticeBoardPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//div[@role='listbox']//span[contains(text(),'Add New') or contains(text(),'Add new') or contains(text(),'Create New') or contains(text(),'Add Type') or contains(text(),'Add Header')]")
     protected WebElement elmntAddNewOption;
 
-    @FindBy(how = How.XPATH, using = "//div[@role='listbox']//input | //mat-dialog-container//input")
+    // LIVE-OBSERVED (20-Dec-2026, feature 33 re3): the 'Add Content Type' popup is not a mat-dialog-container; it has a
+    // 'Type' input and an 'ADD TO LIST' button below its 'Add Content ...' heading.
+    @FindBy(how = How.XPATH, using = "//div[@role='listbox']//input | //mat-dialog-container//input"
+            + " | (//*[starts-with(normalize-space(text()),'Add Content')]/following::input[not(@type='hidden')][1])")
     protected WebElement elmntAddNewInput;
 
-    @FindBy(how = How.XPATH, using = "//div[@role='listbox']//span[contains(text(),'Add')] | //mat-dialog-container//span[contains(text(),'Add')] | //mat-dialog-container//span[contains(text(),'Save')]")
+    @FindBy(how = How.XPATH, using = "//div[@role='listbox']//span[contains(text(),'Add')] | //mat-dialog-container//span[contains(text(),'Add')] | //mat-dialog-container//span[contains(text(),'Save')]"
+            + " | (//*[starts-with(normalize-space(text()),'Add Content')]/following::button[translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='add to list'][1])")
     protected WebElement elmntAddNewConfirm;
 
     // ------------------------------------------------------------------
@@ -179,9 +183,20 @@ public class NoticeBoardPage extends BasePage {
      * action is available (source row 357 step 1: "Communication -> Post to
      * Notice Board -> health centre").
      */
+    /** Closes the header Navigation Search drawer if it is open (it hides the side menu). */
+    private void closeNavigationSearch() {
+        try {
+            for (WebElement e : driver.findElements(By.xpath("//input[contains(@placeholder,'Navigation Search')]/following::*[self::mat-icon or self::button][normalize-space(.)='close' or @aria-label='close' or @aria-label='Close'][1]"))) {
+                if (e.isDisplayed()) { jsClick(e); System.out.println(">>> Closed the Navigation Search drawer"); waitForSeconds(1); }
+            }
+            new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+        } catch (Exception ignore) { }
+    }
+
     public boolean navigateToPostNoticeBoard() {
         boolean blResult = false;
         try {
+            closeNavigationSearch();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntCommunicationsMenu);
             jsClick(elmntCommunicationsMenu);
@@ -263,6 +278,22 @@ public class NoticeBoardPage extends BasePage {
             blResult = clickNewPost();
             blResult = blResult && selectDropdownValue(drpDownHealthCentre, strHealthCentre.trim());
             blResult = blResult && addNewDropdownValue(drpDownContentType, strNewContentType);
+            // LIVE-OBSERVED (21-Dec-2026, feature 33 re7): ADD TO LIST in 'Add Content Header' gives an 'Error!' toast
+            // right after a new content type is added - the header is saved against the selected content type.
+            // Make sure the new content type is the selected one before adding the header.
+            if (blResult) {
+                String strTypeShown = drpDownContentType.getText().trim();
+                System.out.println(">>> Content type shown after add :: '" + strTypeShown + "'");
+                if (!strTypeShown.contains(strNewContentType)) {
+                    boolean blSel = selectDropdownValue(drpDownContentType, strNewContentType);
+                    waitForSeconds(2);
+                    System.out.println(">>> New content type selected :: " + blSel + " ; shown now :: '" + drpDownContentType.getText().trim() + "'");
+                } else {
+                    // Re-pick it so the form registers the new type (and loads its header list) before adding a header.
+                    selectDropdownValue(drpDownContentType, strNewContentType);
+                    waitForSeconds(2);
+                }
+            }
             blResult = blResult && addNewDropdownValue(drpDownContentHeader, strCreatedPostHeader);
             blResult = blResult && enterPostDates(-1, 5);
             blResult = blResult && enterBodyMessage(strCreatedPostMessage);
@@ -278,10 +309,80 @@ public class NoticeBoardPage extends BasePage {
      * PP-COM-01.01: Preview the created post and verify the preview shows
      * its header, then Publish it and verify the created-success popup.
      */
+    /**
+     * 9.3.7 post form: no Preview/Publish buttons. Preview is the magnifier icon under the editor
+     * and the post is published with SAVE.
+     */
+    private boolean previewWithIconAndSave() throws InterruptedException {
+        closeNavigationSearch();
+        WebElement preview = null;
+        String strEditorArea = "(//kendo-editor | //*[contains(@class,'k-editor')] | //iframe[contains(@class,'k-iframe')])[last()]";
+        for (WebElement e : driver.findElements(By.xpath(strEditorArea + "/following::button[.//mat-icon[normalize-space(.)='search' or normalize-space(.)='zoom_in' or normalize-space(.)='preview'] or @title='Preview' or @aria-label='Preview']"))) {
+            try { if (e.isDisplayed()) { preview = e; break; } } catch (Exception ignore) { }
+        }
+        if (preview == null) {
+            for (WebElement e : driver.findElements(By.xpath("(//button[not(ancestor::header) and not(ancestor::mat-toolbar) and not(ancestor::*[contains(@class,'header')])][.//mat-icon[normalize-space(.)='search' or normalize-space(.)='zoom_in' or normalize-space(.)='preview'] or @title='Preview' or @aria-label='Preview'])[last()]"))) {
+                try { if (e.isDisplayed()) { preview = e; break; } } catch (Exception ignore) { }
+            }
+        }
+        // LIVE-OBSERVED (20/12/26, feature 33 second run): neither locator above matched. Widen to tooltips/titles with
+        // 'preview', visibility/pageview icons and Kendo preview/zoom tool icons.
+        if (preview == null) {
+            String strLow = "translate(concat(@mattooltip,' ',@title,' ',@aria-label,' ',@ng-reflect-message),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+            for (WebElement e : driver.findElements(By.xpath("//*[contains(" + strLow + ",'preview')] | //mat-icon[normalize-space(.)='visibility' or normalize-space(.)='pageview' or normalize-space(.)='remove_red_eye'] | //*[contains(@class,'k-i-preview') or contains(@class,'k-i-zoom') or contains(@class,'k-i-eye') or contains(@class,'k-svg-i-zoom') or contains(@class,'k-svg-i-preview')]"))) {
+                try { if (e.isDisplayed()) { preview = e; System.out.println(">>> Notice board preview control (wide match) :: " + e.getTagName() + " " + e.getAttribute("class")); break; } } catch (Exception ignore) { }
+            }
+        }
+        boolean blPreviewShown;
+        if (preview == null) {
+            StringBuilder sb = new StringBuilder();
+            for (WebElement e : driver.findElements(By.xpath("//mat-icon | //button[@title or @mattooltip or @aria-label] | //*[contains(@class,'k-icon') or contains(@class,'k-svg-icon')]"))) {
+                try { if (e.isDisplayed()) sb.append(e.getTagName()).append("[").append(e.getText().trim()).append("|").append(e.getAttribute("title")).append("|").append(e.getAttribute("mattooltip")).append("|").append(e.getAttribute("class")).append("] "); } catch (Exception ignore) { }
+            }
+            System.out.println(">>> Notice board preview control NOT found; visible icons :: " + sb);
+            takeScreenshot(driver);
+            blPreviewShown = false;
+        } else {
+            jsScrollIntoView(preview);
+            jsClick(preview);
+            Thread.sleep(2000);
+            closeNavigationSearch();
+            takeScreenshot(driver);
+            String strBody = driver.findElement(By.tagName("body")).getText();
+            blPreviewShown = strCreatedPostHeader == null || strCreatedPostHeader.isEmpty() || strBody.contains(strCreatedPostHeader);
+        }
+        System.out.println(">>> Notice board icon preview shows the header :: " + blPreviewShown);
+        // Back to the editor (pencil icon) if the preview replaced it, then SAVE.
+        java.util.List<WebElement> lstEdit = driver.findElements(By.xpath("(//button[.//mat-icon[normalize-space(.)='edit' or normalize-space(.)='create']])[last()]"));
+        if (preview != null && !lstEdit.isEmpty()) { try { jsClick(lstEdit.get(0)); } catch (Exception ignore) { } }
+        WebElement save = driver.findElement(By.xpath("(//button[translate(normalize-space(.),'SAVE','save')='save'] | //span[normalize-space(text())='SAVE' or normalize-space(text())='Save'])[last()]"));
+        jsScrollIntoView(save);
+        jsClick(save);
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        boolean blSaved = isElementDisplayed(txtCreatedSuccessPopUp, 15)
+                || !driver.findElements(By.xpath("//*[contains(translate(normalize-space(.),'SUCESFLY','sucesfly'),'successfully')][not(self::script)][string-length(normalize-space(.)) < 80]")).isEmpty();
+        // LIVE-OBSERVED (20-Dec-2026, feature 33 re3): the post was saved (list row 'Post Header | 25 Dec 2026' shown)
+        // but the success toast was already gone. Accept the post listed in the grid with the header as saved.
+        if (!blSaved && strCreatedPostHeader != null && !strCreatedPostHeader.isEmpty()) {
+            for (int inTry = 0; inTry < 10 && !blSaved; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//tr[.//td[normalize-space(.)='" + strCreatedPostHeader + "']] | //*[@role='row'][.//*[normalize-space(text())='" + strCreatedPostHeader + "']]"))) {
+                    try { if (e.isDisplayed()) { blSaved = true; System.out.println(">>> Notice board post listed :: " + e.getText().replace('\n', ' ')); break; } } catch (Exception ignore) { }
+                }
+                if (!blSaved) Thread.sleep(1000);
+            }
+        }
+        takeScreenshot(driver);
+        System.out.println(">>> Notice board post saved :: " + blSaved);
+        return blPreviewShown && blSaved;
+    }
+
     public boolean previewAndPublishCreatedPost() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            if (!isElementDisplayed(elmntPreviewButton, 5)) {
+                return previewWithIconAndSave();
+            }
             jsScrollIntoView(elmntPreviewButton);
             waitForElementClickable(elmntPreviewButton);
             jsClick(elmntPreviewButton);
@@ -469,10 +570,24 @@ public class NoticeBoardPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntNewPost);
-            WebElement elmntCardTitle = waitForElement(By.xpath(
-                    strPostCardTitle.replace("<<REPLACEMENT>>", strCreatedPostHeader)));
+            // LIVE-OBSERVED (21-Dec-2026, feature 33 re4): 9.3.7 lists the posts in a grid (no mat-card-title).
+            // Accept the card title or a grid row whose cell shows the created header.
+            By byPost = By.xpath(strPostCardTitle.replace("<<REPLACEMENT>>", strCreatedPostHeader)
+                    + " | //tr[.//td[normalize-space(.)=\"" + strCreatedPostHeader + "\"]]"
+                    + " | //*[@role='row'][.//*[@role='cell' or @role='gridcell'][normalize-space(.)=\"" + strCreatedPostHeader + "\"]]");
+            for (int inTry = 0; inTry < 15 && !blResult; inTry++) {
+                for (WebElement e : driver.findElements(byPost)) {
+                    try {
+                        if (e.isDisplayed()) {
+                            blResult = true;
+                            System.out.println(">>> Notice board post shown :: " + e.getText().replaceAll("\\s+", " "));
+                            break;
+                        }
+                    } catch (Exception ignore) { }
+                }
+                if (!blResult) waitForSeconds(1);
+            }
             takeScreenshot(driver);
-            blResult = verifyElement(elmntCardTitle);
         } catch (Exception e) {
             System.out.println("Failed to verify the created notice board post >>> :: ");
             e.printStackTrace();
@@ -531,14 +646,7 @@ public class NoticeBoardPage extends BasePage {
      */
     public boolean verifyPatientPostDisplayed() {
         try {
-            waitForElement(txtPatientNoticeBoard);
-            jsScroll();
-            WebElement elmntPostTitle = waitForElement(By.xpath(
-                    strPatientPostTitle
-                            .replace("<<MESSAGE>>", strCreatedPostMessage)
-                            .replace("<<HEADER>>", strCreatedPostHeader)));
-            takeScreenshot(driver);
-            return verifyElement(elmntPostTitle);
+            return isPatientPostShown(strCreatedPostHeader, strCreatedPostMessage);
         } catch (Exception e) {
             System.out.println("Failed to verify the notice board post displayed to the patient >>> :: ");
             e.printStackTrace();
@@ -552,14 +660,7 @@ public class NoticeBoardPage extends BasePage {
      */
     public boolean verifyPatientPostEditedDisplayed() {
         try {
-            waitForElement(txtPatientNoticeBoard);
-            jsScroll();
-            WebElement elmntPostTitle = waitForElement(By.xpath(
-                    strPatientPostTitle
-                            .replace("<<MESSAGE>>", strEditedPostMessage)
-                            .replace("<<HEADER>>", strEditedPostHeader)));
-            takeScreenshot(driver);
-            return verifyElement(elmntPostTitle);
+            return isPatientPostShown(strEditedPostHeader, strEditedPostMessage);
         } catch (Exception e) {
             System.out.println("Failed to verify the edited notice board post displayed to the patient >>> :: ");
             e.printStackTrace();
@@ -570,6 +671,51 @@ public class NoticeBoardPage extends BasePage {
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    /**
+     * LIVE-OBSERVED (21-Dec-2026, feature 33 re5): the 9.3.7 patient Notice Board opens with an empty
+     * 'Health Centre' select and no posts. Choose each health centre option in turn until the post with the
+     * header and message is shown (card layout or any element holding both texts).
+     */
+    protected boolean isPatientPostShown(String strHeader, String strMessage) {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        By byPost = By.xpath(strPatientPostTitle.replace("<<MESSAGE>>", strMessage).replace("<<HEADER>>", strHeader)
+                + " | //*[contains(normalize-space(.),\"" + strHeader + "\") and contains(normalize-space(.),\"" + strMessage + "\")][not(*[contains(normalize-space(.),\"" + strHeader + "\") and contains(normalize-space(.),\"" + strMessage + "\")])]");
+        java.util.function.BooleanSupplier shown = () -> driver.findElements(byPost).stream().anyMatch(e -> { try { return e.isDisplayed(); } catch (Exception x) { return false; } });
+        boolean blShown = false;
+        for (int inWait = 0; inWait < 5 && !blShown; inWait++) {
+            blShown = shown.getAsBoolean();
+            if (!blShown) waitForSeconds(1);
+        }
+        List<WebElement> lstSelect = driver.findElements(By.xpath("//mat-select | //*[@role='combobox']"));
+        WebElement select = null;
+        for (WebElement s : lstSelect) {
+            try { if (s.isDisplayed()) { select = s; break; } } catch (Exception ignore) { }
+        }
+        for (int inOpt = 0; !blShown && select != null && inOpt < 6; inOpt++) {
+            jsClick(select);
+            waitForSeconds(1);
+            List<WebElement> lstOpt = new java.util.ArrayList<>();
+            for (WebElement o : driver.findElements(By.xpath("//mat-option"))) {
+                try { if (o.isDisplayed()) lstOpt.add(o); } catch (Exception ignore) { }
+            }
+            if (inOpt >= lstOpt.size()) {
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                break;
+            }
+            String strOpt = lstOpt.get(inOpt).getText();
+            jsClick(lstOpt.get(inOpt));
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            for (int inWait = 0; inWait < 8 && !blShown; inWait++) {
+                blShown = shown.getAsBoolean();
+                if (!blShown) waitForSeconds(1);
+            }
+            System.out.println(">>> Patient Notice Board health centre '" + strOpt + "' shows the post '" + strHeader + "' :: " + blShown);
+        }
+        takeScreenshot(driver);
+        System.out.println(">>> Patient Notice Board post '" + strHeader + "' shown :: " + blShown);
+        return blShown;
+    }
 
     /**
      * Exact-match guard for the automation-owned post: returns the single
@@ -675,12 +821,81 @@ public class NoticeBoardPage extends BasePage {
             jsClick(elmntSelect);
             waitForElement(elmntAddNewOption);
             jsClick(elmntAddNewOption);
-            WebElement elmntInput = waitForElement(elmntAddNewInput);
-            enterValue(elmntInput, strValue);
-            waitForElementClickable(elmntAddNewConfirm);
-            jsClick(elmntAddNewConfirm);
+            // LIVE-OBSERVED (21-Dec-2026, feature 33 re5): the second ('Add Content Header') dialog stayed open even after
+            // ADD TO LIST - the @FindBy input matched the earlier dialog's input. Type into the visible dialog's own input.
+            WebElement dlgInput = null;
+            WebElement dlgAdd = null;
+            for (int inTry = 0; inTry < 10 && dlgInput == null; inTry++) {
+                for (WebElement dlg : driver.findElements(By.xpath("//kendo-dialog | //*[contains(@class,'k-dialog') or contains(@class,'k-window')][not(ancestor::kendo-dialog)]"))) {
+                    try {
+                        if (!dlg.isDisplayed()) continue;
+                        for (WebElement in : dlg.findElements(By.xpath(".//input[not(@type='hidden')] | .//textarea"))) {
+                            if (in.isDisplayed()) { dlgInput = in; break; }
+                        }
+                        for (WebElement b : dlg.findElements(By.xpath(".//button[contains(translate(normalize-space(.),'ADTOLIS','adtolis'),'add')]"))) {
+                            if (b.isDisplayed()) { dlgAdd = b; break; }
+                        }
+                        if (dlgInput != null) break;
+                    } catch (Exception ignore) { }
+                }
+                if (dlgInput == null) waitForSeconds(1);
+            }
+            if (dlgInput != null && dlgAdd != null) {
+                dlgInput.click();
+                dlgInput.clear();
+                dlgInput.sendKeys(strValue);
+                System.out.println(">>> Notice board dialog input typed :: '" + dlgInput.getAttribute("value") + "' maxlength=" + dlgInput.getAttribute("maxlength")
+                        + " ; ADD disabled=" + dlgAdd.getAttribute("disabled") + " class=" + dlgAdd.getAttribute("class"));
+                new org.openqa.selenium.interactions.Actions(driver).moveToElement(dlgAdd).click().perform();
+                waitForSeconds(2);
+                // LIVE-OBSERVED (21-Dec-2026, feature 33 re6): the 'Add Content Header' dialog stayed open with the value typed.
+                // Log any validation text inside the open dialog.
+                for (WebElement dlg : driver.findElements(By.xpath("//kendo-dialog | //*[contains(@class,'k-dialog')]"))) {
+                    try {
+                        if (!dlg.isDisplayed()) continue;
+                        for (WebElement err : dlg.findElements(By.xpath(".//*[contains(@class,'error') or contains(@class,'invalid') or self::mat-error or contains(@class,'k-form-error')]"))) {
+                            if (err.isDisplayed() && !err.getText().trim().isEmpty()) System.out.println(">>> Notice board dialog validation :: " + err.getText().trim());
+                        }
+                        String strHtml = String.valueOf(dlg.getAttribute("innerHTML")).replaceAll("<!---->", "");
+                        System.out.println(">>> Notice board dialog html :: " + strHtml.substring(0, Math.min(1200, strHtml.length())));
+                        break;
+                    } catch (Exception ignore) { }
+                }
+            } else {
+                System.out.println(">>> Notice board dialog input not found in a visible dialog - using the page locators");
+                WebElement elmntInput = waitForElement(elmntAddNewInput);
+                enterValue(elmntInput, strValue);
+                waitForElementClickable(elmntAddNewConfirm);
+                jsClick(elmntAddNewConfirm);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = true;
+            // LIVE-OBSERVED (21-Dec-2026, feature 33 re4 PP-COM-01.02): the Kendo 'Add Content' dialog stayed open
+            // (k-overlay intercepted the next date click). Wait for it to close; retry the confirm natively and log.
+            By byOverlay = By.xpath("//div[contains(@class,'k-overlay')] | //kendo-dialog | //*[contains(@class,'k-dialog-wrapper')]");
+            boolean blOpen = true;
+            for (int inTry = 0; inTry < 12 && blOpen; inTry++) {
+                blOpen = driver.findElements(byOverlay).stream().anyMatch(e -> { try { return e.isDisplayed(); } catch (Exception x) { return false; } });
+                if (!blOpen) break;
+                if (inTry == 3 || inTry == 7) {
+                    for (WebElement dlg : driver.findElements(By.xpath("//kendo-dialog | //*[contains(@class,'k-dialog') or contains(@class,'k-window')]"))) {
+                        try { if (dlg.isDisplayed()) System.out.println(">>> Notice board add dialog still open :: " + dlg.getText().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
+                    }
+                    for (WebElement btn : driver.findElements(By.xpath("//*[contains(@class,'k-dialog') or contains(@class,'k-window') or self::kendo-dialog]//button"
+                            + "[contains(translate(normalize-space(.),'ADTOLIS','adtolis'),'add') or contains(translate(normalize-space(.),'SAVE','save'),'save') or contains(translate(normalize-space(.),'OK','ok'),'ok')]"))) {
+                        try {
+                            if (btn.isDisplayed()) {
+                                new org.openqa.selenium.interactions.Actions(driver).moveToElement(btn).click().perform();
+                                System.out.println(">>> Notice board add dialog button clicked natively :: " + btn.getText());
+                                break;
+                            }
+                        } catch (Exception ignore) { }
+                    }
+                    takeScreenshot(driver);
+                }
+                waitForSeconds(1);
+            }
+            System.out.println(">>> Notice board new value '" + strValue + "' added; dialog closed = " + !blOpen);
+            blResult = !blOpen;
         } catch (Exception e) {
             System.out.println("Failed to add the new notice board dropdown value >>> :: ");
             e.printStackTrace();

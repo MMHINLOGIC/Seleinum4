@@ -2967,7 +2967,10 @@ public class RepeatPrescription extends BasePage {
         boolean blscriptAgency = false;
         try {
             waitForPresenceOfElement(By.xpath("//div[@role='listbox']"));
-            WebElement ddlScriptInstruction = waitForElement(By.xpath(selectLocation.replace("<<REPLACEMENT>>", strScriptUrgency)));
+            // LIVE-OBSERVED (19/12/26, feature 47): test data reads "Urgent/Same day  - Std Fee" (two spaces) while the option
+            // shows one space, so the option is matched on space-normalised text.
+            String strUrgencyNorm = strScriptUrgency.replaceAll("\\s+", " ").trim();
+            WebElement ddlScriptInstruction = waitForElement(By.xpath("//mat-option[contains(normalize-space(.),'" + strUrgencyNorm + "')]"));
             jsClick(ddlScriptInstruction);
             waitForElementDisappear(driver, By.xpath("//mat-progress-spinner[@role='progressbar']"));
             String currentScriptUrgency = drpdwnScriptUrgency.getText();

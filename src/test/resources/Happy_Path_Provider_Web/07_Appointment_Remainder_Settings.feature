@@ -27,10 +27,9 @@ Feature: Appointment Reminder Setting Page
   @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -50,7 +49,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -74,10 +74,9 @@ Feature: Appointment Reminder Setting Page
   @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -98,7 +97,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -118,15 +118,14 @@ Feature: Appointment Reminder Setting Page
 
     Examples:
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         |
-      | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& |
+      | &REM_S2_BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &REM_S2_FUTURE_DATE& | &REM_S2_VISIT_APPOINTMENT_SUMMARY& |
 
   @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -145,7 +144,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -163,20 +163,20 @@ Feature: Appointment Reminder Setting Page
     And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
     When I navigate to Book Appointment Page Enter the Visit Appointments Details "<Appointment_Details>"
     Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>" and I verify booked appointment displayed under the future tab "<Appointment_Summary>"
-    And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
-    And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
+    # 20-Dec-2026: Pending appointments have no patient Cancel option (card or detail view) - cancel steps disabled, as in S2
+    # And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
+    # And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
 
     Examples:
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Appointment           | Appointment_Cancel_Button                      | Appointment_After_Cancel              |
-      | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
+      | &REM_S3_BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &REM_S3_FUTURE_DATE& | &REM_S3_VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &REM_S3_AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &REM_S3_APPOINTMENT_DETAILS_AFTER_CANCELLED& |
 
   @WEB @APPOINTMENTS_REMINDER_SETTING @PROVIDER_HAPPY_PATH
   Scenario Template: User Successfully logs in to the MMH Provider Portal.
 
-    Given As a user I am on MMH login Page
-    And I enter "<Email Address>" and "<Password>" For Beta
-    When I click Provider SignIn button
-    Then I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Email Address>" and "<Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
       | &EMAIL FOR DOCTOR& | &PASSWORD& |
@@ -195,7 +195,8 @@ Feature: Appointment Reminder Setting Page
   @WEB @PROVIDER_HAPPY_PATH @APPOINTMENTS_REMINDER_SETTING
   Scenario Template: User Successfully logs in to the MMH Patient Portal.
 
-    Given As a user Launch the "<V1 Portal>"
+    Given the provider is on the MMH login page with a cleared browser session
+    And As a user Launch the "<V1 Portal>"
     And I enter "<Email Address>" and "<Password>"
     When I click login button
     Then I should see user successfully logs in to the MMH portal
@@ -213,9 +214,10 @@ Feature: Appointment Reminder Setting Page
     And As a user I am on HomePage and navigate to Patient Book Appointment Page in Appointments
     When I navigate to Book Appointment Page Enter the Visit Appointments Details "<Appointment_Details>"
     Then I should see details of created appointment "<Details_For_Appointment>" "<Future_Date>" and I verify booked appointment displayed under the future tab "<Appointment_Summary>"
-    And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
-    And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
+    # 20-Dec-2026: Pending appointments have no patient Cancel option (card or detail view) - cancel steps disabled, as in S2
+    # And I navigate to the "<Appointment>" Future Appointments page click cancel button for the created appointment "<Appointment_Cancel_Button>"
+    # And I click cancel your appointment button Very the Appointment cancelled message "<Appointment_After_Cancel>"
 
     Examples:
       | Appointment_Details      | Details_For_Appointment     | Future_Date   | Appointment_Summary         | Appointment           | Appointment_Cancel_Button                      | Appointment_After_Cancel              |
-      | &BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &APPOINTMENT_DETAILS_AFTER_CANCELLED& |
+      | &REM_S4_BOOK_VISIT_APPOINTMENT& | &VISIT_APPOINTMENT_DETAILS& | &REM_S4_FUTURE_DATE& | &REM_S4_VISIT_APPOINTMENT_SUMMARY& | Upcoming Appointments | &REM_S4_AUTO_PRA_LOC1_APPOINTMENT_DETAILS_FOR_CANCEL& | &REM_S4_APPOINTMENT_DETAILS_AFTER_CANCELLED& |

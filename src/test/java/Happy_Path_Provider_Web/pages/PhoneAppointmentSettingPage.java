@@ -255,6 +255,24 @@ public class PhoneAppointmentSettingPage extends BasePage {
     }
 
 
+    /** Finds the visible Phone Appointment Settings tab; clicks Appointments again if the page is slow to open. */
+    private WebElement findPhoneAppointmentTab() throws InterruptedException {
+        String strXpath = "//*[self::span or self::a or self::div or self::h1][contains(translate(normalize-space(.),'PHONEAPOINTMSG','phoneapointmsg'),'phone appointment setting')][string-length(normalize-space(.)) < 40]";
+        for (int inTry = 0; inTry < 20; inTry++) {
+            for (WebElement e : driver.findElements(By.xpath(strXpath))) {
+                try { if (e.isDisplayed()) { return e; } } catch (Exception ignore) { }
+            }
+            // The Appointments tab bar paginates: page right to reveal later tabs.
+            for (WebElement next : driver.findElements(By.xpath("//*[contains(@class,'tab-header-pagination-after')][not(contains(@class,'disabled'))]"))) {
+                try { if (next.isDisplayed()) { next.click(); break; } } catch (Exception ignore) { }
+            }
+            if (inTry == 10) { System.out.println(">>> Phone Appointment Settings tab not shown yet, clicking Appointments again"); try { jsClick(elmtAppointments); } catch (Exception ignore) { } }
+            Thread.sleep(1000);
+        }
+        takeScreenshot(driver);
+        throw new RuntimeException("Phone Appointment Settings tab not found");
+    }
+
     public boolean clickPhoneAppointmentSetting() {
         boolean blresult = false;
         try {
@@ -262,20 +280,18 @@ public class PhoneAppointmentSettingPage extends BasePage {
             waitForElement(elmtAppointments);
             click(elmtAppointments);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntPhoneAppointmentSetting);
-            waitForElement(elmntPhoneAppointmentSetting);
-            jsClick(elmntPhoneAppointmentSetting);
+            WebElement phoneTab = findPhoneAppointmentTab();
+            jsScrollIntoView(phoneTab);
+            jsClick(phoneTab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntPhoneAppointmentSettingHeader);
-            verifyElement(elmntPhoneAppointmentSettingHeader);
             jsScrollIntoView(elmntPhoneAppointmentSettingEditButton);
             waitForElementClickable(elmntPhoneAppointmentSettingEditButton);
             jsClick(elmntPhoneAppointmentSettingEditButton);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             System.out.println("Successfull see the Appointment Setting");
-            waitForElement(elmntPhoneAppointmentSettingHeader);
-            blresult = verifyElement(elmntPhoneAppointmentSettingHeader);
+            blresult = findPhoneAppointmentTab() != null;
         } catch (Exception e) {
+            System.out.println("Failed to open Phone Appointment Settings >>> :: " + e.getMessage());
 
         }
         return blresult;
@@ -528,6 +544,18 @@ enterValue(EnterVM03Location2TextValue,textboxdata);
      * PP-APC-07.01 / 07.02 - tick / untick the Phone Appointments checkbox of a location.
      * ===================================================================================== */
 
+    /** Reads the location tick: the (hidden) checkbox input when present, otherwise the check_box icon text. */
+    private boolean readPhoneLocationTick(String strCheckbox, String strIcon) {
+        java.util.List<WebElement> lstInput = driver.findElements(By.xpath(strCheckbox));
+        if (!lstInput.isEmpty()) {
+            return lstInput.get(0).isSelected() || "true".equals(lstInput.get(0).getAttribute("aria-checked"));
+        }
+        java.util.List<WebElement> lstIcon = driver.findElements(By.xpath(strIcon));
+        String strText = lstIcon.isEmpty() ? "" : String.valueOf(lstIcon.get(0).getAttribute("textContent")).trim();
+        System.out.println(">>> Phone location tick icon :: " + strText);
+        return strText.equals("check_box");
+    }
+
     /** Sets the location's phone appointment checkbox to the wanted state; returns true when the state matches afterwards. */
     public boolean setPhoneAppointmentLocationAPC(String strLocation, boolean blEnabled) {
         boolean blResult = false;
@@ -536,15 +564,19 @@ enterValue(EnterVM03Location2TextValue,textboxdata);
             String strLocationText = TestDataUtil.getValue(strLocation).trim();
             String strCheckbox = "(//*[self::span or self::label][normalize-space(.)='" + strLocationText + "']/preceding::input[@type='checkbox'][1])[1]"
                     + " | //mat-checkbox[.//*[normalize-space(.)='" + strLocationText + "']]//input[@type='checkbox']";
-            WebElement checkbox = waitForElement(By.xpath(strCheckbox));
-            boolean blChecked = checkbox.isSelected() || "true".equals(checkbox.getAttribute("aria-checked"));
+            // 9.3.7: the location tick is a check_box icon next to the name; a hidden input may or may not exist.
+            String strIcon = "(//*[normalize-space(text())='" + strLocationText + "']/preceding::mat-icon[1])[1]";
+            for (int inTry = 0; inTry < 15 && driver.findElements(By.xpath(strCheckbox + " | " + strIcon)).isEmpty(); inTry++) { waitForSeconds(1); }
+            boolean blChecked = readPhoneLocationTick(strCheckbox, strIcon);
             System.out.println(">>> APC phone appointments for " + strLocationText + " currently :: " + blChecked);
             if (blChecked != blEnabled) {
-                jsClick(checkbox);
+                java.util.List<WebElement> lstInput = driver.findElements(By.xpath(strCheckbox));
+                WebElement target = lstInput.isEmpty() ? driver.findElement(By.xpath(strIcon)) : lstInput.get(0);
+                jsScrollIntoView(target);
+                jsClick(target);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(1);
-                checkbox = waitForElement(By.xpath(strCheckbox));
-                blChecked = checkbox.isSelected() || "true".equals(checkbox.getAttribute("aria-checked"));
+                blChecked = readPhoneLocationTick(strCheckbox, strIcon);
             }
             blResult = blChecked == blEnabled;
         } catch (Exception e) {

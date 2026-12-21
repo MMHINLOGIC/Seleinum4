@@ -130,19 +130,49 @@ public class ProviderSettingsPatientImpactPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             if (!lstTexts.isEmpty() && !isTextDisplayed(lstTexts.get(0), 5)) {
-                List<WebElement> lstTerms = driver.findElements(By.xpath(elmntTermsLink));
-                for (WebElement elmntTerms : lstTerms) {
-                    if (elmntTerms.isDisplayed()) {
-                        jsScrollIntoView(elmntTerms);
-                        jsClick(elmntTerms);
-                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                        break;
+                // LIVE-OBSERVED (21-Dec-2026, feature 23 S10 re4): the first visible 'terms' match was the outer
+                // "I accept the Terms & Conditions ..." label, so the popup never opened. Click the innermost
+                // 'Terms & Conditions' link (never the footer 'Terms of Use'), with an Actions-click retry.
+                String strLowerDot = "translate(normalize-space(.),'" + UPPER + "','" + LOWER + "')";
+                List<WebElement> lstTerms = new java.util.ArrayList<>(driver.findElements(By.xpath(
+                        "//*[self::a or self::span or self::button][contains(" + strLowerDot + ",'terms') and contains(" + strLowerDot + ",'conditions')]"
+                        + "[not(.//*[contains(" + strLowerDot + ",'terms')])]")));
+                lstTerms.addAll(driver.findElements(By.xpath(elmntTermsLink + "[not(contains(" + strLowerDot + ",'terms of use'))]")));
+                for (int inTry = 0; inTry < 2 && !isTextDisplayed(lstTexts.get(0), 2); inTry++) {
+                    for (WebElement elmntTerms : lstTerms) {
+                        try {
+                            if (!elmntTerms.isDisplayed()) continue;
+                            jsScrollIntoView(elmntTerms);
+                            if (inTry == 0) jsClick(elmntTerms);
+                            else new org.openqa.selenium.interactions.Actions(driver).moveToElement(elmntTerms).click().perform();
+                            System.out.println(">>> VC terms link clicked (try " + (inTry + 1) + ") :: " + elmntTerms.getTagName() + " '" + elmntTerms.getText() + "'");
+                            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                            break;
+                        } catch (Exception ignored) { }
                     }
                 }
+                for (WebElement dlg : driver.findElements(By.xpath("//mat-dialog-container | //*[@role='dialog']"))) {
+                    try { if (dlg.isDisplayed()) System.out.println(">>> VC terms popup text :: " + dlg.getText().replaceAll("\\s+", " ").substring(0, Math.min(400, dlg.getText().replaceAll("\\s+", " ").length()))); } catch (Exception ignored) { }
+                }
             }
+            // LIVE-OBSERVED (21-Dec-2026, feature 23 S10 re6): the Terms & Conditions popup shows the VC texts inside an
+            // iframe (the dialog's own text is only 'Terms & Conditions I AGREE CANCEL'). Read the iframe body as well.
+            StringBuilder sbFrameText = new StringBuilder();
+            for (WebElement frame : driver.findElements(By.xpath("//mat-dialog-container//iframe | //*[@role='dialog']//iframe"))) {
+                try {
+                    if (!frame.isDisplayed()) continue;
+                    driver.switchTo().frame(frame);
+                    sbFrameText.append(' ').append(driver.findElement(By.tagName("body")).getText());
+                } catch (Exception ignored) {
+                } finally {
+                    driver.switchTo().defaultContent();
+                }
+            }
+            String strFrameText = sbFrameText.toString().replaceAll("\\s+", " ");
+            if (!strFrameText.trim().isEmpty()) System.out.println(">>> VC terms popup frame text :: " + strFrameText.substring(0, Math.min(400, strFrameText.length())));
             blResult = true;
             for (String strText : lstTexts) {
-                boolean blFound = isTextDisplayed(strText, 10);
+                boolean blFound = strFrameText.contains(strText) || isTextDisplayed(strText, 10);
                 System.out.println("VC detail '" + strText + "' displayed on confirmation >>> " + blFound);
                 blResult = blResult && blFound;
             }

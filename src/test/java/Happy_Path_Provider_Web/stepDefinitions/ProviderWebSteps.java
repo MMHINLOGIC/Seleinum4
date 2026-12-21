@@ -372,6 +372,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: the RRP Script Settings form has no service-option fee section (fees are set on the RRP Script Fee Settings page, feature 19).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -384,6 +386,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.clickRRPPayments());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
 
@@ -399,6 +404,8 @@ public class ProviderWebSteps {
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: no service-option fee section in the RRP Script Settings form (fees are on the RRP Script Fee Settings page).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select1stSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor1stSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor1stSelectedServiceOption(lstDetails.get(4)));
@@ -411,6 +418,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayOnlineButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
@@ -425,6 +435,8 @@ public class ProviderWebSteps {
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: no service-option fee section in the RRP Script Settings form (fees are on the RRP Script Fee Settings page).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select1stSSTPServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor1stSSTPSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor1stSSTPSelectedServiceOption(lstDetails.get(4)));
@@ -437,6 +449,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thSSTPServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thSSTPSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thSSTPSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreOrPayNowButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
@@ -451,6 +466,8 @@ public class ProviderWebSteps {
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
 //        Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: no service-option fee section in the RRP Script Settings form (fees are on the RRP Script Fee Settings page).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select1stDMBPServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor1stDMBPSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor1stDMBPSelectedServiceOption(lstDetails.get(4)));
@@ -463,6 +480,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thDMBPServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thDMBPSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thDMBPSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.clickRRPPayments());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
@@ -740,6 +760,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: no service-option fee section in the RRP Script Settings form (fees are on the RRP Script Fee Settings page).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select1stDVZPServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor1stDVZPSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor1stDVZPSelectedServiceOption(lstDetails.get(4)));
@@ -752,6 +774,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.select4thDVZPServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeFor4thDVZPSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescFor4thDVZPSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
     }
@@ -765,6 +790,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: the RRP Script Settings form has no service-option fee section (fees are set on the RRP Script Fee Settings page, feature 19).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -777,6 +804,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.backToHomePage());
@@ -792,6 +822,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: the RRP Script Settings form has no service-option fee section (fees are set on the RRP Script Fee Settings page, feature 19).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -804,6 +836,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
@@ -820,6 +855,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: the RRP Script Settings form has no service-option fee section (fees are set on the RRP Script Fee Settings page, feature 19).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -832,6 +869,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayOnlineButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
@@ -847,6 +887,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: the RRP Script Settings form has no service-option fee section (fees are set on the RRP Script Fee Settings page, feature 19).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -859,6 +901,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreOrPayNowButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
@@ -1548,7 +1593,16 @@ public class ProviderWebSteps {
         System.out.println(">>>>>>>>>>>>stsdata"+lstMessageDetails);
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToProviderHomepage());
         Assert.assertTrue(providerPageContainer.providerMessagesPage.navigateToInboxMessageForDoctor());
-        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyInboxMessages(TestDataUtil.getValue(lstMessageDetails.get(0))));
+        // LIVE-OBSERVED (20-Dec-2026, feature 21 S5): index 0 is the health centre ('Automation1_HC1'), never a message
+        // subject. Verify the reply subject the patient actually typed (subject + execution id), else the data subject.
+        String strReplySubject = Happy_Path_Patient_Web.pages.MessagesPage.strRandomSubjectMessage;
+        if (strReplySubject == null || strReplySubject.trim().isEmpty()) {
+            // No reply typed in this run: expect this run's own subject (+ execution id) so that older messages with the
+            // generic subject can never make this check pass (observed false pass in feature 21 re4).
+            strReplySubject = TestDataUtil.getValue(lstMessageDetails.get(5)).concat(cap.utilities.SharedDriver.strExecutionID);
+        }
+        System.out.println(">>> Provider inbox check for the patient reply subject :: " + strReplySubject);
+        Assert.assertTrue(providerPageContainer.providerMessagesPage.verifyInboxMessages(strReplySubject));
 
     }
 
@@ -1737,7 +1791,8 @@ public class ProviderWebSteps {
 
     @Then("I should see Video appointment slots are Not displayed in All tab")
     public void iShouldSeeVideoAppointmentSlotsAreNotDisplayedInAllTab() {
-        Assert.assertFalse(providerPageContainer.videoConsultationsSettingPage.verifyPatientVideoAppointmentNotDisplayedInAllTab());
+        // FIXED (20-Dec-2026): the method returns TRUE when no video slot/type is shown; assertFalse inverted the check.
+        Assert.assertTrue(providerPageContainer.videoConsultationsSettingPage.verifyPatientVideoAppointmentNotDisplayedInAllTab());
     }
 
     @And("I enable face to face appointment on a Video Consultation slot by clicking yes button and I click save button then I see Saved Successfully message{string}")
@@ -3910,6 +3965,8 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectServiceName(lstDetails.get(1)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectOtherReqData());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectSendReqDataRuleA());
+        // 9.3.7: no service-option fee section in the RRP Script Settings form (fees are on the RRP Script Fee Settings page).
+        if (providerPageContainer.repeatScriptSettingPage.hasFeeSectionInSettingsForm()) {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectunder14FirstSelectedServiceOption(lstDetails.get(2)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeUnder14ForFirstSelectedServiceOption(lstDetails.get(3)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectUnder14DescForFirstSelectedServiceOption(lstDetails.get(4)));
@@ -3922,6 +3979,9 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFourthSelectedServiceOption(lstDetails.get(11)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectFeeForFourthSelectedServiceOption(lstDetails.get(12)));
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.selectDescForFourthSelectedServiceOption(lstDetails.get(13)));
+        } else {
+            System.out.println(">>> RRP Script Settings form has no fee section - service option fee steps skipped (fees are set on the RRP Script Fee Settings page)");
+        }
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickRequestisMandatoryYesButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.ClickPaymentSettingPayAtHealthCentreButton());
         Assert.assertTrue(providerPageContainer.repeatScriptSettingPage.verifySavedData());
@@ -4575,10 +4635,14 @@ public class ProviderWebSteps {
 
     @Then("the patient record opens in Search Patients")
     public void thePatientRecordOpensInSearchPatients() {
-        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.currentUrl().contains("search-patients"),
-                "The patient record must open in Search Patients");
-        Assert.assertTrue(providerPageContainer.providerDashboardNavigationPages.isPatientRecordOpen(),
-                "The patient record must be open");
+        // The record opened from the dashboard 'Recently Viewed Patients' card ('Back to search' layout) is not under
+        // /search-patients (LIVE-OBSERVED 18 Dec 2026), so the record content is the check; the URL must be a patient page.
+        boolean blRecordOpen = providerPageContainer.providerDashboardNavigationPages.isPatientRecordOpen();
+        String strUrl = providerPageContainer.providerDashboardNavigationPages.currentUrl();
+        System.out.println(">>> Patient record URL :: " + strUrl);
+        Assert.assertTrue(blRecordOpen, "The patient record must be open (" + strUrl + ")");
+        Assert.assertTrue(strUrl.toLowerCase().replace("-", "").contains("patient"),
+                "The patient record must open on a patient page (" + strUrl + ")");
     }
 
     @Then("the provider dashboard Data Breach Report button shows the NEW badge")
@@ -5342,6 +5406,61 @@ public class ProviderWebSteps {
         String strExpected = TestDataUtil.getValue(strMethod).toLowerCase().contains("authenticator") ? "AUTHENTICATOR" : "EMAIL";
         Assert.assertEquals(providerPageContainer.providerTwoStepVerificationPage.getLastOtpType(), strExpected,
                 "The provider sign in did not use the expected verification method");
+    }
+
+    @Given("the provider is on the MMH login page with a cleared browser session")
+    public void theProviderIsOnTheMMHLoginPageWithAClearedBrowserSession() {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.openProviderLoginPage(),
+                "MMH login page (Sign in) not shown after clearing the browser session");
+    }
+
+    @When("the provider verification code is the fixed code {string}")
+    public void theProviderVerificationCodeIsTheFixedCode(String strCode) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.useFixedVerificationCode(
+                TestDataUtil.getValue(strCode)), "Fixed verification code " + strCode + " is empty in the test data");
+    }
+
+    @When("the provider Email verification code is read from the mailbox {string} with the key {string}")
+    public void theProviderEmailVerificationCodeIsReadFromTheMailboxWithTheKey(String strMailbox, String strKey) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.useEmailMailbox(
+                        TestDataUtil.getValue(strMailbox), TestDataUtil.getValue(strKey)),
+                "Mailbox " + strMailbox + " / key " + strKey + " is empty in the test data");
+    }
+
+    @When("the provider Authenticator App code is generated from the secret key {string}")
+    public void theProviderAuthenticatorAppCodeIsGeneratedFromTheSecretKey(String strKey) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.useAuthenticatorSecret(
+                TestDataUtil.getValue(strKey)), "Authenticator secret key " + strKey + " is empty in the test data");
+    }
+
+    @Then("the provider signs in without a verification code and chooses {string} if asked to trust the device")
+    public void theProviderSignsInWithoutAVerificationCodeAndChoosesIfAskedToTrustTheDevice(String strTrustChoice) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInDirectlyToDashboard(
+                TestDataUtil.getValue(strTrustChoice)), "The provider did not go to the Dashboard without a verification code");
+    }
+
+    @Then("a verification code was asked at the last provider sign in")
+    public void aVerificationCodeWasAskedAtTheLastProviderSignIn() {
+        String strType = providerPageContainer.providerTwoStepVerificationPage.getLastOtpType();
+        Assert.assertTrue("EMAIL".equals(strType) || "AUTHENTICATOR".equals(strType),
+                "No verification code was asked at the last provider sign in (" + strType + ")");
+    }
+
+    @Then("signing in again as the provider with {string} and {string} asks for a verification code again")
+    public void signingInAgainAsTheProviderWithAndAsksForAVerificationCodeAgain(String strEmail, String strPassword) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.enterCredentials(
+                TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Provider credentials not entered");
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInWithVerification("ASK FOR A CODE EVERY TIME"),
+                "Provider sign in with the verification code failed");
+        aVerificationCodeWasAskedAtTheLastProviderSignIn();
+    }
+
+    @Then("signing in again as the provider with {string} and {string} enters the verification code if asked and goes to the Dashboard")
+    public void signingInAgainAsTheProviderWithAndEntersTheVerificationCodeIfAskedAndGoesToTheDashboard(String strEmail, String strPassword) {
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.enterCredentials(
+                TestDataUtil.getValue(strEmail), TestDataUtil.getValue(strPassword)), "Provider credentials not entered");
+        Assert.assertTrue(providerPageContainer.providerTwoStepVerificationPage.signInWithVerification("ASK FOR A CODE EVERY TIME"),
+                "Provider Dashboard not shown after sign in (verification code entered if asked)");
     }
 
     @When("the provider signs out of the provider portal")
@@ -6286,7 +6405,17 @@ public class ProviderWebSteps {
     public void apcISelectThePatientBookingHealthCentreLocationAndPatient(String strData) {
         List<String> lstData = TestDataUtil.getListOfValue(strData);
         Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
-        Assert.assertTrue(providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(lstData.get(0))), "Health centre not selected");
+        boolean blHcSelected = providerPageContainer.appointmentsPage.selectHealthCenter(TestDataUtil.getValue(lstData.get(0)));
+        if (!blHcSelected) {
+            // Online appointments turned off: no location field follows, the unavailable message is shown instead
+            boolean blUnavailable = !cap.utilities.SharedDriver.getDriver().findElements(org.openqa.selenium.By.xpath(
+                    "//*[contains(normalize-space(.),'currently unavailable') and not(*[contains(normalize-space(.),'currently unavailable')])]")).isEmpty();
+            System.out.println("APC health centre selection incomplete; online appointments unavailable message shown: " + blUnavailable);
+            if (blUnavailable) {
+                return;
+            }
+        }
+        Assert.assertTrue(blHcSelected, "Health centre not selected");
         Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
         if (lstData.size() > 1) {
             Assert.assertTrue(providerPageContainer.appointmentsPage.selectLocation(TestDataUtil.getValue(lstData.get(1))), "Location not selected");
@@ -6295,6 +6424,14 @@ public class ProviderWebSteps {
         if (lstData.size() > 2) {
             Assert.assertTrue(providerPageContainer.appointmentsPage.selectAppointmentIsFor(TestDataUtil.getValue(lstData.get(2))), "'Appointment is for' not selected");
         }
+    }
+
+    // Patient registered at one health centre only: the booking page shows a fixed Health Centre field, no dropdown
+    @And("the APC patient booking health centre is fixed to {string}")
+    public void apcThePatientBookingHealthCentreIsFixedTo(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.appointmentsPage.declineCovidPreScreeningPopup());
+        Assert.assertTrue(providerPageContainer.appointmentReasonPage.verifyPatientBookingFixedHealthCentre(TestDataUtil.getValue(strHealthCentre)),
+                "Booking page does not show the fixed health centre " + strHealthCentre);
     }
 
     // Visit-format data: HealthCentre;Location;AppointmentIsFor;Reason;Type;Time;Provider;Day
@@ -6399,6 +6536,12 @@ public class ProviderWebSteps {
     public void apcThePatientReasonListDoesNotOfferTheReason(String strReason) {
         Assert.assertTrue(providerPageContainer.apcPatientViewPage.verifyReasonOffered(strReason, false),
                 "Reason " + strReason + " is offered although it belongs to another health centre");
+    }
+
+    @And("the APC patient can type the reason {string} and add it as their own reason")
+    public void apcThePatientCanTypeTheReasonAndAddItAsTheirOwnReason(String strReason) {
+        Assert.assertTrue(providerPageContainer.apcPatientViewPage.addTypedReasonAsOwn(strReason),
+                "Typed reason " + strReason + " could not be added as the patient's own reason");
     }
 
     /* ======================= generic page text ======================= */

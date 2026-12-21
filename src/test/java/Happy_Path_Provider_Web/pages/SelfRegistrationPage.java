@@ -82,10 +82,19 @@ public class SelfRegistrationPage extends BasePage {
                     java.time.Duration.ofSeconds(30))
                     .until(org.openqa.selenium.support.ui.ExpectedConditions
                             .visibilityOf(elmntSetupModulesMenu));
-            jsClick(elmntSetupModulesMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            boolean blItemShown = false;
+            try { blItemShown = elmntSelfRegistrationModule.isDisplayed(); } catch (Exception ignore) { }
+            for (int inTry = 0; inTry < 3 && !blItemShown; inTry++) {
+                if (inTry > 0) System.out.println(">>> Self Registration item not shown, clicking the Setup Modules menu again");
+                jsClick(elmntSetupModulesMenu);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                for (int inWait = 0; inWait < 10 && !blItemShown; inWait++) {
+                    try { blItemShown = elmntSelfRegistrationModule.isDisplayed(); } catch (Exception ignore) { }
+                    if (!blItemShown) waitForSeconds(1);
+                }
+            }
             new org.openqa.selenium.support.ui.WebDriverWait(driver,
-                    java.time.Duration.ofSeconds(30))
+                    java.time.Duration.ofSeconds(10))
                     .until(org.openqa.selenium.support.ui.ExpectedConditions
                             .visibilityOf(elmntSelfRegistrationModule));
             jsScrollIntoView(elmntSelfRegistrationModule);
@@ -159,6 +168,10 @@ public class SelfRegistrationPage extends BasePage {
      * Selects the health centre and location on the Self Registration page.
      * Schema of {@code lstSettings}: healthCentre;location (ordered, 2 fields).
      */
+    // Last chosen practice / location, used to re-open the page and check a save that showed no toast.
+    private static String strLastPractice = "";
+    private static String strLastLocation = "";
+
     public boolean selectHealthCentreAndLocation(List<String> lstSettings) {
         boolean blResult = false;
         try {
@@ -171,6 +184,8 @@ public class SelfRegistrationPage extends BasePage {
             // LIVE-CERTIFIED (diag-self-registration*.html): the health centre is
             // chosen by clicking its practice card (an h3 title); the location is
             // then picked from the "Select Location" mat-select that the card opens.
+            strLastPractice = lstSettings.get(0).trim();
+            strLastLocation = lstSettings.get(1).trim();
             blResult = clickPracticeOnSelfRegistration(lstSettings.get(0).trim());
             blResult = blResult && selectLocationOnSelfRegistration(lstSettings.get(1).trim());
         } catch (Exception e) {
@@ -519,8 +534,28 @@ public class SelfRegistrationPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
+            for (int inTry = 0; inTry < 20 && !blResult; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//*[not(self::script)][contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'download') and contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'success')]"))) {
+                    try { if (e.isDisplayed()) { blResult = true; System.out.println(">>> Download message shown :: " + e.getText()); break; } } catch (Exception ignore) { }
+                }
+                if (!blResult) waitForSeconds(1);
+            }
+            // LIVE-OBSERVED (20/12/26, feature 24 second run): 9.3.7 saves the QR file without any success message.
+            // Fall back to the "No of downloads" counter rising above the value read before the click.
+            if (!blResult && inQrDownloadCountBefore >= 0) {
+                for (int inTry = 0; inTry < 10 && !blResult; inTry++) {
+                    int inAfter = readQrDownloadCount();
+                    blResult = inAfter > inQrDownloadCountBefore;
+                    System.out.println(">>> No download message; QR download count before/after (try " + (inTry + 1) + ") :: " + inQrDownloadCountBefore + " / " + inAfter);
+                    if (!blResult) waitForSeconds(1);
+                }
+            } else if (!blResult) {
+                System.out.println(">>> No download message and no download count was read before the click (count text '" + readQrDownloadCountText() + "')");
+            }
+            if (!blResult) {
+                takeScreenshot(driver);
+                System.out.println(">>> No download success message; visible snack/toast texts :: " + driver.findElements(By.xpath("//simple-snack-bar | //mat-snack-bar-container | //*[contains(@class,'toast')] | //*[contains(@class,'snack')]")).stream().map(WebElement::getText).reduce("", (a, b) -> a + " | " + b));
+            }
         } catch (Exception e) {
             System.out.println("Failed to verify the QR Code download >>> :: ");
             e.printStackTrace();
@@ -605,10 +640,9 @@ public class SelfRegistrationPage extends BasePage {
     protected WebElement elmntSaveButton;
 
     protected String strSelfRegistrationRadioOption = new StringBuilder()
-            .append("//mat-radio-group[@formcontrolname='selfRegistration']")
-            .append("//mat-radio-button[contains(.,'")
-            .append("<<VALUE>>")
-            .append("')]").toString();
+            .append("(//mat-radio-group[@formcontrolname='selfRegistration']//mat-radio-button[contains(.,'<<VALUE>>')]")
+            .append(" | //*[contains(normalize-space(text()),'Enable self registration')]/following::mat-radio-button[normalize-space(.)='<<VALUE>>']")
+            .append(" | //*[contains(normalize-space(text()),'Enable self registration')]/following::*[@role='radio' or self::label][normalize-space(.)='<<VALUE>>'])[1]").toString();
 
     // Saved/Updated toast (PracticeDirectoryPage toast conventions).
     protected String txtSavedSuccessfully =
@@ -635,7 +669,14 @@ public class SelfRegistrationPage extends BasePage {
             waitForPresenceOfElement(radioHost);
             WebElement host = driver.findElement(radioHost);
             jsScrollIntoView(host);
-            jsClick(host);
+            // LIVE-OBSERVED (21-Dec-2026, feature 24 re4): after JS clicks the form never saved (still in edit mode,
+            // no toast) - Angular did not register the change. Use a native mouse click on the label first.
+            try {
+                List<WebElement> lstLabel = host.findElements(By.xpath(".//label"));
+                new org.openqa.selenium.interactions.Actions(driver).moveToElement(lstLabel.isEmpty() ? host : lstLabel.get(0)).click().perform();
+            } catch (Exception ignore) {
+                jsClick(host);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             if (!host.getAttribute("class").contains("mat-mdc-radio-checked")) {
                 System.out.println("Self Registration radio host click did not check it; JS-clicking the input >>> :: ");
@@ -645,13 +686,86 @@ public class SelfRegistrationPage extends BasePage {
                 ((JavascriptExecutor) driver).executeScript("arguments[0].click();", input);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
             }
-            keysInput(host, org.openqa.selenium.Keys.ARROW_RIGHT);
-            jsScrollIntoView(elmntSaveButton);
-            waitForElementClickable(elmntSaveButton);
-            jsClick(elmntSaveButton);
+            // LIVE-OBSERVED (20/12/26, feature 24 second run): keysInput(host, ARROW_RIGHT) threw "invalid element state"
+            // (the host takes no keys) and an arrow key would move the radio choice. Fire change/blur on the input instead.
+            try {
+                WebElement input = host.findElement(By.xpath(".//input[@type='radio']"));
+                ((JavascriptExecutor) driver).executeScript(
+                        "arguments[0].dispatchEvent(new Event('change',{bubbles:true}));arguments[0].dispatchEvent(new Event('blur',{bubbles:true}));", input);
+                System.out.println(">>> Self Registration '" + strOption + "' checked = " + input.isSelected());
+            } catch (Exception ignore) { }
+            // LIVE-OBSERVED (20-Dec-2026, feature 24 re3): '//span[contains(text(),'Save')]' is not found - the button
+            // reads 'SAVE'. Click the visible Save button found case-insensitively.
+            WebElement save = null;
+            for (WebElement e : driver.findElements(By.xpath("//button[translate(normalize-space(.),'SAVE','save')='save']"
+                    + " | //span[translate(normalize-space(text()),'SAVE','save')='save']"))) {
+                try { if (e.isDisplayed()) { save = e; break; } } catch (Exception ignore) { }
+            }
+            if (save == null) save = elmntSaveButton;
+            jsScrollIntoView(save);
+            jsClick(save);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(By.xpath(txtSavedSuccessfully));
-            blResult = verifyElement(By.xpath(txtSavedSuccessfully));
+            String strSuccess = "//*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'saved successfully')"
+                    + " or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'updated successfully')"
+                    // LIVE-OBSERVED (21-Dec-2026, feature 24 re5): the form stays in edit mode after SAVE; 9.3.7 toasts
+                    // just 'Success!' (as on the Video Consultation settings page).
+                    + " or translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='success!'"
+                    + " or translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='success']";
+            for (int inTry = 0; inTry < 20 && !blResult; inTry++) {
+                for (WebElement e : driver.findElements(By.xpath(txtSavedSuccessfully + " | " + strSuccess))) {
+                    try { if (e.isDisplayed()) { blResult = true; break; } } catch (Exception ignore) { }
+                }
+                if (!blResult && (inTry == 4 || inTry == 9)) {
+                    // Still no toast: re-click SAVE with a native mouse click (the JS click is not always handled).
+                    try {
+                        jsScrollIntoView(save);
+                        new org.openqa.selenium.interactions.Actions(driver).moveToElement(save).click().perform();
+                        System.out.println(">>> Self Registration SAVE re-clicked natively (try " + (inTry == 4 ? 1 : 2) + ")");
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    } catch (Exception ex) {
+                        System.out.println(">>> Self Registration SAVE native click failed :: " + ex.getMessage());
+                    }
+                }
+                if (!blResult && inTry >= 5) {
+                    // No toast: back in view mode (EDIT shown) means the save went through.
+                    for (WebElement e : driver.findElements(By.xpath("//button[translate(normalize-space(.),'EDIT','edit')='edit'] | //span[translate(normalize-space(text()),'EDIT','edit')='edit']"))) {
+                        try { if (e.isDisplayed()) { blResult = true; System.out.println(">>> Self Registration saved: back in view mode"); break; } } catch (Exception ignore) { }
+                    }
+                }
+                if (!blResult) waitForSeconds(1);
+            }
+            if (!blResult) {
+                // LIVE-OBSERVED (21-Dec-2026, feature 24 re6): SAVE gives no toast and the form stays in edit mode.
+                // Log what the page shows so the cause (invalid field, dialog, disabled button) is visible.
+                StringBuilder sb = new StringBuilder();
+                sb.append(" save disabled=").append(save.getAttribute("disabled")).append(" class=").append(save.getAttribute("class"));
+                for (WebElement e : driver.findElements(By.xpath("//mat-error | //mat-dialog-container | //*[@role='dialog'] | //*[@role='alert'] | //simple-snack-bar | //*[contains(@class,'toast')]"))) {
+                    try { if (e.isDisplayed() && !e.getText().trim().isEmpty()) sb.append(" | msg:").append(e.getText().trim().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
+                }
+                for (WebElement e : driver.findElements(By.xpath("//*[@formcontrolname][contains(@class,'ng-invalid')]"))) {
+                    try { sb.append(" | invalid:").append(e.getAttribute("formcontrolname")); } catch (Exception ignore) { }
+                }
+                System.out.println(">>> Self Registration not saved; page state ::" + sb);
+                takeScreenshot(driver);
+                // LIVE-OBSERVED (21-Dec-2026, feature 24 re7): SAVE is enabled, no error/dialog, no toast - the radio
+                // shows the new value. Reload the page, re-open the same practice/location and check the stored value.
+                if (!strLastPractice.isEmpty() && !strLastLocation.isEmpty()) {
+                    try {
+                        driver.navigate().refresh();
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                        waitForSeconds(3);
+                        boolean blReopened = clickPracticeOnSelfRegistration(strLastPractice) && selectLocationOnSelfRegistration(strLastLocation);
+                        waitForSeconds(2);
+                        boolean blStored = blReopened && verifySelfRegistrationSavedAs(strOption);
+                        System.out.println(">>> Self Registration after reload :: reopened=" + blReopened + " ; '" + strOption + "' stored=" + blStored);
+                        takeScreenshot(driver);
+                        blResult = blStored;
+                    } catch (Exception eReload) {
+                        System.out.println(">>> Self Registration reload check failed :: " + eReload.getMessage());
+                    }
+                }
+            }
+            System.out.println(">>> Self Registration '" + strOption + "' saved :: " + blResult);
         } catch (Exception e) {
             System.out.println("Failed to set Self Registration and save >>> :: ");
             e.printStackTrace();
@@ -669,7 +783,11 @@ public class SelfRegistrationPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement radioOption = waitForElement(By.xpath(
                     strSelfRegistrationRadioOption.replace("<<VALUE>>", strExpected)));
-            blResult = radioOption.getAttribute("class").contains("mat-radio-checked");
+            String strClass = radioOption.getAttribute("class");
+            blResult = strClass.contains("mat-radio-checked") || strClass.contains("mat-mdc-radio-checked");
+            if (!blResult) {
+                try { blResult = radioOption.findElement(By.xpath(".//input[@type='radio']")).isSelected(); } catch (Exception ignore) { }
+            }
         } catch (Exception e) {
             System.out.println("Failed to verify the saved Self Registration setting >>> :: ");
             e.printStackTrace();

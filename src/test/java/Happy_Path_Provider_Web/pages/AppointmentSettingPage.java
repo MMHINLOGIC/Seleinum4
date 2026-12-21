@@ -1558,7 +1558,20 @@ public class AppointmentSettingPage extends BasePage {
         try {
             if (!easyBooking.searchPractice(strSearch)) { return apsFail("Easy Booking search " + strSearch); }
             if (!easyBooking.verifyPracticeListed(strPractice)) { return apsFail("Easy Booking location not listed " + strPractice); }
-            if (!easyBooking.clickBookNow(strPractice)) { return apsFail("Easy Booking Book Appointment " + strPractice); }
+            boolean blBookOpened;
+            try {
+                blBookOpened = easyBooking.clickBookNow(strPractice);
+            } catch (Exception eBook) {
+                blBookOpened = false;
+            }
+            if (!blBookOpened) {
+                // Online appointments turned off (feature 45): the booking form is replaced by the unavailable message
+                boolean blUnavailable = !driver.findElements(By.xpath(
+                        "//*[contains(normalize-space(.),'currently unavailable') and not(*[contains(normalize-space(.),'currently unavailable')])]")).isEmpty();
+                System.out.println("[APS-EB] Booking form not opened; online appointments unavailable message shown :: " + blUnavailable);
+                if (blUnavailable) { return true; }
+                return apsFail("Easy Booking Book Appointment " + strPractice);
+            }
             System.out.println("[APS-EB] Book Appointment form open for :: " + strPractice);
             return true;
         } catch (Exception e) {

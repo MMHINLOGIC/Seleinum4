@@ -6,15 +6,15 @@ Feature: Online Payment Settings for Repeat Prescriptions
   @WEB @PROVIDER_HAPPY_PATH @ONLINE_PAYMENT_SETTINGS @PP-PAY-02.03
   Scenario Template:S1-Provider enables Online Payments for RRP and the patient pays online
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to online payments setting page
     When I enable Online Payments for RRP with the payment terms "<Payment_Terms>" and save for the health centre "<Location>"
     And I navigate to RRP setting page verify the Payonline or Payhealthcentre options displayed
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the Payment Settings to Pay online as per Patient to Collect Script requirements"<Patient_Script_Instructions>"
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "<V1 Portal>"
     And I enter "<Patient_Email>" and "<Patient_Password>"
     And I click login button
@@ -22,10 +22,9 @@ Feature: Online Payment Settings for Repeat Prescriptions
     And I navigate to patient portal and verify the change
     Then I should see the only show Pay Now Button on Patient to Collect Script"<Script_Instructions>","<Script_Urgencies>","<Medication Details>" and "<Location Details>","<Card_Details>"
     # Restore: Repeat Script Settings back to Rule A with Pay at Health Centre
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to Repeat Script Settings in "<System_Menu>"
     And I click the edit button and changing the data as per Rule A"<Details>"
     And I click the edit button and changing the Payment Settings as per Patient to Collect Script requirements"<Patient_Script_Instructions>"
@@ -37,13 +36,13 @@ Feature: Online Payment Settings for Repeat Prescriptions
   @WEB @PROVIDER_HAPPY_PATH @ONLINE_PAYMENT_SETTINGS @PP-PAY-02.04
   Scenario Template:S2-Provider disables Online Payments for RRP and the patient can only pay at the health centre
 
-    Given As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    Given the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to online payments setting page
     When I disable Online Payments for RRP with the payment terms "<Payment_Terms>" and save for the health centre "<Location>"
     Then I navigate to RRP setting page verify the only show Payhealthcentre options displayed
+    And the provider is on the MMH login page with a cleared browser session
     And As a user Launch the "<V1 Portal>"
     And I enter "<Patient_Email>" and "<Patient_Password>"
     And I click login button
@@ -51,10 +50,9 @@ Feature: Online Payment Settings for Repeat Prescriptions
     And I navigate to patient portal and verify the change
     And I should see the only show Pay at Health center Button on Patient to Collect Script"<Script_Instructions>","<Script_Urgencies>","<Medication Details>" and "<Location Details>"
     # Restore: Online Payments for RRP back on
-    And As a user I am on MMH login Page
-    And I enter "<Provider_Email>" and "<Provider_Password>" For Beta
-    And I click Provider SignIn button
-    And I should see user successfully logs in to the MMH portal
+    And the provider is on the MMH login page with a cleared browser session
+    When the provider enters "<Provider_Email>" and "<Provider_Password>" on the provider login page
+    Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to online payments setting page
     And I enable Online Payments for RRP with the payment terms "<Payment_Terms>" and save for the health centre "<Location>"
 

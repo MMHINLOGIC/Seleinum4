@@ -155,16 +155,50 @@ public class SecureMessagingComposeCheckPage extends BasePage {
             String strTermsValue = TestDataUtil.getValue(strTerms);
             blResult = selectComposeOption("serviceName", strServiceName);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            String strPageText = driver.findElement(By.tagName("body")).getText();
-            boolean blCostShown = strPageText.contains(strCostValue);
-            boolean blTermsShown = strPageText.contains(strTermsValue);
+            String strCostShort = strCostValue.replaceAll("\\.0+$", "");
+            String strPageText = "";
+            boolean blCostShown = false;
+            boolean blTermsShown = false;
+            for (int inTry = 0; inTry < 10 && !(blCostShown && blTermsShown); inTry++) {
+                if (inTry > 0) waitForSeconds(1);
+                strPageText = driver.findElement(By.tagName("body")).getText();
+                blCostShown = strPageText.contains(strCostValue) || strPageText.matches("(?s).*[$\u00A3\u20AC]\\s?" + java.util.regex.Pattern.quote(strCostShort) + "(?![0-9]).*");
+                blTermsShown = strPageText.contains(strTermsValue);
+            }
+            if (!blCostShown) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)[^\\n]*(cost|fee|charge|price|\\$)[^\\n]*").matcher(strPageText);
+                StringBuilder sbLines = new StringBuilder();
+                while (m.find() && sbLines.length() < 600) sbLines.append(m.group().trim()).append(" | ");
+                System.out.println(">>> Compose cost-related text :: " + sbLines);
+            }
             if (!blTermsShown) {
-                List<WebElement> lstTermsLink = driver.findElements(By.xpath("(//*[self::a or self::span or self::button][contains(" + CC_LOWER_DOT + ",'terms')])[1]"));
-                if (!lstTermsLink.isEmpty()) {
-                    jsClick(lstTermsLink.get(0));
-                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                    blTermsShown = driver.findElement(By.tagName("body")).getText().contains(strTermsValue);
+                // LIVE-OBSERVED (19/12/26, feature 21 PP-MSG-05.11 second run): cost shown, terms not. Try every visible
+                // 'terms' link (the first can be the generic agree link), waiting for the dialog text after each click.
+                List<WebElement> lstTermsLink = driver.findElements(By.xpath("//*[self::a or self::span or self::button][contains(" + CC_LOWER_DOT + ",'terms')][not(*[contains(" + CC_LOWER_DOT + ",'terms')])]"));
+                StringBuilder sbLinks = new StringBuilder();
+                for (WebElement link : lstTermsLink) {
+                    if (blTermsShown) break;
+                    try {
+                        if (!link.isDisplayed()) continue;
+                        sbLinks.append("[").append(link.getText().trim()).append("] ");
+                        jsClick(link);
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                        for (int inWait = 0; inWait < 10 && !blTermsShown; inWait++) {
+                            waitForSeconds(1);
+                            blTermsShown = driver.findElement(By.tagName("body")).getText().contains(strTermsValue);
+                        }
+                        if (!blTermsShown) {
+                            List<WebElement> lstDialog = driver.findElements(By.xpath("//mat-dialog-container | //*[@role='dialog']"));
+                            if (!lstDialog.isEmpty()) {
+                                String strDialog = lstDialog.get(0).getText().trim();
+                                System.out.println(">>> Terms dialog text (" + link.getText().trim() + ") :: " + strDialog.substring(0, Math.min(300, strDialog.length())));
+                            }
+                            new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                            waitForSeconds(1);
+                        }
+                    } catch (Exception ignored) { }
                 }
+                System.out.println(">>> Terms links tried :: " + sbLinks + " | terms '" + strTermsValue + "' shown = " + blTermsShown);
             }
             takeScreenshot(driver);
             System.out.println("Chargeable service cost shown >>> :: " + blCostShown + " ; terms shown >>> :: " + blTermsShown);

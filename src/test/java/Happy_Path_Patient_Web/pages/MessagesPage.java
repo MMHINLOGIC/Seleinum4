@@ -2051,13 +2051,22 @@ public class MessagesPage extends BasePage {
             System.out.println(">>> Received message subject expected :: " + strSubject + " | or :: " + strSubjectAlt);
             System.out.println("X Path-inboxSubject 1 >>> :: " + strListXpath);
             boolean blListed = false;
-            for (int attempt = 1; attempt <= 3 && !blListed; attempt++) {
+            // 20-Dec-2026 (feature 21 S4 re4): the provider's message reached the patient later than 3 tries (passed in re3).
+            // Allow 6 tries and log the newest visible subjects when it is still missing.
+            // 21-Dec-2026 (feature 21 S1 re7): delivery took longer than 6 tries (the re6 message only showed later); allow 12.
+            for (int attempt = 1; attempt <= 12 && !blListed; attempt++) {
                 if (attempt > 1) {
                     System.out.println(">>> Received message not listed yet (attempt " + (attempt - 1) + "), refreshing the Inbox");
                     driver.navigate().refresh();
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 }
                 blListed = waitForElementToAppear(driver, By.xpath(strListXpath), 20);
+            }
+            if (!blListed) {
+                System.out.println(">>> Received message still not listed; newest visible subjects :: "
+                        + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                        "return [].slice.call(document.querySelectorAll('mat-card-title, mat-card-subtitle, b')).filter(function(e){return e.offsetParent!==null;})"
+                                + ".slice(0,10).map(function(e){return (e.innerText||'').trim();}).join(' | ');"));
             }
             WebElement inboxSubject = waitForElement(By.xpath(strListXpath));
             jsScrollIntoView(inboxSubject);
@@ -2812,8 +2821,20 @@ public class MessagesPage extends BasePage {
                 takeScreenshot(driver);
                 return false;
             }
-            String strOption = "(//*[not(self::script)][normalize-space(text())='" + strAlert + "'])[1]";
-            WebElement option = waitForElement(By.xpath(strOption));
+            // 9.3.7: the option reads 'Yes (Recommended)'; take the first visible element whose text is or starts with the option.
+            String strOption = "//*[not(self::script)][normalize-space(text())='" + strAlert + "' or starts-with(normalize-space(text()),'" + strAlert + " ')]";
+            WebElement option = null;
+            for (int i = 0; i < 20 && option == null; i++) {
+                for (WebElement element : driver.findElements(By.xpath(strOption))) {
+                    try { if (element.isDisplayed()) { option = element; break; } } catch (Exception ignored) { }
+                }
+                if (option == null) waitForSeconds(1);
+            }
+            if (option == null) {
+                System.out.println(">>> Alert option '" + strAlert + "' not shown");
+                takeScreenshot(driver);
+                return false;
+            }
             List<WebElement> lstRadio = option.findElements(By.xpath("./ancestor::*[.//input[@type='radio']][1]//input[@type='radio']"));
             WebElement radio = null;
             for (WebElement r : lstRadio) {
@@ -3202,7 +3223,29 @@ public class MessagesPage extends BasePage {
                 blResult = true;
                 System.out.println("Catch Block 1 executed");
             } catch (Exception d) {
-                d.printStackTrace();
+                // LIVE-OBSERVED (20/12/26, feature 07 re3/re5): after the session clear the page was still loading - no
+                // 'Sign in' and no profile icon. Reload and wait longer for 'Sign in' before giving up.
+                try {
+                    System.out.println(">>> Patient Sign in not shown, reloading :: " + driver.getCurrentUrl());
+                    driver.navigate().refresh();
+                    long lnEnd = System.currentTimeMillis() + 30000;
+                    while (System.currentTimeMillis() < lnEnd && !blResult) {
+                        for (WebElement elmnt : driver.findElements(By.xpath("//span[normalize-space(text())='Sign in']"))) {
+                            if (elmnt.isDisplayed()) {
+                                jsClick(elmnt);
+                                blResult = true;
+                                break;
+                            }
+                        }
+                        if (!blResult) {
+                            waitForSeconds(1);
+                        }
+                    }
+                    System.out.println(">>> Patient Sign in clicked after reload :: " + blResult);
+                } catch (Exception f) {
+                    d.printStackTrace();
+                    f.printStackTrace();
+                }
             }
 
         }
@@ -3806,7 +3849,7 @@ public class MessagesPage extends BasePage {
             waitForSeconds(1);
             txtBoxSubjectPatient.clear();
             waitForSeconds(1);
-            txtBoxSubjectPatient.sendKeys(TestDataUtil.getValue(strSubject.concat(strExecutionID)));
+            txtBoxSubjectPatient.sendKeys(TestDataUtil.getValue(strSubject).concat(strExecutionID));
 //            takeScreenshot(driver);
             waitForSeconds(3);
             blResult = true;
@@ -3969,8 +4012,15 @@ public class MessagesPage extends BasePage {
             waitForElementClickable(ProviderLocation);
             jsClick(ProviderLocation);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(ProviderHealthCentre.replace("<<REPLACEMENT>>", strHealthCenterLocation)));
-            jsClick(elmntEntriesFromHealthCentre);
+            WebElement elmntEntriesFromHealthCentre = findHealthCentreOption(strHealthCenterLocation);
+            if (elmntEntriesFromHealthCentre != null) {
+                jsClick(elmntEntriesFromHealthCentre);
+            } else {
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                String strShown = driver.findElements(By.xpath("//mat-select")).stream().filter(WebElement::isDisplayed).map(WebElement::getText).reduce("", (a, b) -> a + " | " + b);
+                System.out.println(">>> Health centre option not offered; visible selects :: " + strShown);
+                if (!strShown.toLowerCase().contains(strHealthCenterLocation.toLowerCase())) throw new RuntimeException("Health centre option not found :: " + strHealthCenterLocation);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
             System.out.println("\nSuccessfully selected the health centre Location >>> :: ");
@@ -3993,8 +4043,15 @@ public class MessagesPage extends BasePage {
 //            Select healthCentre = new Select(driver.findElement(By.xpath("//mat-select[@formcontrolname='healthCenter']")));
 //            healthCentre.selectByVisibleText(strHealthCenterLocation);
             jsClick(drpDownLocation);
-            WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(ProviderHealthCentre.replace("<<REPLACEMENT>>", strHealthCenterLocation)));
-            jsClick(elmntEntriesFromHealthCentre);
+            WebElement elmntEntriesFromHealthCentre = findHealthCentreOption(strHealthCenterLocation);
+            if (elmntEntriesFromHealthCentre != null) {
+                jsClick(elmntEntriesFromHealthCentre);
+            } else {
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                String strShown = driver.findElements(By.xpath("//mat-select")).stream().filter(WebElement::isDisplayed).map(WebElement::getText).reduce("", (a, b) -> a + " | " + b);
+                System.out.println(">>> Health centre option not offered; visible selects :: " + strShown);
+                if (!strShown.toLowerCase().contains(strHealthCenterLocation.toLowerCase())) throw new RuntimeException("Health centre option not found :: " + strHealthCenterLocation);
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
             System.out.println("\nSuccessfully selected the health centre Location >>> :: ");
@@ -5208,7 +5265,7 @@ public class MessagesPage extends BasePage {
             jsScrollIntoView(elmntField);
             jsClick(elmntField);
             String strOption = "(//mat-option[contains(normalize-space(.),\"" + strValue + "\")])[1]";
-            WebElement elmntOption = waitForElement(By.xpath(strOption));
+            WebElement elmntOption = findGroupMatOption(strValue, strOption);
             jsClick(elmntOption);
             waitForSeconds(1);
             if (!driver.findElements(By.xpath("//div[contains(@class,'cdk-overlay-pane')]//mat-option")).isEmpty()) {
@@ -5221,7 +5278,55 @@ public class MessagesPage extends BasePage {
             return strNow.contains(strValue) || !strNow.isEmpty();
         } catch (Exception e) {
             System.out.println(">>> Group message '" + strLabel + "' not selected :: " + e.getMessage());
+            try { new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform(); } catch (Exception ignored) { }
             return false;
+        }
+    }
+
+    /** Exact option first; else the part in brackets, the part before the brackets, then logs the offered options. */
+    private WebElement findHealthCentreOption(String strHealthCentre) {
+        String strLower = strHealthCentre.toLowerCase();
+        String strText = "translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        String[] arrXpaths = {ProviderHealthCentre.replace("<<REPLACEMENT>>", strHealthCentre),
+                "//mat-option[contains(" + strText + ",'" + strLower + "')]",
+                "//div[contains(@class,'cdk-overlay-pane')]//span[contains(" + strText + ",'" + strLower + "')]"};
+        for (int i = 0; i < 10; i++) {
+            for (String strXpath : arrXpaths) {
+                for (WebElement element : driver.findElements(By.xpath(strXpath))) {
+                    try { if (element.isDisplayed()) return element; } catch (Exception ignored) { }
+                }
+            }
+            waitForSeconds(1);
+        }
+        String strOptions = driver.findElements(By.xpath("//mat-option")).stream().map(WebElement::getText).reduce("", (a, b) -> a + " | " + b);
+        System.out.println(">>> Health centre options offered :: " + strOptions);
+        return null;
+    }
+
+    private WebElement findGroupMatOption(String strValue, String strOption) {
+        try {
+            return waitForElement(By.xpath(strOption));
+        } catch (Exception e) {
+            List<String> lstTries = new java.util.ArrayList<>();
+            if (strValue.contains("(") && strValue.contains(")")) {
+                lstTries.add(strValue.substring(strValue.indexOf("(") + 1, strValue.indexOf(")")).trim());
+                lstTries.add(strValue.substring(0, strValue.indexOf("(")).trim());
+            }
+            for (String strTry : lstTries) {
+                if (strTry.isEmpty()) continue;
+                for (WebElement element : driver.findElements(By.xpath("//mat-option[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),\"" + strTry.toLowerCase() + "\")]"))) {
+                    if (element.isDisplayed()) {
+                        System.out.println(">>> Group message option matched loosely :: '" + element.getText().trim() + "' for '" + strValue + "'");
+                        return element;
+                    }
+                }
+            }
+            List<String> lstOffered = new java.util.ArrayList<>();
+            for (WebElement element : driver.findElements(By.xpath("//mat-option"))) {
+                try { lstOffered.add(element.getText().trim()); } catch (Exception ignored) { }
+            }
+            System.out.println(">>> Group message options offered :: " + lstOffered);
+            throw e;
         }
     }
 
@@ -5243,7 +5348,14 @@ public class MessagesPage extends BasePage {
             String strEditor = "(//kendo-editor//*[@contenteditable='true'] | //*[@contenteditable='true'] | //textarea[not(@readonly)])[1]";
             WebElement elmntEditor = waitForElement(By.xpath(strEditor));
             jsScrollIntoView(elmntEditor);
-            elmntEditor.click();
+            try {
+                elmntEditor.click();
+            } catch (org.openqa.selenium.ElementClickInterceptedException e) {
+                new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+                waitForSeconds(1);
+                ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].focus();", elmntEditor);
+                jsClick(elmntEditor);
+            }
             elmntEditor.sendKeys(strBody);
             String strTyped = "textarea".equalsIgnoreCase(elmntEditor.getTagName())
                     ? String.valueOf(elmntEditor.getAttribute("value")) : elmntEditor.getText();
@@ -5824,8 +5936,20 @@ public class MessagesPage extends BasePage {
             waitForElementClickable(elmntInboxDoctor);
             click(elmntInboxDoctor);
             waitForSeconds(1);
-            waitForElementClickable(elmntDoctorMessageSetting);
-            click(elmntDoctorMessageSetting);
+            try {
+                waitForElementClickable(elmntDoctorMessageSetting);
+                click(elmntDoctorMessageSetting);
+            } catch (Exception eTab) {
+                // 9.3.7: Settings is a SETTINGS tab on the Inbox page (as in ProviderMessagesPage).
+                WebElement elmntSettingsTab = null;
+                for (WebElement element : driver.findElements(By.xpath("//*[self::span or self::a or self::div or self::button][" + upperOf("normalize-space(.)") + "='SETTINGS']"))) {
+                    try { if (element.isDisplayed()) { elmntSettingsTab = element; break; } } catch (Exception ignored) { }
+                }
+                System.out.println(">>> Old Settings link not clickable; SETTINGS tab found = " + (elmntSettingsTab != null));
+                if (elmntSettingsTab == null) throw eTab;
+                jsClick(elmntSettingsTab);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            }
             waitForSeconds(1);
             waitForElement(txtDoctorMessageSetting);
             blResult = verifyElement(txtDoctorMessageSetting);

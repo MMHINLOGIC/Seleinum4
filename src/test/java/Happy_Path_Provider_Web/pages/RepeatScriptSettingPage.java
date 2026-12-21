@@ -691,21 +691,73 @@ public class RepeatScriptSettingPage extends BasePage {
     public boolean selectFirstSelectedServiceOption(String strServiceOption) {
         boolean blResult = false;
         try {
-            waitForElement(txtFirstServiceOption);
-            String firstServiceOption = txtFirstServiceOption.getAttribute("value");
+            WebElement elmntOption = null;
+            try {
+                waitForElement(txtFirstServiceOption);
+                elmntOption = txtFirstServiceOption;
+            } catch (Exception e) {
+                elmntOption = findFeeOptionFallback("Patient to Collect Script");
+            }
+            String firstServiceOption = elmntOption.getAttribute("value");
             System.out.println("Current value for first service option " + firstServiceOption + "And Expected Value is " + strServiceOption);
-            if (firstServiceOption.equalsIgnoreCase(strServiceOption)) {
+            if (strServiceOption.equalsIgnoreCase(firstServiceOption)) {
                 blResult = true;
             } else {
-                click(txtFirstServiceOption);
-                enterValue(txtFirstServiceOption, strServiceOption);
-                blResult = verifyElement(txtFirstServiceOption);
+                click(elmntOption);
+                enterValue(elmntOption, strServiceOption);
+                blResult = verifyElement(elmntOption);
             }
         } catch (Exception e) {
             System.out.println("Not able to add the First Service option values>>> :: " + strServiceOption);
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    /** True when the RRP Script Settings edit form still has the service-option fee inputs (removed in 9.3.7; fees moved to the RRP Script Fee Settings page). */
+    public boolean hasFeeSectionInSettingsForm() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForSeconds(2);
+        for (WebElement element : driver.findElements(By.xpath("//input[@placeholder='Urgent/Same day'] | //*[normalize-space(text())='Patient to Collect Script']"))) {
+            try { if (element.isDisplayed()) return true; } catch (Exception ignored) { }
+        }
+        return false;
+    }
+
+    /** 9.3.7: the fee inputs may no longer carry the 'Urgent/Same day' placeholder; tries looser locators and dumps the fee section if none match. */
+    private WebElement findFeeOptionFallback(String strSection) {
+        String strHead = "//*[normalize-space(text())='" + strSection + "']";
+        String[] arrXpaths = {
+                "(" + strHead + "/following::input[contains(@placeholder,'Urgent') or contains(@value,'Urgent')])[1]",
+                "(" + strHead + "/following::input[not(@type='radio') and not(@type='checkbox') and not(@type='hidden')])[1]"};
+        for (String strXpath : arrXpaths) {
+            for (WebElement element : driver.findElements(By.xpath(strXpath))) {
+                try {
+                    if (element.isDisplayed()) {
+                        System.out.println(">>> Fee option fallback used :: " + strXpath);
+                        return element;
+                    }
+                } catch (Exception ignored) { }
+            }
+        }
+        System.out.println(">>> Fee section dump for '" + strSection + "':");
+        List<WebElement> lstHeads = driver.findElements(By.xpath("//*[contains(normalize-space(text()),'Collect Script') or contains(normalize-space(text()),'Script by Post') or contains(normalize-space(text()),'Fee')]"));
+        for (WebElement element : lstHeads) {
+            try { System.out.println("    head <" + element.getTagName() + "> '" + element.getText().trim() + "' displayed=" + element.isDisplayed()); } catch (Exception ignored) { }
+        }
+        int inCount = 0;
+        for (WebElement element : driver.findElements(By.xpath("//input[not(@type='hidden')] | //mat-select | //textarea"))) {
+            if (inCount++ > 60) break;
+            try {
+                System.out.println("    field <" + element.getTagName() + "> type=" + element.getAttribute("type") + " placeholder=" + element.getAttribute("placeholder")
+                        + " formcontrolname=" + element.getAttribute("formcontrolname") + " value=" + element.getAttribute("value") + " displayed=" + element.isDisplayed());
+            } catch (Exception ignored) { }
+        }
+        if (!lstHeads.isEmpty()) {
+            try { jsScrollIntoView(lstHeads.get(0)); } catch (Exception ignored) { }
+        }
+        takeScreenshot(driver);
+        throw new RuntimeException("Fee option input not found under " + strSection);
     }
 
 

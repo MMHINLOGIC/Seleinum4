@@ -440,6 +440,23 @@ public class ProviderReportingPages extends BasePage {
             jsClick(button);
             WebElement toast = waitForElement(By.xpath(elmntSuccessToast), 30);
             String message = collapse(toast.getText());
+            // The toast can be found before its text is rendered; read textContent and retry briefly.
+            for (int inTry = 0; inTry < 10 && !message.toLowerCase().contains("success") && !message.toLowerCase().contains("download"); inTry++) {
+                try { Thread.sleep(500); } catch (InterruptedException ignore) { }
+                try {
+                    WebElement t = driver.findElement(By.xpath("(" + elmntSuccessToast + ")[1]/ancestor-or-self::*[contains(@class,'toast')][last()]"));
+                    message = collapse(String.valueOf(t.getAttribute("textContent")));
+                } catch (Exception ignore) { }
+            }
+            // The toast found can be just its icon ('check'): look for the message text anywhere on the page.
+            for (int inTry = 0; inTry < 30 && !message.toLowerCase().contains("success") && !message.toLowerCase().contains("download"); inTry++) {
+                for (WebElement e : driver.findElements(By.xpath("//*[not(self::script)][contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'download') or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'successfully')]"))) {
+                    try { if (e.isDisplayed()) { message = collapse(e.getText()); break; } } catch (Exception ignore) { }
+                }
+                if (!message.toLowerCase().contains("success") && !message.toLowerCase().contains("download")) {
+                    try { Thread.sleep(500); } catch (InterruptedException ignore) { }
+                }
+            }
             System.out.println("Export " + strFormat + " message >>> :: " + message);
             new WebDriverWait(driver, Duration.ofSeconds(30))
                     .until(ExpectedConditions.invisibilityOfElementLocated(By.xpath(elmntSuccessToast)));

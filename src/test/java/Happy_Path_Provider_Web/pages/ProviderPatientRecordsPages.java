@@ -67,7 +67,7 @@ public class ProviderPatientRecordsPages extends BasePage {
     protected String elmntSearchPatientsHeader = "//h1[contains(@class,'view-info')][contains(normalize-space(.),'Search Patients')]";
     protected String elmntHealthCentreSelect = "//mat-select[@aria-labelledby=//label[normalize-space(.)='Health centre']/@id]";
     protected String elmntSearchOrderLabel = "//mat-radio-button//label[normalize-space(.)='<<REPLACEMENT>>']";
-    protected String elmntPatientNameInput = "//input[contains(@class,'k-input-inner')][@role='combobox']";
+    protected String elmntPatientNameInput = "//input[contains(@class,'k-input-inner')][@role='combobox'] | //mat-form-field[.//mat-label[contains(normalize-space(.),'Patient Name')]]//input | //input[@placeholder='Patient Name']";
     protected String elmntToggle = "//button[@role='switch'][@id=//label[normalize-space(.)='<<REPLACEMENT>>']/@for]";
     protected String elmntSuggestOption = "//*[@role='option'][contains(normalize-space(.),'<<REPLACEMENT>>')]";
     protected String elmntSearchButton = "//button[@type='submit'][contains(@class,'btn-primary-pill')]";
@@ -212,9 +212,21 @@ public class ProviderPatientRecordsPages extends BasePage {
     // Search Patients
     // ------------------------------------------------------------------
 
+    /** Clicks OK / Close on any leftover information dialog (e.g. the survey "You must select an answer" popup). */
+    private void dismissInfoDialogs() {
+        for (int inTry = 0; inTry < 3; inTry++) {
+            java.util.List<WebElement> lst = driver.findElements(By.xpath("//mat-dialog-container//button[normalize-space(.)='OK' or normalize-space(.)='Ok' or normalize-space(.)='Close']"));
+            if (lst.isEmpty()) { break; }
+            for (WebElement b : lst) { try { jsClick(b); } catch (Exception ignore) { } }
+            pause(800);
+        }
+        try { driver.findElement(By.tagName("body")).sendKeys(Keys.ESCAPE); } catch (Exception ignore) { }
+    }
+
     /** Opens Search Patients from the side menu; reloads it when already open so no search carries over. */
     public boolean openSearchPatients() {
         try {
+            dismissInfoDialogs();
             waitForSpinner();
             if (driver.getCurrentUrl().contains("/practice/search-patients")) {
                 driver.navigate().refresh();
@@ -469,8 +481,32 @@ public class ProviderPatientRecordsPages extends BasePage {
     // Tabs and grids (scoped to the active tab body when there is one)
     // ------------------------------------------------------------------
 
+    /**
+     * Tab strips with many tabs (Health Indicators) paginate: tabs past the edge exist in the DOM but are
+     * hidden. Clicks the "next" pagination arrow (or scrolls the tab into view) until the tab is shown.
+     */
+    private void revealTab(String strXpath) {
+        for (int inTry = 0; inTry < 15; inTry++) {
+            java.util.List<WebElement> lst = driver.findElements(By.xpath(strXpath));
+            if (lst.isEmpty()) { pause(1000); continue; }
+            try { if (lst.get(0).isDisplayed() && lst.get(0).getRect().getWidth() > 0) {
+                js().executeScript("arguments[0].scrollIntoView({block:'nearest',inline:'center'});", lst.get(0));
+                return; } } catch (Exception ignore) { }
+            java.util.List<WebElement> lstNext = driver.findElements(By.xpath("//*[contains(@class,'mat-tab-header-pagination-after') or contains(@class,'mat-mdc-tab-header-pagination-after')][not(contains(@class,'disabled'))]"));
+            boolean blClicked = false;
+            for (WebElement next : lstNext) {
+                try { if (next.isDisplayed()) { next.click(); blClicked = true; break; } } catch (Exception ignore) { }
+            }
+            if (!blClicked) {
+                try { js().executeScript("arguments[0].scrollIntoView({block:'nearest',inline:'center'});", lst.get(0)); } catch (Exception ignore) { }
+            }
+            pause(400);
+        }
+    }
+
     public boolean openTab(String strTab) {
         try {
+            revealTab(xpath(elmntTab, strTab.toUpperCase()));
             WebElement tab = waitDisplayed(By.xpath(xpath(elmntTab, strTab.toUpperCase())), 20);
             safeClick(tab);
             waitForSpinner();
@@ -485,6 +521,7 @@ public class ProviderPatientRecordsPages extends BasePage {
 
     public boolean openExactTab(String strTab) {
         try {
+            revealTab(xpath(elmntExactTab, strTab.toUpperCase()));
             WebElement tab = waitDisplayed(By.xpath(xpath(elmntExactTab, strTab.toUpperCase())), 20);
             safeClick(tab);
             waitForSpinner();
@@ -690,9 +727,27 @@ public class ProviderPatientRecordsPages extends BasePage {
     /** Indicator tab names (DOM text), without SUMMARY. */
     public List<String> getIndicatorTabNames() {
         List<String> names = new ArrayList<String>();
-        for (String name : getVisibleTabNames()) {
-            if (!name.equalsIgnoreCase("Summary")) {
-                names.add(name);
+        // The indicator tab strip paginates: tabs past the edge are in the DOM but not displayed.
+        // Read every tab of each tab list that has at least one displayed tab.
+        for (WebElement tabList : driver.findElements(By.xpath("//*[@role='tablist']"))) {
+            List<WebElement> lstTabs = tabList.findElements(By.xpath(".//*[@role='tab']"));
+            boolean blAnyShown = false;
+            for (WebElement tab : lstTabs) {
+                try { if (tab.isDisplayed()) { blAnyShown = true; break; } } catch (Exception ignore) { }
+            }
+            if (!blAnyShown) continue;
+            for (WebElement tab : lstTabs) {
+                String name = collapse(tab.getAttribute("textContent"));
+                if (!name.isEmpty() && !name.equalsIgnoreCase("Summary") && !names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        if (names.isEmpty()) {
+            for (String name : getVisibleTabNames()) {
+                if (!name.equalsIgnoreCase("Summary")) {
+                    names.add(name);
+                }
             }
         }
         return names;
@@ -797,11 +852,12 @@ public class ProviderPatientRecordsPages extends BasePage {
                     break;
                 case "SURVEY":
                     int answer = Integer.parseInt(lstValues.get(0));
-                    for (int question = 0; question < 20; question++) {
+                    for (int question = 0; question < 40; question++) {
                         js().executeScript(
                                 "var c=Array.from(document.querySelectorAll('div.slide-tray-content')).filter(e=>e.getBoundingClientRect().width>0)[0];"
                                         + "var g=Array.from(c.querySelectorAll('mat-radio-group')).filter(e=>e.getBoundingClientRect().width>0);"
-                                        + "if(g[0]){var i=g[0].querySelectorAll('input')[arguments[0]];if(i)i.click();}", answer);
+                                        + "if(g[0]){var r=g[0].querySelectorAll('mat-radio-button')[arguments[0]];var i=g[0].querySelectorAll('input')[arguments[0]];"
+                                        + "var l=r&&(r.querySelector('label')||r);if(l)l.click();if(i&&!i.checked)i.click();}", answer);
                         pause(500);
                         if (trayButton("confirm") != null) {
                             break;
@@ -809,6 +865,14 @@ public class ProviderPatientRecordsPages extends BasePage {
                         WebElement next = trayButton("^\\s*next\\s*$");
                         if (next == null) {
                             return fail("The survey has neither NEXT nor CONFIRM & SAVE after question " + (question + 1));
+                        }
+                        if (!next.isEnabled() || String.valueOf(next.getAttribute("class")).contains("disabled")) {
+                            // The JS answer click was not registered: click the answer natively.
+                            for (WebElement radio : driver.findElements(By.xpath("//div[contains(@class,'slide-tray-content')]//mat-radio-group//mat-radio-button"))) {
+                                try { if (radio.isDisplayed()) { java.util.List<WebElement> lstRadios = radio.findElements(By.xpath("./ancestor::mat-radio-group[1]//mat-radio-button")); WebElement pick = lstRadios.get(Math.min(answer, lstRadios.size() - 1)); centre(pick); pick.click(); break; } } catch (Exception ignore) { }
+                            }
+                            pause(500);
+                            System.out.println(">>> Survey question " + (question + 1) + " answered natively; NEXT enabled = " + next.isEnabled());
                         }
                         jsClick(next);
                         pause(1200);
@@ -819,6 +883,10 @@ public class ProviderPatientRecordsPages extends BasePage {
             }
             WebElement confirm = trayButton("confirm");
             if (confirm == null) {
+                takeScreenshot(driver);
+                System.out.println(">>> Health indicator tray buttons :: " + driver.findElements(By.xpath("//div[contains(@class,'slide-tray-content')]//button")).stream()
+                        .filter(b -> { try { return b.isDisplayed(); } catch (Exception x) { return false; } })
+                        .map(b -> b.getText().trim() + (b.isEnabled() ? "" : "(disabled)")).reduce("", (a, b) -> a + " | " + b));
                 return fail("The Confirm & Save button is not displayed");
             }
             jsClick(confirm);
