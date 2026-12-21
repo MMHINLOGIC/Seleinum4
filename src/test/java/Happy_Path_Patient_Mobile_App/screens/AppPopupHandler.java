@@ -121,6 +121,19 @@ public class AppPopupHandler extends BaseScreen {
         }
     }
 
+    // Capped visible-text dump for failure diagnostics (unknown pages must fail
+    // with their texts logged without printing an unbounded page tree).
+    public String visibleTextSummaryCapped(int maxChars) {
+        String full = visibleTextSummary();
+        if (full == null) {
+            return "(unavailable)";
+        }
+        if (full.length() <= maxChars) {
+            return full;
+        }
+        return full.substring(0, maxChars) + "... (truncated, " + full.length() + " chars total)";
+    }
+
     // ------------------------------------------------------------------
     // Exit prompt (Job F stale-button logic, unchanged in behaviour).
     // ------------------------------------------------------------------
@@ -532,5 +545,305 @@ public class AppPopupHandler extends BaseScreen {
             return;
         }
         click(payAtHealthCentre);
+    }
+
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 3b (21 Dec 2026): the 'Select Location' alternative
+    // pages found in full run v3.
+    //  * RRP: tapping 'Repeat New Prescription' sometimes opens the
+    //    'Repeat Prescription Status' page (header back control with the title
+    //    'Repeat Prescription Status'; body either 'No records found.' or the
+    //    request cards list) instead of Select Location. Positive header/title
+    //    identification only; recover to the RRP landing page via its header
+    //    back control (or app back navigation) bounded, then the RRP guard
+    //    enters Repeat New Prescription again; only the real Select Location
+    //    page is accepted.
+    //  * Message: tapping the compose icon sometimes leaves the app on the
+    //    Inbox list page (Inbox header + Inbox/Sent/Archive tabs with Inbox
+    //    selected + compose icon). Positive identification only; tap the
+    //    compose icon again bounded until the compose 'Select Location' page
+    //    is displayed. Unknown pages fail strict with their visible texts.
+    // ------------------------------------------------------------------
+    private static final By RP_STATUS_HEADER = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status']"
+                    + " | //*[@content-desc='Repeat Prescription Status' or @content-desc='Repeat prescription status']"
+                    + " | //*[@text='Repeat Prescription Status']");
+    private static final By RP_STATUS_NO_RECORDS =
+            By.xpath("//android.widget.TextView[@text='No records found.']");
+    private static final By RP_LANDING_NEW_PRESCRIPTION =
+            By.xpath("//android.widget.TextView[@text='Repeat New Prescription']");
+    private static final By HOME_TAB_SELECTED = By.xpath(
+            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']/android.view.View[@text='Home' and @selected='true']");
+    private static final By HOME_REPEAT_PRESCRIPTIONS_TILE =
+            By.xpath("//android.widget.TextView[@text='Repeat Prescriptions']");
+
+    public boolean isRepeatPrescriptionLandingPageShown() {
+        return firstDisplayedNow(RP_LANDING_NEW_PRESCRIPTION) != null;
+    }
+
+    /**
+     * Positive identification of the 8.8.1 'Repeat Prescription Status' page:
+     * its header back control/title (case-insensitive Button text/content-desc
+     * 'Repeat Prescription Status', capitalised title text) or the
+     * 'No records found.' body while the RRP landing 'Repeat New Prescription'
+     * option is not shown (handles both the empty and list variants).
+     */
+    public boolean isRepeatPrescriptionStatusPageShown() {
+        if (firstDisplayedNow(RP_STATUS_HEADER) != null) {
+            return true;
+        }
+        return firstDisplayedNow(RP_STATUS_NO_RECORDS) != null
+                && firstDisplayedNow(RP_LANDING_NEW_PRESCRIPTION) == null;
+    }
+
+    /**
+     * Recovers from the Repeat Prescription Status page to the RRP landing page
+     * ("Repeat New Prescription" shown), bounded: tap its header/back control
+     * and wait; if still on the status page use the app back navigation once;
+     * if the back lands on Home, tap the home 'Repeat Prescriptions' tile once
+     * to reach the RRP landing page. Returns "landing", "status" or "unknown"
+     * (the caller re-classifies with its own strict page guard either way).
+     */
+    public String recoverFromRepeatPrescriptionStatusPageToLanding() {
+        if (!isRepeatPrescriptionStatusPageShown()) {
+            if (isRepeatPrescriptionLandingPageShown()) {
+                return "landing";
+            }
+            return "unknown";
+        }
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            System.out.println("[app-popup] Repeat Prescription Status page shown (attempt " + attempt
+                    + ") - returning to the RRP landing page; visible texts: " + visibleTextSummaryCapped(1200));
+            WebElement header = firstDisplayedNow(RP_STATUS_HEADER);
+            if (header != null) {
+                try {
+                    header.click();
+                    System.out.println("[app-popup] tapped the Repeat Prescription Status page header/back control");
+                } catch (RuntimeException headerTapFailed) {
+                    System.out.println("[app-popup] Repeat Prescription Status page header tap threw "
+                            + headerTapFailed.getClass().getSimpleName());
+                }
+            } else {
+                System.out.println("[app-popup] Repeat Prescription Status page header/back control not visible for the tap");
+            }
+            long start = System.currentTimeMillis();
+            while (System.currentTimeMillis() - start < 12000L) {
+                if (isRepeatPrescriptionLandingPageShown()) {
+                    System.out.println("[app-popup] RRP landing page shown again after leaving the Repeat Prescription Status page (attempt " + attempt + ")");
+                    return "landing";
+                }
+                pauseAppt(300L);
+            }
+            if (isRepeatPrescriptionLandingPageShown()) {
+                System.out.println("[app-popup] RRP landing page shown again after leaving the Repeat Prescription Status page (attempt " + attempt + ")");
+                return "landing";
+            }
+            if (attempt == 1) {
+                System.out.println("[app-popup] Repeat Prescription Status page still shown after the header tap - trying the app back navigation once");
+                try {
+                    driver.navigate().back();
+                } catch (RuntimeException backFailed) {
+                    System.out.println("[app-popup] app back navigation threw " + backFailed.getClass().getSimpleName());
+                }
+                long backStart = System.currentTimeMillis();
+                while (System.currentTimeMillis() - backStart < 10000L) {
+                    if (isRepeatPrescriptionLandingPageShown()) {
+                        System.out.println("[app-popup] RRP landing page shown again after the app back navigation (attempt " + attempt + ")");
+                        return "landing";
+                    }
+                    pauseAppt(300L);
+                }
+            }
+            // The back may land on Home instead of the RRP landing page: only
+            // when Home is positively identified, tap its 'Repeat Prescriptions'
+            // tile once (the same control the scenario's first RRP step taps).
+            if (!isRepeatPrescriptionStatusPageShown() && !isRepeatPrescriptionLandingPageShown()
+                    && firstDisplayedNow(HOME_TAB_SELECTED) != null) {
+                WebElement tile = firstDisplayedNow(HOME_REPEAT_PRESCRIPTIONS_TILE);
+                if (tile != null) {
+                    System.out.println("[app-popup] back from the Repeat Prescription Status page landed on Home - tapping the 'Repeat Prescriptions' home tile");
+                    try {
+                        tile.click();
+                    } catch (RuntimeException tileTapFailed) {
+                        System.out.println("[app-popup] Repeat Prescriptions home tile tap threw "
+                                + tileTapFailed.getClass().getSimpleName());
+                    }
+                    long tileStart = System.currentTimeMillis();
+                    while (System.currentTimeMillis() - tileStart < 15000L) {
+                        if (isRepeatPrescriptionLandingPageShown()) {
+                            System.out.println("[app-popup] RRP landing page shown again after the Repeat Prescriptions home tile tap");
+                            return "landing";
+                        }
+                        pauseAppt(300L);
+                    }
+                    break;
+                }
+            }
+        }
+        if (isRepeatPrescriptionLandingPageShown()) {
+            return "landing";
+        }
+        String visible = visibleTextSummaryCapped(1500);
+        System.out.println("[app-popup] could not return from the Repeat Prescription Status page to the RRP landing page; visible texts: " + visible);
+        return isRepeatPrescriptionStatusPageShown() ? "status" : "unknown";
+    }
+
+    // Message Inbox list page (8.8.1 survey 881home2-jobB-survey1-03-inbox-before-send2):
+    // header Button 'Inbox' [7,170][288,260], compose icon is the second
+    // Button [950,170][1068,260] (existing MessageScreen.iconCompose locator),
+    // tabs are clickable Views Inbox (selected) | Sent | Archive.
+    private static final By MESSAGE_INBOX_HEADER = By.xpath("//android.widget.Button[@text='Inbox']");
+    private static final By MESSAGE_INBOX_TAB_INBOX_SELECTED =
+            By.xpath("//android.view.View[@text='Inbox' and @selected='true']");
+    private static final By MESSAGE_INBOX_TAB_SENT = By.xpath("//android.view.View[@text='Sent']");
+    private static final By MESSAGE_INBOX_TAB_ARCHIVE = By.xpath("//android.view.View[@text='Archive']");
+    private static final By MESSAGE_COMPOSE_ICON = By.xpath("(//android.widget.Button)[2]");
+    private static final By MESSAGE_SELECT_LOCATION_PAGE =
+            By.xpath("//android.widget.TextView[@text='Select Location']");
+    private static final int MAX_MESSAGE_COMPOSE_TAPS = 3;
+    private static final long MESSAGE_COMPOSE_WAIT_MS = 30000L;
+    private static final long MESSAGE_INBOX_STUCK_MS = 8000L;
+
+    public boolean isMessageInboxListPageShown() {
+        return firstDisplayedNow(MESSAGE_INBOX_HEADER) != null
+                && firstDisplayedNow(MESSAGE_INBOX_TAB_INBOX_SELECTED) != null
+                && firstDisplayedNow(MESSAGE_INBOX_TAB_SENT) != null
+                && firstDisplayedNow(MESSAGE_INBOX_TAB_ARCHIVE) != null
+                && firstDisplayedNow(MESSAGE_COMPOSE_ICON) != null;
+    }
+
+    public boolean isMessageComposeLocationPageShown() {
+        return firstDisplayedNow(MESSAGE_SELECT_LOCATION_PAGE) != null;
+    }
+
+    /**
+     * Called after MessageScreen.tapCompose tapped the compose icon. Normal
+     * path: the compose 'Select Location' page appears and is returned at once
+     * (no re-tap). Alternative path (v3 evidence): the app stays on the Inbox
+     * list page - positively identified by header + tabs (Inbox selected) +
+     * compose icon; after it stayed on that page continuously for
+     * MESSAGE_INBOX_STUCK_MS the compose icon is tapped again, bounded to 3
+     * compose taps in total, until 'Select Location' is displayed. An unknown
+     * page never triggers a compose re-tap and fails strict with its visible
+     * texts logged (no swallowing/weakening).
+     */
+    public void ensureMessageComposeLocationOpensAfterComposeTap() {
+        for (int taps = 1; taps <= MAX_MESSAGE_COMPOSE_TAPS; taps++) {
+            long attemptStart = System.currentTimeMillis();
+            long inboxSince = -1L;
+            boolean tappedAgain = false;
+            while (System.currentTimeMillis() - attemptStart < MESSAGE_COMPOSE_WAIT_MS) {
+                if (isMessageComposeLocationPageShown()) {
+                    if (taps > 1) {
+                        System.out.println("[message-compose] 'Select Location' page appeared after compose tap " + taps);
+                    }
+                    return;
+                }
+                if (isMessageInboxListPageShown()) {
+                    if (inboxSince < 0) {
+                        inboxSince = System.currentTimeMillis();
+                    }
+                    if (taps < MAX_MESSAGE_COMPOSE_TAPS
+                            && System.currentTimeMillis() - inboxSince >= MESSAGE_INBOX_STUCK_MS) {
+                        System.out.println("[message-compose] still on the Inbox list page (Inbox header/tabs/compose icon) after compose tap "
+                                + taps + " (" + ((System.currentTimeMillis() - attemptStart) / 1000)
+                                + " s) - tapping the compose icon again");
+                        WebElement compose = firstDisplayedNow(MESSAGE_COMPOSE_ICON);
+                        if (compose == null) {
+                            System.out.println("[message-compose] compose icon not displayed for the re-tap; visible texts: "
+                                    + visibleTextSummaryCapped(1200));
+                            throw new IllegalStateException("Message compose icon is not displayed on the Inbox list page for a bounded re-tap; visible texts: "
+                                    + visibleTextSummaryCapped(1500));
+                        }
+                        try {
+                            compose.click();
+                        } catch (RuntimeException clickFailed) {
+                            System.out.println("[message-compose] compose icon re-tap threw "
+                                    + clickFailed.getClass().getSimpleName());
+                        }
+                        tappedAgain = true;
+                        break;
+                    }
+                } else {
+                    inboxSince = -1L;
+                }
+                pauseAppt(300L);
+            }
+            if (isMessageComposeLocationPageShown()) {
+                if (taps > 1) {
+                    System.out.println("[message-compose] 'Select Location' page appeared after compose tap " + taps);
+                }
+                return;
+            }
+            if (taps == MAX_MESSAGE_COMPOSE_TAPS) {
+                break;
+            }
+            if (!isMessageInboxListPageShown()) {
+                String visible = visibleTextSummaryCapped(1500);
+                System.out.println("[message-compose] compose tap " + taps
+                        + " did not open 'Select Location' and the app is not on the positively identified Inbox list page; visible texts: " + visible);
+                throw new IllegalStateException("Message compose 'Select Location' page did not appear after tapping the compose icon (tap "
+                        + taps + ", page is not the identified Inbox list); visible texts: " + visible);
+            }
+            if (!tappedAgain) {
+                // Still on the positively identified Inbox list page at the end
+                // of this attempt (e.g. identification flickered): tap compose
+                // once for the next attempt.
+                System.out.println("[message-compose] still on the Inbox list page after compose tap " + taps
+                        + " - tapping the compose icon again");
+                WebElement compose = firstDisplayedNow(MESSAGE_COMPOSE_ICON);
+                if (compose == null) {
+                    String visible = visibleTextSummaryCapped(1500);
+                    System.out.println("[message-compose] compose icon not displayed for the re-tap; visible texts: " + visible);
+                    throw new IllegalStateException("Message compose icon is not displayed on the Inbox list page for a bounded re-tap; visible texts: " + visible);
+                }
+                try {
+                    compose.click();
+                } catch (RuntimeException clickFailed) {
+                    System.out.println("[message-compose] compose icon re-tap threw "
+                            + clickFailed.getClass().getSimpleName());
+                }
+            }
+        }
+        String visible = visibleTextSummaryCapped(1500);
+        System.out.println("[message-compose] Message compose 'Select Location' page did not appear after "
+                + MAX_MESSAGE_COMPOSE_TAPS + " compose tap(s); still on Inbox list page="
+                + isMessageInboxListPageShown() + "; visible texts: " + visible);
+        throw new IllegalStateException("Message compose 'Select Location' page did not appear after "
+                + MAX_MESSAGE_COMPOSE_TAPS + " compose tap(s) (Inbox list still shown="
+                + isMessageInboxListPageShown() + "); visible texts: " + visible);
+    }
+
+    /**
+     * Strict wait for the Message compose 'Select Location' page. When the wait
+     * times out while the app is still on the positively identified Inbox list
+     * page, the same bounded compose recovery runs once more; an unknown page
+     * (or a still-missing page) fails with its visible texts logged.
+     */
+    public WebElement waitForMessageComposeLocationPage(long timeoutMs, String caller) {
+        long start = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            WebElement locationPage = firstDisplayedNow(MESSAGE_SELECT_LOCATION_PAGE);
+            if (locationPage != null) {
+                return locationPage;
+            }
+            pauseAppt(300L);
+        }
+        if (isMessageInboxListPageShown()) {
+            System.out.println("[message-compose] " + caller
+                    + ": Inbox list page shown instead of the compose 'Select Location' page - retrying the bounded compose recovery");
+            ensureMessageComposeLocationOpensAfterComposeTap();
+            WebElement locationPage = firstDisplayedNow(MESSAGE_SELECT_LOCATION_PAGE);
+            if (locationPage != null) {
+                return locationPage;
+            }
+        }
+        String visible = visibleTextSummaryCapped(1500);
+        System.out.println("[message-compose] " + caller
+                + ": compose 'Select Location' page is not displayed; inboxListShown="
+                + isMessageInboxListPageShown() + "; visible texts: " + visible);
+        throw new IllegalStateException("Message compose 'Select Location' page is not displayed (" + caller
+                + "; inboxListShown=" + isMessageInboxListPageShown() + "); visible texts: " + visible);
     }
 }

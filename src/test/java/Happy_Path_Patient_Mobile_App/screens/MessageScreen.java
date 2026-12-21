@@ -240,10 +240,24 @@ public class MessageScreen extends BaseScreen {
         waitForSecond(2);
         waitForElement(iconCompose);
         click(iconCompose);
+        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
+            // MMH-881 fix 3b (v3 evidence): after the compose tap the app can
+            // stay on the Inbox list page (Inbox header/tabs/compose icon).
+            // Shared handler taps the compose icon again, bounded, until the
+            // compose 'Select Location' page appears; unknown pages fail strict
+            // with their visible texts logged.
+            appPopups.ensureMessageComposeLocationOpensAfterComposeTap();
+        }
     }
 
     public void selectLocation(String strLocation) {
         waitForSecond(5);
+        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
+            // MMH-881 fix 3b: shared handler wait for the compose 'Select
+            // Location' page; a still-shown Inbox list page gets one bounded
+            // compose recovery, any other page fails strict with visible texts.
+            appPopups.waitForMessageComposeLocationPage(30000L, "selectLocation");
+        }
         waitForElement(elmntSelectLocation);
         WebElement elmntLocation = null;
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {

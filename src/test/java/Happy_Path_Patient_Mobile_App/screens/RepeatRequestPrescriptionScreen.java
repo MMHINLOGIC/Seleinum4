@@ -380,6 +380,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private static final String RP_PAGE_PROVIDER = "provider";
     private static final String RP_PAGE_MEDICATIONS = "medications";
     private static final String RP_PAGE_LATER = "later";
+    // MMH-881 fix 3b (full run v3 evidence): the dedicated 'Repeat Prescription
+    // Status' page (header back control + title; body 'No records found.' or
+    // the request cards list) is a known alternative page, not 'unknown'.
+    private static final String RP_PAGE_STATUS = "status";
     private static final String RP_PAGE_UNKNOWN = "unknown";
 
     private void pauseMillis(long millis) {
@@ -415,6 +419,12 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Location']"))) {
             return RP_PAGE_LOCATION;
+        }
+        // MMH-881 fix 3b: positively identified 'Repeat Prescription Status'
+        // page via the shared handler (header/title, or 'No records found.'
+        // without the landing option); both empty and list variants.
+        if (appPopups.isRepeatPrescriptionStatusPageShown()) {
+            return RP_PAGE_STATUS;
         }
         if (isRpShown(By.xpath("//android.widget.TextView[@text='Repeat New Prescription']"))) {
             return RP_PAGE_LANDING;
@@ -509,6 +519,12 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         if (RP_PAGE_UNKNOWN.equals(page)) {
             page = waitForRpPage(RP_PAGE_LOCATION, 30000L);
         }
+        if (RP_PAGE_STATUS.equals(page)) {
+            System.out.println("[rrp] Repeat Prescription Status page shown before Select Location; recovering to the landing page through the shared handler");
+            String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+            page = currentRpPage();
+            System.out.println("[rrp] after Repeat Prescription Status page recovery: " + statusRecovery + " -> page=" + page);
+        }
         if (RP_PAGE_LANDING.equals(page)) {
             // the wizard has not started (e.g. the landing tap was dropped earlier)
             selectRepeatNewPrescription();
@@ -526,7 +542,11 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             }
         }
         if (!RP_PAGE_LOCATION.equals(page)) {
-            throw new IllegalStateException("Select Location page is not displayed before selecting the location (page=" + page + ")");
+            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            System.out.println("[rrp] Select Location page is not displayed before selecting the location (page=" + page
+                    + "); visible texts: " + visibleTexts);
+            throw new IllegalStateException("Select Location page is not displayed before selecting the location (page="
+                    + page + "); visible texts: " + visibleTexts);
         }
         By locationRow = By.xpath(strLocationLocator.replace("<<LOCATION>>", strLocation));
         String history = page;
@@ -537,7 +557,29 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             if (RP_PAGE_UNKNOWN.equals(page)) {
                 page = waitForRpPage(RP_PAGE_LOCATION, 5000L);
             }
-            if (!RP_PAGE_LOCATION.equals(page)) {
+            if (RP_PAGE_STATUS.equals(page)) {
+                // MMH-881 fix 3b: the Repeat Prescription Status page is shown
+                // instead of Select Location; recover to landing through the
+                // shared handler and enter the wizard again (bounded).
+                recoveries++;
+                System.out.println("[rrp] app left Select Location for the Repeat Prescription Status page before the location tap; recovery " + recoveries);
+                history = history + " [left:" + page + "]";
+                if (recoveries > 3) {
+                    break;
+                }
+                String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+                page = currentRpPage();
+                history = history + " -> " + page;
+                System.out.println("[rrp] after Repeat Prescription Status page recovery: " + statusRecovery + " -> page=" + page);
+                if (RP_PAGE_LOCATION.equals(page)) {
+                    // recovered directly onto Select Location; continue below
+                } else if (RP_PAGE_LANDING.equals(page)) {
+                    selectRepeatNewPrescription();
+                    page = RP_PAGE_LOCATION;
+                } else {
+                    break;
+                }
+            } else if (!RP_PAGE_LOCATION.equals(page)) {
                 // the app raced past Select Location before the location tap: go back
                 // to the landing page and enter the wizard again (bounded).
                 recoveries++;
@@ -575,7 +617,11 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             System.out.println("[rrp] still on Select Location after the location tap (dropped tap) - re-tapping");
         }
         if (!RP_PAGE_PROVIDER.equals(page) && !RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
-            throw new IllegalStateException("Location selection did not advance the RRP wizard (page history: " + history + ")");
+            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            System.out.println("[rrp] Location selection did not advance the RRP wizard (page history: " + history
+                    + "); visible texts: " + visibleTexts);
+            throw new IllegalStateException("Location selection did not advance the RRP wizard (page history: "
+                    + history + "); visible texts: " + visibleTexts);
         }
     }
 
@@ -618,6 +664,19 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         String history = page;
         for (int tap = 1; tap <= 3; tap++) {
+            if (RP_PAGE_STATUS.equals(page)) {
+                // MMH-881 fix 3b (v3 evidence): the app opened the Repeat
+                // Prescription Status page instead of Select Location. Recover
+                // to the landing page through the shared handler and enter
+                // Repeat New Prescription again (bounded); the real Select
+                // Location page is still required.
+                System.out.println("[rrp] Repeat Prescription Status page shown instead of Select Location (attempt " + tap
+                        + "); recovering to the landing page through the shared handler");
+                String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+                page = currentRpPage();
+                history = history + " [status:" + statusRecovery + "] -> " + page;
+                System.out.println("[rrp] after Repeat Prescription Status page recovery: page=" + page);
+            }
             if (RP_PAGE_LOCATION.equals(page)) {
                 // only return once Select Location stays displayed (a transient page
                 // that the app leaves on its own is treated as a skip)
@@ -652,7 +711,11 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             }
         }
         if (!RP_PAGE_LOCATION.equals(page)) {
-            throw new IllegalStateException("Select Location page did not stay displayed after tapping Repeat New Prescription (page history: " + history + ")");
+            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            System.out.println("[rrp] Select Location guard failed; page history: " + history
+                    + "; visible texts: " + visibleTexts);
+            throw new IllegalStateException("Select Location page did not stay displayed after tapping Repeat New Prescription (page history: "
+                    + history + "); visible texts: " + visibleTexts);
         }
     }
 
