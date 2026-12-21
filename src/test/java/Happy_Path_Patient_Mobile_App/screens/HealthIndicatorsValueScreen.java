@@ -123,10 +123,16 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
     private String signInPassword;
     private String signInOtp;
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the exit
+    // prompt dismissal uses the shared Job F stale-button logic instead of the
+    // stale-prone local tap.
+    private final AppPopupHandler appPopups;
+
     public HealthIndicatorsValueScreen(WebDriver driver, java.util.Map<String, String> labels) {
         super(driver);
         Assert.assertNotNull(labels, "The health indicator UI labels were not loaded from the workbook");
         this.labels = labels;
+        this.appPopups = new AppPopupHandler(driver);
     }
 
     /**
@@ -177,11 +183,12 @@ public class HealthIndicatorsValueScreen extends BaseScreen {
             }
         }
         for (int attempt = 0; attempt < 10; attempt++) {
-            if (waitForElementWithin(byText(label("exitPrompt")), 1) != null) {
-                WebElement no = waitForElementWithin(byButtonText(label("exitDismiss")), 2);
-                if (no != null) {
-                    tap(no);
-                }
+            // MMH-881 shared fix 3: one shared exit-prompt handler with the
+            // Job F stale-button retry (same workbook prompt/dismiss keys,
+            // re-finds the button on stale/not-found errors, fails loudly if
+            // the prompt stays after 3 attempts).
+            if (appPopups.dismissExitPromptIfShown()) {
+                // Exit prompt declined by the shared handler; continue the loop.
             } else if (!tapAppBarBack()) {
                 try {
                     driver.navigate().back();

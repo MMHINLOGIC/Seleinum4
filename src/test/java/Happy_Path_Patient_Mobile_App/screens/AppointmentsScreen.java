@@ -60,8 +60,14 @@ public class AppointmentsScreen extends BaseScreen {
     private static final By SERVICE_TAB_FOOTER = By.xpath(
             "//android.widget.TextView[@text='Book an Appointment with previously consulted doctor.']");
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): Job C
+    // after-CONTINUE states and CONTINUE / PAY AT HEALTH CENTRE handling, the
+    // appointment Information dialogs and the OK popup button.
+    private final AppPopupHandler appPopups;
+
     public AppointmentsScreen(WebDriver driver) {
         super(driver);
+        this.appPopups = new AppPopupHandler(driver);
     }
 
     //    public static String strTransactionRef = null;
@@ -188,25 +194,9 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Send Appointment Request']")
     protected WebElement btnSendAppointmentRequest;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='CONTINUE']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Send Appointment Request']")
-    protected WebElement btnContinueButton;
-
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='PAY AT HEALTH CENTRE']")
-    @iOSXCUITFindBy(id = "Pay at Health Centre")
-    protected WebElement btnPayHealthCentre;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Payment Options']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Payment Options']")
     protected WebElement elmntPaymentOptions;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Information']//following::XCUIElementTypeStaticText[contains(@name,'Your appointment request for')]")
-    protected WebElement popUpAppointmentInfo;
-
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='OK']")
-    @iOSXCUITFindBy(id = "OK")
-    protected WebElement popUpOk;
 
     @AndroidFindBy(xpath = "//android.widget.Image[@text='Book']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Appointments']")
@@ -241,10 +231,6 @@ public class AppointmentsScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.Button[contains(@text,'PAY NOW')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Pay Now']/following:: XCUIElementTypeButton[1]")
     protected WebElement btnPayNow;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'All payments made are collected')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Information']/following::XCUIElementTypeStaticText[contains(@name,'All payments made are collected')]")
-    protected WebElement popUpPaymentInfo;
 
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'$')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'$')]")
@@ -1301,9 +1287,8 @@ public class AppointmentsScreen extends BaseScreen {
     // spinner/loading text) for a settle period - so a live transition or an
     // already-sent request can never cause a second CONTINUE tap (double
     // booking). States: payment / sent / confirm / busy / unknown.
-    private static final long APPT_CONTINUE_POLL_MILLIS = 300L;
-    private static final long APPT_CONFIRM_STUCK_MILLIS = 4000L;
-    private static final long APPT_CONTINUE_STATE_TIMEOUT_MILLIS = 20000L;
+    // MMH-881 shared fix 3: the Job C after-CONTINUE state constants live in
+    // the single shared AppPopupHandler (unchanged values).
 
     private void pauseAppt(long millis) {
         try {
@@ -1314,159 +1299,33 @@ public class AppointmentsScreen extends BaseScreen {
         }
     }
 
-    private boolean isApptDisplayed(By by) {
-        try {
-            for (WebElement element : driver.findElements(by)) {
-                try {
-                    if (element.isDisplayed()) {
-                        return true;
-                    }
-                } catch (RuntimeException ignored) {
-                    // element went stale while the WebView re-rendered
-                }
-            }
-        } catch (RuntimeException e) {
-            // page unavailable during a transition
-        }
-        return false;
-    }
-
-    private String apptAfterContinueState() {
-        By sentInfo = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
-        By paymentTitle = By.xpath("//android.widget.TextView[@text='Payment Options']");
-        By payAtHealthCentre = By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
-        By anyDialogOrSpinner = By.xpath("//android.widget.TextView[@text='Information'] | //android.widget.Button[@text='OK']"
-                + " | //android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
-        By confirmHeader = By.xpath("//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]");
-        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
-        if (isApptDisplayed(sentInfo)) {
-            return "sent";
-        }
-        if (isApptDisplayed(paymentTitle) || isApptDisplayed(payAtHealthCentre)) {
-            return "payment";
-        }
-        if (isApptDisplayed(anyDialogOrSpinner)) {
-            return "busy";
-        }
-        if (isApptDisplayed(confirmHeader) && isApptDisplayed(continueButton)) {
-            return "confirm";
-        }
-        return "unknown";
-    }
-
-    // Waits until the page after CONTINUE is identified: 'payment' or 'sent'
-    // return at once; 'confirm' is returned only after the Confirm Appointment
-    // page stayed unchanged (no dialog, no spinner) for APPT_CONFIRM_STUCK_MILLIS.
-    private String waitForAfterContinueState(long timeoutMs) {
-        long start = System.currentTimeMillis();
-        long confirmSince = -1L;
-        String last = "unknown";
-        while (System.currentTimeMillis() - start < timeoutMs) {
-            String state = apptAfterContinueState();
-            last = state;
-            if ("payment".equals(state) || "sent".equals(state)) {
-                return state;
-            }
-            if ("confirm".equals(state)) {
-                if (confirmSince < 0) {
-                    confirmSince = System.currentTimeMillis();
-                } else if (System.currentTimeMillis() - confirmSince >= APPT_CONFIRM_STUCK_MILLIS) {
-                    return "confirm";
-                }
-            } else {
-                confirmSince = -1L;
-            }
-            pauseAppt(APPT_CONTINUE_POLL_MILLIS);
-        }
-        return last;
-    }
+    // MMH-881 shared fix 3: the Job C after-CONTINUE state classification
+    // (appointmentAfterContinueState / waitForAfterContinueState) lives in the
+    // single shared AppPopupHandler (unchanged in behaviour).
 
     public void tabContinueButton() {
-        waitForSecond(3);
-        waitForElement(btnContinueButton);
-        click(btnContinueButton);
-        long startedAt = System.currentTimeMillis();
-        String state = waitForAfterContinueState(APPT_CONTINUE_STATE_TIMEOUT_MILLIS);
-        System.out.println("[appt-continue] state after CONTINUE tap 1 ("
-                + ((System.currentTimeMillis() - startedAt) / 1000) + " s): " + state);
-        if ("confirm".equals(state)) {
-            // The CONTINUE tap was lost: provably still on Confirm Appointment
-            // (header + CONTINUE shown, no dialog, no spinner) -> re-tap ONCE.
-            System.out.println("[appt-continue] still on Confirm Appointment with CONTINUE shown, no dialog/spinner - re-tapping CONTINUE once");
-            startedAt = System.currentTimeMillis();
-            waitForElement(btnContinueButton);
-            click(btnContinueButton);
-            state = waitForAfterContinueState(APPT_CONTINUE_STATE_TIMEOUT_MILLIS);
-            System.out.println("[appt-continue] state after CONTINUE tap 2 ("
-                    + ((System.currentTimeMillis() - startedAt) / 1000) + " s): " + state);
-        }
-        if ("sent".equals(state)) {
-            System.out.println("[appt-continue] the app sent the appointment request right after CONTINUE and shows the Information '... was sent.' dialog (Payment Options page skipped by the app)");
-        }
-        if (!"payment".equals(state) && !"sent".equals(state)) {
-            throw new IllegalStateException("Appointment CONTINUE did not open Payment Options or send the request (state=" + state + ")");
-        }
+        appPopups.tabContinueButton();
     }
+
     public void tapPayHealthCentre() {
-        waitForSecond(5);
-        // 8.8.1 Job C: when the app submitted the appointment right after
-        // CONTINUE (Information dialog 'Your appointment request for ... was
-        // sent.' displayed over the Confirm Appointment page), there is no
-        // Payment Options page to wait for; the next step asserts that
-        // Information popup (verifyAppointmentInformation) and tapOK() closes
-        // it. The booked-row assertion still verifies the appointment was really
-        // created with Pay at Health Centre. Poll briefly for either the Payment
-        // Options page or the already-sent dialog (the dialog can appear a few
-        // seconds after CONTINUE).
-        By sentInfo = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
-        By paymentTitle = By.xpath("//android.widget.TextView[@text='Payment Options']");
-        By payAtHealthCentre = By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
-        long waitStart = System.currentTimeMillis();
-        while (System.currentTimeMillis() - waitStart < 15000L) {
-            if (isApptDisplayed(sentInfo)) {
-                System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
-                return;
-            }
-            if (isApptDisplayed(paymentTitle) && isApptDisplayed(payAtHealthCentre)) {
-                break;
-            }
-            pauseAppt(400L);
-        }
-        if (isApptDisplayed(sentInfo)) {
-            System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
-            return;
-        }
-        waitForElement(elmntPaymentOptions);
-        waitForElement(btnPayHealthCentre);
-//        tapCooridinatesByElement(btnPayHealthCentre);
-        if (isApptDisplayed(sentInfo)) {
-            System.out.println("[appt-continue] Payment Options not shown: the Information dialog already reports the appointment request as sent - nothing to pay at health centre");
-            return;
-        }
-        click(btnPayHealthCentre);
-
-
+        appPopups.tapPayHealthCentre();
     }
 
     public boolean verifyAppointmentInformation() {
-        waitForElement(popUpAppointmentInfo);
-        System.out.println("Information: " + popUpAppointmentInfo.getText());
-        attachStepLog("Information", popUpAppointmentInfo.getText());
+        WebElement appointmentInfo = appPopups.waitForAppointmentRequestSentDialog();
+        System.out.println("Information: " + appointmentInfo.getText());
+        attachStepLog("Information", appointmentInfo.getText());
         takeScreenshot(driver);
-        return verifyElement(popUpAppointmentInfo);
+        return verifyElement(appointmentInfo);
     }
     public void verifyAppointmentInformationios() {
 waitForSecond(3);
-tapByCoordinates(189,479);
+    tapByCoordinates(189,479);
     }
 
     public void tapOK() {
         waitForSecond(5);
-//        tapByCoordinates(544,1489);
-        waitForElement(popUpOk);
-        click(popUpOk);
-//waitForSecond(5);
-//        tapByCoordinates(544,1489);
+        appPopups.tapOk();
     }
 
     public void tapOKIOS() {
@@ -1612,10 +1471,10 @@ System.out.println(">>>>"+lstDetails);
 
     public boolean verifyPaymentInformation() {
         waitForSecond(4);
-        waitForElement(popUpPaymentInfo);
-        System.out.println("Payment Information: " + popUpPaymentInfo.getText());
-        attachStepLog("Payment Information", popUpPaymentInfo.getText());
-        return verifyElement(popUpPaymentInfo);
+        WebElement paymentInfo = appPopups.waitForAppointmentPaymentInformationDialog();
+        System.out.println("Payment Information: " + paymentInfo.getText());
+        attachStepLog("Payment Information", paymentInfo.getText());
+        return verifyElement(paymentInfo);
     }
 
     public void enterCardNumber(String strCardNumber) {

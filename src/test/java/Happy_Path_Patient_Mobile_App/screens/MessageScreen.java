@@ -12,8 +12,13 @@ import java.util.List;
 
 public class MessageScreen extends BaseScreen {
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
+    // Information dialog locator/wait lives there.
+    private final AppPopupHandler appPopups;
+
     public MessageScreen(WebDriver driver) {
         super(driver);
+        this.appPopups = new AppPopupHandler(driver);
     }
 
     @AndroidFindBy(xpath = "(//android.widget.Button[@text='Inbox'])[1]")
@@ -31,10 +36,6 @@ public class MessageScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select a Service']")
     @iOSXCUITFindBy(id = "Select a Service")
     protected WebElement elmntSelectService;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Information']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Information']")
-    protected WebElement popUpInformation;
 
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select Staff']")
     @iOSXCUITFindBy(id = "Select Staff")
@@ -266,9 +267,9 @@ public class MessageScreen extends BaseScreen {
 
     public void verifyInformation() {
         waitForSecond(5);
-        waitForElement(popUpInformation);
+        WebElement informationDialog = appPopups.waitForInformationDialogHeader();
         takeScreenshot(driver);
-        verifyElement(popUpInformation);
+        verifyElement(informationDialog);
     }
 
     public void selectStaff(String strStaff) {

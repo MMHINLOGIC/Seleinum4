@@ -28,8 +28,13 @@ import java.util.Locale;
 
 public class LoginScreen extends BaseScreen {
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): exit prompt
+    // dismissal (Job F stale-button logic) and blocking app modal dismissal.
+    private final AppPopupHandler appPopups;
+
     public LoginScreen(WebDriver driver) {
         super(driver);
+        this.appPopups = new AppPopupHandler(driver);
     }
 
     @AndroidFindBy(xpath = "//android.widget.Image[@text='loginLogo']")
@@ -528,105 +533,19 @@ public class LoginScreen extends BaseScreen {
     //     left open after a Repeat Prescription request; tapping Close landed
     //     on the Repeat Prescriptions page after ~0.9 s and one BACK reached
     //     Home.
-    // Both are dismissed from their proved controls before any back press.
+    // MMH-881 shared fix 3: both modals and the exit prompt are dismissed by
+    // the single shared AppPopupHandler (previously private copies here).
     // ------------------------------------------------------------------
-    private static final By ANDROID_ALERT_OK_BUTTON = By.xpath("//android.widget.Button[@text='OK']");
-    private static final By ANDROID_ALERT_INFORMATION_HEADER =
-            By.xpath("//android.widget.TextView[@text='Information']");
-    private static final By ANDROID_PAYMENT_SHEET_CLOSE_BUTTON =
-            By.xpath("//android.widget.Button[@text='Close']");
-    private static final By ANDROID_PAYMENT_SHEET_TITLE =
-            By.xpath("//android.widget.TextView[@text='Payment Options']");
-    private static final int MODAL_DISMISS_SETTLE_SECONDS = 10;
-    private static final int MAX_MODAL_DISMISSALS_PER_RECOVERY = 4;
-
-    /**
-     * Dismisses a blocking app modal when the 8.8.1 tree publishes one of the
-     * two known recovery blockers: the 'Information' alert with its OK button,
-     * or the 'Payment Options' bottom sheet with its Close button. Waits,
-     * bounded, for the control to clear after the tap. Returns true when a
-     * blocking modal was dismissed.
-     */
-    private WebElement firstDisplayedNow(By locator) {
-        try {
-            for (WebElement element : driver.findElements(locator)) {
-                if (isShown(element)) {
-                    return element;
-                }
-            }
-        } catch (RuntimeException ignored) {
-            // page source unavailable during a transition; the caller's loop retries
-        }
-        return null;
-    }
-
-    private boolean dismissBlockingAppModal() {
-        WebElement ok = firstDisplayedNow(ANDROID_ALERT_OK_BUTTON);
-        if (ok != null && firstDisplayedNow(ANDROID_ALERT_INFORMATION_HEADER) != null) {
-            System.out.println("[signin-skip] dismissing the blocking app Information alert with OK;"
-                    + " visible texts: " + visibleTextSummary());
-            try {
-                ok.click();
-            } catch (RuntimeException clickFailed) {
-                System.out.println("[signin-skip] the Information alert OK tap threw "
-                        + clickFailed.getClass().getSimpleName());
-                return false;
-            }
-            waitForControlToClear(ANDROID_ALERT_OK_BUTTON);
-            return true;
-        }
-        WebElement close = firstDisplayedNow(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON);
-        if (close != null && firstDisplayedNow(ANDROID_PAYMENT_SHEET_TITLE) != null) {
-            System.out.println("[signin-skip] closing the blocking app Payment Options sheet with Close;"
-                    + " visible texts: " + visibleTextSummary());
-            try {
-                close.click();
-            } catch (RuntimeException clickFailed) {
-                System.out.println("[signin-skip] the Payment Options Close tap threw "
-                        + clickFailed.getClass().getSimpleName());
-                return false;
-            }
-            waitForControlToClear(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON);
-            return true;
-        }
-        return false;
-    }
-
-    private void waitForControlToClear(By locator) {
-        long deadline = System.currentTimeMillis() + MODAL_DISMISS_SETTLE_SECONDS * 1000L;
-        while (System.currentTimeMillis() < deadline) {
-            if (findDisplayedWithin(locator, 1) == null) {
-                return;
-            }
-        }
-    }
-
-    private String visibleTextSummary() {
-        try {
-            StringBuilder summary = new StringBuilder();
-            for (WebElement element : driver.findElements(ANDROID_ANY_TEXT)) {
-                if (isShown(element)) {
-                    String text = element.getText();
-                    if (text != null && !text.trim().isEmpty() && summary.indexOf(text.trim()) < 0) {
-                        summary.append(text.trim()).append(" | ");
-                    }
-                }
-            }
-            return summary.length() == 0 ? "(none)" : summary.toString();
-        } catch (RuntimeException e) {
-            return "(unavailable)";
-        }
-    }
-
     private String classifyAppState() {
         long deadline = System.currentTimeMillis() + SIGNIN_SKIP_STATE_BUDGET_SECONDS * 1000L;
         long nextBackAt = System.currentTimeMillis() + SIGNIN_SKIP_SETTLE_SECONDS * 1000L;
         int modalsDismissed = 0;
         while (System.currentTimeMillis() < deadline) {
-            if (dismissExitPromptIfShown()) {
+            if (appPopups.dismissExitPromptIfShown()) {
                 continue;
             }
-            if (modalsDismissed < MAX_MODAL_DISMISSALS_PER_RECOVERY && dismissBlockingAppModal()) {
+            if (modalsDismissed < AppPopupHandler.MAX_MODAL_DISMISSALS_PER_RECOVERY
+                    && appPopups.dismissBlockingAppModal()) {
                 modalsDismissed++;
                 continue;
             }
@@ -676,58 +595,6 @@ public class LoginScreen extends BaseScreen {
     private boolean appShowsAnyContent() {
         return driver.findElements(ANDROID_ANY_TEXT).stream()
                 .anyMatch(LoginScreen.this::isShown);
-    }
-
-    /**
-     * Declines the app's exit prompt when it is shown over the current screen.
-     * The prompt and dismissal captions come from the mobile test-data workbook
-     * (the keys the Health Indicators screens already use).
-     *
-     * @return true when a prompt was shown (and dismissed), so the caller
-     *         re-classifies the screen
-     */
-    private boolean dismissExitPromptIfShown() {
-        By prompt = byTextFromKey("&HP_HI_EXIT_PROMPT&");
-        if (prompt == null || findDisplayedWithin(prompt, 1) == null) {
-            return false;
-        }
-        By dismiss = byButtonTextFromKey("&HP_HI_EXIT_DISMISS&");
-        // 8.8.1 Job F (881home2-jobA-v2: StaleElementReferenceException on the
-        // exit prompt's 'No' button between being found and being clicked, which
-        // failed the scenario at login): on a stale or vanished 'No' button look
-        // the prompt up again. If the prompt is gone, treat it as dismissed
-        // (true). If it is still shown, find the button again and click, at most
-        // 3 attempts in total; if the prompt is still shown after that, fail
-        // with a clear message. Only stale and not-found errors are caught.
-        if (dismiss == null) {
-            return true;
-        }
-        for (int attempt = 1; attempt <= 3; attempt++) {
-            WebElement no = null;
-            try {
-                no = findDisplayedWithin(dismiss, attempt == 1 ? 3 : 2);
-            } catch (org.openqa.selenium.StaleElementReferenceException | org.openqa.selenium.NoSuchElementException e) {
-                System.out.println("[login-exit-prompt] exit prompt button lookup stale/not found on attempt "
-                        + attempt + " (" + e.getClass().getSimpleName() + "); re-checking the prompt");
-            }
-            if (no != null) {
-                try {
-                    no.click();
-                    waitForSecond(1);
-                } catch (org.openqa.selenium.StaleElementReferenceException | org.openqa.selenium.NoSuchElementException e) {
-                    System.out.println("[login-exit-prompt] exit prompt button click stale/not found on attempt "
-                            + attempt + " (" + e.getClass().getSimpleName() + "); re-checking the prompt");
-                }
-            }
-            // Prompt gone means dismissed; still shown means retry the button.
-            if (findDisplayedWithin(prompt, 1) == null) {
-                return true;
-            }
-            System.out.println("[login-exit-prompt] exit prompt still shown after attempt " + attempt
-                    + " to click the dismissal button");
-        }
-        throw new IllegalStateException("Exit prompt (HP_HI_EXIT_PROMPT) is still shown after 3 attempts to click the "
-                + "dismissal button (HP_HI_EXIT_DISMISS, stale or vanished); visible texts: " + visibleTextSummary());
     }
 
     /**
@@ -978,27 +845,9 @@ public class LoginScreen extends BaseScreen {
         return "";
     }
 
-    private By byTextFromKey(String dataKey) {
-        String value = TestDataUtil.getValue(dataKey);
-        return value == null || value.trim().isEmpty()
-                ? null : By.xpath("//*[@text=" + xpathLiteral(value.trim()) + "]");
-    }
-
-    private By byButtonTextFromKey(String dataKey) {
-        String value = TestDataUtil.getValue(dataKey);
-        return value == null || value.trim().isEmpty()
-                ? null : By.xpath("//android.widget.Button[@text=" + xpathLiteral(value.trim()) + "]");
-    }
-
     private WebElement findDisplayedWithin(By locator, int seconds) {
-        try {
-            return new WebDriverWait(driver, Duration.ofSeconds(seconds))
-                    .until(ignored -> driver.findElements(locator).stream()
-                            .filter(LoginScreen.this::isShown)
-                            .findFirst().orElse(null));
-        } catch (TimeoutException notFound) {
-            return null;
-        }
+        // Single implementation lives in the shared popup handler.
+        return appPopups.findDisplayedWithin(locator, seconds);
     }
 
     private static String xpathLiteral(String value) {
@@ -1027,10 +876,7 @@ public class LoginScreen extends BaseScreen {
     }
 
     private boolean isShown(WebElement element) {
-        try {
-            return element.isDisplayed();
-        } catch (RuntimeException notPresentOrStale) {
-            return false;
-        }
+        // Single implementation lives in the shared popup handler.
+        return appPopups.isShown(element);
     }
 }

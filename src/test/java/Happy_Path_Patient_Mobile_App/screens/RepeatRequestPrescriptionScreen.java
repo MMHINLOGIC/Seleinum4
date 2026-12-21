@@ -19,8 +19,13 @@ import java.util.regex.Pattern;
 
 public class RepeatRequestPrescriptionScreen extends BaseScreen {
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
+    // repeat-prescription Information dialog locator/wait lives there.
+    private final AppPopupHandler appPopups;
+
     public RepeatRequestPrescriptionScreen(WebDriver driver) {
         super(driver);
+        this.appPopups = new AppPopupHandler(driver);
     }
 
 //    public static String strTransactionRef = null;
@@ -119,10 +124,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.Button[@text='SEND PRESCRIPTION REQUEST']")
     @iOSXCUITFindBy(id = "Send prescription request")
     protected WebElement btnSendPrescriptionRequest;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Information']/following::XCUIElementTypeStaticText[@name='Repeat prescription request sent successfully!']")
-    protected WebElement popUpRepeatPrescriptionRequestInfo;
 
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Services']")
     @iOSXCUITFindBy(id = "Services")
@@ -1033,19 +1034,18 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // default 30 s visibility wait before the success dialog is published
         // (the dialog itself is TextView 'Information' + sibling TextView
         // 'Repeat prescription request sent successfully!' + Button 'OK').
-        By popUp = By.xpath("//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']");
         long startTime = System.currentTimeMillis();
         while (System.currentTimeMillis() - startTime < 90000L) {
-            if (verifyElement(popUp)) {
+            if (appPopups.isRepeatPrescriptionRequestSentDialogShown()) {
                 break;
             }
             waitForSecond(2);
         }
-        waitForElement(popUpRepeatPrescriptionRequestInfo);
-        System.out.println("RPR Information: " + popUpRepeatPrescriptionRequestInfo.getText());
-        attachStepLog("RPR Information", popUpRepeatPrescriptionRequestInfo.getText());
+        WebElement rprInfo = appPopups.waitForRepeatPrescriptionRequestSentDialog();
+        System.out.println("RPR Information: " + rprInfo.getText());
+        attachStepLog("RPR Information", rprInfo.getText());
         takeScreenshot(driver);
-        return verifyElement(popUpRepeatPrescriptionRequestInfo);
+        return verifyElement(rprInfo);
     }
 
     public boolean verifyRPStatus(List<String> lstRPDetails) {

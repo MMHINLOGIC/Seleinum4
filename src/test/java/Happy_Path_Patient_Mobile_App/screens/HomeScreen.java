@@ -7,21 +7,21 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
 public class HomeScreen extends BaseScreen {
 
+    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
+    // optional post-authentication 'Confirm!' popup dismissal lives there.
+    private final AppPopupHandler appPopups;
+
     public HomeScreen(WebDriver driver) {
 
         super(driver);
+        this.appPopups = new AppPopupHandler(driver);
     }
-
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Confirm!']")
-    protected WebElement confirmPopUp;
 
     // 8.8.1 native sources: 881home-probe1-home.xml (default patient, greeting
     // "Hi Auto Autochrisc1") and 881home2-survey-current1-home.xml (ALEX,
@@ -87,23 +87,8 @@ public class HomeScreen extends BaseScreen {
             .append("<<OPTION>>").append("']/parent::XCUIElementTypeOther").toString();
 
     public boolean verifyMMHHomeScreen() {
-        dismissConfirmPopUpIfShown();
+        appPopups.dismissConfirmPopUpIfShown();
         return verifyElement(iconHome) && verifyElement(iconHomeTab);
-    }
-
-    /**
-     * Dismisses the optional "Confirm!" popup shown after login. The popup only
-     * appears right after authentication, so a short bounded check replaces the
-     * previous long fluent wait that stalled every Home verification.
-     */
-    private void dismissConfirmPopUpIfShown() {
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(5))
-                    .until(ExpectedConditions.visibilityOf(confirmPopUp));
-            tapByCoordinates(530, 730);
-        } catch (TimeoutException e) {
-            // The Confirm! popup is optional; nothing to dismiss.
-        }
     }
 
     // Upper bound for backing out to Home before failing loudly. The previous
