@@ -15,13 +15,44 @@ import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import static cap.utilities.SharedDriver.strExecutionID;
 
 public class AppointmentsScreen extends BaseScreen {
     public static String strTimeSlot;
+
+    // 8.8.1 MMH-881 shared fix 2 (21 Dec 2026): scenario context for the date
+    // and time actually chosen by the day-by-day availability search. The
+    // workbook Future_Date token only gives the START of the search; the
+    // Confirm Appointment and Service-tab checks verify the date stored here
+    // (formatted with the same patterns as before) instead of re-deriving a
+    // fixed offset from today. Cleared at the start of selectAppointmentDateAndSlot
+    // (every Android appointment entry) and of selectAppointmentDate.
+    private static volatile LocalDate chosenAppointmentDate;
+    private static final DateTimeFormatter DATE_CHIP_FORMAT = DateTimeFormatter.ofPattern("MMMM E d", Locale.ENGLISH);
+    private static final DateTimeFormatter CONFIRM_DAY_FORMAT = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
+    private static final DateTimeFormatter CONFIRM_DATE_FORMAT = DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter SERVICE_DATE_FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+    private static final int DATE_SEARCH_WINDOW_DAYS = 14; // start date through start date + 14 days inclusive
+    private static final int DATE_SEARCH_MAX_SWIPES = 14;
+    private static final long DATE_CHIP_SELECTED_TIMEOUT_MS = 8000L;
+    private static final long DATE_PAGE_READY_TIMEOUT_MS = 20000L;
+    private static final long DATE_PAGE_SETTLE_STABLE_MS = 2000L;
+    private static final long DATE_PAGE_SETTLE_MIN_AFTER_CLICK_MS = 4000L;
+    private static final long TYPE_RESULT_TIMEOUT_MS = 15000L;
+    private static final long TYPE_RESULT_STABLE_MS = 2500L;
+    private static final long TYPE_RESULT_MIN_AFTER_CLICK_MS = 1000L;
+    private static final By APPT_SLOT_TIME_LOCATOR = By.xpath(
+            "//android.widget.TextView[contains(@text,'AM') or contains(@text,'PM')]");
+    private static final By APPT_NO_SLOTS_LOCATOR = By.xpath("//android.widget.TextView[@text='No slots available.']");
+    private static final By APPT_PAGE_BUSY_LOCATOR = By.xpath(
+            "//android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
 
     // The footer the Appointments Future list publishes after its last row
     // (8.8.1: 'Book an Appointment with previously consulted doctor.'), used to
@@ -668,46 +699,444 @@ public class AppointmentsScreen extends BaseScreen {
         return true;
     }
 
-    public void selectAppointmentDate(String strProvider, String strFutureDate) {
-        waitForElement(By.xpath(strProviderTextLocator.replace("<<TEXT>>", strProvider)));
-        String strDatePattern1 = "MMMM E d";
-        String strDate = strFutureDate;
-        verifyElementWithoutWait(elmntVisit);
+    // 8.8.1 MMH-881 shared fix 2: date/time scenario-context helpers.
+    private LocalDate resolveStartDate(String strFutureDate) {
+        // Same DateUtil resolution of the workbook Future_Date directive as
+        // before, asked in ISO form so day-by-day arithmetic is exact.
+        String iso = DateUtil.getDate(strFutureDate, "yyyy-MM-dd");
+        try {
+            return LocalDate.parse(iso.trim());
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Could not resolve the workbook Future_Date directive to a calendar date (resolved value '"
+                    + iso + "')", e);
+        }
+    }
 
-        String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
-        System.out.println("DATE: " + strDateValue);
-        By dateChip = By.xpath(strButtonTextLocator.replace("<<TEXT>>", strDateValue));
-        // Old behaviour first: the date chip is already on screen (short bounded wait for the page).
-        WebElement elmntDate = null;
+    private LocalDate requireChosenAppointmentDate() {
+        if (chosenAppointmentDate == null) {
+            throw new IllegalStateException("No appointment date is stored in the scenario context - selectAppointmentDateAndSlot/selectAppointmentDate must choose the date before the appointment is verified");
+        }
+        return chosenAppointmentDate;
+    }
+
+    private void waitForDateStripAppear(long timeoutMs) {
+        long start = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            if (!findDateStripChips().isEmpty()) {
+                return;
+            }
+            pauseAppt(400L);
+        }
+        throw new IllegalStateException("The booking date strip did not appear on the appointment date page");
+    }
+
+    private String dateStripSignature(List<WebElement> chips) {
+        StringBuilder sb = new StringBuilder();
+        for (WebElement chip : chips) {
+            try {
+                org.openqa.selenium.Rectangle r = chip.getRect();
+                sb.append(chip.getText().trim()).append('@').append(r.getX()).append(',').append(r.getY())
+                        .append('+').append(r.getWidth()).append(';');
+            } catch (RuntimeException ignored) {
+                // chip went stale while reading the strip
+            }
+        }
+        return sb.toString();
+    }
+
+    // Bounded strip scroll (same runtime chip bounds as Job E) until the chip
+    // with the visible text chipText is fully shown; swipeBudget bounds the
+    // total left swipes over the whole search.
+    private WebElement locateDateChipInStrip(String chipText, int[] swipeBudget) {
+        By dateChip = By.xpath(strButtonTextLocator.replace("<<TEXT>>", chipText));
         long directUntil = System.currentTimeMillis() + 3000L;
         while (System.currentTimeMillis() < directUntil) {
-            elmntDate = findFullyShownDateChip(dateChip);
-            if (elmntDate != null) {
-                break;
+            WebElement chip = findFullyShownDateChip(dateChip);
+            if (chip != null) {
+                return chip;
             }
             if (!findDateStripChips().isEmpty()) {
                 // the strip is rendered but the target chip is off screen or clipped: scroll to it
                 break;
             }
-            waitForSecond(1);
+            pauseAppt(300L);
         }
-        if (elmntDate == null) {
-            for (int swipe = 1; swipe <= DATE_STRIP_MAX_SWIPES; swipe++) {
-                if (!swipeDateStripLeft()) {
+        while (swipeBudget[0] > 0) {
+            String before = dateStripSignature(findDateStripChips());
+            if (!swipeDateStripLeft()) {
+                break;
+            }
+            swipeBudget[0]--;
+            pauseAppt(500L);
+            List<WebElement> afterChips = findDateStripChips();
+            WebElement chip = findFullyShownDateChip(dateChip);
+            if (chip != null) {
+                System.out.println("[appt-date] date chip '" + chipText + "' fully visible after a left swipe");
+                return chip;
+            }
+            if (before.equals(dateStripSignature(afterChips))) {
+                System.out.println("[appt-date] date strip did not move further left - stopping the strip scroll");
+                break;
+            }
+        }
+        return null;
+    }
+
+    private boolean isDateChipSelected(String chipText) {
+        By dateChip = By.xpath(strButtonTextLocator.replace("<<TEXT>>", chipText));
+        try {
+            for (WebElement chip : driver.findElements(dateChip)) {
+                try {
+                    if (chip.isDisplayed() && "true".equalsIgnoreCase(chip.getAttribute("selected"))) {
+                        return true;
+                    }
+                } catch (RuntimeException ignored) {
+                    // chip re-rendering
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page re-rendering
+        }
+        return false;
+    }
+
+    private boolean waitForDateChipSelected(String chipText, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            if (isDateChipSelected(chipText)) {
+                return true;
+            }
+            pauseAppt(400L);
+        }
+        return isDateChipSelected(chipText);
+    }
+
+    private List<WebElement> displayedElements(By locator) {
+        List<WebElement> displayed = new ArrayList<>();
+        try {
+            for (WebElement element : driver.findElements(locator)) {
+                try {
+                    if (element.isDisplayed()) {
+                        displayed.add(element);
+                    }
+                } catch (RuntimeException ignored) {
+                    // element went stale while the WebView re-rendered
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // page unavailable during a transition
+        }
+        return displayed;
+    }
+
+    private boolean isAnyDisplayed(By locator) {
+        return !displayedElements(locator).isEmpty();
+    }
+
+    private static class DatePageSnapshot {
+        String selectedDateChip = "";
+        final List<String> visibleTabs = new ArrayList<>();
+        String selectedTab = "";
+        final List<String> slotTimes = new ArrayList<>();
+        final List<String> slotIconTypes = new ArrayList<>();
+        boolean noSlotsShown = false;
+        boolean busy = false;
+
+        boolean isPageReady() {
+            return !visibleTabs.isEmpty() || noSlotsShown || !slotTimes.isEmpty();
+        }
+
+        boolean hasTab(String type) {
+            for (String tab : visibleTabs) {
+                if (tab.equalsIgnoreCase(type)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        boolean isTabSelected(String type) {
+            return selectedTab != null && selectedTab.equalsIgnoreCase(type);
+        }
+
+        String tabsSummary() {
+            if (visibleTabs.isEmpty()) {
+                return busy ? "loading" : "none";
+            }
+            StringBuilder sb = new StringBuilder();
+            for (String tab : visibleTabs) {
+                if (sb.length() > 0) {
+                    sb.append(", ");
+                }
+                sb.append(tab);
+                if (tab.equalsIgnoreCase(selectedTab)) {
+                    sb.append("*");
+                }
+            }
+            return sb.toString();
+        }
+
+        String signature() {
+            return "selectedDate=" + selectedDateChip
+                    + "|tabs=" + String.join(",", visibleTabs)
+                    + "|selectedTab=" + selectedTab
+                    + "|slots=" + String.join(",", slotTimes)
+                    + "|icons=" + String.join(",", slotIconTypes)
+                    + "|noSlots=" + noSlotsShown
+                    + "|busy=" + busy;
+        }
+
+        String describe() {
+            return "tabs=[" + tabsSummary() + "], slots=" + slotTimes.size()
+                    + (slotTimes.isEmpty() ? "" : " (first " + slotTimes.get(0) + ")")
+                    + (noSlotsShown ? ", 'No slots available.' shown" : "")
+                    + (busy ? ", loading state shown" : "");
+        }
+    }
+
+    private DatePageSnapshot readDatePageSnapshot() {
+        DatePageSnapshot snap = new DatePageSnapshot();
+        for (WebElement chip : findDateStripChips()) {
+            try {
+                if ("true".equalsIgnoreCase(chip.getAttribute("selected"))) {
+                    snap.selectedDateChip = chip.getText().trim();
                     break;
                 }
-                elmntDate = findFullyShownDateChip(dateChip);
-                if (elmntDate != null) {
-                    System.out.println("[appt-date] date chip '" + strDateValue + "' fully visible after " + swipe + " left swipe(s)");
-                    break;
+            } catch (RuntimeException ignored) {
+                // chip re-rendering
+            }
+        }
+        for (String type : new String[]{"Visit", "Phone", "Video"}) {
+            List<WebElement> tabs = displayedElements(By.xpath(strButtonTextLocator.replace("<<TEXT>>", type)));
+            if (!tabs.isEmpty()) {
+                snap.visibleTabs.add(type);
+                for (WebElement tab : tabs) {
+                    try {
+                        if ("true".equalsIgnoreCase(tab.getAttribute("selected"))) {
+                            snap.selectedTab = type;
+                        }
+                    } catch (RuntimeException ignored) {
+                        // tab re-rendering
+                    }
                 }
             }
         }
+        for (WebElement slot : displayedElements(APPT_SLOT_TIME_LOCATOR)) {
+            try {
+                String text = slot.getText();
+                if (text != null && !text.trim().isEmpty()) {
+                    snap.slotTimes.add(text.trim());
+                }
+            } catch (RuntimeException ignored) {
+                // slot re-rendering
+            }
+        }
+        for (WebElement icon : displayedElements(By.xpath(
+                "//android.widget.Image[@text='Visit' or @text='Phone' or @text='Video']"))) {
+            try {
+                String text = icon.getText();
+                if (text != null && !text.trim().isEmpty() && !snap.slotIconTypes.contains(text.trim())) {
+                    snap.slotIconTypes.add(text.trim());
+                }
+            } catch (RuntimeException ignored) {
+                // icon re-rendering
+            }
+        }
+        snap.noSlotsShown = isAnyDisplayed(APPT_NO_SLOTS_LOCATOR);
+        snap.busy = isAnyDisplayed(APPT_PAGE_BUSY_LOCATOR);
+        return snap;
+    }
+
+    // After tapping a date chip wait until the slot/type area is rendered for
+    // the chosen date and its content stayed stable (same signature) for a
+    // settle window, so a stale tree from the previous date is not read.
+    private DatePageSnapshot waitForDatePageSettled(long clickedAt, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        DatePageSnapshot last = readDatePageSnapshot();
+        String lastSig = last.signature();
+        long stableSince = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            pauseAppt(450L);
+            DatePageSnapshot snap = readDatePageSnapshot();
+            last = snap;
+            String sig = snap.signature();
+            long now = System.currentTimeMillis();
+            if (sig.equals(lastSig)) {
+                boolean minAfterClick = (now - clickedAt) >= DATE_PAGE_SETTLE_MIN_AFTER_CLICK_MS;
+                boolean stableEnough = (now - stableSince) >= DATE_PAGE_SETTLE_STABLE_MS;
+                if (snap.isPageReady() && minAfterClick && stableEnough) {
+                    return snap;
+                }
+            } else {
+                lastSig = sig;
+                stableSince = now;
+            }
+        }
+        return last;
+    }
+
+    // After tapping an appointment-type tab wait until that tab is selected
+    // and the slot area for that type settled: slot time TextViews or the
+    // 'No slots available.' marker; when the app publishes per-slot type icons
+    // they must match the requested type (guards against the previous type's
+    // slots still being shown).
+    private DatePageSnapshot waitForTypeSlotResult(String type, long clickedAt, long timeoutMs) {
+        long start = System.currentTimeMillis();
+        DatePageSnapshot last = null;
+        String lastSig = null;
+        long stableSince = System.currentTimeMillis();
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            DatePageSnapshot snap = readDatePageSnapshot();
+            last = snap;
+            String sig = snap.signature();
+            long now = System.currentTimeMillis();
+            boolean selected = snap.hasTab(type) && snap.isTabSelected(type);
+            boolean slotsReady = !snap.slotTimes.isEmpty() || snap.noSlotsShown;
+            boolean iconMismatch = false;
+            if (!snap.slotTimes.isEmpty() && !snap.slotIconTypes.isEmpty()) {
+                iconMismatch = !containsIgnoreCase(snap.slotIconTypes, type);
+            }
+            if (selected && slotsReady && !iconMismatch && (now - clickedAt) >= TYPE_RESULT_MIN_AFTER_CLICK_MS) {
+                if (sig.equals(lastSig)) {
+                    if ((now - stableSince) >= TYPE_RESULT_STABLE_MS) {
+                        return snap;
+                    }
+                } else {
+                    lastSig = sig;
+                    stableSince = now;
+                }
+            } else {
+                lastSig = sig;
+                stableSince = now;
+            }
+            pauseAppt(450L);
+        }
+        return last != null ? last : readDatePageSnapshot();
+    }
+
+    private static boolean containsIgnoreCase(List<String> values, String wanted) {
+        for (String value : values) {
+            if (value != null && value.equalsIgnoreCase(wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // MMH-881 shared fix 2 (brief 21 Dec 2026): start at the workbook's date
+    // (DateUtil-resolved Future_Date directive) and move forward day by day
+    // (bounded: DATE_SEARCH_WINDOW_DAYS days inclusive) until the requested
+    // appointment type (Visit / Phone / Video) has a free slot on the
+    // provider's date page; select that date and its first free slot, then
+    // Continue. Stores the actually chosen date and time slot in scenario
+    // context (chosenAppointmentDate + strTimeSlot) for the confirm-details
+    // and Service-tab checks. A day fails when the requested type tab is not
+    // offered that day or shows no free slot for it.
+    public void selectAppointmentDateAndSlot(String strProvider, String strFutureDate, String strAppointment) {
+        chosenAppointmentDate = null;
+        strTimeSlot = null;
+        String requestedType = strAppointment == null ? "" : strAppointment.trim();
+        waitForElement(By.xpath(strProviderTextLocator.replace("<<TEXT>>", strProvider)));
+        LocalDate startDate = resolveStartDate(strFutureDate);
+        LocalDate endDate = startDate.plusDays(DATE_SEARCH_WINDOW_DAYS);
+        System.out.println("[appt-search] searching appointment type '" + requestedType + "' day by day from "
+                + startDate + " to " + endDate + " inclusive (window " + (DATE_SEARCH_WINDOW_DAYS + 1)
+                + " days), provider=" + strProvider);
+        waitForDateStripAppear(20000L);
+        int[] swipeBudget = {DATE_SEARCH_MAX_SWIPES};
+        List<String> examined = new ArrayList<>();
+        for (int offset = 0; offset <= DATE_SEARCH_WINDOW_DAYS; offset++) {
+            LocalDate day = startDate.plusDays(offset);
+            String chipText = day.format(DATE_CHIP_FORMAT);
+            By dateChip = By.xpath(strButtonTextLocator.replace("<<TEXT>>", chipText));
+            WebElement chip = locateDateChipInStrip(chipText, swipeBudget);
+            if (chip == null) {
+                String note = day + " (" + chipText + "): date chip not reachable in the date strip";
+                examined.add(note);
+                System.out.println("[appt-search] day " + (offset + 1) + " " + note
+                        + " - later dates are further right, stopping the day-by-day search");
+                break;
+            }
+            click(chip);
+            long clickedAt = System.currentTimeMillis();
+            if (!waitForDateChipSelected(chipText, DATE_CHIP_SELECTED_TIMEOUT_MS)) {
+                WebElement retryChip = findFullyShownDateChip(dateChip);
+                if (retryChip != null) {
+                    System.out.println("[appt-search] date chip '" + chipText
+                            + "' was not selected after the first tap - tapping it once more");
+                    click(retryChip);
+                    clickedAt = System.currentTimeMillis();
+                }
+                if (!waitForDateChipSelected(chipText, 6000L)) {
+                    throw new IllegalStateException("Appointment date chip '" + chipText
+                            + "' did not become selected after clicking it; cannot search for " + requestedType
+                            + " from " + startDate + " to " + endDate + ". Examined: " + examined);
+                }
+            }
+            DatePageSnapshot daySnap = waitForDatePageSettled(clickedAt, DATE_PAGE_READY_TIMEOUT_MS);
+            System.out.println("[appt-search] day " + (offset + 1) + " " + day + " '" + chipText
+                    + "' selectedDate='" + daySnap.selectedDateChip + "' -> " + daySnap.describe());
+            if (!daySnap.hasTab(requestedType)) {
+                String note = day + ": " + requestedType + " tab not offered (" + daySnap.describe() + ")";
+                examined.add(note);
+                System.out.println("[appt-search] day " + (offset + 1) + " " + day + ": requested type tab '"
+                        + requestedType + "' not offered - moving to the next day");
+                continue;
+            }
+            List<WebElement> tabs = displayedElements(By.xpath(strButtonTextLocator.replace("<<TEXT>>", requestedType)));
+            if (tabs.isEmpty()) {
+                String note = day + ": " + requestedType + " tab disappeared before it could be tapped";
+                examined.add(note);
+                System.out.println("[appt-search] day " + (offset + 1) + " " + day + ": " + note);
+                continue;
+            }
+            click(tabs.get(0));
+            long typeClickedAt = System.currentTimeMillis();
+            DatePageSnapshot typeSnap = waitForTypeSlotResult(requestedType, typeClickedAt, TYPE_RESULT_TIMEOUT_MS);
+            boolean slotsFound = typeSnap.hasTab(requestedType) && typeSnap.isTabSelected(requestedType)
+                    && !typeSnap.slotTimes.isEmpty()
+                    && (typeSnap.slotIconTypes.isEmpty() || containsIgnoreCase(typeSnap.slotIconTypes, requestedType));
+            if (!slotsFound) {
+                String note = day + ": " + requestedType + " has no free slot (" + typeSnap.describe() + ")";
+                examined.add(note);
+                System.out.println("[appt-search] day " + (offset + 1) + " " + day + ": no free " + requestedType
+                        + " slot (" + typeSnap.describe() + ") - moving to the next day");
+                continue;
+            }
+            chosenAppointmentDate = day;
+            System.out.println("[appt-search] FOUND free " + requestedType + " slot on " + day + " '" + chipText
+                    + "' after " + (offset + 1) + " day(s) searched (first slot " + typeSnap.slotTimes.get(0) + ")");
+            selectFirstVisibleSlotAndContinue();
+            System.out.println("[appt-search] CHOSEN date=" + chosenAppointmentDate + " chip='" + chipText
+                    + "' time=" + strTimeSlot + " type=" + requestedType + " (workbook start date " + startDate + ")");
+            return;
+        }
+        throw new IllegalStateException("No available slot for appointment type '" + requestedType + "' on provider "
+                + strProvider + " from " + startDate + " to " + endDate + " (" + (DATE_SEARCH_WINDOW_DAYS + 1)
+                + " days searched). Per-day result: " + examined);
+    }
+
+    // Kept for existing callers: picks exactly the workbook date chip (no
+    // day-by-day search) and records that date in the scenario context so the
+    // checks still verify the chosen date; the Android appointment steps use
+    // selectAppointmentDateAndSlot.
+    public void selectAppointmentDate(String strProvider, String strFutureDate) {
+        waitForElement(By.xpath(strProviderTextLocator.replace("<<TEXT>>", strProvider)));
+        verifyElementWithoutWait(elmntVisit);
+        chosenAppointmentDate = null;
+        strTimeSlot = null;
+        LocalDate baseDate = resolveStartDate(strFutureDate);
+        String strDateValue = baseDate.format(DATE_CHIP_FORMAT);
+        System.out.println("DATE: " + strDateValue);
+        waitForDateStripAppear(20000L);
+        int[] swipeBudget = {DATE_STRIP_MAX_SWIPES};
+        WebElement elmntDate = locateDateChipInStrip(strDateValue, swipeBudget);
         if (elmntDate == null) {
             throw new IllegalStateException("Appointment date '" + strDateValue + "' is not shown in the date strip after "
                     + DATE_STRIP_MAX_SWIPES + " left swipe(s)");
         }
         click(elmntDate);
+        chosenAppointmentDate = baseDate;
     }
 
     public void selectAppointmentOption(String strAppointment) {
@@ -743,6 +1172,30 @@ public class AppointmentsScreen extends BaseScreen {
         waitForElement(lstAvailableTimeSlot.get(0));
         click(lstAvailableTimeSlot.get(0));
 
+        waitForElement(btnContinue);
+        click(btnContinue);
+    }
+
+    // Same slot choice as selectAvailableTimeSlot (first free slot shown for
+    // the selected type, then Continue) but without waiting for the Visit tab
+    // or a fixed 2 s pause: the search already verified that this day/type has
+    // free slots.
+    private void selectFirstVisibleSlotAndContinue() {
+        List<WebElement> slots = displayedElements(APPT_SLOT_TIME_LOCATOR);
+        long until = System.currentTimeMillis() + 5000L;
+        while (slots.isEmpty() && System.currentTimeMillis() < until) {
+            pauseAppt(300L);
+            slots = displayedElements(APPT_SLOT_TIME_LOCATOR);
+        }
+        if (slots.isEmpty()) {
+            throw new IllegalStateException("No visible appointment time slot to select after the availability search");
+        }
+        System.out.println("Available Slots " + slots.size());
+        WebElement firstSlot = slots.get(0);
+        strTimeSlot = firstSlot.getText().trim();
+        System.out.println("Slot Date: " + strTimeSlot);
+        waitForElement(firstSlot);
+        click(firstSlot);
         waitForElement(btnContinue);
         click(btnContinue);
     }
@@ -792,12 +1245,14 @@ public class AppointmentsScreen extends BaseScreen {
         click(toggleTermsAndConditions);
         waitForElement(btntermsiagreebutton);
         click(btntermsiagreebutton);
-        String strDatePattern1 = "EEEE";
-        String strDatePattern2 = "dd MMMM yyyy";
-        String strDate = strFutureDate;
-
-        String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
-        String strDateValue2 = DateUtil.getDate(strDate, strDatePattern2);
+        // MMH-881 shared fix 2: verify the date actually chosen by the search
+        // (scenario context), formatted exactly as before; not a date
+        // re-derived from the workbook token.
+        LocalDate chosenDate = requireChosenAppointmentDate();
+        String strDateValue = chosenDate.format(CONFIRM_DAY_FORMAT);
+        String strDateValue2 = chosenDate.format(CONFIRM_DATE_FORMAT);
+        System.out.println("[appt-search] confirm-details check uses chosen date " + chosenDate
+                + " (chosen time slot " + strTimeSlot + ")");
 
         if (!(strTimeSlot.contains("10:") || strTimeSlot.contains("11:") || strTimeSlot.contains("12:"))) {
             strTimeSlot = "0" + strTimeSlot.trim();
@@ -1026,11 +1481,14 @@ tapByCoordinates(189,479);
 System.out.println(">>>>"+lstDetails);
         System.out.println(">>>>"+strFutureDate);
         System.out.println(">>>>"+strAppointment);
-        String strDatePattern1 = "dd MMM yyyy";
-        String strDate = strFutureDate;
-
-        String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
+        // MMH-881 shared fix 2: Service-tab row must match the date actually
+        // chosen by the search (scenario context) and the chosen time slot;
+        // row locator and matching strictness unchanged.
+        LocalDate chosenDate = requireChosenAppointmentDate();
+        String strDateValue = chosenDate.format(SERVICE_DATE_FORMAT);
         strDateValue = strDateValue + " " + strTimeSlot.trim();
+        System.out.println("[appt-search] service-tab check uses chosen date " + chosenDate
+                + " (chosen time slot " + strTimeSlot + ")");
         System.out.println("Appointment Time: " + strDateValue);
         attachStepLog("Appointment Time", strDateValue);
         lstDetails.add(strDateValue);
@@ -1252,11 +1710,13 @@ System.out.println(">>>>"+lstDetails);
         waitForElement(elmntAppointmentBookIcon);
         click(elmntAppointmentBookIcon);
 
-        String strDatePattern1 = "dd MMM yyyy";
-        String strDate = strFutureDate;
-
-        String strDateValue = DateUtil.getDate(strDate, strDatePattern1);
+        // MMH-881 shared fix 2: same stored chosen date for the paid row
+        // check; row locator and matching strictness unchanged.
+        LocalDate chosenDate = requireChosenAppointmentDate();
+        String strDateValue = chosenDate.format(SERVICE_DATE_FORMAT);
         strDateValue = strDateValue + " " + strTimeSlot.trim();
+        System.out.println("[appt-search] service-tab payment check uses chosen date " + chosenDate
+                + " (chosen time slot " + strTimeSlot + ")");
         System.out.println("Appointment Time: " + strDateValue);
         attachStepLog("Appointment Time", strDateValue);
         System.out.println("Appointment Amount: " + strAmount);

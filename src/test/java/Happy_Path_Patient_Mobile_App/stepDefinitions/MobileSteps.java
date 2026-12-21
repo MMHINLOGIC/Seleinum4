@@ -333,9 +333,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(3));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             demoScreenContainer.appointmentsScreen.selectLocationIOS(lstAppointmentDetails.get(0));
@@ -818,9 +816,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
 //            demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(4));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
@@ -852,9 +848,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(3));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             demoScreenContainer.appointmentsScreen.selectLocationIOS(lstAppointmentDetails.get(0));
@@ -880,9 +874,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(3));
         }
 
@@ -897,9 +889,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(4));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
@@ -989,9 +979,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(4));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
@@ -1043,9 +1031,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(3));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             demoScreenContainer.appointmentsScreen.selectLocationIOS(lstAppointmentDetails.get(0));
@@ -1067,9 +1053,7 @@ public class MobileSteps {
             demoScreenContainer.appointmentsScreen.selectAppointmentsPolicy();
             demoScreenContainer.appointmentsScreen.selectProvider(lstAppointmentDetails.get(1));
             demoScreenContainer.appointmentsScreen.tapNoInAppointmentPreScreening();
-            demoScreenContainer.appointmentsScreen.selectAppointmentDate(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2));
-            demoScreenContainer.appointmentsScreen.selectAppointmentOption(TestDataUtil.getValue(strAppointment));
-            demoScreenContainer.appointmentsScreen.selectAvailableTimeSlot();
+            demoScreenContainer.appointmentsScreen.selectAppointmentDateAndSlot(lstAppointmentDetails.get(1), lstAppointmentDetails.get(2), TestDataUtil.getValue(strAppointment));
             demoScreenContainer.appointmentsScreen.selectAppointmentVideoCallOptions(TestDataUtil.getValue(lstAppointmentDetails.get(3)));
             demoScreenContainer.appointmentsScreen.selectReason(lstAppointmentDetails.get(4));
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
