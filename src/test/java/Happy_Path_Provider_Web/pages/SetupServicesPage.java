@@ -1302,6 +1302,34 @@ public class SetupServicesPage extends BasePage {
                     for (WebElement d : driver.findElements(By.xpath("//mat-dialog-container | //kendo-dialog | //*[@role='dialog']"))) {
                         try { if (d.isDisplayed()) sbDlg.append(d.getText().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
                     }
+                    // LIVE-OBSERVED (21-Dec-2026, feature 21 re9): the 'Status Update' dialog holds 'Service Type Status:
+                    // Active / Inactive' radios and SAVE - choose the wanted status in the dialog before SAVE.
+                    String strWantLabel = blActive ? "Active" : "Inactive";
+                    String strDlgRoot = "(//mat-dialog-container | //kendo-dialog | //*[@role='dialog'])";
+                    WebElement opt = null;
+                    for (WebElement o : driver.findElements(By.xpath(strDlgRoot + "//mat-radio-button[normalize-space(.)='" + strWantLabel + "']"
+                            + " | " + strDlgRoot + "//label[normalize-space(.)='" + strWantLabel + "']"
+                            + " | " + strDlgRoot + "//*[self::span or self::div][normalize-space(text())='" + strWantLabel + "']"))) {
+                        try { if (o.isDisplayed()) { opt = o; break; } } catch (Exception ignore) { }
+                    }
+                    if (opt != null) {
+                        try { new org.openqa.selenium.interactions.Actions(driver).moveToElement(opt).click().perform(); } catch (Exception eOpt) { jsClick(opt); }
+                        waitForSeconds(1);
+                        WebElement host = opt;
+                        try { host = opt.findElement(By.xpath("./ancestor-or-self::mat-radio-button[1]")); } catch (Exception ignore) { }
+                        boolean blChecked = String.valueOf(host.getAttribute("class")).contains("checked");
+                        if (!blChecked) {
+                            try {
+                                WebElement in = host.findElement(By.xpath(".//input[@type='radio']"));
+                                jsClick(in);
+                                waitForSeconds(1);
+                                blChecked = in.isSelected() || String.valueOf(host.getAttribute("class")).contains("checked");
+                            } catch (Exception ignore) { }
+                        }
+                        System.out.println(">>> Status dialog option '" + strWantLabel + "' chosen = " + blChecked);
+                    } else {
+                        System.out.println(">>> Status dialog option '" + strWantLabel + "' not found");
+                    }
                     System.out.println(">>> Status change dialog :: " + sbDlg + " ; clicking :: " + btn.getText());
                     takeScreenshot(driver);
                     jsClick(btn);

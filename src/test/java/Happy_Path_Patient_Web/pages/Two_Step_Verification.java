@@ -62,7 +62,7 @@ public class Two_Step_Verification extends BasePage {
 
     /*
      * User rule (16 Dec 2026), only for the two "Trust this device - Revoke" scenarios (@TrustDeviceRevoke, set by
-     * PatientTwoStepHooks): Trusted Devices count 0 -> pass with a message only (never fail); a trusted device shown -> revoke it.
+     * NewPageContainer.setTrustDeviceRevokeRule): Trusted Devices count 0 -> pass with a message only (never fail); a trusted device shown -> revoke it.
      */
     private boolean blTrustCountZeroPasses = false;
     private int inLastTrustedDeviceCount = -1;

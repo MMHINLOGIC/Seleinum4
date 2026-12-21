@@ -565,6 +565,25 @@ public class ProviderTwoStepVerificationPage extends BasePage {
             waitForSpinner();
             blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardMenu), 60);
         }
+        if (!blDashboard) {
+            // LIVE-OBSERVED (21 Dec 2026, feature 23 S9 re7 and feature 21 S5 re9): URL was dashboards/dashboard but the
+            // menu never rendered after 90s + refresh. Log what the page shows, then open the dashboard URL directly once.
+            try {
+                String strBody = String.valueOf(((org.openqa.selenium.JavascriptExecutor) driver)
+                        .executeScript("return document.body ? document.body.innerText : '';")).replaceAll("\\s+", " ").trim();
+                System.out.println(">>> Dashboard missing; title = '" + driver.getTitle() + "' ; page text :: "
+                        + strBody.substring(0, Math.min(400, strBody.length())));
+                takeScreenshot(driver);
+                String strUrl = driver.getCurrentUrl();
+                String strDash = strUrl.contains("/dashboards/") ? strUrl.substring(0, strUrl.indexOf("/dashboards/")) + "/dashboards/dashboard" : strUrl;
+                driver.get(strDash);
+                waitForSpinner();
+                blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardMenu), 60);
+                System.out.println(">>> Dashboard after opening " + strDash + " directly = " + blDashboard);
+            } catch (Exception e) {
+                System.out.println(">>> Dashboard recovery failed :: " + e.getMessage());
+            }
+        }
         System.out.println(">>> Provider Dashboard shown after sign-in = " + blDashboard);
         return blDashboard;
     }

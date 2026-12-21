@@ -171,4 +171,21 @@ public class NewPageContainer {
         myScenario = scenario1;
     }
 
+    /**
+     * Feature 17 (Email OTP / Authenticator App, @EmailOTP): sets the per-scenario Trusted Devices rule on the
+     * Two_Step_Verification page (the page code itself lives in Two_Step_Verification.java).
+     * Moved here from stepDefinitions/PatientTwoStepHooks.java (22 Dec 2026).
+     */
+    @Before(value = "@EmailOTP and @New_Happy_Path", order = 20000)
+    public void setTrustDeviceRevokeRule(Scenario scenario) {
+        if (twoStepVerification == null) {
+            return;
+        }
+        // User rule (16 Dec 2026): in the two "Trust this device - Revoke" scenarios, Trusted Devices count 0 passes
+        // with a message only; a shown trusted device is revoked.
+        boolean blTrustDeviceRevoke = scenario.getSourceTagNames().contains("@TrustDeviceRevoke");
+        twoStepVerification.setTrustCountZeroPasses(blTrustDeviceRevoke);
+        System.out.println(">>> [2SV] Trust Device Revoke rule = " + blTrustDeviceRevoke);
+    }
+
 }

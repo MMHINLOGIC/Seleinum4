@@ -40,9 +40,11 @@ Feature: Self Registration
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
     And I click Edit and enable Self Registration Yes and click Save
     Then the Self Registration setting must be saved as Yes
-    And As a user I am on Patient Portal login Page
-    When I open the patient Sign Up and search for the location "&PP_SSR_01_SIGNUP_LOCATION&"
-    Then the location must be offered at the patient sign-up
+    # Patient-side check is Manual (21-Dec-2026, user decision): the 9.3.7 Sign Up asks for email, legal name, date of
+    # birth, mobile and password before the health centre step, so the location search is verified manually.
+    # And As a user I am on Patient Portal login Page
+    # When I open the patient Sign Up and search for the location "&PP_SSR_01_SIGNUP_LOCATION&"
+    # Then the location must be offered at the patient sign-up
 
   @WEB @PROVIDER_HAPPY_PATH @SELF_REGISTRACTION @PP-SSR-01.05
   Scenario: PP-SSR-01.05 - Disable self registration
@@ -50,6 +52,7 @@ Feature: Self Registration
     When I select the health centre and location "&PP_SSR_01_SETTINGS&" in Self Registration
     And I click Edit and disable Self Registration with No and click Save
     Then the Self Registration setting must be saved as No
-    And As a user I am on Patient Portal login Page
-    When I open the patient Sign Up and search for the location "&PP_SSR_01_SIGNUP_LOCATION&"
-    Then the location must not be offered at the patient sign-up
+    # Patient-side check is Manual (21-Dec-2026, user decision): see PP-SSR-01.04.
+    # And As a user I am on Patient Portal login Page
+    # When I open the patient Sign Up and search for the location "&PP_SSR_01_SIGNUP_LOCATION&"
+    # Then the location must not be offered at the patient sign-up

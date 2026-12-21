@@ -207,7 +207,8 @@ public class ProviderHomePage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Sign Up')] | //span[contains(text(),'sign up')] | //a[contains(text(),'Sign Up')]")
     protected WebElement elmntPatientSignUp;
 
-    @FindBy(how = How.XPATH, using = "//h4[contains(text(),'Hi! Tell us a bit about you.')]")
+    // LIVE-OBSERVED (21-Dec-2026, feature 24 re8): 9.3.7 sign-up heading reads 'Hi! Tell us a bit about yourself' (no full stop).
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2 or self::h3 or self::h4][contains(normalize-space(.),'Tell us a bit about you')]")
     protected WebElement elmntVerifySelfRegistrationPage;
 
     @FindBy(how = How.XPATH, using = "//input[contains(@formcontrolname,'search')] | //input[contains(@placeholder,'Search')]")

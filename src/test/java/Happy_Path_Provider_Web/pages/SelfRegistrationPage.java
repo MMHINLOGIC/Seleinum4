@@ -196,9 +196,27 @@ public class SelfRegistrationPage extends BasePage {
     }
 
     /** LIVE-CERTIFIED: the practice card's "Select Location" mat-select. */
+    /**
+     * LIVE-OBSERVED (21-Dec-2026, feature 24 re8 screenshots): a 'Your session is about to expire!' popup covers the
+     * page (NO, LOGOFF / YES, KEEP WORKING) and blocks the location select and SAVE. Click YES, KEEP WORKING when shown.
+     */
+    private void keepSessionAlive() {
+        try {
+            for (WebElement b : driver.findElements(By.xpath("//button[contains(translate(normalize-space(.),'KEPWORING','kepworing'),'keep working')]"))) {
+                if (b.isDisplayed()) {
+                    jsClick(b);
+                    waitForSeconds(1);
+                    System.out.println(">>> Session expiry popup: clicked YES, KEEP WORKING");
+                    return;
+                }
+            }
+        } catch (Exception ignore) { }
+    }
+
     public boolean selectLocationOnSelfRegistration(String strLocationName) {
         boolean blResult = false;
         try {
+            keepSessionAlive();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement locationSelect = waitForElement(By.xpath(
                     "//mat-label[contains(normalize-space(.),'Select Location')]"
@@ -655,6 +673,7 @@ public class SelfRegistrationPage extends BasePage {
     public boolean clickEditAndSetSelfRegistration(boolean blEnable) {
         boolean blResult = false;
         try {
+            keepSessionAlive();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             jsScrollIntoView(elmntEditButton);
             waitForElementClickable(elmntEditButton);
@@ -715,6 +734,7 @@ public class SelfRegistrationPage extends BasePage {
                 for (WebElement e : driver.findElements(By.xpath(txtSavedSuccessfully + " | " + strSuccess))) {
                     try { if (e.isDisplayed()) { blResult = true; break; } } catch (Exception ignore) { }
                 }
+                keepSessionAlive();
                 if (!blResult && (inTry == 4 || inTry == 9)) {
                     // Still no toast: re-click SAVE with a native mouse click (the JS click is not always handled).
                     try {

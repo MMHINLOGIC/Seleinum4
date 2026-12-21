@@ -415,6 +415,12 @@ public class NoticeBoardPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             takeScreenshot(driver);
+            // LIVE-OBSERVED (21-Dec-2026, feature 33 re8 PP-COM-01.02): no 'Publish' button on the 9.3.7 post form - the
+            // post is published with SAVE (the same path PP-COM-01.01 uses).
+            if (!isElementDisplayed(elmntPublishButton, 5)) {
+                System.out.println(">>> No Publish button on the post form; publishing with SAVE");
+                return previewWithIconAndSave();
+            }
             jsScrollIntoView(elmntPublishButton);
             waitForElementClickable(elmntPublishButton);
             jsClick(elmntPublishButton);
