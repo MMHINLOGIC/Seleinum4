@@ -125,5 +125,13 @@ public class DemoScreenContainer extends SharedDriver {
     public void before(Scenario scenario1) {
         printTestDataMap.clear();
         myScenario = scenario1;
+        // MMH-881 shared fix 1 (21 Dec 2026): known starting state before every
+        // @MOBILE scenario (signed in as the scenario's account on Home, or the
+        // login screen for @LOGIN scenarios) through one LoginScreen helper that
+        // reuses LoginScreen's existing state detection. Log marker
+        // [scenario-start] shows what the reset did for this scenario.
+        if (loginScreen != null && scenario1 != null) {
+            loginScreen.prepareScenarioStart(scenario1);
+        }
     }
 }
