@@ -2120,8 +2120,21 @@ public class MessagesPage extends BasePage {
         for (WebElement elmnt : driver.findElements(By.xpath(strGroupXpath))) {
             try {
                 if (elmnt.isDisplayed()) {
-                    System.out.println(">>> Group Messages tab :: " + elmnt.getText().trim());
-                    jsClick(elmnt);
+                    System.out.println(">>> Group Messages tab :: " + elmnt.getText().trim() + " :: tag=" + elmnt.getTagName()
+                            + " href=" + elmnt.getAttribute("href") + " routerLink=" + elmnt.getAttribute("ng-reflect-router-link"));
+                    // LIVE-OBSERVED (23/12/26, feature 16 fx3): the JS click on the tab landed on /authentication/404.
+                    // Use a real mouse click first (lets the Angular router handle it); JS click only as a fallback.
+                    try {
+                        new org.openqa.selenium.interactions.Actions(driver).moveToElement(elmnt).click().perform();
+                    } catch (Exception eNative) {
+                        jsClick(elmnt);
+                    }
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    waitForSeconds(2);
+                    System.out.println(">>> After GROUP MESSAGES click :: " + driver.getCurrentUrl());
+                    if (driver.getCurrentUrl().contains("404")) {
+                        takeScreenshot(driver);
+                    }
                     waitForElementDisappear(driver, By.xpath(elmntSpinner));
                     waitForSeconds(2);
                     return true;
@@ -3603,6 +3616,16 @@ public class MessagesPage extends BasePage {
             jsClick(elmntInboxDoctor);
             waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            // LIVE-OBSERVED (22-Dec-2026, provider feature 21 fx1): COMPOSE MESSAGE was not clickable within 10s on a
+            // slow UAT Inbox load. Wait up to 40s, re-opening the Inbox once half way.
+            By byCompose = By.xpath("//span[text()='COMPOSE MESSAGE']");
+            boolean blCompose = waitForElementToAppear(driver, byCompose, 20);
+            if (!blCompose) {
+                System.out.println(">>> COMPOSE MESSAGE not shown after 20s; re-opening the Inbox :: " + driver.getCurrentUrl());
+                jsClick(elmntInboxDoctor);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                blCompose = waitForElementToAppear(driver, byCompose, 20);
+            }
             waitForElementClickable(elmntComposeDoctor);
             jsClick(elmntComposeDoctor);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));

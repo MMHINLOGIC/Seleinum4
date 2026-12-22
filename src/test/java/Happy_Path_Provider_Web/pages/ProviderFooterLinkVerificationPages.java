@@ -43,7 +43,11 @@ public class ProviderFooterLinkVerificationPages extends BasePage {
         By link = By.xpath("//footer//a[normalize-space(.)=" + xpathLiteral(label) + "]");
         WebElement element = waitForElementClickable(link);
         String href = element.getAttribute("href");
-        if (href == null || !(href.startsWith("https://") || href.startsWith("http://"))) {
+        System.out.println(">>> Footer link '" + label + "' href :: " + href);
+        // LIVE-OBSERVED (22-Dec-2026, feature 01 fx3): 9.3.7 renders the logged-in footer 'Support' item as an
+        // in-app (router) link with no http(s) href. Allow it; the destination URL/text checks that follow
+        // still prove where it went. Only non-navigational schemes (mailto/tel) are rejected.
+        if (href != null && (href.startsWith("mailto:") || href.startsWith("tel:"))) {
             throw new IllegalStateException("The selected footer item has no HTTP(S) destination: " + label);
         }
         rememberPortalWindow();
@@ -134,6 +138,17 @@ public class ProviderFooterLinkVerificationPages extends BasePage {
             By contactUs = By.xpath("//*[self::h1 or self::h2 or self::h3 or self::h4 or self::a"
                     + " or self::button][contains(normalize-space(.),'Contact us')]");
             waitForElementPresence(contactUs, 15);
+            return true;
+        } catch (Exception e) {
+            // fall through to the 9.3.7 Help Centre support block
+        }
+        // LIVE-OBSERVED (22-Dec-2026, feature 01 fx1): the 9.3.7 Help Centre shows 'Practice Support Phone/Email' and
+        // 'To log a support request ... Click here' (no form, no 'Contact us'). Accept that support block; never submit.
+        try {
+            By supportBlock = By.xpath("//*[contains(normalize-space(.),'Practice Support Email') or contains(normalize-space(.),'log a support request')]"
+                    + "[not(self::script)][not(self::html)][not(self::body)]");
+            waitForElementPresence(supportBlock, 10);
+            System.out.println(">>> Footer Support: Help Centre support block (Practice Support / log a support request) present");
             return true;
         } catch (Exception e) {
             return false;

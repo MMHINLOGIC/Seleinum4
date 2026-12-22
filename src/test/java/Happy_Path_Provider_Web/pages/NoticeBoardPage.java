@@ -144,6 +144,14 @@ public class NoticeBoardPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//mat-dialog-container//span[contains(text(),'Delete') or contains(text(),'Confirm') or contains(text(),'Yes')]")
     protected WebElement btnConfirmDelete;
 
+    // 22-Dec-2026 (9.3.7): confirm button in a Material, Kendo or SweetAlert dialog.
+    protected String strConfirmDeleteAny = "(//mat-dialog-container | //*[@role='dialog'] | //*[contains(@class,'k-dialog')] | //*[contains(@class,'swal2-popup')])"
+            + "//*[self::button or self::span][translate(normalize-space(.),'DELETCONFIRMYSOK','deletconfirmysok')='delete'"
+            + " or translate(normalize-space(.),'DELETCONFIRMYSOK','deletconfirmysok')='yes'"
+            + " or translate(normalize-space(.),'DELETCONFIRMYSOK','deletconfirmysok')='confirm'"
+            + " or translate(normalize-space(.),'DELETCONFIRMYSOK','deletconfirmysok')='ok'"
+            + " or translate(normalize-space(.),'DELETCONFIRMYSOK','deletconfirmysok')='yes, delete']";
+
     // ------------------------------------------------------------------
     // Patient-side Notice Board verification (the patient portal renders
     // each post as a mat-card whose title is the post's content header and
@@ -295,6 +303,15 @@ public class NoticeBoardPage extends BasePage {
                 }
             }
             blResult = blResult && addNewDropdownValue(drpDownContentHeader, strCreatedPostHeader);
+            // LIVE-OBSERVED (22-Dec-2026, feature 33 fx1): after ADD the header dropdown is not left on the new header,
+            // so SAVE does not store the post. Select the new header the same way as the new content type.
+            if (blResult) {
+                String strHeaderShown = drpDownContentHeader.getText().trim();
+                System.out.println(">>> Content header shown after add :: '" + strHeaderShown + "'");
+                boolean blSel = selectDropdownValue(drpDownContentHeader, strCreatedPostHeader);
+                waitForSeconds(2);
+                System.out.println(">>> New content header selected :: " + blSel + " ; shown now :: '" + drpDownContentHeader.getText().trim() + "'");
+            }
             blResult = blResult && enterPostDates(-1, 5);
             blResult = blResult && enterBodyMessage(strCreatedPostMessage);
         } catch (Exception e) {
@@ -373,6 +390,13 @@ public class NoticeBoardPage extends BasePage {
         }
         takeScreenshot(driver);
         System.out.println(">>> Notice board post saved :: " + blSaved);
+        if (!blSaved) {
+            StringBuilder sbErr = new StringBuilder();
+            for (WebElement e : driver.findElements(By.xpath("//mat-error | //*[contains(@class,'error') or contains(@class,'invalid')][string-length(normalize-space(.)) > 0 and string-length(normalize-space(.)) < 120] | //*[contains(@class,'toast')]"))) {
+                try { if (e.isDisplayed()) sbErr.append("[").append(e.getText().trim().replace('\n', ' ')).append("] "); } catch (Exception ignore) { }
+            }
+            System.out.println(">>> Notice board form messages after SAVE :: " + sbErr + " :: URL = " + driver.getCurrentUrl());
+        }
         return blPreviewShown && blSaved;
     }
 
@@ -480,6 +504,12 @@ public class NoticeBoardPage extends BasePage {
             if (!addNewDropdownValue(drpDownContentHeader, strEditedPostHeader)) {
                 return false;
             }
+            // LIVE-OBSERVED (22-Dec-2026, fx5): after adding the header the dropdown still showed "Add New Header"
+            // (Required) on the edit form, so select the newly added header explicitly (same as the create flow).
+            boolean blEditSel = selectDropdownValue(drpDownContentHeader, strEditedPostHeader);
+            waitForSeconds(2);
+            System.out.println(">>> Edited content header selected :: " + blEditSel + " ; shown now :: '"
+                    + drpDownContentHeader.getText().trim() + "'");
             if (!enterPostDates(-1, 7)) {
                 return false;
             }
@@ -534,8 +564,17 @@ public class NoticeBoardPage extends BasePage {
             waitForElementClickable(elmntDeleteIcon);
             jsClick(elmntDeleteIcon);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(btnConfirmDelete);
-            return verifyElement(btnConfirmDelete);
+            // LIVE-OBSERVED (22-Dec-2026, feature 33 fx3 PP-COM-01.04): no mat-dialog confirmation on 9.3.7 (Kendo dialogs
+            // are used on this page). Accept a confirm button in any dialog.
+            boolean blConfirm = waitForElementToAppear(driver, By.xpath(strConfirmDeleteAny), 15);
+            if (!blConfirm) {
+                StringBuilder sb = new StringBuilder();
+                for (WebElement e : driver.findElements(By.xpath("//*[@role='dialog'] | //mat-dialog-container | //*[contains(@class,'k-dialog')] | //*[contains(@class,'swal')]"))) {
+                    try { if (e.isDisplayed()) sb.append("[").append(e.getText().replaceAll("\\s+", " ")).append("] "); } catch (Exception ignore) { }
+                }
+                System.out.println(">>> Notice board delete confirmation not found; dialogs shown :: " + sb);
+            }
+            return blConfirm;
         } catch (Exception e) {
             System.out.println("Failed to open the delete confirmation for the automation-owned post >>> :: ");
             e.printStackTrace();
@@ -550,11 +589,24 @@ public class NoticeBoardPage extends BasePage {
     public boolean confirmPostDeletion() {
         boolean blResult = false;
         try {
-            waitForElementClickable(btnConfirmDelete);
-            jsClick(btnConfirmDelete);
+            WebElement confirm = null;
+            for (WebElement e : driver.findElements(By.xpath(strConfirmDeleteAny))) {
+                try { if (e.isDisplayed()) { confirm = e; break; } } catch (Exception ignore) { }
+            }
+            if (confirm == null) confirm = btnConfirmDelete;
+            System.out.println(">>> Notice board delete confirm clicking :: '" + confirm.getText().trim() + "'");
+            jsClick(confirm);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtDeletedSuccessPopUp);
-            blResult = verifyElement(txtDeletedSuccessPopUp);
+            // 22-Dec-2026: 9.3.7 toast wording may differ - accept any visible 'deleted successfully' text, or the
+            // automation-owned row gone from the grid.
+            String strDeleted = "//*[contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'deleted successfully')"
+                    + " or contains(translate(normalize-space(text()),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'removed successfully')]";
+            blResult = waitForElementToAppear(driver, By.xpath(strDeleted), 15);
+            if (!blResult && strCreatedPostHeader != null) {
+                blResult = waitForElementDisappear(driver, By.xpath(postRowXpath(strCreatedPostHeader)))
+                        && driver.findElements(By.xpath(postRowXpath(strCreatedPostHeader))).isEmpty();
+                System.out.println(">>> Notice board no delete toast; automation-owned row gone = " + blResult);
+            }
         } catch (Exception e) {
             System.out.println("Failed to confirm the notice board post deletion >>> :: ");
             e.printStackTrace();
@@ -592,6 +644,13 @@ public class NoticeBoardPage extends BasePage {
                     } catch (Exception ignore) { }
                 }
                 if (!blResult) waitForSeconds(1);
+            }
+            // LIVE-OBSERVED (22-Dec-2026, feature 33 fx5 PP-COM-01.02): the saved post was not on grid page 1 once many
+            // automation posts existed - use the same paged lookup as Edit/Delete.
+            if (!blResult) {
+                WebElement row = findAutomationOwnedPostCard(strCreatedPostHeader);
+                blResult = row != null;
+                System.out.println(">>> Notice board post found by paging the grid = " + blResult);
             }
             takeScreenshot(driver);
         } catch (Exception e) {
@@ -631,7 +690,8 @@ public class NoticeBoardPage extends BasePage {
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(elmntNewPost);
-            String strCardXpath = strPostCard.replace("<<REPLACEMENT>>", strCreatedPostHeader);
+            // 22-Dec-2026: 9.3.7 grid rows as well as the old cards.
+            String strCardXpath = postRowXpath(strCreatedPostHeader);
             boolean blCardGone = waitForElementDisappear(driver, By.xpath(strCardXpath));
             takeScreenshot(driver);
             blResult = blCardGone && notVerifyElement(By.xpath(strCardXpath));
@@ -732,6 +792,50 @@ public class NoticeBoardPage extends BasePage {
     protected WebElement findAutomationOwnedPostCard(String strUniqueHeader) {
         List<WebElement> lstCards = driver.findElements(By.xpath(
                 strPostCard.replace("<<REPLACEMENT>>", strUniqueHeader)));
+        // LIVE-OBSERVED (22-Dec-2026, feature 33 fx2): 9.3.7 lists the posts in a grid (no mat-card), so the card
+        // lookup found 0. Fall back to the visible grid row whose cell is exactly the unique header (waits up to 15s).
+        if (lstCards == null || lstCards.isEmpty()) {
+            By byRow = By.xpath(postRowXpath(strUniqueHeader));
+            for (int inTry = 0; inTry < 15; inTry++) {
+                lstCards = new java.util.ArrayList<>();
+                for (WebElement e : driver.findElements(byRow)) {
+                    try { if (e.isDisplayed()) lstCards.add(e); } catch (Exception ignore) { }
+                }
+                if (!lstCards.isEmpty()) break;
+                waitForSeconds(1);
+            }
+            // LIVE-OBSERVED (22-Dec-2026, feature 33 fx4): the saved post was not on the first grid page once many
+            // automation posts existed. Page through the grid (next-page button) up to 15 pages.
+            By byNext = By.xpath("//button[contains(@class,'k-pager-nav') and (contains(@title,'next') or contains(@title,'Next') or contains(@aria-label,'next') or contains(@aria-label,'Next'))][not(@disabled)][not(contains(@class,'k-disabled'))]"
+                    + " | //button[contains(@class,'mat-mdc-paginator-navigation-next')][not(@disabled)]"
+                    + " | //a[contains(@class,'k-pager-nav') and contains(@title,'next')][not(contains(@class,'k-state-disabled'))]");
+            for (int inPage = 0; inPage < 15 && lstCards.isEmpty(); inPage++) {
+                List<WebElement> lstNext = driver.findElements(byNext);
+                WebElement next = null;
+                for (WebElement e : lstNext) { try { if (e.isDisplayed()) { next = e; break; } } catch (Exception ignore) { } }
+                if (next == null) {
+                    if (inPage == 0) {
+                        StringBuilder sbPager = new StringBuilder();
+                        for (WebElement e : driver.findElements(By.xpath("//*[contains(@class,'pager') or contains(@class,'paginator')]"))) {
+                            try { if (e.isDisplayed()) sbPager.append("[").append(e.getText().replaceAll("\\s+", " ")).append("] "); } catch (Exception ignore) { }
+                        }
+                        System.out.println(">>> Notice board post not on this page; no next-page button; rows shown = "
+                                + driver.findElements(By.xpath("//tr[td] | //*[@role='row'][*[@role='gridcell']]")).size() + " ; pager :: " + sbPager);
+                    }
+                    break;
+                }
+                jsClick(next);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForSeconds(2);
+                for (WebElement e : driver.findElements(byRow)) {
+                    try { if (e.isDisplayed()) lstCards.add(e); } catch (Exception ignore) { }
+                }
+                System.out.println(">>> Notice board grid page " + (inPage + 2) + " checked; post found = " + !lstCards.isEmpty());
+            }
+            if (lstCards.size() == 1) {
+                System.out.println(">>> Notice board post row found :: " + lstCards.get(0).getText().replaceAll("\\s+", " "));
+            }
+        }
         int inCardCount = lstCards == null ? 0 : lstCards.size();
         if (inCardCount != 1) {
             System.out.println(new StringBuilder()
@@ -761,12 +865,35 @@ public class NoticeBoardPage extends BasePage {
                     .append(strAction)
                     .append("')]").toString()));
         } catch (Exception e) {
+            // 22-Dec-2026 (9.3.7 grid row): match the action case-insensitively on tooltip/title/aria-label/class/icon
+            // text (edit = pencil, delete = trash/bin).
+            String strLow = "translate(concat(@mattooltip,' ',@title,' ',@aria-label,' ',@class,' ',@ng-reflect-message,' ',normalize-space(.)),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+            String strAlt = "edit".equals(strAction) ? "pencil" : "trash";
+            String strAlt2 = "edit".equals(strAction) ? "create" : "bin";
+            for (WebElement el : elmntCard.findElements(By.xpath(".//*[self::button or self::a or self::mat-icon or self::span or self::i or self::*[name()='svg']]"
+                    + "[contains(" + strLow + ",'" + strAction + "') or contains(" + strLow + ",'" + strAlt + "') or contains(" + strLow + ",'" + strAlt2 + "')]"))) {
+                try {
+                    if (el.isDisplayed()) {
+                        List<WebElement> lstBtn = el.findElements(By.xpath("ancestor-or-self::*[self::button or self::a][1]"));
+                        return lstBtn.isEmpty() ? el : lstBtn.get(0);
+                    }
+                } catch (Exception ignore) { }
+            }
+            String strHtml = String.valueOf(elmntCard.getAttribute("outerHTML")).replaceAll("\\s+", " ");
             System.out.println(new StringBuilder()
                     .append("Notice board post action [")
                     .append(strAction)
-                    .append("] not found on the post card >>> :: "));
+                    .append("] not found on the post card >>> :: ")
+                    .append(strHtml.substring(0, Math.min(1500, strHtml.length()))));
             return null;
         }
+    }
+
+    /** Grid row (9.3.7) or card whose cell / title is exactly the given header. */
+    private String postRowXpath(String strHeader) {
+        return "//tr[.//td[normalize-space(.)=\"" + strHeader + "\"]]"
+                + " | //*[@role='row'][.//*[@role='cell' or @role='gridcell'][normalize-space(.)=\"" + strHeader + "\"]]"
+                + " | " + strPostCard.replace("<<REPLACEMENT>>", strHeader);
     }
 
     /**
@@ -919,10 +1046,16 @@ public class NoticeBoardPage extends BasePage {
         try {
             String strStartDate = DateUtil.getDate(intStartOffsetDays, "dd/MM/yyyy");
             String strEndDate = DateUtil.getDate(intEndOffsetDays, "dd/MM/yyyy");
+            // LIVE-OBSERVED (22-Dec-2026, fx5 edit form): the prefilled To Date was appended to
+            // ("27/12/202629/12/2026"), so select-all + delete before typing each date.
             waitForElement(elmntStartDate);
+            clearDateInput(elmntStartDate);
             enterValue(elmntStartDate, strStartDate);
             waitForElement(elmntEndDate);
+            clearDateInput(elmntEndDate);
             enterValue(elmntEndDate, strEndDate);
+            System.out.println(">>> Notice board dates shown :: start='" + elmntStartDate.getAttribute("value")
+                    + "' end='" + elmntEndDate.getAttribute("value") + "'");
             blResult = true;
         } catch (Exception e) {
             System.out.println("Failed to enter the notice board post dates >>> :: ");
@@ -942,11 +1075,50 @@ public class NoticeBoardPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElement(btnSave);
-            driver.switchTo().frame(elmntMessageIframe);
-            waitForElement(elmntMessageEditor);
-            elmntMessageEditor.click();
-            driver.switchTo().activeElement().sendKeys(strMessage);
-            driver.switchTo().defaultContent();
+            // LIVE-OBSERVED (22-Dec-2026, feature 33 fx3 PP-COM-01.03): the edit form had no //iframe when the message
+            // was typed. Wait up to 15s for the editor iframe; without one, type into the inline (contenteditable) editor.
+            // LIVE-OBSERVED (22-Dec-2026, fx5 PP-COM-01.03): the edit form showed the message box but neither an
+            // //iframe (15s) nor a top-level contenteditable was found. Poll up to 40s checking BOTH every iframe's
+            // body/ProseMirror and top-level contenteditable; on the edit form replace the old text (select-all).
+            String strEditableXpath = "//*[contains(@class,'ProseMirror')] | //*[@contenteditable='true'] | //body[@contenteditable='true']";
+            boolean blTyped = false;
+            for (int i = 0; i < 40 && !blTyped; i++) {
+                driver.switchTo().defaultContent();
+                WebElement editable = firstDisplayed(driver.findElements(By.xpath(strEditableXpath)));
+                if (editable != null) {
+                    System.out.println(">>> Notice board message editor found inline (attempt " + i + ")");
+                    typeIntoEditor(editable, strMessage);
+                    blTyped = true;
+                    break;
+                }
+                List<WebElement> frames = driver.findElements(By.xpath("//iframe"));
+                for (int f = 0; f < frames.size() && !blTyped; f++) {
+                    try {
+                        if (!frames.get(f).isDisplayed()) {
+                            continue;
+                        }
+                        driver.switchTo().frame(frames.get(f));
+                        WebElement inFrame = firstDisplayed(driver.findElements(By.xpath(strEditableXpath + " | //body")));
+                        if (inFrame != null) {
+                            System.out.println(">>> Notice board message editor found in iframe " + f + " (attempt " + i + ")");
+                            typeIntoEditor(inFrame, strMessage);
+                            blTyped = true;
+                        }
+                    } catch (Exception ignore) {
+                        // try the next frame
+                    } finally {
+                        driver.switchTo().defaultContent();
+                    }
+                }
+                if (!blTyped) {
+                    waitForSeconds(1);
+                }
+            }
+            if (!blTyped) {
+                System.out.println(">>> Notice board message editor not found after 40s; iframes on page :: "
+                        + driver.findElements(By.xpath("//iframe")).size());
+                return false;
+            }
             waitForElement(btnSave);
             blResult = true;
         } catch (Exception e) {
@@ -955,6 +1127,43 @@ public class NoticeBoardPage extends BasePage {
             driver.switchTo().defaultContent();
         }
         return blResult;
+    }
+
+    private WebElement firstDisplayed(List<WebElement> elements) {
+        for (WebElement e : elements) {
+            try {
+                if (e.isDisplayed()) {
+                    return e;
+                }
+            } catch (Exception ignore) {
+                // stale - skip
+            }
+        }
+        return null;
+    }
+
+    /** Scrolls the editor into view (user: the editor and SAVE sit lower in the drawer), replaces its text. */
+    private void typeIntoEditor(WebElement editable, String strMessage) {
+        try {
+            ((org.openqa.selenium.JavascriptExecutor) driver)
+                    .executeScript("arguments[0].scrollIntoView({block:'center'});", editable);
+        } catch (Exception ignore) {
+            // scroll is best effort
+        }
+        new org.openqa.selenium.interactions.Actions(driver).moveToElement(editable).click().perform();
+        editable.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"));
+        editable.sendKeys(org.openqa.selenium.Keys.DELETE);
+        editable.sendKeys(strMessage);
+    }
+
+    private void clearDateInput(WebElement dateInput) {
+        try {
+            dateInput.click();
+            dateInput.sendKeys(org.openqa.selenium.Keys.chord(org.openqa.selenium.Keys.CONTROL, "a"));
+            dateInput.sendKeys(org.openqa.selenium.Keys.DELETE);
+        } catch (Exception e) {
+            System.out.println(">>> Could not clear the date input :: " + e.getMessage());
+        }
     }
 
     protected boolean isNotBlank(String strValue) {

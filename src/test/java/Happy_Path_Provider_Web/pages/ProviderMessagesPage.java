@@ -234,6 +234,24 @@ public class ProviderMessagesPage extends BasePage {
             // within 10s (the page reloaded slowly / to another folder). Wait longer, then re-open the Draft folder.
             if (!waitForElementToAppear(driver, By.xpath("(//h1[text()='Draft'])[1]"), 20)) {
                 System.out.println(">>> Draft heading not shown after refresh; url = " + driver.getCurrentUrl() + " ; re-opening Draft folder");
+                // LIVE-OBSERVED (23/12/26, feature 16 fx3): refreshing /pages/navigate-routes/Drafts rendered a BLANK
+                // page (no menu at all), so the Draft link could not be found. Reload the portal home, open Inbox from
+                // the side menu, then open the Draft folder.
+                if (driver.findElements(By.xpath("(//span[contains(text(),'Inbox')])[1]")).isEmpty()) {
+                    String strUrl = driver.getCurrentUrl();
+                    String strHome = strUrl.replaceAll("^(https?://[^/]+).*$", "$1") + "/";
+                    System.out.println(">>> Draft page blank after refresh; reloading the portal home :: " + strHome);
+                    driver.navigate().to(strHome);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    waitForElementToAppear(driver, By.xpath("(//span[contains(text(),'Inbox')])[1]"), 40);
+                    try {
+                        jsClick(elmntInboxDoctor);
+                        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                        waitForSeconds(2);
+                    } catch (Exception eInbox) {
+                        System.out.println(">>> Inbox menu not clickable after reload :: " + eInbox.getClass().getSimpleName());
+                    }
+                }
                 navigateToDraftItems();
             }
             waitForElement(txtDraftPage);

@@ -766,6 +766,17 @@ public class SelfRegistrationPage extends BasePage {
                     try { sb.append(" | invalid:").append(e.getAttribute("formcontrolname")); } catch (Exception ignore) { }
                 }
                 System.out.println(">>> Self Registration not saved; page state ::" + sb);
+                // 22-Dec-2026 (feature 24 fx1): SAVE with 'No' never stores - log browser console errors (failed API calls).
+                try {
+                    for (org.openqa.selenium.logging.LogEntry entry : driver.manage().logs().get(org.openqa.selenium.logging.LogType.BROWSER).getAll()) {
+                        if (entry.getLevel().intValue() >= java.util.logging.Level.WARNING.intValue()) {
+                            String strMsg = entry.getMessage().replaceAll("\\s+", " ");
+                            System.out.println(">>> Self Registration browser console :: " + entry.getLevel() + " :: " + strMsg.substring(0, Math.min(300, strMsg.length())));
+                        }
+                    }
+                } catch (Exception eLog) {
+                    System.out.println(">>> Self Registration browser console not readable :: " + String.valueOf(eLog.getMessage()).split("\n")[0]);
+                }
                 takeScreenshot(driver);
                 // LIVE-OBSERVED (21-Dec-2026, feature 24 re7): SAVE is enabled, no error/dialog, no toast - the radio
                 // shows the new value. Reload the page, re-open the same practice/location and check the stored value.

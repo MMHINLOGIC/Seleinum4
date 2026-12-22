@@ -1214,6 +1214,12 @@ public class AppointmentsPage extends BasePage {
             System.out.println("[APPT-HC] BOOK APPOINTMENT clicked on health centre page");
         } catch (Exception e) {
             System.out.println("[APPT-HC] failed on health centre page: " + e.getMessage());
+            // 22-Dec-2026 (provider feature 06 fx1): log the health centres the patient is actually offered.
+            StringBuilder sbOpt = new StringBuilder();
+            for (WebElement o : driver.findElements(By.xpath("//mat-option | //*[@role='option'] | //*[contains(@class,'k-list-item')]"))) {
+                try { if (o.isDisplayed()) sbOpt.append(" | ").append(o.getText().trim().replaceAll("\\s+", " ")); } catch (Exception ignore) { }
+            }
+            System.out.println("[APPT-HC] options offered ::" + (sbOpt.length() == 0 ? " (none visible)" : sbOpt.toString()));
         }
     }
 

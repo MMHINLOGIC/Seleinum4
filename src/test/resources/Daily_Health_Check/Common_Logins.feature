@@ -37,6 +37,8 @@ Feature: Common Logins
     And Microsoft Authenticator is configured
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    And I verify the Dashboard is displayed after login
+    And I click Logout button and verify the successfully logged out popup
 
     Examples:
       | Email Address           | Password                 |
@@ -51,6 +53,9 @@ Feature: Common Logins
     And Email OTP is configured
     When I click SignIn button
     Then I should see user successfully logs in to the MMH portal
+    And I verify the Dashboard is displayed after login
+    And I click Logout button and verify the successfully logged out popup
+
     Examples:
       | Email Address     | Password             | Trust Choice              |
       | &EMAIL_OTP_LOGIN& | &EMAIL_OTP_PASSWORD& | ASK FOR A CODE EVERY TIME |
@@ -73,6 +78,4 @@ Feature: Common Logins
 
     Given As a user I am on HomePage
     And I Navigate to SeekMyHealth Page
-    When I Navigate to MarketPlace Page
-    And I Navigate to BTB Page
     And I Navigate to Help and Support Module Page

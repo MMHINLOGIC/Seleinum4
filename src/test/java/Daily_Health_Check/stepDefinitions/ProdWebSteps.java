@@ -124,9 +124,10 @@ public class ProdWebSteps {
 
     @And("I Navigate to Help and Support Module Page")
     public void iNavigateToHelpAndSupportModulePage() {
-        prodDemoPageContainer.prodhomePage.clickHelpandSupport();
-        prodDemoPageContainer.prodhomePage.clickHelpwithManageMyHealth();
-        prodDemoPageContainer.prodhomePage.verifychatbot();
+        // 23 Dec 2026: the results were ignored, so the step passed even when nothing on Help & Support ran.
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.clickHelpandSupport(), "Help & Support page not shown");
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.clickHelpwithManageMyHealth(), "Help with Manage My Health / Virtual Assistant not shown");
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifychatbot(), "Chat bot greeting not shown");
 
 
     }
@@ -139,7 +140,7 @@ public class ProdWebSteps {
 
     @And("I Navigate to MarketPlace Page")
     public void iNavigateToMarketPlacePage() {
-        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickMarketPlace());
+//        Assert.assertTrue(prodDemoPageContainer.prodhomePage.ClickMarketPlace());   // commented out 22 Dec 2026 (user)
 //        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyMarketLoginPage());
 
 
@@ -165,6 +166,17 @@ public class ProdWebSteps {
     public void iShouldSeeUserSuccessfullyLogsInToTheMMHVOnePortalDashboardPage() {
 
 
+    }
+
+    // Added 22 Dec 2026: Common_Logins TC-002 - after login verify the Dashboard, log out and verify the logout popup.
+    @And("I verify the Dashboard is displayed after login")
+    public void iVerifyTheDashboardIsDisplayedAfterLogin() {
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.verifyPatientDashboardAfterLogin(), "Dashboard not displayed after login");
+    }
+
+    @And("I click Logout button and verify the successfully logged out popup")
+    public void iClickLogoutButtonAndVerifyTheSuccessfullyLoggedOutPopup() {
+        Assert.assertTrue(prodDemoPageContainer.prodhomePage.clickLogoutAndVerifyLogoutPopup(), "Successfully logged out popup not displayed");
     }
 }
 

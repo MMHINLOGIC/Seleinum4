@@ -589,6 +589,21 @@ public class ProdHomePage extends BasePage {
             verifyElement(elmntSeekMyHealthLogo);
             closeWindow(2);
         } catch (Exception e) {
+            // 22 Dec 2026: log the reason instead of swallowing it.
+            System.out.println(">>> [SMH] Login page check failed :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + driver.getCurrentUrl());
+        }
+        System.out.println(">>> [SMH] SeekMyHealth login page shown = " + blResult);
+        // 23 Dec 2026: closeWindow(2) closes the SeekMyHealth window but leaves the driver pointing at it, so the
+        // next step (Help & Support) silently failed on a closed window. Switch back to the remaining MMH window.
+        try {
+            java.util.Set<String> handles = driver.getWindowHandles();
+            if (!handles.isEmpty()) {
+                driver.switchTo().window(handles.iterator().next());
+            }
+            System.out.println(">>> [SMH] Back on the MMH window :: " + driver.getCurrentUrl() + " :: windows open = " + handles.size());
+        } catch (Exception e) {
+            System.out.println(">>> [SMH] Could not switch back to the MMH window :: " + e.getClass().getSimpleName());
         }
         return blResult;
 
@@ -597,6 +612,7 @@ public class ProdHomePage extends BasePage {
     public boolean clickHelpandSupport() {
         boolean blResult = false;
         try {
+            focusWindow(1);
             waitForSeconds(5);
             jsScrollIntoView(elmntHelpandSupport);
             waitForElement(elmntHelpandSupport);
@@ -610,8 +626,12 @@ public class ProdHomePage extends BasePage {
             Assert.assertEquals(actualUrl, expectedUrl, "URL is not matching!");
             waitForElement(elmntHelpandSupportHeader);
             blResult = verifyElement(elmntHelpandSupportHeader);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // 23 Dec 2026: log the reason instead of swallowing it.
+            System.out.println(">>> [HELP] Help & Support open failed :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + safeUrl());
         }
+        System.out.println(">>> [HELP] Help & Support page shown = " + blResult);
         return blResult;
 
     }
@@ -630,8 +650,11 @@ public class ProdHomePage extends BasePage {
             Assert.assertEquals(actualUrl, expectedUrl, "URL is not matching!");
             waitForElement(elmntManageMyHealthVirtualAssistantHeader);
             blResult = verifyElement(elmntManageMyHealthVirtualAssistantHeader);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            System.out.println(">>> [HELP] 'Help with Manage My Health' failed :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + safeUrl());
         }
+        System.out.println(">>> [HELP] Virtual Assistant opened = " + blResult);
         return blResult;
 
     }
@@ -650,45 +673,133 @@ public class ProdHomePage extends BasePage {
             blResult = verifyElement(elmntManageMyHealthVirtualAssistantHeader);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            System.out.println(">>> [HELP] Chat bot check failed :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + safeUrl());
         }
+        System.out.println(">>> [HELP] Chat bot greeting shown = " + blResult);
         return blResult;
+    }
+
+    private String safeUrl() {
+        try {
+            return driver.getCurrentUrl();
+        } catch (Exception e) {
+            return "<" + e.getClass().getSimpleName() + ">";
+        }
 
     }
 
     public boolean ClickSeekMyHealth() {
         boolean blResult = false;
+        // 22 Dec 2026: every stage is logged (the old version swallowed the error, so a failure gave no reason), the
+        // new SeekMyHealth window is waited for (up to 30s) and the newest window is used.
+        String strStage = "home page check";
         try {
-            waitForElement(elmntVerifyHomePage);
-            verifyElement(elmntVerifyHomePage);
+            String strMainWindow = driver.getWindowHandle();
+            int inWindowsBefore = driver.getWindowHandles().size();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            System.out.println(">>> [SMH] Home page shown = " + isHomePageShown(60) + " :: " + driver.getCurrentUrl() + " :: windows open = " + inWindowsBefore);
+            waitForSeconds(3);
+
+            strStage = "click Seek My Health";
+            WebElement elmntSeekLink = null;
+            By bySeekLink = By.xpath("//span[normalize-space()='Seek My Health'] | //a[normalize-space()='Seek My Health']"
+                    + " | //*[self::span or self::div or self::p][contains(text(),'Seek My Health')]");
+            waitForElementToAppear(driver, bySeekLink, 30);
+            for (WebElement link : driver.findElements(bySeekLink)) {
+                if (link.isDisplayed()) {
+                    elmntSeekLink = link;
+                    break;
+                }
+            }
+            if (elmntSeekLink == null) {
+                System.out.println(">>> [SMH] Seek My Health link not visible");
+                return false;
+            }
+            // LIVE-OBSERVED (22 Dec 2026 PROD): a JavaScript click on the menu text opened no window (the new window
+            // needs a real user click), so a real mouse click is used on the clickable menu item, then on the
+            // Dashboard "Seek My Health" tile.
+            List<WebElement> lstTargets = new ArrayList<>();
+            List<WebElement> lstClickable = elmntSeekLink.findElements(By.xpath(
+                    "ancestor-or-self::*[self::a or self::button or @role='link' or @role='button' or @role='menuitem'"
+                            + " or contains(@class,'list-item') or @routerlink or @href][1]"));
+            lstTargets.add(lstClickable.isEmpty() ? elmntSeekLink : lstClickable.get(0));
+            for (WebElement tile : driver.findElements(By.xpath("//*[normalize-space()='Seek My Health']"))) {
+                if (tile.isDisplayed() && !tile.equals(elmntSeekLink)) {
+                    lstTargets.add(tile);
+                }
+            }
+            for (WebElement target : lstTargets) {
+                String strHtml = String.valueOf(target.getAttribute("outerHTML")).replaceAll("\\s+", " ");
+                System.out.println(">>> [SMH] Clicking :: " + strHtml.substring(0, Math.min(250, strHtml.length())));
+                try {
+                    jsScrollIntoView(target);
+                    new org.openqa.selenium.interactions.Actions(driver).moveToElement(target).click().perform();
+                } catch (Exception eClick) {
+                    System.out.println(">>> [SMH] Mouse click failed :: " + String.valueOf(eClick.getMessage()).split("\n")[0]);
+                    target.click();
+                }
+                for (int inWait = 0; inWait < 15 && driver.getWindowHandles().size() <= inWindowsBefore
+                        && !driver.getCurrentUrl().contains("seekmyhealth"); inWait++) {
+                    waitForSeconds(1);
+                }
+                if (driver.getWindowHandles().size() > inWindowsBefore || driver.getCurrentUrl().contains("seekmyhealth")) {
+                    break;
+                }
+                System.out.println(">>> [SMH] No new window after this click :: URL = " + driver.getCurrentUrl());
+            }
+
+            strStage = "switch to the SeekMyHealth window";
+            for (int inWait = 0; inWait < 15 && driver.getWindowHandles().size() <= inWindowsBefore; inWait++) {
+                waitForSeconds(1);
+            }
+            List<String> lstWindows = new ArrayList<>(driver.getWindowHandles());
+            System.out.println(">>> [SMH] Windows open after click = " + lstWindows.size());
+            if (lstWindows.size() > inWindowsBefore) {
+                for (int inIndex = lstWindows.size() - 1; inIndex >= 0; inIndex--) {
+                    if (!lstWindows.get(inIndex).equals(strMainWindow)) {
+                        driver.switchTo().window(lstWindows.get(inIndex));
+                        break;
+                    }
+                }
+            } else {
+                System.out.println(">>> [SMH] No new window opened :: current URL = " + driver.getCurrentUrl());
+            }
             waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(clickSeekMyHealth);
-            jsClick(clickSeekMyHealth);
-            focusWindow(2);
-            waitForSeconds(3);
-            waitForElementToAppear(driver, By.xpath(elmntSpinner));
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            for (int inWait = 0; inWait < 30 && !driver.getCurrentUrl().contains("seekmyhealth"); inWait++) {
+                waitForSeconds(1);
+            }
             String SeekMyHealth = driver.getCurrentUrl();
             System.out.println("SeekMyHealth :: " + SeekMyHealth);
-            String expectedUrl = "https://seekmyhealth.co.nz/";
-            Assert.assertEquals(SeekMyHealth, expectedUrl, "URL is not matching!");
-            if (verifyElement(elmntSeekMyHealthAcceptCookies)) {
-                waitForElement(elmntSeekMyHealthAcceptCookies);
-                click(elmntSeekMyHealthAcceptCookies);
+            if (!SeekMyHealth.startsWith("https://seekmyhealth.co.nz")) {
+                System.out.println(">>> [SMH] URL is not SeekMyHealth :: title = " + driver.getTitle());
+                return false;
+            }
+
+            strStage = "accept cookies";
+            if (waitForElementToAppear(driver, By.xpath(elmnAcceptCookies), 10)) {
+                jsClick(driver.findElement(By.xpath(elmnAcceptCookies)));
+                System.out.println(">>> [SMH] Accept cookies clicked");
                 waitForSeconds(3);
             }
-//            waitForElementToAppear(driver, By.xpath(elmntSpinner));
-//            if (verifyElement(clickSignOut)) {
-            waitForElement(clickSignOut);
-            blResult = verifyElement(clickSignOut);
-            jsClick(clickSignOut);
-//            }else {
-//                blResult=true;
-//            }
 
-
+            strStage = "SIGN OUT on SeekMyHealth";
+            By bySignOut = By.xpath("//span[contains(text(),'SIGN OUT')] | //*[self::a or self::button or self::span][normalize-space()='Sign out' or normalize-space()='Sign Out' or normalize-space()='Log out']");
+            blResult = waitForElementToAppear(driver, bySignOut, 30);
+            System.out.println(">>> [SMH] SIGN OUT shown on SeekMyHealth = " + blResult);
+            if (blResult) {
+                jsClick(driver.findElement(bySignOut));
+                System.out.println(">>> [SMH] SIGN OUT clicked");
+            } else {
+                String strBody = String.valueOf(((JavascriptExecutor) driver)
+                        .executeScript("return document.body.innerText;")).replaceAll("\\s+", " ").trim();
+                System.out.println(">>> [SMH] Page text :: " + strBody.substring(0, Math.min(400, strBody.length())));
+            }
         } catch (Exception e) {
+            System.out.println(">>> [SMH] Failed at '" + strStage + "' :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + driver.getCurrentUrl());
         }
         return blResult;
 
@@ -696,16 +807,22 @@ public class ProdHomePage extends BasePage {
 
     public boolean ClickMarketPlace() {
         boolean blResult = false;
+        String strStage = "back to the Dashboard";
         try {
             focusWindow(1);
             waitForSeconds(3);
             waitForElement(elmntDashboard);
             click(elmntDashboard);
-            waitForElementToAppear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntVerifyHomePage);
-            blResult = verifyElement(elmntVerifyHomePage);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            if (verifyElement(clickHealthMarketPlace)) {
+            // 22 Dec 2026: the first 'Welcome' match on 9.3.7 can be a hidden element, so any visible match counts.
+            strStage = "home page check";
+            blResult = isHomePageShown(60);
+            System.out.println(">>> [Marketplace] Home page shown = " + blResult + " :: " + driver.getCurrentUrl());
+            if (!blResult) {
+                return false;
+            }
+            strStage = "Health Marketplace";
+            if (isAnyVisible(By.xpath("//span[contains(text(),'Health Marketplace')]"))) {
                 waitForElement(clickHealthMarketPlace);
                 blResult = verifyElement(clickHealthMarketPlace);
                 mouseClick(clickHealthMarketPlace);
@@ -734,6 +851,9 @@ public class ProdHomePage extends BasePage {
                 blResult = true;
             }
         } catch (Exception e) {
+            System.out.println(">>> [Marketplace] Failed at '" + strStage + "' :: " + e.getClass().getSimpleName() + " :: "
+                    + String.valueOf(e.getMessage()).split("\n")[0] + " :: URL = " + driver.getCurrentUrl());
+            blResult = false;
         }
         return blResult;
 
@@ -800,6 +920,88 @@ public class ProdHomePage extends BasePage {
         }
         return blResult;
 
+    }
+
+    /* ---- Added 22 Dec 2026: Common_Logins TC-002 - verify the Dashboard, log out and verify the logout popup ---- */
+
+    protected String btnPatientHeaderProfile = "//button[contains(@class,'mobile-sm-profile-icon')][normalize-space()='Profile'] | //button[@mattooltip='Profile']";
+    protected String btnPatientSignOut = "(//div[contains(text(),'Sign out')])[1] | (//span[contains(text(),'SIGN OUT')])[1] | (//a[contains(text(),'Log out')])[1]";
+    protected String elmntLogoutPopupText = "//*[self::p or self::h2 or self::h3 or self::h4 or self::div or self::span]"
+            + "[contains(translate(normalize-space(text()),'LOGEDUT','logedut'),'logged out')]";
+    protected String btnLogoutPopupOk = "//button[normalize-space()='OK' or normalize-space()='Ok' or normalize-space()='Okay' or normalize-space()='Close']";
+
+    /** Returns true when the patient Dashboard (Dashboard menu) is shown after login. */
+    public boolean verifyPatientDashboardAfterLogin() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        boolean blDashboard = waitForElementToAppear(driver, By.xpath(elmntDashboardPage.trim()), 60);
+        System.out.println(">>> Patient Dashboard shown after login = " + blDashboard + " :: " + driver.getCurrentUrl());
+        return blDashboard;
+    }
+
+    /** Clicks Profile > Sign out and returns true when the "successfully logged out" popup is shown (clicks its OK). */
+    public boolean clickLogoutAndVerifyLogoutPopup() {
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        waitForSeconds(5);
+        if (!isAnyVisible(By.xpath(btnPatientSignOut))) {
+            for (WebElement profile : driver.findElements(By.xpath(btnPatientHeaderProfile))) {
+                if (profile.isDisplayed()) {
+                    jsClick(profile);
+                    waitForSeconds(1);
+                    break;
+                }
+            }
+        }
+        if (!waitForElementToAppear(driver, By.xpath(btnPatientSignOut), 30)) {
+            System.out.println(">>> Logout button not found");
+            return false;
+        }
+        jsClick(driver.findElement(By.xpath(btnPatientSignOut)));
+        System.out.println(">>> Logout button clicked");
+        waitForElementDisappear(driver, By.xpath(elmntSpinner));
+        boolean blPopup = waitForElementToAppear(driver, By.xpath(elmntLogoutPopupText + " | " + elmntLogoutSuccess), 60);
+        String strPopupText = "";
+        for (WebElement text : driver.findElements(By.xpath(elmntLogoutPopupText + " | " + elmntLogoutSuccess))) {
+            if (text.isDisplayed()) {
+                strPopupText = text.getText().replaceAll("\\s+", " ").trim();
+                break;
+            }
+        }
+        System.out.println(">>> Logout popup shown = " + blPopup + " :: '" + strPopupText + "' :: " + driver.getCurrentUrl());
+        if (blPopup) {
+            for (WebElement ok : driver.findElements(By.xpath(btnLogoutPopupOk))) {
+                if (ok.isDisplayed()) {
+                    jsClick(ok);
+                    System.out.println(">>> Logout popup OK clicked");
+                    break;
+                }
+            }
+        } else {
+            String strBody = String.valueOf(((JavascriptExecutor) driver)
+                    .executeScript("return document.body.innerText;")).replaceAll("\\s+", " ").trim();
+            System.out.println(">>> Page text after logout :: " + strBody.substring(0, Math.min(400, strBody.length())));
+        }
+        return blPopup;
+    }
+
+    /** True when any visible 'Welcome' / 'Start managing your health today' / 'My Home page' text is shown (waits up to inSeconds). */
+    private boolean isHomePageShown(int inSeconds) {
+        By byHome = By.xpath("//*[contains(text(),'My Home page') or contains(text(),'Welcome') or contains(text(),'Start managing your health today')]");
+        for (int inWait = 0; inWait < inSeconds; inWait++) {
+            if (isAnyVisible(byHome)) {
+                return true;
+            }
+            waitForSeconds(1);
+        }
+        return false;
+    }
+
+    private boolean isAnyVisible(By by) {
+        for (WebElement element : driver.findElements(by)) {
+            if (element.isDisplayed()) {
+                return true;
+            }
+        }
+        return false;
     }
 }
 
