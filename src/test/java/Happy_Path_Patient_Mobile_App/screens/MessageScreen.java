@@ -460,24 +460,24 @@ public class MessageScreen extends BaseScreen {
     }
 
     private void waitForSendToSettle() {
+        // MMH-881 shared fix 4b (21 Dec S1 evidence 881all-fix3b-msg-v1):
+        // the full getPageSource() poll at the compose->Inbox page swap took
+        // up to 4-5 s on the slow host and spanned the whole ~2-3 s success
+        // toast, so no page-source snapshot ever contained 'Your Message has
+        // been sent Successfully' although the message WAS sent (S2 found it
+        // in Sent). The wait now polls the exact success TextView directly with
+        // one lightweight findElements call per iteration (no full page-source
+        // dump during the send/transition) and captures its exact text as soon
+        // as it is displayed. The 120 s bound and the exact-text assertion are
+        // unchanged.
         long startedAt = System.currentTimeMillis();
         long nextLogAt = startedAt + 10000L;
         boolean settled = false;
-        long settledAt = 0L;
         int polls = 0;
-        int consecutiveNoSend = 0;
-        boolean sendButtonSeen = false;
-        long sourceCallTotalMs = 0L;
-        long sourceCallMaxMs = 0L;
-        String lastSource = null;
-        // 8.8.1 Job B run 881home2-jobB-patient2 at 33297f8: even with a dense
-        // findElements loop the success toast was missed because every poll made
-        // two round trips (success xpath + SEND button) and the page swap made
-        // the second call block ~1.7 s right across the toast window. One
-        // getPageSource() call per poll returns the whole tree, so success and
-        // SEND button are read from the same dump and the poll gap is one call.
-        final String successAttr = "text=\"" + SEND_SUCCESS_MESSAGE + "\"";
-        final String sendButtonAttr = "text=\"SEND\"";
+        long toastCallTotalMs = 0L;
+        long toastCallMaxMs = 0L;
+        String lastError = null;
+        By successMessage = By.xpath("//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
         java.time.Duration previousImplicitWait = null;
         Object previousIdleTimeout = null;
         try {
@@ -497,67 +497,48 @@ public class MessageScreen extends BaseScreen {
             }
             while (System.currentTimeMillis() - startedAt < SEND_SETTLE_TIMEOUT_SECONDS * 1000L) {
                 long callStart = System.currentTimeMillis();
-                String source = null;
+                boolean seenThisPoll = false;
+                lastError = null;
                 try {
-                    source = driver.getPageSource();
+                    for (WebElement feedback : driver.findElements(successMessage)) {
+                        try {
+                            String text = feedback.getText();
+                            if (text != null && SEND_SUCCESS_MESSAGE.equals(text.trim())) {
+                                seenThisPoll = true;
+                                break;
+                            }
+                        } catch (RuntimeException stale) {
+                            // toast element went stale while reading; next poll re-finds it
+                        }
+                    }
                 } catch (RuntimeException e) {
-                    System.out.println("[message-send] page source unavailable during transition: " + e.getMessage());
+                    lastError = e.getMessage();
                 }
                 long callMs = System.currentTimeMillis() - callStart;
                 polls++;
-                sourceCallTotalMs += callMs;
-                sourceCallMaxMs = Math.max(sourceCallMaxMs, callMs);
-                if (source != null) {
-                    lastSource = source;
-                }
+                toastCallTotalMs += callMs;
+                toastCallMaxMs = Math.max(toastCallMaxMs, callMs);
                 long now = System.currentTimeMillis();
-                if (source != null && source.contains(successAttr)) {
+                if (seenThisPoll) {
                     recordSuccessMessageFromSource();
-                    if (!settled) {
-                        settled = true;
-                        settledAt = now;
-                        System.out.println("[message-send] the Request compose page settled after "
-                                + ((settledAt - startedAt) / 1000) + " s (successFeedbackSeen=true, "
-                                + "settled by the success feedback); polls=" + polls
-                                + ", avgSourceCallMs=" + (sourceCallTotalMs / polls)
-                                + ", maxSourceCallMs=" + sourceCallMaxMs);
-                    }
+                    settled = true;
+                    System.out.println("[message-send] the Request compose page settled after "
+                            + ((now - startedAt) / 1000) + " s (successFeedbackSeen=true, "
+                            + "settled by the success feedback); polls=" + polls
+                            + ", avgToastCheckMs=" + (toastCallTotalMs / polls)
+                            + ", maxToastCheckMs=" + toastCallMaxMs);
                     break;
                 }
-                boolean sendButtonShown = source != null && source.contains(sendButtonAttr);
-                if (!settled) {
-                    consecutiveNoSend = sendButtonShown ? 0 : consecutiveNoSend + 1;
-                    if (sendButtonShown) {
-                        sendButtonSeen = true;
-                    }
-                    System.out.println("[message-send] poll " + polls + " t="
-                            + ((now - startedAt) / 1000) + " s sourceCallMs=" + callMs
-                            + " sourceNull=" + (source == null)
-                            + " success=false sendButton=" + sendButtonShown
-                            + " successFeedbackSeen=" + sendSuccessMessageSeen);
-                    if (consecutiveNoSend >= 2
-                            && (sendButtonSeen || (System.currentTimeMillis() - startedAt) >= 5000L)) {
-                        settled = true;
-                        settledAt = System.currentTimeMillis();
-                        System.out.println("[message-send] the Request compose page settled after "
-                                + ((settledAt - startedAt) / 1000) + " s (sendButtonShown=false, "
-                                + "successFeedbackSeen=" + sendSuccessMessageSeen + "); polls=" + polls
-                                + ", avgSourceCallMs=" + (sourceCallTotalMs / polls)
-                                + ", maxSourceCallMs=" + sourceCallMaxMs);
-                    } else if (System.currentTimeMillis() >= nextLogAt) {
-                        System.out.println("[message-send] still on the Request compose page after "
-                                + ((System.currentTimeMillis() - startedAt) / 1000) + " s; polls=" + polls
-                                + ", avgSourceCallMs=" + (sourceCallTotalMs / polls)
-                                + ", maxSourceCallMs=" + sourceCallMaxMs);
-                        nextLogAt += 10000L;
-                    }
-                } else {
-                    System.out.println("[message-send] poll " + polls + " t="
-                            + ((now - startedAt) / 1000) + " s sourceCallMs=" + callMs
-                            + " success=false (grace after settle)");
-                    if ((System.currentTimeMillis() - settledAt) > SEND_SUCCESS_GRACE_MILLIS) {
-                        break;
-                    }
+                System.out.println("[message-send] poll " + polls + " t="
+                        + ((now - startedAt) / 1000) + " s toastCheckMs=" + callMs
+                        + " success=false successFeedbackSeen=" + sendSuccessMessageSeen
+                        + (lastError == null ? "" : " error=" + lastError));
+                if (now >= nextLogAt) {
+                    System.out.println("[message-send] success feedback not seen yet after "
+                            + ((now - startedAt) / 1000) + " s; polls=" + polls
+                            + ", avgToastCheckMs=" + (toastCallTotalMs / polls)
+                            + ", maxToastCheckMs=" + toastCallMaxMs);
+                    nextLogAt += 10000L;
                 }
                 sleepQuietly(SEND_POLL_PAUSE_MILLIS);
             }
@@ -577,19 +558,28 @@ public class MessageScreen extends BaseScreen {
                 System.out.println("[message-send] could not restore implicit wait: " + e.getMessage());
             }
         }
+        boolean sentTabShown = false;
         if (!settled) {
-            System.out.println("[message-send] the Request compose page did not settle within "
+            // Diagnostic only on failure: one final page read to log whether the
+            // Inbox tabs are shown; the assertion stays exactly as before.
+            String finalSource = null;
+            try {
+                finalSource = driver.getPageSource();
+            } catch (RuntimeException e) {
+                System.out.println("[message-send] final page source unavailable: " + e.getMessage());
+            }
+            sentTabShown = finalSource != null && finalSource.contains("text=\"Sent\"");
+            System.out.println("[message-send] the success feedback was not seen within "
                     + SEND_SETTLE_TIMEOUT_SECONDS + " s; successFeedbackSeen=" + sendSuccessMessageSeen
-                    + "; polls=" + polls);
+                    + ", settled=false, sentTabShown=" + sentTabShown + ", polls=" + polls);
         }
-        boolean sentTabShown = lastSource != null && lastSource.contains("text=\"Sent\"");
         System.out.println("[message-send] send wait finished after "
                 + ((System.currentTimeMillis() - startedAt) / 1000) + " s; settled=" + settled
                 + ", sentTabShown=" + sentTabShown
                 + ", successFeedbackSeen=" + sendSuccessMessageSeen
                 + ", successText=" + sendSuccessMessageText
-                + ", polls=" + polls + ", avgSourceCallMs=" + (polls > 0 ? (sourceCallTotalMs / polls) : 0L)
-                + ", maxSourceCallMs=" + sourceCallMaxMs);
+                + ", polls=" + polls + ", avgToastCheckMs=" + (polls > 0 ? (toastCallTotalMs / polls) : 0L)
+                + ", maxToastCheckMs=" + toastCallMaxMs);
     }
 
     private boolean pollSuccessMessage(By successMessage) {
