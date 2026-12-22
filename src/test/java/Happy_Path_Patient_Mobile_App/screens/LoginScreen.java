@@ -3,6 +3,7 @@ package Happy_Path_Patient_Mobile_App.screens;
 import cap.common.BaseScreen;
 import cap.utilities.TestDataUtil;
 import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.appmanagement.ApplicationState;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import io.cucumber.java.Scenario;
@@ -14,16 +15,9 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 import java.util.Locale;
 
 public class LoginScreen extends BaseScreen {
@@ -341,6 +335,24 @@ public class LoginScreen extends BaseScreen {
     // account is treated as unverifiable (and the flow signs in as before).
     private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
 
+    // ------------------------------------------------------------------
+    // Scenario-flow (22 Dec 2026): ONE start owner. The first Given calls
+    // startScenario(target, ...); the @Before hook only records the scenario
+    // (recordScenario). Rule 2 cleanup runs from @After through
+    // cleanupAfterScenario(scenario). Both reuse the existing state detection,
+    // popup and sign-in helpers above; there is no second copy of them.
+    // ------------------------------------------------------------------
+    public enum ScenarioStartTarget { LOGIN, PATIENT_HOME, PROVIDER_HOME, CONTINUES }
+
+    private static final By PROVIDER_HOME_TILES =
+            By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
+    private static final int PATIENT_HOME_VERIFY_WAIT_SECONDS = 60;
+    private static final int PATIENT_HOME_VERIFY_POLL_SECONDS = 2;
+
+    private static Scenario scenarioContext;
+    private static ScenarioStartTarget scenarioStartTarget;
+    private static String lastEnsureOutcome = "";
+
     /**
      * The shared first step with the account data resolved from the mobile
      * test-data workbook: the per-device email/password keys (falling back to
@@ -394,11 +406,12 @@ public class LoginScreen extends BaseScreen {
         ensureSignedInAsExpectedAccount(email, password, expectedAccountName, true);
     }
 
-    // MMH-881 shared fix 1: keepProviderSession=false is used only by the
-    // scenario-start reset (prepareScenarioStart) for patient scenarios: a
-    // signed-in provider (doctor) Home is a DIFFERENT account there, so it is
-    // signed out and the expected patient signs in. The shared first step keeps
-    // keepProviderSession=true (unchanged behavior for the Message doctor chain).
+    // Scenario-flow (22 Dec 2026): keepProviderSession=false is used only by the
+    // target-aware patient start (startPatientHomeTarget) for PATIENT_HOME
+    // scenarios: a signed-in provider (doctor) Home is a DIFFERENT account there,
+    // so it is signed out and the expected patient signs in. The public legacy
+    // overloads keep keepProviderSession=true (e.g. the hidden HealthRecordsScreen
+    // re-sign-in path, which must not emit a [scenario-start] marker).
     private void ensureSignedInAsExpectedAccount(String email, String password, String expectedAccountName,
                                                 boolean keepProviderSession) {
         long startedAt = System.currentTimeMillis();
@@ -406,6 +419,7 @@ public class LoginScreen extends BaseScreen {
             // iOS keeps today's behavior: sign out when signed in, then sign in.
             verifyMMHLoginScreenForiOS();
             signInOnLoginScreen(email, password);
+            lastEnsureOutcome = "signed-in-ios";
             return;
         }
         ((AndroidDriver) driver).activateApp(MMH_APP);
@@ -414,6 +428,7 @@ public class LoginScreen extends BaseScreen {
             System.out.println("[signin-skip] the app is signed out (detected after "
                     + elapsedSeconds(startedAt) + "s); signing in exactly as before");
             signInOnLoginScreen(email, password);
+            lastEnsureOutcome = "signed-in";
             return;
         }
         if ("home".equals(state)
@@ -421,6 +436,7 @@ public class LoginScreen extends BaseScreen {
             System.out.println("[signin-skip] SKIPPED the sign-in: the app is already signed in as the"
                     + " expected account, verified through the Home greeting after "
                     + elapsedSeconds(startedAt) + "s; no credentials entered, no OTP requested");
+            lastEnsureOutcome = "already-signed-in";
             return;
         }
         // 8.8.1 (i084 Message doctor pre-requisites, probe holder28
@@ -435,13 +451,16 @@ public class LoginScreen extends BaseScreen {
                 System.out.println("[signin-skip] the app is signed in on the provider (doctor) Home"
                         + " (provider tiles shown or provider account email verified in My Profile after "
                         + elapsedSeconds(startedAt) + "s); keeping the signed-in provider session");
+                lastEnsureOutcome = "provider-kept";
                 return;
             }
-            System.out.println("[scenario-start] the app is signed in on the provider (doctor) Home but this"
+            // Not a [scenario-start] marker: the single start marker is emitted by startScenario.
+            System.out.println("[patient-target] the app is signed in on the provider (doctor) Home but this"
                     + " scenario expects the patient account; signing out and signing in as the expected patient"
                     + " (after " + elapsedSeconds(startedAt) + "s)");
             signOutThroughApp();
             signInOnLoginScreen(email, password);
+            lastEnsureOutcome = "signed-in-after-provider";
             return;
         }
         // The app can leave Home for the sign-in screen while the greeting wait
@@ -456,8 +475,11 @@ public class LoginScreen extends BaseScreen {
                     + " after the Home check; detected after " + elapsedSeconds(startedAt)
                     + "s); signing in exactly as before");
             signInOnLoginScreen(email, password);
+            lastEnsureOutcome = "signed-in";
             return;
         }
+        String recoveryOutcome = "home".equals(state)
+                ? "signed-in-after-unverified-home" : "signed-in-after-unknown";
         if ("home".equals(state)) {
             System.out.println("[signin-skip] Home is shown but the expected account cannot be verified"
                     + " (detected after " + elapsedSeconds(startedAt)
@@ -469,6 +491,7 @@ public class LoginScreen extends BaseScreen {
         }
         signOutThroughApp();
         signInOnLoginScreen(email, password);
+        lastEnsureOutcome = recoveryOutcome;
     }
 
     /**
@@ -632,8 +655,7 @@ public class LoginScreen extends BaseScreen {
     // shows the doctor account email; the Home tab is re-selected before
     // returning so the caller's next step starts from the Home tab.
     private boolean isProviderHomeShown() {
-        By providerTile = By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
-        if (findDisplayedWithin(providerTile, 3) != null) {
+        if (findDisplayedWithin(PROVIDER_HOME_TILES, 3) != null) {
             return true;
         }
         // Re-select the Home tab once and poll a little longer before falling
@@ -645,7 +667,7 @@ public class LoginScreen extends BaseScreen {
             } catch (RuntimeException ignored) {
                 // The My Profile check below still runs.
             }
-            if (findDisplayedWithin(providerTile, 6) != null) {
+            if (findDisplayedWithin(PROVIDER_HOME_TILES, 6) != null) {
                 return true;
             }
         }
@@ -709,145 +731,267 @@ public class LoginScreen extends BaseScreen {
     }
 
     // ------------------------------------------------------------------
-    // MMH-881 shared fix 1 (21 Dec 2026): known starting state before every
-    // @MOBILE scenario. Called from DemoScreenContainer's @Before("@MOBILE").
-    // Reuses this class's existing state detection and recovery only
-    // (classifyAppState, verifyMMHLoginScreen, ensureSignedInAsExpectedAccount,
-    // isProviderHomeShown, isExpectedAccountShown, signOutThroughApp,
-    // signInOnLoginScreen); there is no second copy of them.
-    //  - @WEB scenarios (provider/web flows, incl. @WEB @MOBILE) and scenarios
-    //    whose first Gherkin step is not a mobile start step (the chained
-    //    continuation scenarios 'Given I am on Payment Options screen',
-    //    'Given I am on Confirm Appointment screen', 'And I tap Pay Now...',
-    //    and the provider-portal steps that start with 'As a ...') are left
-    //    untouched.
-    //  - 'Given I am on MMH Login screen' scenarios: the app is brought to the
-    //    login screen from whatever state it is in (signed in, inner page,
-    //    popup, exit prompt) through verifyMMHLoginScreen.
-    //  - Message doctor-session scenarios (Pre-Req 4 rows, Pre-Req 5): popups
-    //    and inner pages are cleared to Home and the provider session created
-    //    by Pre-Req 3 is kept; the patient account is never forced over it.
-    //  - every other 'Given I am on MMH Home screen' scenario: signed in as the
-    //    expected patient account on the Home screen; a different signed-in
-    //    account (e.g. the provider Home) is signed out and the patient signs
-    //    in; an app already on Home as the expected patient is kept (no
-    //    needless sign-out/OTP).
-    // Log marker [scenario-start].
+    // Scenario-flow (22 Dec 2026): one start owner, called from the first
+    // Given step. The @Before hook only records the scenario (recordScenario)
+    // and does no navigation or sign-in.
+    //  - LOGIN: bring the app to the sign-in screen (verifyMMHLoginScreen).
+    //  - PATIENT_HOME: ensure the expected patient account on Home with
+    //    keepProviderSession=false; a retained provider session is rejected.
+    //    If a recovery/sign-in ran, verify the target once more; failure is
+    //    reported as SETUP FAILED with visible texts (the @After hook takes
+    //    the screenshot).
+    //  - PROVIDER_HOME: positively verify provider Home; if absent/uncertain
+    //    fail SETUP FAILED; never sign in or fall back to the patient.
+    //  - CONTINUES: log/record only; leave the app state as is.
+    // Log markers: [scenario-hook] (recordScenario), [scenario-start]
+    // (startScenario, one line per scenario, epoch-ms beginAt/at), and
+    // [scenario-cleanup] (cleanupAfterScenario).
     // ------------------------------------------------------------------
-    public void prepareScenarioStart(Scenario scenario) {
+
+    /** @Before records only: clears the per-scenario target and logs the hook marker. No navigation/sign-in. */
+    public void recordScenario(Scenario scenario) {
+        scenarioContext = scenario;
+        scenarioStartTarget = null;
+        lastEnsureOutcome = "";
         String name = scenario == null ? "" : String.valueOf(scenario.getName());
-        java.util.Collection<String> tags = scenario == null
-                ? Collections.<String>emptySet() : scenario.getSourceTagNames();
-        if (!(driver instanceof AndroidDriver)) {
-            System.out.println("[scenario-start] " + name + ": non-Android driver - start reset skipped");
-            return;
-        }
-        if (tags.contains("@WEB")) {
-            System.out.println("[scenario-start] " + name + ": scenario tagged @WEB - mobile start reset skipped");
-            return;
-        }
-        String firstStep = scenarioFirstStep(scenario);
-        boolean startsOnLogin = firstStep.contains("I am on MMH Login screen");
-        boolean startsOnHome = firstStep.contains("I am on MMH Home screen");
-        if (!startsOnLogin && !startsOnHome) {
-            System.out.println("[scenario-start] " + name + ": first step is not a mobile start step ('"
-                    + firstStep + "') - app state left as is");
-            return;
-        }
-        long startedAt = System.currentTimeMillis();
-        if (startsOnLogin) {
-            System.out.println("[scenario-start] " + name
-                    + ": login-screen scenario - bringing the app to the login screen from the current state");
-            boolean shown = verifyMMHLoginScreen();
-            System.out.println("[scenario-start] " + name + ": login screen shown=" + shown
-                    + " after " + elapsedSeconds(startedAt) + "s");
-            return;
-        }
-        if (name.contains("Doctor Sending Message") && (name.contains("Pre-Req 4") || name.contains("Pre-Req 5"))) {
-            ((AndroidDriver) driver).activateApp(MMH_APP);
-            String state = classifyAppState();
-            boolean providerKept = "home".equals(state) && isProviderHomeShown();
-            System.out.println("[scenario-start] " + name + ": doctor-session scenario - cleared to state=" + state
-                    + ", provider session kept=" + providerKept + " after " + elapsedSeconds(startedAt) + "s");
-            return;
-        }
-        System.out.println("[scenario-start] " + name
-                + ": patient scenario - ensuring the expected patient account on the Home screen");
-        ensureSignedInAsExpectedAccount(
-                TestDataUtil.getValue(resolveDeviceAccountKey("&EMAIL&")),
-                TestDataUtil.getValue(resolveDeviceAccountKey("&PASSWORD&")),
-                TestDataUtil.getValue("&HP_LOGIN_EXPECTED_ACCOUNT_NAME&"), false);
-        System.out.println("[scenario-start] " + name + ": patient start state ready after "
-                + elapsedSeconds(startedAt) + "s");
+        System.out.println("[scenario-hook] " + name + ": recorded; start work is owned by the first Given at=" + System.currentTimeMillis());
     }
 
-    // First Gherkin step line of the scenario, read from its feature file
-    // (scenario.getUri() + the scenario's line). Empty when it cannot be read.
-    private String scenarioFirstStep(Scenario scenario) {
-        if (scenario == null) {
-            return "";
+    /** Shared start for the default patient account keys (per-device EMAIL/PASSWORD resolved, expected-name key unchanged). */
+    public void startScenario(ScenarioStartTarget target) {
+        startScenario(target, resolveDeviceAccountKey("&EMAIL&"), resolveDeviceAccountKey("&PASSWORD&"),
+                "&HP_LOGIN_EXPECTED_ACCOUNT_NAME&");
+    }
+
+    /** Shared start with explicit workbook key names (used by the ALEX health-records first step; keys are never values). */
+    public void startScenario(ScenarioStartTarget target, String emailKey, String passwordKey, String expectedAccountNameKey) {
+        String name = scenarioContext == null ? "" : String.valueOf(scenarioContext.getName());
+        if (target == ScenarioStartTarget.CONTINUES) {
+            if (scenarioStartTarget == ScenarioStartTarget.CONTINUES) {
+                return; // a continuation's second step may also call this; log/record only once
+            }
+            scenarioStartTarget = ScenarioStartTarget.CONTINUES;
+            long now = System.currentTimeMillis();
+            System.out.println("[scenario-start] " + name + ": target=CONTINUES outcome=state-left-as-is work=0 after=0s beginAt="
+                    + now + " at=" + now);
+            return;
         }
-        InputStream in = null;
+        scenarioStartTarget = target;
+        long begin = System.currentTimeMillis();
+        String outcome;
         try {
-            String uri = String.valueOf(scenario.getUri());
-            if (uri.startsWith("classpath:")) {
-                in = Thread.currentThread().getContextClassLoader()
-                        .getResourceAsStream(uri.substring("classpath:".length()));
+            if (!(driver instanceof AndroidDriver)) {
+                throw new IllegalStateException("non-Android driver cannot start target " + target);
+            }
+            if (target == ScenarioStartTarget.LOGIN) {
+                if (!verifyMMHLoginScreen()) {
+                    throw new AssertionError("SETUP FAILED: login screen is not shown after bringing the app to the login screen");
+                }
+                outcome = "login-screen-shown";
+            } else if (target == ScenarioStartTarget.PROVIDER_HOME) {
+                outcome = startProviderHomeTarget();
+            } else if (target == ScenarioStartTarget.PATIENT_HOME) {
+                outcome = startPatientHomeTarget(emailKey, passwordKey, expectedAccountNameKey);
             } else {
-                String path = uri.startsWith("file:") ? uri.substring("file:".length()) : uri;
-                File file = new File(path);
-                if (file.isFile()) {
-                    in = new FileInputStream(file);
-                }
+                throw new IllegalStateException("unsupported start target " + target);
             }
-            if (in == null) {
-                return "";
-            }
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (RuntimeException | AssertionError failed) {
+            String visible = "";
             try {
-                List<String> lines = new ArrayList<>();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    lines.add(line);
-                }
-                int scenarioLine = Math.min(scenario.getLine(), lines.size());
-                int header = -1;
-                for (int i = 0; i < scenarioLine; i++) {
-                    String t = lines.get(i).trim();
-                    if (t.startsWith("Scenario:") || t.startsWith("Scenario Outline:")
-                            || t.startsWith("Scenario Template:")) {
-                        header = i;
-                    }
-                }
-                if (header < 0) {
-                    return "";
-                }
-                for (int i = header + 1; i < lines.size(); i++) {
-                    String t = lines.get(i).trim();
-                    if (t.isEmpty() || t.startsWith("#") || t.startsWith("@") || t.startsWith("|")) {
-                        continue;
-                    }
-                    if (t.startsWith("Scenario") || t.startsWith("Examples") || t.startsWith("Feature")
-                            || t.startsWith("Background")) {
-                        continue;
-                    }
-                    return t;
-                }
-            } finally {
-                reader.close();
+                visible = appPopups.visibleTextSummaryCapped(1200);
+            } catch (RuntimeException ignored) {
+                // best-effort diagnostics only
             }
-        } catch (Exception e) {
-            System.out.println("[scenario-start] could not read the scenario's first step: " + e.getMessage());
-        } finally {
-            try {
-                if (in != null) {
-                    in.close();
-                }
-            } catch (Exception ignored) {
-                // nothing left to close
+            System.out.println("[scenario-start] " + name + ": target=" + target + " outcome=SETUP_FAILED work=1 after="
+                    + elapsedSeconds(begin) + "s beginAt=" + begin + " at=" + System.currentTimeMillis()
+                    + " error=" + failed.getClass().getSimpleName() + ": " + failed.getMessage()
+                    + " visible=\"" + visible + "\"");
+            if (failed instanceof AssertionError) {
+                throw (AssertionError) failed;
             }
+            throw new AssertionError("SETUP FAILED: " + target + " start: " + failed.getMessage(), failed);
         }
-        return "";
+        System.out.println("[scenario-start] " + name + ": target=" + target + " outcome=" + outcome + " work=1 after="
+                + elapsedSeconds(begin) + "s beginAt=" + begin + " at=" + System.currentTimeMillis());
+    }
+
+    /** PROVIDER_HOME: explicit provider entry; fails SETUP FAILED when the provider session is absent or uncertain. */
+    private String startProviderHomeTarget() {
+        ((AndroidDriver) driver).activateApp(MMH_APP);
+        String state = classifyAppState();
+        boolean providerHome = "home".equals(state) && isProviderHomeShown();
+        if (!providerHome) {
+            throw new AssertionError("SETUP FAILED: provider Home is not shown; state=" + state
+                    + ", providerHome=false; the provider session is absent or uncertain and the patient account is never substituted");
+        }
+        return "provider-home-verified";
+    }
+
+    /** PATIENT_HOME: ensure the expected patient account with keepProviderSession=false, then verify the target again after recovery. */
+    private String startPatientHomeTarget(String emailKey, String passwordKey, String expectedAccountNameKey) {
+        String email = TestDataUtil.getValue(emailKey);
+        String password = TestDataUtil.getValue(passwordKey);
+        String expectedAccountName = TestDataUtil.getValue(expectedAccountNameKey);
+        ensureSignedInAsExpectedAccount(email, password, expectedAccountName, false);
+        String outcome = lastEnsureOutcome;
+        if ("already-signed-in".equals(outcome)) {
+            return outcome; // Home + expected greeting already verified inside ensure
+        }
+        // A recovery/sign-in ran: check the target once more; still wrong => SETUP FAILED.
+        verifyPatientHomeAfterRecovery();
+        return outcome + "+home-verified";
+    }
+
+    private void verifyPatientHomeAfterRecovery() {
+        long deadline = System.currentTimeMillis() + PATIENT_HOME_VERIFY_WAIT_SECONDS * 1000L;
+        while (System.currentTimeMillis() < deadline) {
+            if (appPopups.dismissAnrDialogIfShown()) {
+                continue;
+            }
+            if (appPopups.isConfirmPopUpShown()) {
+                appPopups.dismissConfirmPopUpIfShown();
+            }
+            if (appPopups.dismissExitPromptIfShown()) {
+                continue;
+            }
+            if (appPopups.dismissBlockingAppModal()) {
+                continue;
+            }
+            boolean heading = findDisplayedWithin(ANDROID_HOME_HEADING, 2) != null;
+            if (heading && findDisplayedWithin(ANDROID_HOME_TAB, 2) != null) {
+                if (findDisplayedWithin(PROVIDER_HOME_TILES, 3) != null) {
+                    throw new AssertionError("SETUP FAILED: the provider Home is shown after signing in for a patient scenario; refusing to run the patient scenario on the provider account");
+                }
+                return;
+            }
+            waitForSecond(PATIENT_HOME_VERIFY_POLL_SECONDS);
+        }
+        throw new AssertionError("SETUP FAILED: patient Home is not shown after the sign-in recovery");
+    }
+
+    /**
+     * Rule 2 cleanup, called from DemoScreenContainer @After after the result has been recorded and the screenshot taken.
+     * Runs only for an independent PATIENT_HOME scenario: closes known popups, then returns to Home in the same session
+     * using the existing classifyAppState loop. Never signs in or out, never throws, never changes the scenario result.
+     */
+    public void cleanupAfterScenario(Scenario scenario) {
+        long startedAt = System.currentTimeMillis();
+        String name = scenario == null ? "" : String.valueOf(scenario.getName());
+        try {
+            if (!(driver instanceof AndroidDriver)) {
+                logCleanupSkipped(name, "non-android", startedAt);
+                return;
+            }
+            Collection<String> tags = scenario == null ? Collections.<String>emptySet() : scenario.getSourceTagNames();
+            if (tags.contains("@WEB")) {
+                logCleanupSkipped(name, "@WEB scenario", startedAt);
+                return;
+            }
+            if (tags.contains("@KEEP_SCREEN")) {
+                logCleanupSkipped(name, "@KEEP_SCREEN (next scenario continues from this screen)", startedAt);
+                return;
+            }
+            ScenarioStartTarget target = scenarioStartTarget;
+            if (target == null) {
+                logCleanupSkipped(name, "no start owner recorded (continuation/web/provider-web; state left as is)", startedAt);
+                return;
+            }
+            if (target == ScenarioStartTarget.LOGIN) {
+                logCleanupSkipped(name, "login scenario", startedAt);
+                return;
+            }
+            if (target == ScenarioStartTarget.PROVIDER_HOME) {
+                logCleanupSkipped(name, "provider/doctor chain", startedAt);
+                return;
+            }
+            if (target == ScenarioStartTarget.CONTINUES) {
+                logCleanupSkipped(name, "dependent continuation half", startedAt);
+                return;
+            }
+            // target == PATIENT_HOME: independent patient scenario.
+            AndroidDriver android = (AndroidDriver) driver;
+            ApplicationState appState = null;
+            try {
+                appState = android.queryAppState(MMH_APP);
+            } catch (RuntimeException ignored) {
+                // best effort; the popup/back loop below still runs
+            }
+            if (appState != null && appState.toString().contains("NOT_RUNNING")) {
+                logCleanup(name, "skipped-app-not-running", startedAt, System.currentTimeMillis());
+                return;
+            }
+            if (appState != null && appState.toString().contains("BACKGROUND")) {
+                System.out.println("[scenario-cleanup] " + name + ": app is in the background (" + appState
+                        + ") - bringing it to the foreground before returning to Home");
+                try {
+                    android.activateApp(MMH_APP);
+                    waitForSecond(2);
+                } catch (RuntimeException ignored) {
+                    // the popup/back loop reports what it can reach
+                }
+            }
+            // 1. close popups (reuse the shared AppPopupHandler; a popup problem is logged separately)
+            try {
+                if (appPopups.dismissAnrDialogIfShown()) {
+                    System.out.println("[scenario-cleanup] " + name + ": closed the Android ANR dialog");
+                }
+                if (appPopups.isConfirmPopUpShown()) {
+                    appPopups.dismissConfirmPopUpIfShown();
+                    System.out.println("[scenario-cleanup] " + name + ": closed the Confirm! popup");
+                }
+                if (appPopups.dismissExitPromptIfShown()) {
+                    System.out.println("[scenario-cleanup] " + name + ": closed the exit prompt");
+                }
+                if (appPopups.dismissBlockingAppModal()) {
+                    System.out.println("[scenario-cleanup] " + name + ": closed a blocking app modal");
+                }
+            } catch (RuntimeException popupProblem) {
+                System.out.println("[scenario-cleanup] " + name + ": popup close problem ("
+                        + popupProblem.getClass().getSimpleName() + "): " + popupProblem.getMessage());
+            }
+            if (appPopups.isLoginScreenShown()) {
+                System.out.println("[scenario-cleanup] " + name
+                        + ": the app is on the sign-in screen - cleanup leaves it signed out (no sign-in during cleanup)");
+                logCleanup(name, "sign-in-screen-left-as-is", startedAt, System.currentTimeMillis());
+                return;
+            }
+            // 2. return to Home with the shared bounded back-navigation + popup handling (same loop as Rule 1)
+            String state = classifyAppState();
+            long now = System.currentTimeMillis();
+            if ("home".equals(state)) {
+                logCleanup(name, "home", startedAt, now);
+            } else if ("sign-in".equals(state)) {
+                System.out.println("[scenario-cleanup] " + name
+                        + ": the app reached the sign-in screen while returning to Home - cleanup leaves it signed out (no sign-in during cleanup)");
+                logCleanup(name, "sign-in-screen-left-as-is", startedAt, now);
+            } else {
+                System.out.println("[scenario-cleanup] " + name
+                        + ": cleanup could not return to Home (state=" + state
+                        + "); the next scenario's start check must recover; visible texts: "
+                        + appPopups.visibleTextSummaryCapped(1200));
+                logCleanup(name, "not-home", startedAt, now);
+            }
+        } catch (RuntimeException | AssertionError cleanupProblem) {
+            System.out.println("[scenario-cleanup] " + name + ": problem ("
+                    + cleanupProblem.getClass().getSimpleName() + "): " + cleanupProblem.getMessage()
+                    + " at=" + System.currentTimeMillis());
+            // never rethrow: cleanup is reported separately and never changes the scenario result
+        }
+    }
+
+    private void logCleanupSkipped(String name, String reason, long startedAt) {
+        long now = System.currentTimeMillis();
+        System.out.println("[scenario-cleanup] " + name + ": target="
+                + (scenarioStartTarget == null ? "none" : scenarioStartTarget)
+                + " outcome=skipped reason=" + reason + " after=" + elapsedSeconds(startedAt)
+                + "s beginAt=" + startedAt + " at=" + now);
+    }
+
+    private void logCleanup(String name, String outcome, long startedAt, long at) {
+        System.out.println("[scenario-cleanup] " + name + ": target="
+                + (scenarioStartTarget == null ? "none" : scenarioStartTarget)
+                + " outcome=" + outcome + " after=" + elapsedSeconds(startedAt)
+                + "s beginAt=" + startedAt + " at=" + at);
     }
 
     private WebElement findDisplayedWithin(By locator, int seconds) {

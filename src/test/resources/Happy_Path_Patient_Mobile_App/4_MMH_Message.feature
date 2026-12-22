@@ -41,7 +41,7 @@ Feature: Messages_Scenarios
   @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE
   Scenario Outline: Pre-Req 4- Doctor Sending Message [Receive and Reply]
 
-    Given I am on MMH Home screen
+    Given I am on the provider Home screen
     And I tap on "Inbox" option in home screen
     And I tap on "Inbox" tab
     And I select the "<Message Details>" for Doctor Sending Message
@@ -59,7 +59,7 @@ Feature: Messages_Scenarios
   @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE
   Scenario: Pre-Req 5- Doctor Sending Message
 
-    Given I am on MMH Home screen
+    Given I am on the provider Home screen
     Then I tap on logout icon in Home screen
 
 

@@ -2,6 +2,7 @@ package Happy_Path_Patient_Mobile_App.stepDefinitions;
 
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import Happy_Path_Patient_Mobile_App.screens.HealthIndicatorsValueScreen;
+import Happy_Path_Patient_Mobile_App.screens.LoginScreen;
 import cap.utilities.TestDataUtil;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -86,20 +87,9 @@ public class HealthIndicatorValueSteps {
         this.demoScreenContainer = demoScreenContainer;
     }
 
-    /**
-     * The shared first step (LoginScreen.ensureSignedInAsExpectedAccount*):
-     * brings the app to a verified signed-in Home — skipping the sign-in when
-     * the expected account is already signed in, signing in when signed out,
-     * backing out of inner pages — before the screen's own Home verification
-     * runs unchanged below.
-     */
-    private void ensureSignedInAsExpectedAccount() {
-        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
-    }
-
     @Given("I am on the signed-in MMH Home screen for health indicator values")
     public void iAmOnTheSignedInHomeScreen() {
-        ensureSignedInAsExpectedAccount();
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         screen().verifySignedInHome(value(HOME_TILE_KEY), value("&EMAIL&"), value("&PASSWORD&"), value("&OTP&"));
     }
 
@@ -110,7 +100,7 @@ public class HealthIndicatorValueSteps {
      */
     @Given("I am on the signed-in MMH Home screen for blood pressure values")
     public void iAmOnTheSignedInHomeScreenForBloodPressure() {
-        ensureSignedInAsExpectedAccount();
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         String emailKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&EMAIL&");
         String passwordKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&PASSWORD&");
         screen().verifySignedInHome(value(HOME_TILE_KEY), value(emailKey), value(passwordKey), value("&OTP&"));
@@ -122,7 +112,7 @@ public class HealthIndicatorValueSteps {
      */
     @Given("I am on the signed-in MMH Home screen for blood sugar values")
     public void iAmOnTheSignedInHomeScreenForBloodSugar() {
-        ensureSignedInAsExpectedAccount();
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         String emailKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&EMAIL&");
         String passwordKey = demoScreenContainer.loginScreen.resolveDeviceAccountKey("&PASSWORD&");
         screen().verifySignedInHome(value(HOME_TILE_KEY), value(emailKey), value(passwordKey), value("&OTP&"));

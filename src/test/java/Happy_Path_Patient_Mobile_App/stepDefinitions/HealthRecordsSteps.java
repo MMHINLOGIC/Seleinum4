@@ -2,6 +2,7 @@ package Happy_Path_Patient_Mobile_App.stepDefinitions;
 
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import Happy_Path_Patient_Mobile_App.screens.HealthRecordsScreen;
+import Happy_Path_Patient_Mobile_App.screens.LoginScreen;
 import cap.utilities.TestDataUtil;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -40,7 +41,7 @@ public class HealthRecordsSteps {
      */
     @Given("the patient is on the signed-in MMH Home screen for health records")
     public void thePatientIsOnTheSignedInHomeScreenForHealthRecords() {
-        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData(
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME,
                 "&ALEX_PATIENT_EMAIL&", "&ALEX_PASSWORD&", "&HP_HR_ALEX_ACCOUNT_NAME&");
         Assert.assertTrue(demoScreenContainer.homeScreen.gotoAndVerifyMMHHomeScreen(),
                 "The signed-in MMH Home screen was not shown for the ALEX account");

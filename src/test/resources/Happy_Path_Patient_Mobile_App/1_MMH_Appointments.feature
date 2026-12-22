@@ -18,7 +18,7 @@ Feature: Mobile_Appointments_Scenarios
       | &EMAIL&  | &PASSWORD& |
 
 
-  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE @KEEP_SCREEN
   Scenario Outline: S2 - Patient Send the Appointment Request [Mobile-Visit]
 
     Given I am on MMH Home screen
@@ -47,7 +47,7 @@ Feature: Mobile_Appointments_Scenarios
       | VISIT       | &CARD_DETAILS& | &FUTURE_DATE_PAYMENT_FOR_VISIT& | &VISIT_APPOINTMENT_SUMMARY_USING_CARD_PAYMENT& |
 
 
-  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE @KEEP_SCREEN
   Scenario Outline: S3 - Patient Send the Appointment Request [Mobile-Phone]
 
     Given I am on MMH Home screen
@@ -77,7 +77,7 @@ Feature: Mobile_Appointments_Scenarios
       | PHONE       | &CARD_DETAILS& | &FUTURE_DATE_PAYMENT_FOR_PHONE& | &PHONE_APPOINTMENT_SUMMARY_USING_CARD_PAYMENT& |
 
 
-  @MOBILE @HAPPY_PATH_MOBILE @Mobile_Appointment
+  @MOBILE @HAPPY_PATH_MOBILE @Mobile_Appointment @KEEP_SCREEN
   Scenario Outline: S4 - Patient Send the Appointment Request [Mobile-Video]
 
     Given I am on MMH Home screen
@@ -156,7 +156,7 @@ Feature: Mobile_Appointments_Scenarios
       | VIDEO       | &BOOK_VIDEO_APPOINTMENT& | &VIDEO_APPOINTMENT_DETAILS& | &FUTURE_DATE& | &VIDEO_APPOINTMENT_SUMMARY& |
 
 
-  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE @KEEP_SCREEN
   Scenario Outline: S8 - Patient verify the Confirm Appointment details [Mobile-Visit]
 
     Given I am on MMH Home screen
@@ -184,7 +184,7 @@ Feature: Mobile_Appointments_Scenarios
       | VISIT       | &FUTURE_DATE_0_AMOUNT& | &VISIT_APPOINTMENT_SUMMARY_0_AMOUNT& |
 
 
-  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE @KEEP_SCREEN
   Scenario Outline: S9 - Patient Booking Appointment - Phone Appointment & $0 Amount [Mobile-Phone]
 
     Given I am on MMH Home screen
@@ -212,7 +212,7 @@ Feature: Mobile_Appointments_Scenarios
       | Appointment | Future_Date            | Appointment_Summary                  |
       | PHONE       | &FUTURE_DATE_0_AMOUNT& | &PHONE_APPOINTMENT_SUMMARY_0_AMOUNT& |
 
-  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_Appointment @HAPPY_PATH_MOBILE @KEEP_SCREEN
   Scenario Outline: S10 - Patient Booking Appointment - Video Appointment & $0 Amount [Mobile-Video]
 
     Given I am on MMH Home screen

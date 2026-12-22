@@ -360,6 +360,11 @@ public class AppPopupHandler extends BaseScreen {
     private static final By CONFIRM_POPUP_CLICKABLE =
             By.xpath("//*[@text='Confirm!']/ancestor-or-self::*[@clickable='true'][1]");
 
+    /** Cheap, wait-free check for the optional post-authentication 'Confirm!' popup. */
+    public boolean isConfirmPopUpShown() {
+        return firstDisplayedNow(CONFIRM_POPUP_TEXT) != null;
+    }
+
     /**
      * Dismisses the optional 'Confirm!' popup shown over Home right after
      * authentication. The popup is optional, so a short bounded (5 s) check

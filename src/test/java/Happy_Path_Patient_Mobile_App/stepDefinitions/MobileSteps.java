@@ -4,6 +4,7 @@ import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import Happy_Path_Patient_Mobile_App.screens.ConnectedSerivceScreen;
 import Happy_Path_Patient_Mobile_App.screens.ConnectedServiceTestInbox;
 import Happy_Path_Patient_Mobile_App.screens.HelpSupportScreen;
+import Happy_Path_Patient_Mobile_App.screens.LoginScreen;
 import Happy_Path_Patient_Mobile_App.screens.MobileHealthToolsScreen;
 import cap.utilities.TestDataUtil;
 import io.appium.java_client.android.AndroidDriver;
@@ -37,7 +38,7 @@ public class MobileSteps {
         if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             Assert.assertTrue(demoScreenContainer.loginScreen.verifyMMHLoginScreenForiOS());
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-            Assert.assertTrue(demoScreenContainer.loginScreen.verifyMMHLoginScreen());
+            demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.LOGIN);
         }
     }
 
@@ -111,20 +112,23 @@ public class MobileSteps {
     }
 
     /**
-     * The shared first step: bring the app to a verified signed-in Home before
-     * the scenario continues (skip when already signed in as the expected
-     * account; sign in when signed out; back out of an inner page; sign out
-     * and in again on a different account). The existing Home assertion below
-     * is unchanged.
+     * The shared first step: the target-aware start owner brings the app to the
+     * expected patient account on Home before the scenario continues. The
+     * existing Home assertion below is unchanged.
      */
-    private void ensureSignedInAsExpectedAccount() {
-        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
-    }
-
     @Given("I am on MMH Home screen")
     public void iAmOnMMHHomeScreen() {
-        ensureSignedInAsExpectedAccount();
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         Assert.assertTrue(demoScreenContainer.homeScreen.gotoAndVerifyMMHHomeScreen());
+    }
+
+    /**
+     * Explicit provider entry for the Message doctor chain (Pre-Req 4/5): keeps
+     * the provider session and fails SETUP FAILED if no provider Home is shown.
+     */
+    @Given("I am on the provider Home screen")
+    public void iAmOnTheProviderHomeScreen() {
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PROVIDER_HOME);
     }
 
     @And("I tap on {string} option in home screen")
@@ -173,7 +177,7 @@ public class MobileSteps {
 
     @Given("the patient is on the authenticated MMH Home screen")
     public void thePatientIsOnTheAuthenticatedMmhHomeScreen() {
-        ensureSignedInAsExpectedAccount();
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         new ConnectedSerivceScreen(DemoScreenContainer.getMobileDriver()).verifyAuthenticatedHome();
     }
 
@@ -395,6 +399,7 @@ public class MobileSteps {
     }
     @Given("I am on Payment Options screen")
     public void iAmOnPaymentOptionsScreen() {
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.CONTINUES);
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
             Assert.assertTrue(demoScreenContainer.appointmentsScreen.verifyPaymentOptions());
         }
@@ -413,6 +418,7 @@ public class MobileSteps {
 
     @When("I tap Pay Now button and tap OK in payment info popup message")
     public void iTapPayNowButtonAndTapOKInPaymentInfoPopupMessage() {
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.CONTINUES);
         demoScreenContainer.appointmentsScreen.tapPayNow();
         Assert.assertTrue(demoScreenContainer.appointmentsScreen.verifyPaymentInformation());
         demoScreenContainer.appointmentsScreen.tapOK();
@@ -452,6 +458,7 @@ public class MobileSteps {
 
     @Given("I am on Confirm Appointment screen")
     public void iAmOnConfirmAppointmentScreen() {
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.CONTINUES);
         Assert.assertTrue(demoScreenContainer.appointmentsScreen.verifyConfirmAppointment());
     }
 

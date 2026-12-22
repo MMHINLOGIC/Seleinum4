@@ -2,6 +2,7 @@ package Happy_Path_Patient_Mobile_App.stepDefinitions;
 
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import Happy_Path_Patient_Mobile_App.screens.HelpSupportFooterScreen;
+import Happy_Path_Patient_Mobile_App.screens.LoginScreen;
 import cap.utilities.TestDataUtil;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -29,11 +30,9 @@ public class HelpSupportFooterSteps {
 
     @Given("I am on the signed-in MMH Home screen for the Help and Support footer")
     public void iAmOnTheSignedInHomeScreen() {
-        // The shared first step (LoginScreen.ensureSignedInAsExpectedAccount*)
-        // settles the signed-in Home state — skipping the sign-in when the
-        // expected account is already signed in — before the screen's own Home
-        // verification runs unchanged below.
-        demoScreenContainer.loginScreen.ensureSignedInAsExpectedAccountFromTestData();
+        // The shared target-aware start owns bringing the app to the expected
+        // patient account on Home before the screen's own verification runs below.
+        demoScreenContainer.loginScreen.startScenario(LoginScreen.ScenarioStartTarget.PATIENT_HOME);
         footer().verifySignedInHome();
     }
 

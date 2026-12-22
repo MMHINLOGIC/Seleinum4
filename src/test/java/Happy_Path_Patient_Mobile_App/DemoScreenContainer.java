@@ -82,39 +82,65 @@ public class DemoScreenContainer extends SharedDriver {
 
     @After("@MOBILE")
     public void afterScenario(Scenario scenario) {
-        if (printTestDataMap.size() > 0) {
-            for (Map.Entry<String, String> entry : printTestDataMap.entrySet()) {
-                scenario.log(entry.getKey().concat(": ").concat(entry.getValue()));
+        String name = scenario == null ? "" : String.valueOf(scenario.getName());
+        // 1. Record the primary result (existing console/scenario.log output kept).
+        try {
+            if (printTestDataMap.size() > 0) {
+                for (Map.Entry<String, String> entry : printTestDataMap.entrySet()) {
+                    scenario.log(entry.getKey().concat(": ").concat(entry.getValue()));
+                }
             }
+        } catch (RuntimeException recordProblem) {
+            System.out.println("[scenario-cleanup] " + name + ": step-log replay problem ("
+                    + recordProblem.getClass().getSimpleName() + "): " + recordProblem.getMessage());
         }
-        byte[] imageBytes = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-        scenario.attach(imageBytes, "image/png", "");
         System.out.println("\n Scenario outline: " + scenario.getName());
         System.out.println("\n Scenario Status: " + scenario.getStatus());
-
-//        if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-//
-//            if (scenario.getSourceTagNames().contains("@RELAUNCH")) {
-//                homeScreen.appRelaunch();
-//            } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
-//                loginScreen.reLaunchAppIOS();
-//            }
-//        }
+        System.out.println("[scenario-end] " + name + ": status=" + scenario.getStatus()
+                + " at=" + System.currentTimeMillis());
+        // 2. Evidence before any cleanup navigation; a capture problem is logged separately and never changes the result.
+        try {
+            byte[] imageBytes = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+            scenario.attach(imageBytes, "image/png", "");
+        } catch (Exception captureProblem) {
+            System.out.println("[scenario-cleanup] " + name + ": evidence capture problem ("
+                    + captureProblem.getClass().getSimpleName() + "): " + captureProblem.getMessage()
+                    + " at=" + System.currentTimeMillis());
+        }
+        // 3. Cleanup: close popups -> return to Home (same session). Guarded; separate outcome; never changes the result.
+        try {
+            if (loginScreen != null) {
+                loginScreen.cleanupAfterScenario(scenario);
+            } else {
+                System.out.println("[scenario-cleanup] " + name + ": outcome=skipped reason=no-login-screen at=" + System.currentTimeMillis());
+            }
+        } catch (RuntimeException | AssertionError cleanupProblem) {
+            System.out.println("[scenario-cleanup] " + name + ": problem ("
+                    + cleanupProblem.getClass().getSimpleName() + "): " + cleanupProblem.getMessage()
+                    + " at=" + System.currentTimeMillis());
+        }
+        // 4. Existing failure-only diagnostics / app-availability relaunch (kept, guarded so it cannot mask the primary result).
         if (scenario.isFailed()) {
-            System.out.println("Scenario Failed");
-            if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
-                ApplicationState activity = ((AndroidDriver) driver).queryAppState("managemyhealth.co.nz");
-                System.out.println("\n >> Get Current Activity: " + activity);
-                if (activity.toString().contains("BACKGROUND") || activity.toString().contains("NOT_RUNNING")) {
-                    System.out.println("\n In this execution, " + scenario.getName() + " -  App Closed unfortunately...");
-                    loginScreen.reLaunchAppAndroid();
+            try {
+                System.out.println("Scenario Failed");
+                if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
+                    ApplicationState activity = ((AndroidDriver) driver).queryAppState("managemyhealth.co.nz");
+                    System.out.println("\n >> Get Current Activity: " + activity);
+                    if (activity.toString().contains("BACKGROUND") || activity.toString().contains("NOT_RUNNING")) {
+                        System.out.println("\n In this execution, " + scenario.getName() + " -  App Closed unfortunately...");
+                        loginScreen.reLaunchAppAndroid();
+                    }
+                } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
+                    ApplicationState activity = ((IOSDriver) driver).queryAppState("managemyhealth.co.nz");
+                    if (activity.toString().contains("BACKGROUND") || activity.toString().contains("NOT_RUNNING")) {
+                        System.out.println("Get Current APP Activity:: " + activity);
+                        loginScreen.reLaunchAppIOS();
+                    }
                 }
-            } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
-                ApplicationState activity = ((IOSDriver) driver).queryAppState("managemyhealth.co.nz");
-                if (activity.toString().contains("BACKGROUND") || activity.toString().contains("NOT_RUNNING")) {
-                    System.out.println("Get Current APP Activity:: " + activity);
-                    loginScreen.reLaunchAppIOS();
-                }
+            } catch (RuntimeException diagnosticsProblem) {
+                System.out.println("[scenario-cleanup] " + name + ": failure diagnostics problem ("
+                        + diagnosticsProblem.getClass().getSimpleName() + "): " + diagnosticsProblem.getMessage()
+                        + " at=" + System.currentTimeMillis());
             }
         }
     }
@@ -125,13 +151,10 @@ public class DemoScreenContainer extends SharedDriver {
     public void before(Scenario scenario1) {
         printTestDataMap.clear();
         myScenario = scenario1;
-        // MMH-881 shared fix 1 (21 Dec 2026): known starting state before every
-        // @MOBILE scenario (signed in as the scenario's account on Home, or the
-        // login screen for @LOGIN scenarios) through one LoginScreen helper that
-        // reuses LoginScreen's existing state detection. Log marker
-        // [scenario-start] shows what the reset did for this scenario.
+        // Scenario-flow (22 Dec 2026): the hook records only; start/navigation and
+        // sign-in are owned by the first Given step (LoginScreen.startScenario).
         if (loginScreen != null && scenario1 != null) {
-            loginScreen.prepareScenarioStart(scenario1);
+            loginScreen.recordScenario(scenario1);
         }
     }
 }
