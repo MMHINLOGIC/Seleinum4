@@ -129,34 +129,23 @@ public class LoginScreen extends BaseScreen {
 
 
     public boolean verifyMMHLoginScreen() {
-        boolean blruselts = false;
         waitForSecond(2);
-        if (verifyElement(logoMMH)) {
+        // MMH-881 shared fix 4a (regression from fix 1): classify the current
+        // state FIRST instead of waiting 30 s for the login logo on a signed-in
+        // app. An app already on the sign-in screen returns through the fast
+        // path; a signed-in app is signed out through the shared sign-out path
+        // (job-app style direct sign-out or the confirmation dialog, with the
+        // real visible texts logged).
+        String state = classifyAppState();
+        if ("sign-in".equals(state)) {
             waitForElement(logoMMH);
-            blruselts = true;
-        } else {
-            // 8.8.1 (i090): the previous scenario can leave a blocking modal
-            // (Information/OK or Payment Options/Close) or an inner page on
-            // screen. Use the bounded state classification first - it dismisses
-            // the known blocking modals and backs out to Home/sign-in - then
-            // run the unchanged logout-to-login-screen step so the Login
-            // Pre-Req scenarios recover instead of cascading.
-            String state = classifyAppState();
-            if ("sign-in".equals(state) && verifyElement(logoMMH)) {
-                waitForElement(logoMMH);
-                return true;
-            }
-            waitForElement(logoSignOut);
-            verifyElement(logoSignOut);
-            click(logoSignOut);
-            waitForElement(logoSignOutYesButton);
-            verifyElement(logoSignOutYesButton);
-            click(logoSignOutYesButton);
-            waitForElement(logoMMH);
-            blruselts = verifyElement(logoMMH);
+            return verifyElement(logoMMH);
         }
-
-        return blruselts;
+        // 8.8.1 shared sign-out path: taps the logout control once and handles
+        // either the direct sign-in screen or the real confirmation control.
+        appPopups.signOutThroughAppToLoginScreen();
+        waitForElement(logoMMH);
+        return verifyElement(logoMMH);
     }
 
     public void enterUserName(String strUserName) {
@@ -500,12 +489,9 @@ public class LoginScreen extends BaseScreen {
      * before.
      */
     private void signOutThroughApp() {
-        waitForElement(logoSignOut);
-        verifyElement(logoSignOut);
-        click(logoSignOut);
-        waitForElement(logoSignOutYesButton);
-        verifyElement(logoSignOutYesButton);
-        click(logoSignOutYesButton);
+        // MMH-881 shared fix 4a: one shared sign-out path (direct login screen
+        // or real confirmation control; visible texts logged).
+        appPopups.signOutThroughAppToLoginScreen();
         waitForElement(logoMMH);
     }
 

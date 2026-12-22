@@ -29,7 +29,9 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "(//XCUIElementTypeButton)[2]")
     protected WebElement iconCompose;
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select Location']")
+    // MMH-881 fix 4a: exact visible text/content-desc across node classes
+    // (TextView / View / Button), matching AppPopupHandler's compose marker.
+    @AndroidFindBy(xpath = "//*[@text='Select Location' or @content-desc='Select Location']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Location']")
     protected WebElement elmntSelectLocation;
 

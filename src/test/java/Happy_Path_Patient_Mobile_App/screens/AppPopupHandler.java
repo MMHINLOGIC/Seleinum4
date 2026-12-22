@@ -699,11 +699,16 @@ public class AppPopupHandler extends BaseScreen {
     private static final By MESSAGE_INBOX_TAB_SENT = By.xpath("//android.view.View[@text='Sent']");
     private static final By MESSAGE_INBOX_TAB_ARCHIVE = By.xpath("//android.view.View[@text='Archive']");
     private static final By MESSAGE_COMPOSE_ICON = By.xpath("(//android.widget.Button)[2]");
+    // MMH-881 fix 4a: the compose 'Select Location' page marker is matched by
+    // its exact visible text/content-desc across node classes (TextView / View
+    // / Button), not a TextView-only xpath (the 21 Dec log showed the page with
+    // 'Select Location' visible but the TextView-only check missed it).
     private static final By MESSAGE_SELECT_LOCATION_PAGE =
-            By.xpath("//android.widget.TextView[@text='Select Location']");
+            By.xpath("//*[@text='Select Location' or @content-desc='Select Location']");
     private static final int MAX_MESSAGE_COMPOSE_TAPS = 3;
-    private static final long MESSAGE_COMPOSE_WAIT_MS = 30000L;
-    private static final long MESSAGE_INBOX_STUCK_MS = 8000L;
+    private static final long MESSAGE_COMPOSE_WAIT_MS = 90000L;
+    private static final long MESSAGE_INBOX_STUCK_MS = 20000L;
+    private static final long MESSAGE_UNKNOWN_PAGE_WAIT_MS = 30000L;
 
     public boolean isMessageInboxListPageShown() {
         return firstDisplayedNow(MESSAGE_INBOX_HEADER) != null
@@ -724,94 +729,96 @@ public class AppPopupHandler extends BaseScreen {
      * list page - positively identified by header + tabs (Inbox selected) +
      * compose icon; after it stayed on that page continuously for
      * MESSAGE_INBOX_STUCK_MS the compose icon is tapped again, bounded to 3
-     * compose taps in total, until 'Select Location' is displayed. An unknown
-     * page never triggers a compose re-tap and fails strict with its visible
-     * texts logged (no swallowing/weakening).
+     * compose taps in total. The loop keeps polling through page transitions
+     * (the 8.8.1 compose page can take ~20 s to render; a re-tap during the
+     * transition must not be misread as an unknown page). An unknown page
+     * (neither Select Location nor the identified Inbox list) never triggers a
+     * compose re-tap and fails strict with its visible texts logged after
+     * MESSAGE_UNKNOWN_PAGE_WAIT_MS.
      */
     public void ensureMessageComposeLocationOpensAfterComposeTap() {
-        for (int taps = 1; taps <= MAX_MESSAGE_COMPOSE_TAPS; taps++) {
-            long attemptStart = System.currentTimeMillis();
-            long inboxSince = -1L;
-            boolean tappedAgain = false;
-            while (System.currentTimeMillis() - attemptStart < MESSAGE_COMPOSE_WAIT_MS) {
-                if (isMessageComposeLocationPageShown()) {
-                    if (taps > 1) {
-                        System.out.println("[message-compose] 'Select Location' page appeared after compose tap " + taps);
-                    }
-                    return;
-                }
-                if (isMessageInboxListPageShown()) {
-                    if (inboxSince < 0) {
-                        inboxSince = System.currentTimeMillis();
-                    }
-                    if (taps < MAX_MESSAGE_COMPOSE_TAPS
-                            && System.currentTimeMillis() - inboxSince >= MESSAGE_INBOX_STUCK_MS) {
-                        System.out.println("[message-compose] still on the Inbox list page (Inbox header/tabs/compose icon) after compose tap "
-                                + taps + " (" + ((System.currentTimeMillis() - attemptStart) / 1000)
-                                + " s) - tapping the compose icon again");
-                        WebElement compose = firstDisplayedNow(MESSAGE_COMPOSE_ICON);
-                        if (compose == null) {
-                            System.out.println("[message-compose] compose icon not displayed for the re-tap; visible texts: "
-                                    + visibleTextSummaryCapped(1200));
-                            throw new IllegalStateException("Message compose icon is not displayed on the Inbox list page for a bounded re-tap; visible texts: "
-                                    + visibleTextSummaryCapped(1500));
-                        }
-                        try {
-                            compose.click();
-                        } catch (RuntimeException clickFailed) {
-                            System.out.println("[message-compose] compose icon re-tap threw "
-                                    + clickFailed.getClass().getSimpleName());
-                        }
-                        tappedAgain = true;
-                        break;
-                    }
-                } else {
-                    inboxSince = -1L;
-                }
-                pauseAppt(300L);
-            }
+        long overallStart = System.currentTimeMillis();
+        long deadline = overallStart + MESSAGE_COMPOSE_WAIT_MS;
+        int taps = 1;
+        long inboxSince = -1L;
+        long unknownSince = -1L;
+        long nextLogAt = overallStart + 10000L;
+        while (System.currentTimeMillis() < deadline) {
+            long now = System.currentTimeMillis();
             if (isMessageComposeLocationPageShown()) {
                 if (taps > 1) {
                     System.out.println("[message-compose] 'Select Location' page appeared after compose tap " + taps);
                 }
                 return;
             }
-            if (taps == MAX_MESSAGE_COMPOSE_TAPS) {
-                break;
-            }
-            if (!isMessageInboxListPageShown()) {
-                String visible = visibleTextSummaryCapped(1500);
-                System.out.println("[message-compose] compose tap " + taps
-                        + " did not open 'Select Location' and the app is not on the positively identified Inbox list page; visible texts: " + visible);
-                throw new IllegalStateException("Message compose 'Select Location' page did not appear after tapping the compose icon (tap "
-                        + taps + ", page is not the identified Inbox list); visible texts: " + visible);
-            }
-            if (!tappedAgain) {
-                // Still on the positively identified Inbox list page at the end
-                // of this attempt (e.g. identification flickered): tap compose
-                // once for the next attempt.
-                System.out.println("[message-compose] still on the Inbox list page after compose tap " + taps
-                        + " - tapping the compose icon again");
-                WebElement compose = firstDisplayedNow(MESSAGE_COMPOSE_ICON);
-                if (compose == null) {
+            if (isMessageInboxListPageShown()) {
+                unknownSince = -1L;
+                if (inboxSince < 0) {
+                    inboxSince = now;
+                    System.out.println("[message-compose] after compose tap " + taps
+                            + " the app is on the Inbox list page (Inbox header/tabs/compose icon); waiting up to "
+                            + (MESSAGE_INBOX_STUCK_MS / 1000) + " s before another compose tap");
+                } else if (now - inboxSince >= MESSAGE_INBOX_STUCK_MS) {
+                    if (taps >= MAX_MESSAGE_COMPOSE_TAPS) {
+                        System.out.println("[message-compose] still on the Inbox list page after the final compose tap "
+                                + taps + " (" + ((now - inboxSince) / 1000) + " s)");
+                        break;
+                    }
+                    System.out.println("[message-compose] still on the Inbox list page (Inbox header/tabs/compose icon) after compose tap "
+                            + taps + " (" + ((now - inboxSince) / 1000)
+                            + " s) - tapping the compose icon again (tap " + (taps + 1) + " of "
+                            + MAX_MESSAGE_COMPOSE_TAPS + ")");
+                    WebElement compose = firstDisplayedNow(MESSAGE_COMPOSE_ICON);
+                    if (compose == null) {
+                        String visible = visibleTextSummaryCapped(1500);
+                        System.out.println("[message-compose] compose icon not displayed for the re-tap; visible texts: " + visible);
+                        throw new IllegalStateException("Message compose icon is not displayed on the Inbox list page for a bounded re-tap; visible texts: " + visible);
+                    }
+                    try {
+                        compose.click();
+                    } catch (RuntimeException clickFailed) {
+                        System.out.println("[message-compose] compose icon re-tap threw "
+                                + clickFailed.getClass().getSimpleName());
+                    }
+                    taps++;
+                    inboxSince = -1L;
+                    unknownSince = -1L;
+                    continue;
+                }
+            } else {
+                inboxSince = -1L;
+                if (unknownSince < 0) {
+                    unknownSince = now;
+                } else if (now - unknownSince >= MESSAGE_UNKNOWN_PAGE_WAIT_MS) {
                     String visible = visibleTextSummaryCapped(1500);
-                    System.out.println("[message-compose] compose icon not displayed for the re-tap; visible texts: " + visible);
-                    throw new IllegalStateException("Message compose icon is not displayed on the Inbox list page for a bounded re-tap; visible texts: " + visible);
-                }
-                try {
-                    compose.click();
-                } catch (RuntimeException clickFailed) {
-                    System.out.println("[message-compose] compose icon re-tap threw "
-                            + clickFailed.getClass().getSimpleName());
+                    System.out.println("[message-compose] compose tap " + taps
+                            + " did not open 'Select Location' and the app is not on the positively identified Inbox list page (unknown page for "
+                            + ((now - unknownSince) / 1000) + " s); visible texts: " + visible);
+                    throw new IllegalStateException("Message compose 'Select Location' page did not appear after tapping the compose icon (tap "
+                            + taps + ", page is not the identified Inbox list); visible texts: " + visible);
                 }
             }
+            if (now >= nextLogAt) {
+                System.out.println("[message-compose] waiting for the compose 'Select Location' page after compose tap "
+                        + taps + " (" + ((now - overallStart) / 1000) + " s); inboxListShown="
+                        + isMessageInboxListPageShown() + "; visible texts: "
+                        + visibleTextSummaryCapped(600));
+                nextLogAt += 10000L;
+            }
+            pauseAppt(300L);
+        }
+        if (isMessageComposeLocationPageShown()) {
+            if (taps > 1) {
+                System.out.println("[message-compose] 'Select Location' page appeared after compose tap " + taps);
+            }
+            return;
         }
         String visible = visibleTextSummaryCapped(1500);
         System.out.println("[message-compose] Message compose 'Select Location' page did not appear after "
-                + MAX_MESSAGE_COMPOSE_TAPS + " compose tap(s); still on Inbox list page="
+                + taps + " compose tap(s); still on Inbox list page="
                 + isMessageInboxListPageShown() + "; visible texts: " + visible);
         throw new IllegalStateException("Message compose 'Select Location' page did not appear after "
-                + MAX_MESSAGE_COMPOSE_TAPS + " compose tap(s) (Inbox list still shown="
+                + taps + " compose tap(s) (Inbox list still shown="
                 + isMessageInboxListPageShown() + "); visible texts: " + visible);
     }
 
@@ -845,5 +852,113 @@ public class AppPopupHandler extends BaseScreen {
                 + isMessageInboxListPageShown() + "; visible texts: " + visible);
         throw new IllegalStateException("Message compose 'Select Location' page is not displayed (" + caller
                 + "; inboxListShown=" + isMessageInboxListPageShown() + "); visible texts: " + visible);
+    }
+
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 4a (22 Dec 2026): shared sign-out path.
+    // 8.8.1 evidence: tapping the Home logout control can either land directly
+    // on the sign-in screen (no 'Yes' confirmation appeared within 30 s in the
+    // 21 Dec run) or show the 'Are you sure you want to logout?' dialog
+    // (Information / Yes / No, ALEX probe dump). The shared path taps the
+    // logout control once and then polls, bounded, for the login screen or a
+    // real confirmation button (case-insensitive Yes/YES text or content-desc,
+    // or OK/Logout-style confirm only while a logout dialog text is shown),
+    // logs the real visible texts and fails loud with those texts if neither
+    // the login screen nor a confirm appears.
+    // ------------------------------------------------------------------
+    private static final By LOGOUT_CONTROL = By.xpath(
+            "//android.widget.Button[@text='log out outline']"
+                    + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
+                    + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]");
+    private static final By LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
+    private static final By LOGIN_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
+    private static final By LOGOUT_CONFIRM_YES = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes']");
+    private static final By LOGOUT_DIALOG_OK = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok']");
+    private static final By LOGOUT_DIALOG_TEXT = By.xpath(
+            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'log out')"
+                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'logout')]");
+    private static final long SIGNOUT_CONFIRM_WAIT_MS = 30000L;
+    private static final long SIGNOUT_LOGIN_WAIT_MS = 30000L;
+
+    public boolean isLoginScreenShown() {
+        return firstDisplayedNow(LOGIN_LOGO) != null || firstDisplayedNow(LOGIN_SIGN_IN_BUTTON) != null;
+    }
+
+    public void signOutThroughAppToLoginScreen() {
+        long startedAt = System.currentTimeMillis();
+        WebElement logout = waitForElement(LOGOUT_CONTROL);
+        click(logout);
+        long tappedAt = System.currentTimeMillis();
+        boolean confirmLogged = false;
+        long confirmDeadline = tappedAt + SIGNOUT_CONFIRM_WAIT_MS;
+        boolean confirmClicked = false;
+        while (System.currentTimeMillis() < confirmDeadline) {
+            if (isLoginScreenShown()) {
+                System.out.println("[app-popup] sign-out reached the login screen directly after the logout tap (no confirmation dialog shown); visible texts: "
+                        + visibleTextSummaryCapped(800));
+                waitForElement(LOGIN_LOGO);
+                return;
+            }
+            WebElement confirm = firstDisplayedNow(LOGOUT_CONFIRM_YES);
+            if (confirm == null && firstDisplayedNow(LOGOUT_DIALOG_TEXT) != null) {
+                confirm = firstDisplayedNow(LOGOUT_DIALOG_OK);
+            }
+            if (confirm != null) {
+                if (!confirmLogged) {
+                    System.out.println("[app-popup] sign-out confirmation dialog shown after the logout tap; tapping its confirmation control; visible texts: "
+                            + visibleTextSummaryCapped(900));
+                    confirmLogged = true;
+                }
+                try {
+                    confirm.click();
+                    confirmClicked = true;
+                    System.out.println("[app-popup] tapped the sign-out confirmation control after "
+                            + ((System.currentTimeMillis() - tappedAt) / 1000) + " s");
+                } catch (RuntimeException confirmTapFailed) {
+                    System.out.println("[app-popup] sign-out confirmation tap threw "
+                            + confirmTapFailed.getClass().getSimpleName() + "; re-checking");
+                }
+                break;
+            }
+            pauseAppt(300L);
+        }
+        if (isLoginScreenShown()) {
+            System.out.println("[app-popup] sign-out reached the login screen directly after the logout tap; visible texts: "
+                    + visibleTextSummaryCapped(800));
+            waitForElement(LOGIN_LOGO);
+            return;
+        }
+        long loginDeadline = System.currentTimeMillis() + SIGNOUT_LOGIN_WAIT_MS;
+        while (System.currentTimeMillis() < loginDeadline) {
+            if (isLoginScreenShown()) {
+                System.out.println("[app-popup] sign-out completed; login screen shown after "
+                        + ((System.currentTimeMillis() - startedAt) / 1000) + " s (confirmClicked="
+                        + confirmClicked + ")");
+                waitForElement(LOGIN_LOGO);
+                return;
+            }
+            WebElement lateConfirm = firstDisplayedNow(LOGOUT_CONFIRM_YES);
+            if (lateConfirm != null && !confirmClicked) {
+                try {
+                    lateConfirm.click();
+                    confirmClicked = true;
+                    System.out.println("[app-popup] tapped the sign-out confirmation control (late) after "
+                            + ((System.currentTimeMillis() - tappedAt) / 1000) + " s");
+                } catch (RuntimeException lateConfirmFailed) {
+                    System.out.println("[app-popup] late sign-out confirmation tap threw "
+                            + lateConfirmFailed.getClass().getSimpleName());
+                }
+            }
+            pauseAppt(300L);
+        }
+        String visible = visibleTextSummaryCapped(1500);
+        System.out.println("[app-popup] sign-out did not reach the login screen after tapping the logout control (confirmClicked="
+                + confirmClicked + ", loginShown=" + isLoginScreenShown() + "); visible texts: " + visible);
+        throw new IllegalStateException("Sign-out did not reach the login screen after tapping the logout control (confirmClicked="
+                + confirmClicked + ", loginShown=" + isLoginScreenShown() + "); visible texts: " + visible);
     }
 }
