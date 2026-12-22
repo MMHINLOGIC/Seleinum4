@@ -460,7 +460,8 @@ public class DriverUtil {
         String name = key.contains(":") || key.equals("platformName") || key.equals("browserName")
                 ? key : "appium:" + key;
         Object typedValue = value;
-        if ("appium:newCommandTimeout".equals(name)) {
+        if ("appium:newCommandTimeout".equals(name) || "appium:adbExecTimeout".equals(name)
+                || "appium:uiautomator2ServerLaunchTimeout".equals(name)) {
             typedValue = Integer.valueOf(value);
         } else if ("true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value)) {
             typedValue = Boolean.valueOf(value);
