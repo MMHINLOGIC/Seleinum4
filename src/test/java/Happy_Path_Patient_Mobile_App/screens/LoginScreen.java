@@ -527,6 +527,12 @@ public class LoginScreen extends BaseScreen {
         long nextBackAt = System.currentTimeMillis() + SIGNIN_SKIP_SETTLE_SECONDS * 1000L;
         int modalsDismissed = 0;
         while (System.currentTimeMillis() < deadline) {
+            // MMH-881 fix 4c: an Android ANR dialog ('ManageMyHealth isn't
+            // responding' with Close app / Wait) can cover the login/Home page
+            // on a slow device; dismiss it with Wait before classifying.
+            if (appPopups.dismissAnrDialogIfShown()) {
+                continue;
+            }
             if (appPopups.dismissExitPromptIfShown()) {
                 continue;
             }
@@ -579,8 +585,21 @@ public class LoginScreen extends BaseScreen {
      * inner page) shows some text.
      */
     private boolean appShowsAnyContent() {
-        return driver.findElements(ANDROID_ANY_TEXT).stream()
-                .anyMatch(LoginScreen.this::isShown);
+        try {
+            return driver.findElements(ANDROID_ANY_TEXT).stream()
+                    .anyMatch(LoginScreen.this::isShown);
+        } catch (org.openqa.selenium.WebDriverException transientRootTimeout) {
+            // MMH-881 fix 4c: a transient root AccessibilityNodeInfo timeout on
+            // a busy device is treated as "no content yet"; the bounded
+            // classification loop retries.
+            if (transientRootTimeout.getMessage() != null
+                    && (transientRootTimeout.getMessage().contains("root AccessibilityNodeInfo")
+                    || transientRootTimeout.getMessage().contains("waiting for the root"))) {
+                System.out.println("[app-popup] transient root AccessibilityNodeInfo timeout while reading the page content - retrying within the state budget");
+                return false;
+            }
+            throw transientRootTimeout;
+        }
     }
 
     /**

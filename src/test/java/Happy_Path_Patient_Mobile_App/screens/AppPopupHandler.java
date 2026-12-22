@@ -8,6 +8,7 @@ import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -51,12 +52,34 @@ public class AppPopupHandler extends BaseScreen {
     public WebElement findDisplayedWithin(By locator, int seconds) {
         try {
             return new WebDriverWait(driver, Duration.ofSeconds(seconds))
-                    .until(ignored -> driver.findElements(locator).stream()
-                            .filter(this::isShown)
-                            .findFirst().orElse(null));
+                    .until(ignored -> {
+                        try {
+                            return driver.findElements(locator).stream()
+                                    .filter(this::isShown)
+                                    .findFirst().orElse(null);
+                        } catch (WebDriverException rootTimeout) {
+                            // MMH-881 fix 4c: a single transient "Timed out ...
+                            // waiting for the root AccessibilityNodeInfo" on a
+                            // busy device must not abort the bounded wait; treat
+                            // this poll as not-found and let the existing wait
+                            // timeout stay the only bound.
+                            if (isTransientRootNodeTimeout(rootTimeout)) {
+                                System.out.println("[app-popup] transient root AccessibilityNodeInfo timeout on lookup, poll retried within the "
+                                        + seconds + " s wait: " + locator);
+                                return null;
+                            }
+                            throw rootTimeout;
+                        }
+                    });
         } catch (TimeoutException notFound) {
             return null;
         }
+    }
+
+    private static boolean isTransientRootNodeTimeout(WebDriverException e) {
+        String message = e.getMessage();
+        return message != null && (message.contains("root AccessibilityNodeInfo")
+                || message.contains("waiting for the root"));
     }
 
     public boolean isShown(WebElement element) {
@@ -866,6 +889,52 @@ public class AppPopupHandler extends BaseScreen {
     // logs the real visible texts and fails loud with those texts if neither
     // the login screen nor a confirm appears.
     // ------------------------------------------------------------------
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 4c (22 Dec 2026): Android system ANR dialog
+    // "ManageMyHealth isn't responding" with "Close app" / "Wait" (seen in
+    // the 22 Dec start-screen screenshots over the Welcome/login page). Tap
+    // "Wait" to keep the app running; only when the ANR wording is displayed.
+    // ------------------------------------------------------------------
+    private static final By ANR_DIALOG_TEXT = By.xpath(
+            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'responding')"
+                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'close app')]");
+    private static final By ANR_WAIT_BUTTON = By.xpath(
+            "//*[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait']");
+
+    public boolean dismissAnrDialogIfShown() {
+        try {
+            if (firstDisplayedNow(ANR_DIALOG_TEXT) == null) {
+                return false;
+            }
+            WebElement waitButton = firstDisplayedNow(ANR_WAIT_BUTTON);
+            if (waitButton == null) {
+                return false;
+            }
+            System.out.println("[app-popup] app ANR dialog shown ('ManageMyHealth isn't responding') - tapping Wait to keep the app running; visible texts: "
+                    + visibleTextSummaryCapped(600));
+            try {
+                waitButton.click();
+            } catch (RuntimeException anrTapFailed) {
+                System.out.println("[app-popup] ANR Wait tap threw " + anrTapFailed.getClass().getSimpleName()
+                        + "; re-finding the button once");
+                WebElement again = firstDisplayedNow(ANR_WAIT_BUTTON);
+                if (again != null) {
+                    try {
+                        again.click();
+                    } catch (RuntimeException secondTapFailed) {
+                        System.out.println("[app-popup] ANR Wait re-tap threw "
+                                + secondTapFailed.getClass().getSimpleName());
+                    }
+                }
+            }
+            waitForSecond(1);
+            return true;
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
     private static final By LOGOUT_CONTROL = By.xpath(
             "//android.widget.Button[@text='log out outline']"
                     + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
@@ -890,13 +959,51 @@ public class AppPopupHandler extends BaseScreen {
 
     public void signOutThroughAppToLoginScreen() {
         long startedAt = System.currentTimeMillis();
-        WebElement logout = waitForElement(LOGOUT_CONTROL);
-        click(logout);
+        if (isLoginScreenShown()) {
+            System.out.println("[app-popup] sign-out: login screen already shown - nothing to sign out");
+            waitForElement(LOGIN_LOGO);
+            return;
+        }
+        // MMH-881 fix 4c: find the logout control with bounded polling and
+        // tolerate the ANR dialog / transient root-node timeouts instead of a
+        // single 30 s waitForElement that fails on a busy device.
+        WebElement logout = null;
+        long lookupDeadline = System.currentTimeMillis() + 30000L;
+        while (System.currentTimeMillis() < lookupDeadline) {
+            if (dismissAnrDialogIfShown()) {
+                continue;
+            }
+            if (isLoginScreenShown()) {
+                System.out.println("[app-popup] sign-out: login screen shown - nothing to sign out");
+                waitForElement(LOGIN_LOGO);
+                return;
+            }
+            logout = firstDisplayedNow(LOGOUT_CONTROL);
+            if (logout != null) {
+                break;
+            }
+            pauseAppt(400L);
+        }
+        if (logout == null) {
+            String visible = visibleTextSummaryCapped(1500);
+            System.out.println("[app-popup] sign-out: logout control not displayed on the current page; visible texts: " + visible);
+            throw new IllegalStateException("Sign-out failed: the logout control is not displayed on the current page; visible texts: " + visible);
+        }
+        try {
+            logout.click();
+        } catch (RuntimeException logoutTapFailed) {
+            System.out.println("[app-popup] logout control tap threw " + logoutTapFailed.getClass().getSimpleName()
+                    + "; trying the shared click helper");
+            click(logout);
+        }
         long tappedAt = System.currentTimeMillis();
         boolean confirmLogged = false;
         long confirmDeadline = tappedAt + SIGNOUT_CONFIRM_WAIT_MS;
         boolean confirmClicked = false;
         while (System.currentTimeMillis() < confirmDeadline) {
+            if (dismissAnrDialogIfShown()) {
+                continue;
+            }
             if (isLoginScreenShown()) {
                 System.out.println("[app-popup] sign-out reached the login screen directly after the logout tap (no confirmation dialog shown); visible texts: "
                         + visibleTextSummaryCapped(800));
@@ -934,6 +1041,9 @@ public class AppPopupHandler extends BaseScreen {
         }
         long loginDeadline = System.currentTimeMillis() + SIGNOUT_LOGIN_WAIT_MS;
         while (System.currentTimeMillis() < loginDeadline) {
+            if (dismissAnrDialogIfShown()) {
+                continue;
+            }
             if (isLoginScreenShown()) {
                 System.out.println("[app-popup] sign-out completed; login screen shown after "
                         + ((System.currentTimeMillis() - startedAt) / 1000) + " s (confirmClicked="
