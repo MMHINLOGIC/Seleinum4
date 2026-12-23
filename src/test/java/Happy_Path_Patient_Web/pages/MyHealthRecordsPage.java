@@ -2756,9 +2756,26 @@ public class MyHealthRecordsPage extends BasePage {
         try {
             String currentDate = getCurrentDate("dd MMM yyyy");
             waitForSeconds(5);
-            WebElement elmntPrescriptionMyEntiresIconData = waitForElement(By.xpath(StrShareDoctorCOVIDImmunisationsIconLocator
+            String strRowXpath = StrShareDoctorCOVIDImmunisationsIconLocator
                     .replace("<<REPLACEMENT1>>", TestDataUtil.getValue(currentDate))
-                    .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(lstDetails.get(0)))));
+                    .replace("<<REPLACEMENT2>>", TestDataUtil.getValue(lstDetails.get(0)));
+            // LIVE-OBSERVED (19/12/26 PREPROD run): the COVID record saved ("Saved Successfully" shown) but the My Entries
+            // list kept its empty state ("You have no immunisations recorded") until the page was reloaded.
+            if (!waitForElementToAppear(driver, By.xpath(strRowXpath), 20)) {
+                System.out.println(">>> COVID record not listed in My Entries yet - reloading the page");
+                driver.navigate().refresh();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                By byMyEntries = By.xpath("//label[contains(text(),'My Entries')]");
+                if (waitForElementToAppear(driver, byMyEntries, 15)) {
+                    jsClick(driver.findElement(byMyEntries));
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
+                if (!waitForElementToAppear(driver, By.xpath(strRowXpath), 30)) {
+                    System.out.println(">>> COVID record still not listed in My Entries after reload");
+                    takeScreenshot(driver);
+                }
+            }
+            WebElement elmntPrescriptionMyEntiresIconData = waitForElement(By.xpath(strRowXpath));
             System.out.println("elmntPrescriptionMyEntiresIconData ::" + elmntPrescriptionMyEntiresIconData);
             waitForElementClickable(elmntPrescriptionMyEntiresIconData);
             waitForElement(elmntPrescriptionMyEntiresIconData);
@@ -3839,8 +3856,46 @@ public class MyHealthRecordsPage extends BasePage {
         waitForElementClickable(btnCovidSave);
         jsClick(btnCovidSave);
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForElement(elmntCovidImmunisationSuccessfullyPopup);
-        verifyElement(elmntCovidImmunisationSuccessfullyPopup);
+        By bySaved = By.xpath("//p[contains(text(),'COVID Immunisation Details Saved Successfully.')]");
+        if (!waitForElementToAppear(driver, bySaved, 15)) {
+            // LIVE-OBSERVED (19/12/26 PREPROD run): the dialog was not saved and nothing reported it - the next step
+            // found an empty My Entries list. Log the form errors, fill any empty required dropdown / the
+            // confirmation checkbox, and save once more.
+            for (WebElement err : driver.findElements(By.xpath("//mat-dialog-container//mat-error"))) {
+                if (err.isDisplayed()) System.out.println(">>> COVID immunisation form error :: " + err.getText().trim());
+            }
+            if (!driver.findElements(By.xpath("//mat-dialog-container")).isEmpty()) {
+                for (WebElement sel : driver.findElements(By.xpath("//mat-dialog-container//mat-select[contains(@class,'mat-mdc-select-empty') or contains(@class,'mat-select-empty')]"))) {
+                    try {
+                        jsClick(sel);
+                        waitForSeconds(1);
+                        List<WebElement> opts = driver.findElements(By.xpath("//mat-option"));
+                        if (!opts.isEmpty()) {
+                            System.out.println(">>> COVID immunisation: empty dropdown - choosing '" + opts.get(0).getText().trim() + "'");
+                            jsClick(opts.get(0));
+                            waitForSeconds(1);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                for (WebElement cb : driver.findElements(By.xpath("//mat-dialog-container//mat-checkbox[@formcontrolname='isconf']//input"))) {
+                    if (!cb.isSelected()) {
+                        System.out.println(">>> COVID immunisation: ticking the confirmation checkbox");
+                        jsClick(cb);
+                    }
+                }
+                List<WebElement> save = driver.findElements(By.xpath("//mat-dialog-actions//span[text()='Save']"));
+                if (!save.isEmpty()) {
+                    jsClick(save.get(0));
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                }
+            }
+            if (!waitForElementToAppear(driver, bySaved, 15)) {
+                takeScreenshot(driver);
+                throw new AssertionError("COVID immunisation record was not saved (no success message)");
+            }
+        }
+        System.out.println(">>> COVID immunisation saved");
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
 
     }

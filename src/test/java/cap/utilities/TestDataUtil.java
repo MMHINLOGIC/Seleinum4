@@ -27,11 +27,24 @@ public class TestDataUtil {
 
             Recordset recordset = connection.executeQuery("select * from ".concat(strSheetName));
 
+            String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
+            List<String> keptOverBlank = new ArrayList<>();
             while (recordset.next()) {
-
-                String strEnv = System.getProperty(Constants.ENV_VARIABLE_ENVIRONMENT);
-
-                testDataMap.put(recordset.getField(Constants.TESTDATA_FIELDS).toUpperCase(), recordset.getField(strEnv));
+                String strKey = recordset.getField(Constants.TESTDATA_FIELDS).toUpperCase();
+                String strVal = recordset.getField(strEnv);
+                // LIVE-OBSERVED (19/12/26 PREPROD run): many keys appear on two rows of the sheet - the first row
+                // holds the value, a later duplicate row is blank for this env. A blank row must not wipe a value
+                // already loaded (a later non-blank row still wins, as before).
+                String strExisting = testDataMap.get(strKey);
+                if ((strVal == null || strVal.trim().isEmpty()) && strExisting != null && !strExisting.trim().isEmpty()) {
+                    keptOverBlank.add(strKey);
+                    continue;
+                }
+                testDataMap.put(strKey, strVal);
+            }
+            if (!keptOverBlank.isEmpty()) {
+                System.out.println("[TestData] " + keptOverBlank.size() + " duplicate key row(s) blank for " + strEnv
+                        + " - kept the earlier value: " + keptOverBlank);
             }
 
         } catch (Exception e) {

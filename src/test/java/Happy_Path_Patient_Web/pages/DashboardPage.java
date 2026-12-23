@@ -332,6 +332,7 @@ public class DashboardPage extends BasePage {
             waitForElement(elmntViewMessage);
 //            waitForElementClickable(elmntViewMessage);
             jsClick(elmntViewMessage);
+            waitForSeconds(5);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForElement(txtInboxPatient);
             blResult = verifyElement(txtInboxPatient);
