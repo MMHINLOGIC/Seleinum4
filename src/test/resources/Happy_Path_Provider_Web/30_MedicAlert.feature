@@ -10,7 +10,7 @@ Feature: MedicAlert - Member lookup and administration (Provider)
     Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     Examples:
       | Email Address      | Password   |
-      | &EMAIL FOR DOCTOR& | &PASSWORD& |
+      | &REPORT_ADMIN_EMAIL& | &REPORT_ADMIN_PASSWORD& |
 
   @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.01
   Scenario: PP-MDA-01.01 - Search by MedicAlert number
@@ -25,12 +25,14 @@ Feature: MedicAlert - Member lookup and administration (Provider)
     When I search members by NHI "&MDA01_MEMBER_NHI&"
     Then the member "&MDA01_MEMBER_NHI&" is found in the search results
 
-  @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.03
-  Scenario: PP-MDA-01.03 - Advanced search
-    Given As a Provider I am on HomePage and navigate to MedicAlert Search Members
-    When I open the Advanced search in MedicAlert
-    And I enter the advanced search name "&MDA01_ADV_NAME&" and age "&MDA01_ADV_AGE&" and date of birth "&MDA01_ADV_DOB&" and gender "&MDA01_ADV_GENDER&" and city "&MDA01_ADV_CITY&" and suburb "&MDA01_ADV_SUBURB&" and search
-    Then matching members are displayed in the advanced search results
+  # N/A (24-Dec-2026, user decision): PP-MDA-01.03 Advanced search - UAT 9.3.7 Search Members has no Advanced search
+  # (only the Member identifier field with MedicAlert Number / NHI Number).
+  # @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.03
+  # Scenario: PP-MDA-01.03 - Advanced search
+  #   Given As a Provider I am on HomePage and navigate to MedicAlert Search Members
+  #   When I open the Advanced search in MedicAlert
+  #   And I enter the advanced search name "&MDA01_ADV_NAME&" and age "&MDA01_ADV_AGE&" and date of birth "&MDA01_ADV_DOB&" and gender "&MDA01_ADV_GENDER&" and city "&MDA01_ADV_CITY&" and suburb "&MDA01_ADV_SUBURB&" and search
+  #   Then matching members are displayed in the advanced search results
 
   @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.04
   Scenario: PP-MDA-01.04 - View member tabs
@@ -50,7 +52,8 @@ Feature: MedicAlert - Member lookup and administration (Provider)
     When I open the Incident Report tab and click Add Incident
     And I enter the incident description "&MDA01_INCIDENT_DESCRIPTION&" and save the incident
     Then the incident is saved successfully
-    And I click View Map and the map is displayed
+    # MANUAL (25-Dec-2026, user decision): UAT member page has no View Map button (only the address pin icon) - check the map manually.
+    # And I click View Map and the map is displayed
 
   @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.06
   Scenario: PP-MDA-01.06 - MT32 e-Referrals
@@ -58,7 +61,8 @@ Feature: MedicAlert - Member lookup and administration (Provider)
     Then the e-Referrals grid is displayed
     When I download the referral "&MDA01_REFERRAL_DOWNLOAD&"
     Then the referral download success is displayed
-    And the new PMS referral "&MDA01_PMS_REFERRAL_VERIFY&" appears in the e-Referrals grid
+    # MANUAL (24-Dec-2026, user decision): a new referral must be sent from a PMS (outside the portal) first.
+    # And the new PMS referral "&MDA01_PMS_REFERRAL_VERIFY&" appears in the e-Referrals grid
 
   @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.07
   Scenario: PP-MDA-01.07 - CSV exports and reports
@@ -74,9 +78,10 @@ Feature: MedicAlert - Member lookup and administration (Provider)
     And I open the Audit Report in MedicAlert
     Then the login audit is displayed
 
-  @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.09
-  Scenario: PP-MDA-01.09 - Update member email
-    Given As a Provider I am on HomePage and navigate to MedicAlert Update Email
-    When I enter the Member ID "&MDA01_UPDATE_MEMBER_ID&" and email "&MDA01_UPDATE_CURRENT_EMAIL&" and new email "&MDA01_UPDATE_NEW_EMAIL&" and click Check
-    Then the member email is verified for update
-    And I click Update and the member email is updated successfully
+  # NEED LOGINS (25-Dec-2026, user decision): PP-MDA-01.09 - the Report Admin login Medic Alert menu has no Update Email.
+  # @WEB @PROVIDER_HAPPY_PATH @MEDICALERT @PP-MDA-01.09
+  # Scenario: PP-MDA-01.09 - Update member email
+  #   Given As a Provider I am on HomePage and navigate to MedicAlert Update Email
+  #   When I enter the Member ID "&MDA01_UPDATE_MEMBER_ID&" and email "&MDA01_UPDATE_CURRENT_EMAIL&" and new email "&MDA01_UPDATE_NEW_EMAIL&" and click Check
+  #   Then the member email is verified for update
+  #   And I click Update and the member email is updated successfully

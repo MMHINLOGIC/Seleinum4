@@ -134,6 +134,27 @@ public class VideoConsultationsPage extends BasePage {
         return blResult;
     }
 
+    /**
+     * User rule (24/12/26, feature 23 S5): don't open the call - only verify that the Join button is displayed on the
+     * patient's video appointment in My Appointments.
+     */
+    public boolean verifyJoinButtonDisplayedForPatient(String strPatientName) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, org.openqa.selenium.By.xpath(elmntVcSpinner));
+            WebElement elmntJoin = waitForElement(org.openqa.selenium.By.xpath(elmntJoinForPatient
+                    .replace("<<REPLACEMENT>>", strPatientName.trim().toLowerCase())));
+            jsScrollIntoView(elmntJoin);
+            blResult = elmntJoin.isDisplayed();
+            System.out.println(">>> Join button displayed for '" + strPatientName + "' = " + blResult + " :: " + elmntJoin.getText().trim());
+            takeScreenshot(driver);
+        } catch (Exception e) {
+            System.out.println(">>> Join button not displayed for the patient video appointment :: " + strPatientName);
+            takeScreenshot(driver);
+        }
+        return blResult;
+    }
+
     /** The provider video call opened (new window/tab or in-page call screen). */
     public boolean verifyProviderVideoCallOpened() {
         boolean blResult = false;

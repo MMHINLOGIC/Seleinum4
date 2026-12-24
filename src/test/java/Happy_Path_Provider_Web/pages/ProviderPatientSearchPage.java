@@ -147,7 +147,16 @@ public class ProviderPatientSearchPage extends BasePage {
             waitForElementClickable(elmntSearchPatients);
             jsClick(elmntSearchPatients);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtSearchPatients);
+            try {
+                waitForElement(txtSearchPatients);
+            } catch (Exception notRendered) {
+                // 24-Dec: a previous search can leave the Search Patients route blank; clicking the
+                // same menu entry does not re-render it, so reload the page and wait again.
+                System.out.println(">>> Search Patients header not shown, reloading :: " + driver.getCurrentUrl());
+                driver.navigate().refresh();
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                waitForElement(txtSearchPatients);
+            }
             takeScreenshot(driver);
             blResult = verifyElement(txtSearchPatients);
             System.out.println("Successfully navigated to the Search Patient >>> :: ");

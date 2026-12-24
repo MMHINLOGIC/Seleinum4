@@ -2246,23 +2246,31 @@ public class AppointmentsPage extends BasePage {
     }
 
 
+    /** Clicks an optional Continue button when it is shown; a missing button is not an error. */
+    private void clickContinueIfShown(WebElement elmntButton, String strLabel) {
+        try {
+            if (verifyElement(elmntButton)) {
+                jsScrollIntoView(elmntButton);
+                waitForElement(elmntButton);
+                click(elmntButton);
+                System.out.println(">>> " + strLabel + " clicked");
+            }
+        } catch (Exception e) {
+            System.out.println(">>> No " + strLabel + " button (page went straight on) :: " + driver.getCurrentUrl());
+        }
+    }
+
     public boolean clickConfirmButton() {
         boolean blResult = false;
         try {
             if (System.getProperty(Constants.ENV_VARIABLE_EXECUTION_TYPE, "").equalsIgnoreCase("BROWSER")) {
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
                 waitForSeconds(2);
-                if (verifyElement(btnConfirmDesktop)) {
-                    jsScrollIntoView(btnConfirmDesktop);
-                    waitForElement(btnConfirmDesktop);
-                    click(btnConfirmDesktop);
-                }
-                if (verifyElement(elmntContinueButton)) {
-
-                    jsScrollIntoView(elmntContinueButton);
-                    waitForElement(elmntContinueButton);
-                    click(elmntContinueButton);
-                }
+                // LIVE-OBSERVED (24/12/26, feature 23 S1 video booking): after the slot the app went straight to
+                // 'Please confirm your appointment.' - no Continue button. The lookup then threw a TimeoutException
+                // (not caught by verifyElement) and the whole step failed. Both Continue clicks are now optional.
+                clickContinueIfShown(btnConfirmDesktop, "desktop Continue");
+                clickContinueIfShown(elmntContinueButton, "Continue");
 
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
 

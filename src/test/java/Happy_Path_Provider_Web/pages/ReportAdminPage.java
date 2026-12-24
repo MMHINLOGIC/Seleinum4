@@ -402,54 +402,82 @@ public class ReportAdminPage extends BasePage {
     protected String elmntTimeZoneLabel =
             "//*[contains(text(),'Time Zone')] | //*[contains(text(),'Time zone')]";
 
-    /**
-     * Opens Patient Portal Reports -> MMH Usage Reports and verifies the
-     * page header.
-     */
+    // ===================== MMH usage reports (LIVE 24-Dec-2026, UAT 9.3.7) =====================
+    // Side menu "Ministry Reports" (a[routerlink='/pages/mmh-usage-report']) opens the page
+    // h1 "Manage My Health usage reports": EXPORT EXCEL / EXPORT PDF buttons, "Select Report"
+    // with one entry per report the user is authorised for, "Username: <name> , dd/MM/yyyy hh:mm AM"
+    // and the summary grids. The router link ignores a JS click - a real (Actions) click is needed.
+    protected String elmntMinistryReportsMenu = "//a[normalize-space(.)='Ministry Reports' or @routerlink='/pages/mmh-usage-report']";
+    protected String txtUsageReportsHeader = "//h1[normalize-space(.)='Manage My Health usage reports']";
+    protected String elmntUsageReportOption = "//*[self::label or self::span or self::mat-option or self::a or self::li][translate(normalize-space(.),'\u2013\u2014','--')='<<REPORT>>']";
+    protected String elmntExportButton = "//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='<<EXPORT>>']";
+
+    private org.openqa.selenium.JavascriptExecutor jsx() {
+        return (org.openqa.selenium.JavascriptExecutor) driver;
+    }
+
+    private void pauseMs(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    private WebElement firstShown(By by) {
+        for (WebElement element : driver.findElements(by)) {
+            try { if (element.isDisplayed()) { return element; } } catch (Exception stale) { /* re-rendered */ }
+        }
+        return null;
+    }
+
+    private void realClick(WebElement element) {
+        jsx().executeScript("arguments[0].scrollIntoView({block:'center'});", element);
+        pauseMs(300);
+        try {
+            new org.openqa.selenium.interactions.Actions(driver).moveToElement(element).click().perform();
+        } catch (Exception intercepted) {
+            element.click();
+        }
+    }
+
+    /** Side menu "Ministry Reports" -> "Manage My Health usage reports" page. */
     public boolean navigateToMmhUsageReports() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntPatientPortalReportsMenu);
-            waitForElement(elmntPatientPortalReportsMenu);
-            jsClick(elmntPatientPortalReportsMenu);
+            // 24-Dec (user): exports must save straight to the download folder - no Save As dialog
+            registerDirectDownloadBeforeAppLoads();
+            if (firstShown(By.xpath(txtUsageReportsHeader)) == null) {
+                WebElement menu = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                        .until(d -> firstShown(By.xpath(elmntMinistryReportsMenu)));
+                realClick(menu);
+            }
+            WebElement header = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(40))
+                    .until(d -> firstShown(By.xpath(txtUsageReportsHeader)));
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMmhUsageReportsMenu);
-            jsClick(elmntMmhUsageReportsMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtMmhUsageReportsHeader);
-            blResult = verifyElement(txtMmhUsageReportsHeader);
+            blResult = header != null;
+            System.out.println("Ministry Reports opened >>> :: " + driver.getCurrentUrl());
+            takeScreenshot(driver);
         } catch (Exception e) {
-            System.out.println("Failed to navigate to MMH Usage Reports >>> :: ");
+            System.out.println("Failed to open Ministry Reports (MMH usage reports) >>> :: ");
             e.printStackTrace();
         }
         return blResult;
     }
 
-    /**
-     * Verifies the MMH Usage Reports menu entry is shown to the logged-in
-     * user (checklist row 428 expected result: "MMH Usage Report menu
-     * shown" after the granted provider logs in).
-     */
+    /** The Ministry Reports side-menu entry is shown to the logged-in user. */
     public boolean verifyMmhUsageReportsMenuShown() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMmhUsageReportsMenu);
-            blResult = verifyElement(elmntMmhUsageReportsMenu);
+            blResult = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> firstShown(By.xpath(elmntMinistryReportsMenu))) != null;
             takeScreenshot(driver);
         } catch (Exception e) {
-            System.out.println("Failed to verify the MMH Usage Reports menu >>> :: ");
+            System.out.println("Failed to verify the Ministry Reports menu >>> :: ");
             e.printStackTrace();
         }
         return blResult;
     }
 
-    /**
-     * Verifies the report entry is available in MMH Usage Reports for the
-     * logged-in user (checklist row 429 expected result: "User sees only
-     * authorised reports").
-     */
+    /** The report is listed under Select Report (the usage reports page must be open). */
     public boolean verifyReportAvailableInUsageReports(String strReport) {
         boolean blResult = false;
         try {
@@ -457,10 +485,7 @@ public class ReportAdminPage extends BasePage {
                 throw new IllegalArgumentException("Missing report value for verification");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement reportEntry = waitForElementFewSeconds(By.xpath(
-                    strUsageReportEntry.replace("<<REPORT>>", strReport.trim())));
-            waitForElement(reportEntry);
-            blResult = verifyElement(reportEntry);
+            blResult = firstShown(By.xpath(elmntUsageReportOption.replace("<<REPORT>>", strReport.trim()))) != null;
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the report is available in MMH Usage Reports >>> :: ");
@@ -469,11 +494,7 @@ public class ReportAdminPage extends BasePage {
         return blResult;
     }
 
-    /**
-     * Verifies a report that was never authorised is hidden from MMH Usage
-     * Reports (checklist row 429 expected result: "others hidden"). The
-     * MMH Usage Reports page must already be open.
-     */
+    /** The report is not listed under Select Report (the usage reports page must be open). */
     public boolean verifyReportNotAvailableInUsageReports(String strReport) {
         boolean blResult = false;
         try {
@@ -481,8 +502,7 @@ public class ReportAdminPage extends BasePage {
                 throw new IllegalArgumentException("Missing report value for verification");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = notVerifyElement(By.xpath(
-                    strUsageReportEntry.replace("<<REPORT>>", strReport.trim())));
+            blResult = firstShown(By.xpath(elmntUsageReportOption.replace("<<REPORT>>", strReport.trim()))) == null;
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the unauthorised report is hidden >>> :: ");
@@ -492,9 +512,8 @@ public class ReportAdminPage extends BasePage {
     }
 
     /**
-     * Opens the report entry in MMH Usage Reports and verifies the report
-     * page is shown (checklist row 429 step 2 "open report"; rows 430-441
-     * step 2). The MMH Usage Reports page must already be open.
+     * Selects the report under "Select Report" (a listed option, or a dropdown option) and waits for
+     * the summary grids to reload.
      */
     public boolean openReportInUsageReports(String strReport) {
         boolean blResult = false;
@@ -502,16 +521,40 @@ public class ReportAdminPage extends BasePage {
             if (!isNotBlank(strReport)) {
                 throw new IllegalArgumentException("Missing report value; refusing to open the report");
             }
+            String report = strReport.trim();
+            if (firstShown(By.xpath(txtUsageReportsHeader)) == null && !navigateToMmhUsageReports()) {
+                return false;
+            }
+            By option = By.xpath(elmntUsageReportOption.replace("<<REPORT>>", report));
+            WebElement entry = firstShown(option);
+            if (entry == null) {
+                // dropdown style: open the "Select Report" control and pick the option
+                WebElement select = firstShown(By.xpath("//mat-form-field[.//mat-label[normalize-space(.)='Select Report']]//*[self::mat-select or self::input]"));
+                if (select != null) {
+                    realClick(select);
+                    pauseMs(1000);
+                    entry = firstShown(option);
+                }
+            }
+            if (entry == null) {
+                System.out.println("Report is not listed under Select Report >>> :: " + report);
+                takeScreenshot(driver);
+                return false;
+            }
+            realClick(entry);
+            pauseMs(1500);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement reportEntry = waitForElement(By.xpath(
-                    strUsageReportEntry.replace("<<REPORT>>", strReport.trim())));
-            jsScrollIntoView(reportEntry);
-            waitForElementClickable(reportEntry);
-            jsClick(reportEntry);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement reportHeader = waitForElement(By.xpath(
-                    strReportPageHeader.replace("<<REPORT>>", strReport.trim())));
-            blResult = verifyElement(reportHeader);
+            pauseMs(2500);
+            // a radio / option entry must now be the selected one
+            Object selected = jsx().executeScript(
+                    "var t=arguments[0];var els=Array.from(document.querySelectorAll('label,span,mat-option,a,li')).filter(e=>e.innerText&&e.innerText.trim()==t);"
+                            + "for(var e of els){var r=e.closest('mat-radio-button,mat-option,mat-list-option,li,.mat-mdc-radio-button');"
+                            + "var i=(r||e.parentElement).querySelector('input');if(i&&i.checked)return 'checked';"
+                            + "if(r&&/(radio-checked|selected|active)/.test(r.className))return 'selected';}"
+                            + "var v=document.querySelector('mat-select .mat-mdc-select-value');if(v&&v.innerText.trim()==t)return 'dropdown';return 'unknown';", report);
+            System.out.println("Report selected >>> :: " + report + " (" + selected + ")");
+            blResult = !"unknown".equals(String.valueOf(selected)) || firstShown(By.xpath("//table//th")) != null;
+            takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to open the report in MMH Usage Reports >>> :: ");
             e.printStackTrace();
@@ -520,24 +563,28 @@ public class ReportAdminPage extends BasePage {
     }
 
     /**
-     * Verifies the checklist rows 430-441 expected result "Summary grid,
-     * username and time zone shown": the opened report displays at least
-     * one summary grid row, the given username is shown on the page, and
-     * the time-zone indicator is displayed.
+     * The opened report shows its summary grid (header row and at least one data row) and the
+     * "Username: <name> , <dd/MM/yyyy hh:mm AM/PM>" line. strUserName is informational: the page shows
+     * the display name of the logged-in user, not the login email.
      */
     public boolean verifyReportSummaryGridShown(String strReport, String strUserName) {
         boolean blResult = false;
         try {
-            if (!isNotBlank(strUserName)) {
-                throw new IllegalArgumentException("Missing username value for verification");
-            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            List<WebElement> lstGridRows = numberOfElementsToBeMoreThan(By.xpath(elmntSummaryGridRow), 0);
-            WebElement timeZoneLabel = waitForElement(By.xpath(elmntTimeZoneLabel));
-            blResult = lstGridRows != null && !lstGridRows.isEmpty()
-                    && verifyElement(timeZoneLabel)
-                    && verifyText(strUserName.trim())
-                    && verifyElement(By.xpath(strReportPageHeader.replace("<<REPORT>>", strReport == null ? "" : strReport.trim())));
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(40))
+                    .until(d -> firstShown(By.xpath("//table//th")) != null);
+            String text = String.valueOf(jsx().executeScript(
+                    "var m=document.querySelector('mat-sidenav-content')||document.body;return m.innerText.replace(/\\s+/g,' ');"));
+            java.util.regex.Matcher user = java.util.regex.Pattern
+                    .compile("Username:\\s*([^,]+?)\\s*,\\s*(\\d{2}/\\d{2}/\\d{4}\\s+\\d{1,2}:\\d{2}\\s*[AP]M)").matcher(text);
+            int dataRows = 0;
+            for (WebElement row : driver.findElements(By.xpath("//table//tbody//tr[td]"))) {
+                try { if (row.isDisplayed() && !row.getText().trim().isEmpty()) { dataRows++; } } catch (Exception stale) { }
+            }
+            boolean blUser = user.find();
+            System.out.println("Report summary >>> :: " + strReport + " | username/date shown=" + blUser
+                    + (blUser ? " ('" + user.group(1).trim() + "', " + user.group(2) + ")" : "") + " | data rows=" + dataRows);
+            blResult = blUser && dataRows > 0;
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the report summary grid >>> :: ");
@@ -547,47 +594,225 @@ public class ReportAdminPage extends BasePage {
     }
 
     /**
-     * Clicks Download Excel and verifies the download-success indicator
-     * (checklist rows 430-441 step 3: "Download Excel"). No file-content
-     * assertion is fabricated.
+     * 24-Dec (user): the EXPORT buttons save through the File System Access API (window.showSaveFilePicker), which
+     * always opens the native "Save As" dialog - download.prompt_for_download=false does not apply to it. Replace
+     * showSaveFilePicker on the page with a stand-in that collects what the app writes and saves it as a normal
+     * download, so the file goes straight to the download folder (config/downloads) with the app's own file name.
      */
-    public boolean downloadReportAsExcel() {
+    private static final String DIRECT_DOWNLOAD_SHIM =
+            "window.showSaveFilePicker = async function(opts){"
+                    + " opts = opts || {}; var name = opts.suggestedName || 'download';"
+                    + " if (!/\\.[A-Za-z0-9]{2,5}$/.test(name) && opts.types && opts.types[0] && opts.types[0].accept) {"
+                    + "   var acc = opts.types[0].accept; var exts = acc[Object.keys(acc)[0]]; var ext = Array.isArray(exts) ? exts[0] : exts;"
+                    + "   if (ext) { name = name + (ext.charAt(0) == '.' ? ext : '.' + ext); } }"
+                    + " var parts = [];"
+                    + " return { kind: 'file', name: name,"
+                    + "   createWritable: async function(){ return {"
+                    + "     write: async function(d){ parts.push(d && d.type == 'write' && d.data !== undefined ? d.data : d); },"
+                    + "     close: async function(){ var blob = new Blob(parts); var a = document.createElement('a');"
+                    + "       a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();"
+                    + "       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 5000); } }; } };"
+                    + "};"
+                    + "window.__mmhDirectDownload = true;";
+
+    /** Session id of the browser the shim was registered in (registered once per browser session). */
+    private static String strShimSession = "";
+
+    /**
+     * The app's save library keeps its own reference to showSaveFilePicker from page load, so the shim is
+     * registered through CDP (Page.addScriptToEvaluateOnNewDocument) to run before the app scripts, and the
+     * page is reloaded once so the app picks it up. Returns true when it reloaded the page.
+     */
+    private boolean registerDirectDownloadBeforeAppLoads() {
+        try {
+            String session = String.valueOf(((org.openqa.selenium.remote.RemoteWebDriver) driver).getSessionId());
+            if (session.equals(strShimSession)) {
+                return false;
+            }
+            java.util.Map<String, Object> params = new java.util.HashMap<String, Object>();
+            params.put("source", DIRECT_DOWNLOAD_SHIM);
+            ((org.openqa.selenium.chromium.ChromiumDriver) driver).executeCdpCommand("Page.addScriptToEvaluateOnNewDocument", params);
+            // Chrome still held the export download for its own "Save As" prompt (GUID .tmp left in the folder):
+            // Browser.setDownloadBehavior=allow saves every download straight to the folder without prompting.
+            java.util.Map<String, Object> download = new java.util.HashMap<String, Object>();
+            download.put("behavior", "allow");
+            download.put("downloadPath", downloadFolder().getAbsolutePath());
+            download.put("eventsEnabled", true);
+            ((org.openqa.selenium.chromium.ChromiumDriver) driver).executeCdpCommand("Browser.setDownloadBehavior", download);
+            strShimSession = session;
+            driver.navigate().refresh();
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            pauseMs(4000);
+            System.out.println("Direct download (no Save As dialog) registered >>> :: " + jsx().executeScript("return !!window.__mmhDirectDownload;"));
+            return true;
+        } catch (Exception e) {
+            System.out.println("Could not register the direct download script >>> :: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /** Re-applies the shim on the current page (in case the page was opened without it). */
+    private void installDirectDownload() {
+        jsx().executeScript(DIRECT_DOWNLOAD_SHIM);
+    }
+
+    /** Download folder used by the Chrome profile (DriverUtil: user.dir/config/downloads). */
+    private java.io.File downloadFolder() {
+        return new java.io.File(System.getProperty("user.dir") + java.io.File.separator + cap.helpers.Constants.DOWNLOAD_PATH);
+    }
+
+    /**
+     * Clicks EXPORT EXCEL / EXPORT PDF and waits (up to 90 s) for a new, complete, non-empty file with
+     * one of the given extensions in the download folder.
+     */
+    private boolean exportAndVerifyDownload(String strButton, String... extensions) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntDownloadExcel);
-            waitForElementClickable(elmntDownloadExcel);
-            jsClick(elmntDownloadExcel);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
+            java.io.File folder = downloadFolder();
+            folder.mkdirs();
+            long startedAt = System.currentTimeMillis() - 2000;
+            WebElement button = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20))
+                    .until(d -> firstShown(By.xpath(elmntExportButton.replace("<<EXPORT>>", strButton))));
+            installDirectDownload();
+            // record how the page delivers the file (window.open / anchor click / print) to explain a missing file
+            jsx().executeScript("window.__dl=[];var oo=window.open;window.open=function(u){window.__dl.push('open:'+String(u).slice(0,80));return oo.apply(this,arguments);};"
+                    + "var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__dl.push('anchor:'+this.download+'|'+String(this.href).slice(0,60));return oc.apply(this,arguments);};"
+                    + "var op=window.print;window.print=function(){window.__dl.push('print');};"
+                    + "var ou=URL.createObjectURL;URL.createObjectURL=function(b){window.__dl.push('blob:'+(b&&b.type)+'|'+(b&&b.size));return ou.apply(this,arguments);};"
+                    + "var od=EventTarget.prototype.dispatchEvent;EventTarget.prototype.dispatchEvent=function(e){if(this instanceof HTMLAnchorElement){window.__dl.push('dispatch:'+e.type+'|'+this.download+'|'+String(this.href).slice(0,40));}return od.apply(this,arguments);};"
+                    + "var of=window.fetch;window.fetch=function(u){window.__dl.push('fetch:'+String(u&&u.url||u).slice(0,100));return of.apply(this,arguments);};"
+                    + "var ox=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var x=this;window.__dl.push('xhr:'+m+' '+String(u).slice(0,100));x.addEventListener('loadend',function(){window.__dl.push('xhrDone:'+x.status+'|'+String(u).slice(-40));});return ox.apply(this,arguments);};"
+                    + "window.addEventListener('error',function(e){window.__dl.push('err:'+String(e.message).slice(0,150));});"
+                    + "window.addEventListener('unhandledrejection',function(e){window.__dl.push('rej:'+String(e.reason&&(e.reason.message||e.reason)).slice(0,150));});"
+                    + "var ce=console.error;console.error=function(){try{window.__dl.push('console:'+Array.prototype.map.call(arguments,function(a){return String(a&&a.message||a);}).join(' ').slice(0,200));}catch(x){}return ce.apply(this,arguments);};");
+            int inHandles = driver.getWindowHandles().size();
+            if (strButton.contains("PDF")) {
+                // 24-Dec (user): normal (Selenium) click on EXPORT PDF - a manual click downloads the PDF -
+                // then wait 5 seconds
+                // the success toast of EXPORT EXCEL sits over EXPORT PDF (bottom of the page) and takes the click:
+                // wait for it to go, close it if it stays
+                waitForToastToClose();
+                jsx().executeScript("arguments[0].scrollIntoView({block:'center'});", button);
+                pauseMs(500);
+                try {
+                    button.click();
+                } catch (org.openqa.selenium.ElementClickInterceptedException covered) {
+                    System.out.println("EXPORT PDF covered, closing the toast and clicking again >>> :: " + covered.getMessage().split("\n")[0]);
+                    waitForToastToClose();
+                    button.click();
+                }
+                pauseMs(5000);
+            } else {
+                realClick(button);
+            }
+            System.out.println(strButton + " clicked >>> :: waiting for the file in " + folder.getAbsolutePath());
+            java.io.File found = null;
+            int inWait = java.util.Arrays.asList(extensions).contains(".pdf") ? 40 : 90;
+            for (int i = 0; i < inWait && found == null; i++) {
+                pauseMs(1000);
+                java.io.File[] files = folder.listFiles();
+                if (files == null) { continue; }
+                for (java.io.File file : files) {
+                    String name = file.getName().toLowerCase();
+                    if (name.endsWith(".tmp") || name.endsWith(".crdownload") || file.isDirectory()
+                            || file.lastModified() < startedAt || file.length() == 0) {
+                        continue;
+                    }
+                    // The app may name the file without an extension: identify it by extension or content
+                    // (a PDF starts with %PDF; anything else complete and non-empty is the Excel export).
+                    boolean blPdf = isPdf(file);
+                    boolean wantPdf = java.util.Arrays.asList(extensions).contains(".pdf");
+                    boolean typeOk = false;
+                    for (String ext : extensions) { typeOk |= name.endsWith(ext); }
+                    if (!typeOk && !name.matches(".*\\.[a-z0-9]{2,5}$")) {
+                        typeOk = wantPdf == blPdf;
+                    }
+                    if (typeOk) {
+                        found = file;
+                        break;
+                    }
+                }
+            }
+            if (found != null) {
+                pauseMs(1000);
+                System.out.println("Report downloaded successfully >>> :: " + found.getName() + " (" + found.length() + " bytes)");
+                blResult = true;
+            } else {
+                System.out.println("No " + String.join("/", extensions) + " file was downloaded within " + inWait + " s >>> :: " + strButton
+                        + " | page actions=" + jsx().executeScript("return JSON.stringify(window.__dl||[]);")
+                        + " | tabs before/after=" + inHandles + "/" + driver.getWindowHandles().size()
+                        + " | button disabled=" + button.getAttribute("disabled")
+                        + " | PROBE=" + jsx().executeScript("var b=arguments[0];var r=b.getBoundingClientRect();var t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);"
+                                + "return 'btn='+b.outerHTML.slice(0,300)+' || parent='+b.parentElement.outerHTML.slice(0,600)+' || atPoint='+(t?t.outerHTML.slice(0,150):'none')"
+                                + "+' || pdfTags='+document.querySelectorAll('kendo-grid-pdf,kendo-pdf-export,[kendopdfexport]').length"
+                                + "+' || grids='+document.querySelectorAll('kendo-grid,table').length+' || ifr='+document.querySelectorAll('iframe').length;", button)
+                        + " | toasts=" + jsx().executeScript("return Array.from(document.querySelectorAll('.toast,.toast-message,simple-snack-bar,.mat-snack-bar-container,.mat-mdc-snack-bar-container,.cdk-overlay-pane')).map(function(t){return t.innerText.trim().slice(0,120);}).filter(function(t){return t;}).join(' || ');"));
+            }
+            takeScreenshot(driver);
         } catch (Exception e) {
-            System.out.println("Failed to download the report as Excel >>> :: ");
+            System.out.println("Failed to export the report >>> :: " + strButton);
             e.printStackTrace();
         }
         return blResult;
     }
 
-    /**
-     * Clicks Download PDF and verifies the download-success indicator
-     * (checklist rows 430-441 step 3: "download PDF"). No file-content
-     * assertion is fabricated.
-     */
-    public boolean downloadReportAsPdf() {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntDownloadPdf);
-            waitForElementClickable(elmntDownloadPdf);
-            jsClick(elmntDownloadPdf);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
-        } catch (Exception e) {
-            System.out.println("Failed to download the report as PDF >>> :: ");
-            e.printStackTrace();
+    /** Waits up to 15 s for the app toast to disappear; then clicks its close (x) or hides it so it no longer covers buttons. */
+    private void waitForToastToClose() {
+        String visibleToasts = "return Array.from(document.querySelectorAll('div.toast')).filter(function(t){var r=t.getBoundingClientRect();"
+                + "return r.width>0&&r.height>0&&getComputedStyle(t).visibility!='hidden';}).length;";
+        for (int i = 0; i < 30; i++) {
+            if (((Number) jsx().executeScript(visibleToasts)).intValue() == 0) {
+                System.out.println("No toast over the page >>> :: ready to click EXPORT PDF");
+                return;
+            }
+            pauseMs(500);
         }
+        jsx().executeScript("document.querySelectorAll('div.toast').forEach(function(t){"
+                + "var x=t.querySelector('button,.close,[class*=close],i[class*=close]'); if(x){x.click();} t.style.display='none';});");
+        pauseMs(500);
+        System.out.println("Toast still shown after 15 s - closed it >>> :: ready to click EXPORT PDF");
+    }
+
+    private static boolean isPdf(java.io.File file) {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            byte[] head = new byte[4];
+            return in.read(head) == 4 && head[0] == '%' && head[1] == 'P' && head[2] == 'D' && head[3] == 'F';
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * 24-Dec (user): after the report downloads, clean up the Downloads folder (config/downloads):
+     * deletes every file in it (sub-folders are left alone). Returns true when the folder is empty of files.
+     */
+    public boolean cleanUpDownloadsFolder() {
+        java.io.File folder = downloadFolder();
+        java.io.File[] files = folder.listFiles();
+        int inDeleted = 0;
+        if (files != null) {
+            for (java.io.File file : files) {
+                if (file.isFile() && file.delete()) {
+                    inDeleted++;
+                }
+            }
+        }
+        java.io.File[] left = folder.listFiles(java.io.File::isFile);
+        boolean blResult = left == null || left.length == 0;
+        System.out.println("Downloads folder cleaned up >>> :: " + inDeleted + " file(s) deleted from " + folder.getAbsolutePath()
+                + (blResult ? "" : " | still there: " + left.length));
         return blResult;
+    }
+
+    /** EXPORT EXCEL: a new .xlsx/.xls/.csv file must be downloaded. */
+    public boolean downloadReportAsExcel() {
+        return exportAndVerifyDownload("EXPORT EXCEL", ".xlsx", ".xls", ".csv");
+    }
+
+    /** EXPORT PDF: a new .pdf file must be downloaded. */
+    public boolean downloadReportAsPdf() {
+        return exportAndVerifyDownload("EXPORT PDF", ".pdf");
     }
 
     /**

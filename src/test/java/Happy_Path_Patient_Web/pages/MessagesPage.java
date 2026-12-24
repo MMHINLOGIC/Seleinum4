@@ -4317,12 +4317,13 @@ public class MessagesPage extends BasePage {
             waitForSeconds(3);
             waitForElement(btnRole);
 //            waitForElementClickable(btnRole);
-            waitForSeconds(3);
+
             jsClick(btnRole);
+            waitForSeconds(3);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntRole.replace("<<REPLACEMENT>>", strFamilyMember)));
-            waitForSeconds(5);
-            waitForElementClickable(elmntEntriesFromHealthCentre);
+//            waitForSeconds(3);
+//            waitForElementClickable(elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
@@ -4336,13 +4337,13 @@ public class MessagesPage extends BasePage {
         boolean blResult = false;
         try {
             System.out.println("Member " + strFamilyMember);
-            waitForSeconds(2);
+            waitForSeconds(4);
             waitForElementClickable(btnTo);
-            waitForSeconds(2);
+            waitForSeconds(4);
             jsClick(btnTo);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             WebElement elmntEntriesFromHealthCentre = waitForElement(By.xpath(elmntTo.replace("<<REPLACEMENT>>", strFamilyMember)));
-            waitForSeconds(1);
+            waitForSeconds(5);
             jsScrollIntoView(elmntEntriesFromHealthCentre);
             waitForElementClickable(elmntEntriesFromHealthCentre);
             jsClick(elmntEntriesFromHealthCentre);

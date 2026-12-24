@@ -58,19 +58,19 @@ public class SehrAuditPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Access Audit')]")
     protected WebElement elmntAccessAuditMenu;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Access Audit')]")
+    @FindBy(how = How.XPATH, using = "//h1[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'access audit')]")
     protected WebElement txtAccessAuditHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Manage SEHR Group')]")
     protected WebElement elmntManageSehrGroupMenu;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Manage SEHR Group')]")
+    @FindBy(how = How.XPATH, using = "//h1[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'manage sehr group')]")
     protected WebElement txtManageSehrGroupHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Group Settings')]")
     protected WebElement elmntGroupSettingsMenu;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Group Settings')]")
+    @FindBy(how = How.XPATH, using = "//h1[contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'group settings')]")
     protected WebElement txtGroupSettingsHeader;
 
     // ------------------------------------------------------------------
@@ -78,16 +78,16 @@ public class SehrAuditPage extends BasePage {
     // ------------------------------------------------------------------
 
     // Search filters. Angular Material conventions; unverified.
-    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='group']")
+    @FindBy(how = How.XPATH, using = "//mat-select[@formcontrolname='centralSEHR' or @name='centralSEHR' or @formcontrolname='group']")
     protected WebElement elmntAuditGroupSelect;
 
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='patientNameOrNHI']")
+    @FindBy(how = How.XPATH, using = "(//input[@formcontrolname='NHI' or @name='NHI' or @formcontrolname='patientNameOrNHI'])[1]")
     protected WebElement elmntAuditPatient;
 
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='fromDate']")
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='fromDate' or @name='fromDate']")
     protected WebElement elmntAuditFromDate;
 
-    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='toDate']")
+    @FindBy(how = How.XPATH, using = "//input[@formcontrolname='toDate' or @name='toDate']")
     protected WebElement elmntAuditToDate;
 
     // Double-quoted replacement keeps values containing an apostrophe valid.
@@ -96,10 +96,10 @@ public class SehrAuditPage extends BasePage {
             .append("<<REPLACEMENT>>")
             .append("\")]").toString();
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Search')]")
+    @FindBy(how = How.XPATH, using = "//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SEARCH']")
     protected WebElement elmntAuditSearchButton;
 
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Clear')]")
+    @FindBy(how = How.XPATH, using = "//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='CLEAR']")
     protected WebElement elmntAuditClearButton;
 
     // Audit records grid rows (covers both table and mat-table variants).
@@ -108,7 +108,7 @@ public class SehrAuditPage extends BasePage {
     // Export control and download-success indicator. Convention mirrors
     // PaymentReportPage / MyHealthRecordsPage ("Export to Excel" +
     // "File downloaded successfully"); unverified on the provider SEHR pages.
-    @FindBy(how = How.XPATH, using = "//span[contains(text(),'Export to Excel')]")
+    @FindBy(how = How.XPATH, using = "//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='EXPORT TO EXCEL']")
     protected WebElement elmntAuditExportToExcel;
 
     @FindBy(how = How.XPATH, using = "//p[contains(text(),'File downloaded successfully')]")
@@ -118,21 +118,101 @@ public class SehrAuditPage extends BasePage {
      * Opens SEHR -> Access Audit and verifies the page header.
      */
     public boolean navigateToSehrAccessAudit() {
+        return openSehrSubMenu("Access Audit");
+    }
+
+    // 24-Dec (user): click the SEHR option in the left menu first, then the sub-option (e.g. "Access Audit")
+    // appears under it. A JS click does not fire the Angular routerLink, so real (mouse) clicks are used.
+    private static final String SEHR_MENU_XPATH =
+            "//*[self::a or self::span or self::div or self::li][normalize-space(.)='SEHR' or normalize-space(text())='SEHR']";
+
+    private static final String LOWER = "translate(normalize-space(<<X>>),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+
+    // case-insensitive: UAT shows "Access audit" (lower-case a)
+    private String sehrSubMenuXpath(String subMenu) {
+        String low = subMenu.toLowerCase();
+        return "//*[self::a or self::span][" + LOWER.replace("<<X>>", ".") + "=\"" + low + "\" or "
+                + LOWER.replace("<<X>>", "text()") + "=\"" + low + "\"]";
+    }
+
+    private String sehrHeaderXpath(String subMenu) {
+        return "//*[self::h1 or self::h2 or self::h3][contains(" + LOWER.replace("<<X>>", ".") + ",\"" + subMenu.toLowerCase() + "\")]";
+    }
+
+    /** Visible left-menu texts (logged so the SEHR sub-option names can be checked). */
+    private Object visibleMenuTexts() {
+        return ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "return Array.from(document.querySelectorAll('mat-sidenav a, mat-sidenav span, nav a, .sidebar a, [class*=menu] a, [class*=menu] span')).filter(function(e){return e.offsetParent;})"
+                + ".map(function(e){return e.innerText.trim();}).filter(function(t,i,a){return t && t.length<40 && t.indexOf('\\n')<0 && a.indexOf(t)==i;}).join(' | ');");
+    }
+
+    private void pauseSehr(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+    }
+
+    private WebElement firstShownSehr(String xpath) {
+        for (WebElement element : driver.findElements(By.xpath(xpath))) {
+            try { if (element.isDisplayed()) { return element; } } catch (Exception stale) { /* re-rendered */ }
+        }
+        return null;
+    }
+
+    private void realClickSehr(WebElement element) {
+        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
+        try { Thread.sleep(300); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+        try {
+            new org.openqa.selenium.interactions.Actions(driver).moveToElement(element).click().perform();
+        } catch (Exception intercepted) {
+            element.click();
+        }
+    }
+
+    /** Opens SEHR (left menu) -> sub-option and waits for the page header; logs the menu when something is missing. */
+    private boolean openSehrSubMenu(String subMenu) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntSehrMenu);
-            waitForElement(elmntSehrMenu);
-            jsClick(elmntSehrMenu);
+            org.openqa.selenium.support.ui.WebDriverWait wait =
+                    new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20));
+            if (firstShownSehr(sehrHeaderXpath(subMenu)) == null) {
+                WebElement sub = firstShownSehr(sehrSubMenuXpath(subMenu));
+                if (sub == null) {
+                    WebElement sehr = wait.until(d -> firstShownSehr(SEHR_MENU_XPATH));
+                    realClickSehr(sehr);
+                    System.out.println("SEHR left menu clicked >>> :: waiting for '" + subMenu + "'");
+                    try {
+                        sub = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
+                                .until(d -> firstShownSehr(sehrSubMenuXpath(subMenu)));
+                    } catch (org.openqa.selenium.TimeoutException collapsed) {
+                        // the SEHR menu was already open and the click closed it - click it again to open it
+                        System.out.println("'" + subMenu + "' not shown, clicking SEHR again >>> :: menu=" + visibleMenuTexts());
+                        realClickSehr(wait.until(d -> firstShownSehr(SEHR_MENU_XPATH)));
+                        sub = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                                .until(d -> firstShownSehr(sehrSubMenuXpath(subMenu)));
+                    }
+                }
+                System.out.println("SEHR menu items >>> :: " + visibleMenuTexts());
+                realClickSehr(sub);
+                System.out.println("'" + subMenu + "' clicked >>> :: waiting for the page");
+            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntAccessAuditMenu);
-            jsClick(elmntAccessAuditMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtAccessAuditHeader);
-            blResult = verifyElement(txtAccessAuditHeader);
+            WebElement header = wait.until(d -> firstShownSehr(sehrHeaderXpath(subMenu)));
+            System.out.println("SEHR page opened >>> :: " + header.getText().trim());
+            pauseSehr(2000);
+            System.out.println("SEHR page controls >>> :: " + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "return 'buttons=' + Array.from(document.querySelectorAll('button,a.btn,[role=button]')).filter(function(e){return e.offsetParent;})"
+                    + ".map(function(e){return (e.innerText||e.getAttribute('aria-label')||e.title||'').trim().replace(/\\s+/g,' ');}).filter(function(t){return t&&t.length<40;}).join(' | ')"
+                    + " + ' || fields=' + Array.from(document.querySelectorAll('input,mat-select,select')).filter(function(e){return e.offsetParent;})"
+                    + ".map(function(e){return e.tagName.toLowerCase()+'['+(e.getAttribute('formcontrolname')||e.name||e.placeholder||e.id||'')+']';}).join(' ');"));
+            blResult = true;
         } catch (Exception e) {
-            System.out.println("Failed to navigate to SEHR Access Audit >>> :: ");
-            e.printStackTrace();
+            System.out.println("Failed to open SEHR -> " + subMenu + " >>> :: " + e.getClass().getSimpleName()
+                    + " | url=" + driver.getCurrentUrl()
+                    + " | headers=" + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                            "return Array.from(document.querySelectorAll('h1,h2')).map(function(h){return h.innerText.trim();}).filter(function(t){return t;}).join(' / ');")
+                    + " | menu=" + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                            "return Array.from(document.querySelectorAll('mat-sidenav a, mat-sidenav span, nav a, .sidebar a, [class*=menu] a')).filter(function(e){return e.offsetParent;})"
+                            + ".map(function(e){return e.innerText.trim();}).filter(function(t,i,a){return t && t.length<40 && a.indexOf(t)==i;}).join(' | ');"));
         }
         return blResult;
     }
@@ -147,7 +227,20 @@ public class SehrAuditPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = selectAuditFilter(elmntAuditGroupSelect, strGroup);
+            captureAuditDefaults();
+            if (isNotBlank(strGroup)) {
+                blResult = selectAuditFilter(elmntAuditGroupSelect, strGroup);
+            } else {
+                // 24-Dec: SEARCH stays disabled until a SEHR group is chosen - pick the first group when none is given
+                realClickSehr(elmntAuditGroupSelect);
+                WebElement first = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                        .until(d -> firstShownSehr("//mat-option[not(@aria-disabled='true')]"));
+                String strFirst = first.getText().trim();
+                realClickSehr(first);
+                pauseSehr(500);
+                System.out.println("SEHR group selected (first option) >>> :: " + strFirst);
+                blResult = true;
+            }
             if (isNotBlank(strPatient)) {
                 enterValue(elmntAuditPatient, strPatient.trim());
             }
@@ -159,11 +252,21 @@ public class SehrAuditPage extends BasePage {
             }
             takeScreenshot(driver);
             jsScrollIntoView(elmntAuditSearchButton);
-            waitForElementClickable(elmntAuditSearchButton);
-            jsClick(elmntAuditSearchButton);
+            System.out.println("Access Audit form before SEARCH >>> :: " + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "var b=arguments[0];return 'searchDisabled='+b.disabled+' | invalid='+Array.from(document.querySelectorAll('.ng-invalid[formcontrolname],.mat-form-field-invalid,.mat-mdc-form-field-invalid'))"
+                    + ".map(function(e){return (e.getAttribute('formcontrolname')||e.className.split(' ')[0])+':'+(e.innerText||'').trim().slice(0,60);}).join(' ; ')"
+                    + "+' | required='+Array.from(document.querySelectorAll('[required],[aria-required=true]')).map(function(e){return e.getAttribute('formcontrolname')||e.name||e.tagName;}).join(',')"
+                    + "+' | group='+((document.querySelector('mat-select')||{}).innerText||'').trim();", elmntAuditSearchButton));
+            // the page has more than one SEARCH button (one hidden) - click the visible one
+            WebElement search = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                    .until(d -> firstShownSehr("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SEARCH' and not(@disabled)]"));
+            realClickSehr(search);
+            System.out.println("Access Audit SEARCH clicked >>> :: ");
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            pauseSehr(1500);
             blResult = blResult && verifyElement(txtAccessAuditHeader);
         } catch (Exception e) {
+            blResult = false;
             System.out.println("Failed to search the Access Audit >>> :: ");
             e.printStackTrace();
         }
@@ -221,10 +324,21 @@ public class SehrAuditPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = verifyElement(txtAccessAuditHeader)
-                    && elmntAuditPatient.getAttribute("value").trim().isEmpty()
-                    && elmntAuditFromDate.getAttribute("value").trim().isEmpty()
-                    && elmntAuditToDate.getAttribute("value").trim().isEmpty();
+            pauseSehr(1000);
+            // 24-Dec: the patient/provider text fields must be empty; the dates must be empty or back to the
+            // defaults the page opened with (the page pre-fills a default date range)
+            java.util.Map<String, String> now = auditFieldValues();
+            boolean textEmpty = true;
+            for (String key : new String[]{"PatientFirstName", "PatientLastName", "NHI", "ProviderFirstName"}) {
+                textEmpty &= now.getOrDefault(key, "").isEmpty();
+            }
+            boolean datesReset = true;
+            for (String key : new String[]{"fromDate", "toDate"}) {
+                String value = now.getOrDefault(key, "");
+                datesReset &= value.isEmpty() || value.equals(mapAuditDefaults.getOrDefault(key, ""));
+            }
+            System.out.println("Access Audit fields after Clear >>> :: " + now + " | defaults=" + mapAuditDefaults);
+            blResult = verifyElement(txtAccessAuditHeader) && textEmpty && datesReset;
         } catch (Exception e) {
             System.out.println("Failed to verify the Access Audit filters are reset >>> :: ");
             e.printStackTrace();
@@ -235,16 +349,80 @@ public class SehrAuditPage extends BasePage {
     /**
      * Clicks Export to Excel and waits for the download-success indicator.
      */
+    /** Access Audit field values when the search started (default date range etc.). */
+    private java.util.Map<String, String> mapAuditDefaults = new java.util.HashMap<String, String>();
+
+    @SuppressWarnings("unchecked")
+    private java.util.Map<String, String> auditFieldValues() {
+        Object values = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "var m={};document.querySelectorAll('input').forEach(function(e){var k=e.getAttribute('formcontrolname')||e.name;"
+                + "if(k&&e.offsetParent){m[k]=(e.value||'').trim();}});return m;");
+        java.util.Map<String, String> result = new java.util.HashMap<String, String>();
+        if (values instanceof java.util.Map) {
+            for (java.util.Map.Entry<String, Object> entry : ((java.util.Map<String, Object>) values).entrySet()) {
+                result.put(entry.getKey(), String.valueOf(entry.getValue()));
+            }
+        }
+        return result;
+    }
+
+    private void captureAuditDefaults() {
+        try {
+            mapAuditDefaults = auditFieldValues();
+            System.out.println("Access Audit default fields >>> :: " + mapAuditDefaults);
+        } catch (Exception e) {
+            System.out.println("Could not read the Access Audit default fields >>> :: " + e.getMessage());
+        }
+    }
+
+    /** Name of the file EXPORT TO EXCEL saved (empty until a download is found). */
+    private String strExportedFile = "";
+
+    private java.io.File sehrDownloadFolder() {
+        return new java.io.File(System.getProperty("user.dir") + java.io.File.separator + cap.helpers.Constants.DOWNLOAD_PATH);
+    }
+
+    /**
+     * 24-Dec: clicks EXPORT TO EXCEL (real click) and waits up to 90 s for a new, complete, non-empty file in the
+     * download folder (config/downloads). Downloads are allowed through CDP so Chrome saves without a Save As prompt.
+     */
     public boolean exportAccessAuditToExcel() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntAuditExportToExcel);
-            waitForElementClickable(elmntAuditExportToExcel);
-            jsClick(elmntAuditExportToExcel);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
+            java.io.File folder = sehrDownloadFolder();
+            folder.mkdirs();
+            try {
+                java.util.Map<String, Object> download = new java.util.HashMap<String, Object>();
+                download.put("behavior", "allow");
+                download.put("downloadPath", folder.getAbsolutePath());
+                ((org.openqa.selenium.chromium.ChromiumDriver) driver).executeCdpCommand("Browser.setDownloadBehavior", download);
+            } catch (Exception cdp) {
+                System.out.println("Could not allow direct downloads >>> :: " + cdp.getMessage());
+            }
+            long startedAt = System.currentTimeMillis() - 2000;
+            realClickSehr(elmntAuditExportToExcel);
+            System.out.println("EXPORT TO EXCEL clicked >>> :: waiting for the file in " + folder.getAbsolutePath());
+            for (int i = 0; i < 90 && strExportedFile.isEmpty(); i++) {
+                pauseSehr(1000);
+                java.io.File[] files = folder.listFiles();
+                if (files == null) { continue; }
+                for (java.io.File file : files) {
+                    String name = file.getName().toLowerCase();
+                    if (file.isFile() && file.lastModified() >= startedAt && file.length() > 0
+                            && !name.endsWith(".tmp") && !name.endsWith(".crdownload")) {
+                        pauseSehr(1000);
+                        strExportedFile = file.getName();
+                        System.out.println("Access Audit downloaded successfully >>> :: " + file.getName() + " (" + file.length() + " bytes)");
+                        break;
+                    }
+                }
+            }
+            blResult = !strExportedFile.isEmpty();
+            if (!blResult) {
+                System.out.println("No Access Audit file was downloaded within 90 s >>> :: ");
+            }
+            takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to export the Access Audit to Excel >>> :: ");
             e.printStackTrace();
@@ -260,9 +438,9 @@ public class SehrAuditPage extends BasePage {
     public boolean verifyAccessAuditExportDownloadSuccess() {
         boolean blResult = false;
         try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
+            // the downloaded file is the success evidence; the "File downloaded successfully" text is optional
+            blResult = !strExportedFile.isEmpty();
+            System.out.println("Access Audit export download success >>> :: " + (blResult ? strExportedFile : "no file"));
         } catch (Exception e) {
             System.out.println("Failed to verify the Access Audit export download success >>> :: ");
             e.printStackTrace();
@@ -315,23 +493,7 @@ public class SehrAuditPage extends BasePage {
      * Opens SEHR -> Manage SEHR Group and verifies the page header.
      */
     public boolean navigateToManageSehrGroup() {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntSehrMenu);
-            waitForElement(elmntSehrMenu);
-            jsClick(elmntSehrMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntManageSehrGroupMenu);
-            jsClick(elmntManageSehrGroupMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtManageSehrGroupHeader);
-            blResult = verifyElement(txtManageSehrGroupHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to Manage SEHR Group >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openSehrSubMenu("Manage SEHR Group");
     }
 
     /**
@@ -561,23 +723,7 @@ public class SehrAuditPage extends BasePage {
      * Opens SEHR -> Group Settings and verifies the page header.
      */
     public boolean navigateToSehrGroupSettings() {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            jsScrollIntoView(elmntSehrMenu);
-            waitForElement(elmntSehrMenu);
-            jsClick(elmntSehrMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntGroupSettingsMenu);
-            jsClick(elmntGroupSettingsMenu);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtGroupSettingsHeader);
-            blResult = verifyElement(txtGroupSettingsHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to SEHR Group Settings >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openSehrSubMenu("Group Settings");
     }
 
     /**

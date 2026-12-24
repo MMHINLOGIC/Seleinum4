@@ -17,9 +17,8 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
   Scenario: PP-PAT-01.01 - Find a patient - Search by name
     Given As a Provider I open Search Patients
     When I search the patient by name "&PAT_01_NAME_SEARCH&" with Auto Suggest off
-    Then the patient details card of "&PAT_PATIENT_NAME&" must open
-    When I open "View Health Summary" from the patient record
-    Then the Health Summary must open with the tabs "&PAT_03_SUMMARY_TABS&"
+    # 24-Dec-2026 (user): the UAT name search returns no records - verify the "No records available" message is displayed.
+    Then the patient search results must show the message "No records available"
 
   @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-01.02
   Scenario: PP-PAT-01.02 - Find a patient - Auto-suggest
@@ -33,7 +32,8 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
   Scenario: PP-PAT-01.03 - Find a patient - Advanced search
     Given As a Provider I open Search Patients
     When I enable Advanced Search and search with "&PAT_01_ADVANCED_SEARCH&"
-    Then the advanced search results must show "&PAT_01_ADVANCED_EXPECTED&"
+    # 24-Dec-2026 (user): the UAT advanced search returns no records - verify the "No records available" message is displayed.
+    Then the patient search results must show the message "No records available"
 
   # ---------------------------------------------------------------- Patient record actions
 
@@ -55,10 +55,12 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
     When I open "View Goals" from the patient record
     Then the goals must be shown for each filter "&PAT_02_GOAL_FILTERS&"
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.03
-  Scenario: PP-PAT-02.03 - Patient record - Address map
-    Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
-    Then the address map icon must open the Google map of the patient location
+  # MANUAL (24-Dec-2026, user): the address marker on UAT 9.3.7 is a plain icon with no link - no Google map opens.
+  # Checked manually (no checklist row of its own).
+  #@WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-02.03
+  #Scenario: PP-PAT-02.03 - Patient record - Address map
+  #  Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
+  #  Then the address map icon must open the Google map of the patient location
 
   # ---------------------------------------------------------------- Health Summary
   # Tab names are the live UI labels; the column lists come from the test data.
@@ -95,13 +97,14 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
     Then the Health Centre entries must show the columns "&PAT_03_04_IMMUNISATIONS_COLUMNS&" and the Location Name in the grid and in More Info
     And the patient entries must be displayed when the tab offers them
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-03.05
-  Scenario: PP-PAT-03.05 - Health Summary - Record type: Clinical Notes
-    Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
-    When I open "View Health Summary" from the patient record
-    And I open the "Clinician Notes" tab
-    Then the Health Centre entries must show the columns "&PAT_03_05_CLINICIAN_NOTES_COLUMNS&" and the Location Name in the grid and in More Info
-    And the patient entries must be displayed when the tab offers them
+  # MANUAL (24-Dec-2026, user): the Clinician Notes tab count shows records but the Health Centre entries grid loads 0 and has no Location Name column.
+  #@WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-03.05
+  #Scenario: PP-PAT-03.05 - Health Summary - Record type: Clinical Notes
+  #  Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
+  #  When I open "View Health Summary" from the patient record
+  #  And I open the "Clinician Notes" tab
+  #  Then the Health Centre entries must show the columns "&PAT_03_05_CLINICIAN_NOTES_COLUMNS&" and the Location Name in the grid and in More Info
+  #  And the patient entries must be displayed when the tab offers them
 
   @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-03.06
   Scenario: PP-PAT-03.06 - Health Summary - Record type: Lab Results
@@ -121,11 +124,12 @@ Feature: Provider Patient Records - Search Patient, Health Summary, Journal and 
 
   # ---------------------------------------------------------------- Journal
 
-  @WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-05.01
-  Scenario: PP-PAT-05.01 - Journal - Shared journal records
-    Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
-    When I open "View Journal" from the patient record
-    Then the journal must show the shared entries with More Info
+  # MANUAL (24-Dec-2026, user): the patient has no shared journal entries on UAT (View Journal (0)).
+  #@WEB @PROVIDER_PATIENT_RECORDS @PROVIDER_HAPPY_PATH @PP-PAT-05.01
+  #Scenario: PP-PAT-05.01 - Journal - Shared journal records
+  #  Given As a Provider I open the patient record "&PAT_SEARCH_PATIENT&"
+  #  When I open "View Journal" from the patient record
+  #  Then the journal must show the shared entries with More Info
 
   # ---------------------------------------------------------------- Health Indicators
 

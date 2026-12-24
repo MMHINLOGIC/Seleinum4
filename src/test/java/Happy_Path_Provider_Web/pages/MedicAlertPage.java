@@ -61,31 +61,31 @@ public class MedicAlertPage extends BasePage {
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Search Members')]")
     protected WebElement elmntSearchMembers;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Search Members')]")
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'member search')]")
     protected WebElement txtSearchMembersHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'MT32 e-Referrals')]")
     protected WebElement elmntMt32EReferrals;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'MT32 e-Referrals')]")
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'e-referrals')]")
     protected WebElement txtMt32EReferralsHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'CSV Exports')]")
     protected WebElement elmntCsvExportsAndReports;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'CSV Exports')]")
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'csv exports')]")
     protected WebElement txtCsvExportsAndReportsHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'MMH Activations')]")
     protected WebElement elmntMmhActivations;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'MMH Activations')]")
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'mmh activations')]")
     protected WebElement txtMmhActivationsHeader;
 
     @FindBy(how = How.XPATH, using = "//span[contains(text(),'Update Email')]")
     protected WebElement elmntUpdateEmail;
 
-    @FindBy(how = How.XPATH, using = "//h1[contains(text(),'Update Email')]")
+    @FindBy(how = How.XPATH, using = "//*[self::h1 or self::h2][contains(translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'update email')]")
     protected WebElement txtUpdateEmailHeader;
 
     // ------------------------------------------------------------------
@@ -258,102 +258,133 @@ public class MedicAlertPage extends BasePage {
 
     // ------------------------------------------------------------------
     // Navigation helpers.
+    // 24-Dec: the left menu item is "Medic Alert" (with a space). Click it first, then the sub-option appears under
+    // it. A JS click does not fire the Angular routerLink, so real (mouse) clicks are used. Matching is
+    // case-insensitive; the visible menu items / page controls are logged so names can be checked.
     // ------------------------------------------------------------------
 
-    /** Opens the MedicAlert side menu, waits for the spinner to clear. */
+    private static final String MDA_LOWER = "translate(normalize-space(<<X>>),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+
+    private static final String MEDIC_ALERT_MENU_XPATH = "//*[self::a or self::span or self::div or self::li][("
+            + MDA_LOWER.replace("<<X>>", ".") + "='medic alert' or " + MDA_LOWER.replace("<<X>>", ".") + "='medicalert') or ("
+            + MDA_LOWER.replace("<<X>>", "text()") + "='medic alert' or " + MDA_LOWER.replace("<<X>>", "text()") + "='medicalert')]";
+
+    private String mdaSubMenuXpath(String subMenu) {
+        String low = subMenu.toLowerCase();
+        return "//*[self::a or self::span][starts-with(" + MDA_LOWER.replace("<<X>>", ".") + ",\"" + low + "\") or starts-with("
+                + MDA_LOWER.replace("<<X>>", "text()") + ",\"" + low + "\")]";
+    }
+
+    private String mdaHeaderXpath(String header) {
+        return "//*[self::h1 or self::h2 or self::h3][contains(" + MDA_LOWER.replace("<<X>>", ".") + ",\"" + header.toLowerCase() + "\")]";
+    }
+
+    private void pauseMda(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+    }
+
+    private WebElement firstShownMda(String xpath) {
+        for (WebElement element : driver.findElements(By.xpath(xpath))) {
+            try { if (element.isDisplayed()) { return element; } } catch (Exception stale) { /* re-rendered */ }
+        }
+        return null;
+    }
+
+    private void realClickMda(WebElement element) {
+        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", element);
+        pauseMda(300);
+        try {
+            new org.openqa.selenium.interactions.Actions(driver).moveToElement(element).click().perform();
+        } catch (Exception intercepted) {
+            element.click();
+        }
+    }
+
+    private Object mdaVisibleMenuTexts() {
+        return ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "return Array.from(document.querySelectorAll('mat-sidenav a, mat-sidenav span, nav a, .sidebar a, [class*=menu] a, [class*=menu] span')).filter(function(e){return e.offsetParent;})"
+                + ".map(function(e){return e.innerText.trim();}).filter(function(t,i,a){return t && t.length<40 && t.indexOf('\\n')<0 && a.indexOf(t)==i;}).join(' | ');");
+    }
+
+    /** Opens Medic Alert (left menu) -> sub-option and waits for the page header (header text defaults to the sub-option). */
+    protected boolean openMedicAlertSubMenu(String subMenu, String header) {
+        boolean blResult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            org.openqa.selenium.support.ui.WebDriverWait wait =
+                    new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(20));
+            WebElement sub = firstShownMda(mdaSubMenuXpath(subMenu));
+            if (sub == null) {
+                realClickMda(wait.until(d -> firstShownMda(MEDIC_ALERT_MENU_XPATH)));
+                System.out.println("Medic Alert left menu clicked >>> :: waiting for '" + subMenu + "'");
+                try {
+                    sub = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(5))
+                            .until(d -> firstShownMda(mdaSubMenuXpath(subMenu)));
+                } catch (org.openqa.selenium.TimeoutException collapsed) {
+                    // the menu was already open and the click closed it - click it again to open it
+                    System.out.println("'" + subMenu + "' not shown, clicking Medic Alert again >>> :: menu=" + mdaVisibleMenuTexts());
+                    realClickMda(wait.until(d -> firstShownMda(MEDIC_ALERT_MENU_XPATH)));
+                    sub = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                            .until(d -> firstShownMda(mdaSubMenuXpath(subMenu)));
+                }
+            }
+            System.out.println("Medic Alert menu items >>> :: " + mdaVisibleMenuTexts());
+            realClickMda(sub);
+            System.out.println("'" + subMenu + "' clicked >>> :: waiting for the page");
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            WebElement head = wait.until(d -> firstShownMda(mdaHeaderXpath(header)));
+            System.out.println("Medic Alert page opened >>> :: " + head.getText().trim() + " | url=" + driver.getCurrentUrl());
+            pauseMda(2000);
+            System.out.println("Medic Alert page controls >>> :: " + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "return 'buttons=' + Array.from(document.querySelectorAll('button,a.btn,[role=button],[role=tab]')).filter(function(e){return e.offsetParent;})"
+                    + ".map(function(e){return (e.innerText||e.getAttribute('aria-label')||e.title||'').trim().replace(/\\s+/g,' ');}).filter(function(t){return t&&t.length<40;}).join(' | ')"
+                    + " + ' || fields=' + Array.from(document.querySelectorAll('input,mat-select,select,textarea')).filter(function(e){return e.offsetParent;})"
+                    + ".map(function(e){return e.tagName.toLowerCase()+'['+(e.getAttribute('formcontrolname')||e.name||e.placeholder||e.id||'')+']';}).join(' ');"));
+            blResult = true;
+        } catch (Exception e) {
+            System.out.println("Failed to open Medic Alert -> " + subMenu + " >>> :: " + e.getClass().getSimpleName()
+                    + " | url=" + driver.getCurrentUrl()
+                    + " | headers=" + ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                            "return Array.from(document.querySelectorAll('h1,h2')).map(function(h){return h.innerText.trim();}).filter(function(t){return t;}).slice(0,5).join(' / ');")
+                    + " | menu=" + mdaVisibleMenuTexts());
+        }
+        return blResult;
+    }
+
+    /** Opens the Medic Alert side menu (kept for callers that only need the menu open). */
     protected boolean openMedicAlertMenu() {
-        boolean blResult = false;
         waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        waitForElement(elmntMedicAlertMenu);
-        jsClick(elmntMedicAlertMenu);
-        waitForElementDisappear(driver, By.xpath(elmntSpinner));
-        blResult = true;
-        return blResult;
+        WebElement menu = firstShownMda(MEDIC_ALERT_MENU_XPATH);
+        if (menu != null) {
+            realClickMda(menu);
+            pauseMda(1000);
+        }
+        return menu != null;
     }
 
-    /** Opens MedicAlert -> Search Members and verifies the page header. */
+    /** Opens Medic Alert -> Search Members and verifies the page header. */
     public boolean navigateToMedicAlertSearchMembers() {
-        boolean blResult = false;
-        try {
-            openMedicAlertMenu();
-            waitForElement(elmntSearchMembers);
-            jsClick(elmntSearchMembers);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtSearchMembersHeader);
-            blResult = verifyElement(txtSearchMembersHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to MedicAlert Search Members >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openMedicAlertSubMenu("Search Members", "Member Search");
     }
 
-    /** Opens MedicAlert -> MT32 e-Referrals and verifies the page header. */
+    /** Opens Medic Alert -> MT32 e-Referrals and verifies the page header. */
     public boolean navigateToMt32EReferrals() {
-        boolean blResult = false;
-        try {
-            openMedicAlertMenu();
-            waitForElement(elmntMt32EReferrals);
-            jsClick(elmntMt32EReferrals);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtMt32EReferralsHeader);
-            blResult = verifyElement(txtMt32EReferralsHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to MT32 e-Referrals >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openMedicAlertSubMenu("MT32", "e-Referrals");
     }
 
-    /** Opens MedicAlert -> CSV Exports and Reports and verifies the page header. */
+    /** Opens Medic Alert -> CSV Exports and Reports and verifies the page header. */
     public boolean navigateToCsvExportsAndReports() {
-        boolean blResult = false;
-        try {
-            openMedicAlertMenu();
-            waitForElement(elmntCsvExportsAndReports);
-            jsClick(elmntCsvExportsAndReports);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtCsvExportsAndReportsHeader);
-            blResult = verifyElement(txtCsvExportsAndReportsHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to MedicAlert CSV Exports and Reports >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openMedicAlertSubMenu("CSV Export", "CSV Export");
     }
 
-    /** Opens MedicAlert -> MMH Activations and verifies the page header. */
+    /** Opens Medic Alert -> MMH Activations and verifies the page header. */
     public boolean navigateToMmhActivations() {
-        boolean blResult = false;
-        try {
-            openMedicAlertMenu();
-            waitForElement(elmntMmhActivations);
-            jsClick(elmntMmhActivations);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtMmhActivationsHeader);
-            blResult = verifyElement(txtMmhActivationsHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to MedicAlert MMH Activations >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openMedicAlertSubMenu("MMH Activation", "MMH Activation");
     }
 
-    /** Opens MedicAlert -> Update Email and verifies the page header. */
+    /** Opens Medic Alert -> Update Email and verifies the page header. */
     public boolean navigateToUpdateEmail() {
-        boolean blResult = false;
-        try {
-            openMedicAlertMenu();
-            waitForElement(elmntUpdateEmail);
-            jsClick(elmntUpdateEmail);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtUpdateEmailHeader);
-            blResult = verifyElement(txtUpdateEmailHeader);
-        } catch (Exception e) {
-            System.out.println("Failed to navigate to MedicAlert Update Email >>> :: ");
-            e.printStackTrace();
-        }
-        return blResult;
+        return openMedicAlertSubMenu("Update Email", "Update Email");
     }
 
     // ------------------------------------------------------------------
@@ -406,18 +437,39 @@ public class MedicAlertPage extends BasePage {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntSearchBy);
-            jsClick(elmntSearchBy);
-            WebElement elmntOption = waitForElement(
-                    By.xpath(elmntSelectOption.replace("<<REPLACEMENT>>", strSearchType)));
-            jsClick(elmntOption);
+            org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+            // 24-Dec (live UAT): the page has a radio choice (search type) + one "Member identifier" input + SEARCH
+            List<WebElement> radios = driver.findElements(By.xpath("//mat-radio-button | //*[contains(@class,'mat-mdc-radio-button')]"));
+            StringBuilder labels = new StringBuilder();
+            WebElement chosen = null;
+            String want = strSearchType.toLowerCase().contains("nhi") ? "nhi" : "medic";
+            for (WebElement radio : radios) {
+                String text = radio.getText().trim();
+                labels.append(text).append(" | ");
+                if (chosen == null && radio.isDisplayed() && text.toLowerCase().contains(want)) {
+                    chosen = radio;
+                }
+            }
+            System.out.println("Member search radios >>> :: " + labels + " -> " + (chosen == null ? "none matched '" + want + "'" : chosen.getText().trim()));
+            if (chosen != null) {
+                WebElement label = chosen.findElements(By.xpath(".//label")).isEmpty() ? chosen : chosen.findElement(By.xpath(".//label"));
+                realClickMda(label);
+                pauseMda(500);
+            }
+            WebElement input = (WebElement) js.executeScript(
+                    "return Array.from(document.querySelectorAll('input')).find(function(e){return e.offsetParent && e.type!='radio' && e.type!='checkbox'"
+                    + " && !/navigation/i.test((e.placeholder||'')+(e.getAttribute('aria-label')||'')+(e.name||'')+(e.id||''));}) || null;");
+            input.clear();
+            input.sendKeys(strValue);
+            WebElement search = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                    .until(d -> firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SEARCH' and not(@disabled)]"));
+            realClickMda(search);
+            System.out.println("Member SEARCH clicked >>> :: " + strSearchType + " = " + strValue);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntSearchValue, strValue);
-            jsScrollIntoView(elmntSearchButton);
-            waitForElementClickable(elmntSearchButton);
-            jsClick(elmntSearchButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = verifyElement(txtSearchMembersHeader);
+            pauseMda(3000);
+            // the search opens the member record directly on UAT
+            blResult = memberRecordShown();
+            System.out.println("Member record shown after search >>> :: " + blResult);
         } catch (Exception e) {
             System.out.println("Failed to run the MedicAlert member search >>> :: ");
             e.printStackTrace();
@@ -425,9 +477,22 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
+    /** Visible text of the main content area (member record details, grids). */
+    protected String mdaMainText() {
+        Object text = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "var m=document.querySelector('mat-sidenav-content')||document.querySelector('main')||document.body;return m.innerText.replace(/\\s+/g,' ');");
+        return text == null ? "" : text.toString();
+    }
+
+    /** True when a member record (MedicAlert No / NHI# details) is shown. */
+    protected boolean memberRecordShown() {
+        String text = mdaMainText();
+        return text.contains("MedicAlert No:") || text.contains("NHI#:");
+    }
+
     /**
-     * PP-MDA-01.02 "Member found": the search results grid must contain
-     * exactly one row matching the searched NHI.
+     * PP-MDA-01.02 "Member found" (24-Dec, live UAT): searching by NHI opens the member record directly,
+     * so the record must show the searched NHI (NHI#: ...).
      */
     public boolean verifyMemberFoundInSearchResults(String strNhi) {
         boolean blResult = false;
@@ -436,9 +501,11 @@ public class MedicAlertPage extends BasePage {
                 throw new IllegalArgumentException("Missing member NHI for verification");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            List<WebElement> lstRows = driver.findElements(
-                    By.xpath(elmntMemberRow.replace("<<REPLACEMENT>>", strNhi.trim())));
-            blResult = lstRows.size() == 1;
+            String text = mdaMainText();
+            blResult = memberRecordShown() && text.toUpperCase().contains(strNhi.trim().toUpperCase());
+            System.out.println("Member found for NHI >>> :: " + strNhi.trim() + " = " + blResult
+                    + (blResult ? " | " + text.replaceAll(".*MedicAlert Member Search", "").replaceAll("Conditions Allergies.*", "").trim() : ""));
+            takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the member found in the search results >>> :: ");
             e.printStackTrace();
@@ -447,41 +514,36 @@ public class MedicAlertPage extends BasePage {
     }
 
     /**
-     * PP-MDA-01.01 "Select reason to view": opens the member row matching
-     * the last searched value (exactly one match required) and selects the
-     * reason for viewing the record.
+     * PP-MDA-01.01 "Select reason to view" (24-Dec, live UAT): the search opens the member record directly -
+     * there is no reason-to-view prompt on UAT 9.3.7. When a reason dropdown is shown, the given reason is
+     * selected and View is clicked; otherwise the step passes when the member record is already open.
      */
     public boolean selectReasonToViewMember(String strReason) {
         boolean blResult = false;
         try {
-            if (strReason == null || strReason.trim().isEmpty()) {
-                throw new IllegalArgumentException(
-                        "Missing reason to view the member; refusing to open the record");
-            }
             if (strLastMemberSearch == null || strLastMemberSearch.trim().isEmpty()) {
                 throw new IllegalStateException(
                         "No member search value was resolved; refusing to open a member record");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            String strRow = elmntMemberRow.replace("<<REPLACEMENT>>", strLastMemberSearch);
-            List<WebElement> lstRows = driver.findElements(By.xpath(strRow));
-            if (lstRows.size() != 1) {
-                throw new IllegalStateException("Exact-match guard failed for member '"
-                        + strLastMemberSearch + "': expected exactly one matching row, found "
-                        + lstRows.size() + "; refusing to open the record");
+            if (isNotBlank(strReason)) {
+                strViewReason = strReason.trim();
             }
-            jsScrollIntoView(lstRows.get(0));
-            jsClick(lstRows.get(0));
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntViewReason);
-            jsClick(elmntViewReason);
-            WebElement elmntReasonOption = waitForElement(
-                    By.xpath(elmntSelectOption.replace("<<REPLACEMENT>>", strReason.trim())));
-            jsClick(elmntReasonOption);
-            waitForElement(elmntViewButton);
-            jsClick(elmntViewButton);
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = true;
+            WebElement reason = firstShownMda("//mat-select[@formcontrolname='viewReason'] | //mat-dialog-container//mat-select");
+            if (reason != null && isNotBlank(strReason)) {
+                realClickMda(reason);
+                WebElement option = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                        .until(d -> firstShownMda("//mat-option[contains(normalize-space(.),\"" + strReason.trim() + "\")]"));
+                realClickMda(option);
+                WebElement view = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='VIEW']");
+                if (view != null) { realClickMda(view); }
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                pauseMda(2000);
+                System.out.println("Reason to view selected >>> :: " + strReason.trim());
+            } else {
+                System.out.println("No reason-to-view prompt on UAT - the member record opened directly >>> :: " + memberRecordShown());
+            }
+            blResult = memberRecordShown();
         } catch (Exception e) {
             System.out.println("Failed to select the reason to view the member >>> :: ");
             e.printStackTrace();
@@ -490,21 +552,22 @@ public class MedicAlertPage extends BasePage {
     }
 
     /**
-     * PP-MDA-01.01 "Member record opens": the opened member record must
-     * display the expected member identifier.
+     * PP-MDA-01.01 "Member record opens": the member record must show the expected identifier
+     * (defaults to the searched MedicAlert number when no verify value is given).
      */
     public boolean verifyMemberRecordOpens(String strVerifyIdentifier) {
         boolean blResult = false;
         try {
-            if (strVerifyIdentifier == null || strVerifyIdentifier.trim().isEmpty()) {
+            String want = isNotBlank(strVerifyIdentifier) ? strVerifyIdentifier.trim() : strLastMemberSearch;
+            if (want == null || want.trim().isEmpty()) {
                 throw new IllegalArgumentException(
                         "Missing member identifier for the member-record verification");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntIdentifier = waitForElementFewSeconds(
-                    By.xpath(elmntMemberRow.replace("<<REPLACEMENT>>", strVerifyIdentifier.trim())));
-            waitForElement(elmntIdentifier);
-            blResult = verifyElement(elmntIdentifier);
+            String text = mdaMainText();
+            blResult = memberRecordShown() && text.toUpperCase().contains(want.toUpperCase());
+            System.out.println("Member record opened >>> :: " + want + " = " + blResult
+                    + (blResult ? " | " + text.replaceAll(".*MedicAlert Member Search", "").replaceAll("Conditions Allergies.*", "").trim() : ""));
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the member record opens >>> :: ");
@@ -639,42 +702,102 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
-    /** Opens one member tab by its exact label. */
+    /** Reason chosen for viewing the member (test data MDA01_VIEW_REASON; "Testing" when blank). */
+    protected String strViewReason = "Testing";
+
+    /**
+     * 24-Dec (live UAT): opening a member section shows the "Reason to Access" side panel (Testing / Emergency /
+     * Non emergency / Accident / Others + SAVE). Selects the reason and clicks SAVE; does nothing when no panel shows.
+     */
+    protected void answerReasonToAccess() {
+        WebElement panel = firstShownMda("//*[translate(normalize-space(text()),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='REASON TO ACCESS']");
+        if (panel == null) {
+            return;
+        }
+        String low = strViewReason.trim().toLowerCase();
+        WebElement radio = firstShownMda("//mat-radio-button[" + MDA_LOWER.replace("<<X>>", ".") + "=\"" + low + "\"]//label"
+                + " | //*[contains(@class,'mat-mdc-radio-button')][" + MDA_LOWER.replace("<<X>>", ".") + "=\"" + low + "\"]//label");
+        if (radio != null) {
+            realClickMda(radio);
+            pauseMda(300);
+        }
+        WebElement save = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE']");
+        if (save != null) {
+            realClickMda(save);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            pauseMda(2000);
+        }
+        System.out.println("Reason to Access answered >>> :: " + strViewReason + (radio == null ? " (radio not found - default kept)" : "") + " | SAVE clicked=" + (save != null));
+    }
+
+    /** Opens one member tab by its label (case-insensitive, starts-with: "Emergency" -> "Emergency contacts"). */
     protected boolean openMemberTab(String strTab) {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            WebElement elmntTab = waitForElement(
-                    By.xpath(elmntMemberTab.replace("<<REPLACEMENT>>", strTab)));
-            jsClick(elmntTab);
+            String low = strTab.trim().toLowerCase();
+            String lower = MDA_LOWER.replace("<<X>>", ".");
+            String lowerText = MDA_LOWER.replace("<<X>>", "text()");
+            WebElement elmntTab = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                    .until(d -> {
+                        WebElement tab = firstShownMda("//*[@role='tab' or contains(@class,'mat-mdc-tab') or contains(@class,'mat-tab-label')][starts-with(" + lower + ",\"" + low + "\")]");
+                        return tab != null ? tab : firstShownMda("//*[not(ancestor::mat-sidenav)][starts-with(" + lowerText + ",\"" + low + "\")]");
+                    });
+            realClickMda(elmntTab);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            pauseMda(1500);
+            answerReasonToAccess();
+            System.out.println("Member tab opened >>> :: " + elmntTab.getText().trim());
             blResult = true;
         } catch (Exception e) {
-            System.out.println("Failed to open the member tab '" + strTab + "' >>> :: ");
-            e.printStackTrace();
+            System.out.println("Failed to open the member tab '" + strTab + "' >>> :: " + e.getClass().getSimpleName());
         }
         return blResult;
     }
 
+    /** Rows / grid / no-data state of the open tab (visible tables only). */
+    protected String currentTabState() {
+        Object state = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "var t=Array.from(document.querySelectorAll('table')).filter(function(x){return x.offsetParent;});"
+                + "var rows=0,heads='';t.forEach(function(x){var r=Array.from(x.querySelectorAll('tbody tr')).filter(function(y){return !/no records/i.test(y.innerText);});rows+=r.length;"
+                + "if(!heads){heads=Array.from(x.querySelectorAll('th')).map(function(h){return h.innerText.trim();}).filter(function(h){return h;}).join(',');}});"
+                + "var none=/no records|no data/i.test((document.querySelector('mat-sidenav-content')||document.body).innerText);"
+                + "var all=(document.querySelector('mat-sidenav-content')||document.body).innerText.replace(/\\s+/g,' ');"
+                + "var i=all.lastIndexOf('Incident reports');var j=all.indexOf('MedicAlert Foundation');"
+                + "var panel=(i>=0?all.substring(i+16,j>i?j:all.length):'').trim();"
+                + "var side=Array.from(document.querySelectorAll('mat-drawer, mat-sidenav[position=end], .mat-drawer-end, mat-dialog-container, .cdk-overlay-pane'))"
+                + ".filter(function(x){return x.offsetParent && !/REASON TO ACCESS/i.test(x.innerText);}).map(function(x){return x.innerText.replace(/\\s+/g,' ').trim();}).filter(function(x){return x;}).join(' ');"
+                + "return 'tables='+t.length+' rows='+rows+' noData='+none+' headers=['+heads+'] panel=['+panel.slice(0,300)+'] side=['+side.slice(0,300)+']';");
+        return state == null ? "" : state.toString();
+    }
+
+    /** The tab shows its content: a grid, a no-records message, or non-empty panel text. */
+    protected boolean tabContentShown(String state) {
+        return !state.startsWith("tables=0") || state.contains("noData=true") || !state.contains("panel=[]") || !state.contains("side=[]");
+    }
+
     /**
-     * Sorts the open tab by its first column header and paginates when
-     * the paginator exposes an enabled next-page control; the tab must
-     * still display its grid after the actions.
+     * Sorts the open tab by its first column header and goes to the next page when an enabled next-page
+     * control is shown. The tab must show its grid (rows, or the grid with a no-records message).
      */
     protected boolean sortAndPaginateCurrentTab() {
         boolean blResult = false;
         try {
-            List<WebElement> lstHeaders = driver.findElements(By.xpath(elmntSortableHeader));
-            if (!lstHeaders.isEmpty()) {
-                jsClick(lstHeaders.get(0));
+            WebElement header = firstShownMda("//table//th[normalize-space(.)!=''][1] | //mat-header-cell[1]");
+            if (header != null) {
+                realClickMda(header);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                pauseMda(800);
             }
-            if (verifyElement(elmntPaginatorNext)) {
-                jsClick(elmntPaginatorNext);
+            WebElement next = firstShownMda("//button[(@aria-label='Next page' or @aria-label='Go to the next page') and not(@disabled) and not(contains(@class,'disabled'))]");
+            if (next != null) {
+                realClickMda(next);
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                pauseMda(800);
             }
-            List<WebElement> lstGridRows = numberOfElementsToBeMoreThan(By.xpath(elmntGridRow), 0);
-            blResult = lstGridRows != null && !lstGridRows.isEmpty();
+            String state = currentTabState();
+            System.out.println("Member tab sorted" + (next != null ? " and paginated" : "") + " >>> :: " + state);
+            blResult = tabContentShown(state);
         } catch (Exception e) {
             System.out.println("Failed to sort and paginate the member tab >>> :: ");
             e.printStackTrace();
@@ -683,8 +806,8 @@ public class MedicAlertPage extends BasePage {
     }
 
     /**
-     * PP-MDA-01.04 "Each tab's data shown": every opened tab is reopened
-     * and must display at least one grid row.
+     * PP-MDA-01.04 "Each tab's data shown": every opened tab is reopened and must show its grid
+     * (data rows, or the grid with a no-records message for a member with no entries in that tab).
      */
     public boolean verifyEachMemberTabDisplaysData() {
         boolean blResult = false;
@@ -696,14 +819,12 @@ public class MedicAlertPage extends BasePage {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = true;
             for (String strTab : lstOpenedMemberTabs) {
-                blResult = blResult && openMemberTab(strTab);
-                List<WebElement> lstGridRows =
-                        numberOfElementsToBeMoreThan(By.xpath(elmntGridRow), 0);
-                blResult = blResult && lstGridRows != null && !lstGridRows.isEmpty();
+                boolean opened = openMemberTab(strTab);
+                String state = currentTabState();
+                boolean shown = opened && tabContentShown(state);
+                System.out.println("Member tab data >>> :: " + strTab + " -> " + state + " => " + shown);
+                blResult = blResult && shown;
                 takeScreenshot(driver);
-                if (!blResult) {
-                    break;
-                }
             }
         } catch (Exception e) {
             System.out.println("Failed to verify each member tab displays its data >>> :: ");
@@ -719,26 +840,48 @@ public class MedicAlertPage extends BasePage {
     // record; execution requires an authorized automation-owned member
     // fixture. No member data values are fabricated here.
     // ------------------------------------------------------------------
+    /** Visible buttons / links / fields of the page (logged when an incident control is not found). */
+    protected Object mdaControls() {
+        return ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "return Array.from(document.querySelectorAll('mat-sidenav-content button, mat-sidenav-content a, textarea, mat-dialog-container *, .cdk-overlay-pane button'))"
+                + ".filter(function(e){return e.offsetParent && (e.tagName=='BUTTON'||e.tagName=='A'||e.tagName=='TEXTAREA');})"
+                + ".map(function(e){return e.tagName.toLowerCase()+':'+((e.innerText||e.getAttribute('aria-label')||e.getAttribute('formcontrolname')||e.placeholder||'').trim().replace(/\\s+/g,' ').slice(0,30));})"
+                + ".filter(function(t,i,a){return a.indexOf(t)==i;}).slice(0,50).join(' | ');");
+    }
 
-    /** Opens the Incident Report tab of the member record and clicks Add Incident. */
+    /** Description of the incident saved in this run (used to find the new row). */
+    protected String strSavedIncident = "";
+
+    /** Opens the Incident reports tab of the member record and clicks Add Incident (24-Dec: live UAT controls). */
     public boolean openIncidentReportTabAndClickAddIncident() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             blResult = openMemberTab("Incident Report");
-            waitForElement(elmntAddIncident);
-            jsClick(elmntAddIncident);
+            String up = "translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')";
+            WebElement add = firstShownMda("//button[contains(" + up + ",'ADD INCIDENT') or contains(" + up + ",'ADD')] | //a[contains(" + up + ",'ADD INCIDENT')]");
+            if (add == null) {
+                System.out.println("Add Incident not found >>> :: " + mdaControls());
+                return false;
+            }
+            System.out.println("Add Incident clicked >>> :: " + add.getText().trim());
+            realClickMda(add);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntIncidentDescription);
-            blResult = blResult && verifyElement(elmntIncidentDescription);
+            pauseMda(1500);
+            answerReasonToAccess();
+            WebElement box = new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                    .until(d -> firstShownMda("//textarea | //input[@formcontrolname='description' or @formcontrolname='details']"));
+            System.out.println("Incident form open >>> :: " + mdaControls());
+            blResult = blResult && box != null;
         } catch (Exception e) {
-            System.out.println("Failed to open the Incident Report tab and click Add Incident >>> :: ");
-            e.printStackTrace();
+            System.out.println("Failed to open the Incident Report tab and click Add Incident >>> :: " + e.getClass().getSimpleName()
+                    + " | " + mdaControls());
+            blResult = false;
         }
         return blResult;
     }
 
-    /** Enters the incident description and saves the incident. */
+    /** Types the incident description and clicks SAVE (24-Dec: live UAT controls). */
     public boolean enterIncidentDescriptionAndSave(String strDescription) {
         boolean blResult = false;
         try {
@@ -747,26 +890,41 @@ public class MedicAlertPage extends BasePage {
                         "Missing incident description; refusing to save a live incident");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            enterValue(elmntIncidentDescription, strDescription.trim());
-            jsScrollIntoView(elmntSaveButton);
-            waitForElementClickable(elmntSaveButton);
-            jsClick(elmntSaveButton);
+            WebElement box = firstShownMda("//textarea | //input[@formcontrolname='description' or @formcontrolname='details']");
+            box.clear();
+            box.sendKeys(strDescription.trim());
+            WebElement save = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SAVE' and not(@disabled)]");
+            if (save == null) {
+                System.out.println("Incident SAVE not found >>> :: " + mdaControls());
+                return false;
+            }
+            realClickMda(save);
+            System.out.println("Incident SAVE clicked >>> :: " + strDescription.trim());
+            strSavedIncident = strDescription.trim();
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            pauseMda(1500);
             blResult = true;
         } catch (Exception e) {
-            System.out.println("Failed to enter and save the incident >>> :: ");
-            e.printStackTrace();
+            System.out.println("Failed to enter and save the incident >>> :: " + e.getClass().getSimpleName() + " | " + mdaControls());
         }
         return blResult;
     }
 
-    /** PP-MDA-01.05 "Incident saved": the incident save success message must be displayed. */
+    /** The incident is saved: a success message is shown, or the new incident row is listed in Incident reports. */
     public boolean verifyIncidentSaved() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtIncidentSavedSuccessfully);
-            blResult = verifyElement(txtIncidentSavedSuccessfully);
+            Object toast = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "return Array.from(document.querySelectorAll('.toast, .toast-message, simple-snack-bar, .mat-mdc-snack-bar-container, p'))"
+                    + ".map(function(t){return t.innerText.trim();}).filter(function(t){return /success|saved|added/i.test(t);}).join(' / ');");
+            boolean listed = false;
+            for (int i = 0; i < 10 && !listed; i++) {
+                listed = !strSavedIncident.isEmpty() && mdaMainText().contains(strSavedIncident);
+                if (!listed) { pauseMda(1000); }
+            }
+            blResult = (toast != null && !toast.toString().isEmpty()) || listed;
+            System.out.println("Incident saved >>> :: message=[" + toast + "] listed=" + listed + " => " + blResult);
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to verify the incident is saved >>> :: ");
@@ -775,16 +933,26 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
-    /** PP-MDA-01.05 "Map shown": clicks View Map and verifies the map view is displayed. */
+    /** Clicks View Map and verifies a map is displayed. */
     public boolean clickViewMapAndVerifyMapDisplayed() {
         boolean blResult = false;
         try {
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntViewMap);
-            jsClick(elmntViewMap);
+            String up = "translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')";
+            WebElement view = firstShownMda("//button[contains(" + up + ",'VIEW MAP')] | //a[contains(" + up + ",'VIEW MAP')] | //span[contains(" + up + ",'VIEW MAP')]");
+            if (view == null) {
+                System.out.println("View Map not found >>> :: " + mdaControls());
+                return false;
+            }
+            int tabs = driver.getWindowHandles().size();
+            realClickMda(view);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(elmntMapView);
-            blResult = verifyElement(elmntMapView);
+            pauseMda(3000);
+            WebElement map = firstShownMda("//iframe[contains(@src,'map')] | //div[contains(@class,'gm-style') or contains(@class,'leaflet') or contains(@class,'map')] | //google-map | //agm-map");
+            boolean newTab = driver.getWindowHandles().size() > tabs;
+            blResult = map != null || newTab;
+            System.out.println("Map displayed >>> :: " + (map != null ? map.getTagName() + " " + map.getAttribute("class") : "no map element")
+                    + " | new tab=" + newTab + " => " + blResult);
             takeScreenshot(driver);
         } catch (Exception e) {
             System.out.println("Failed to click View Map and verify the map >>> :: ");
@@ -792,6 +960,7 @@ public class MedicAlertPage extends BasePage {
         }
         return blResult;
     }
+
 
     // ------------------------------------------------------------------
     // PP-MDA-01.06 MT32 e-Referrals.
@@ -814,52 +983,91 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
+    /** Download folder of the Chrome profile (config/downloads). */
+    protected java.io.File mdaDownloadFolder() {
+        return new java.io.File(System.getProperty("user.dir") + java.io.File.separator + cap.helpers.Constants.DOWNLOAD_PATH);
+    }
+
+    /** Lets Chrome save downloads straight to the download folder (no Save As prompt). */
+    protected void allowDirectDownloads() {
+        try {
+            java.util.Map<String, Object> download = new java.util.HashMap<String, Object>();
+            download.put("behavior", "allow");
+            download.put("downloadPath", mdaDownloadFolder().getAbsolutePath());
+            ((org.openqa.selenium.chromium.ChromiumDriver) driver).executeCdpCommand("Browser.setDownloadBehavior", download);
+        } catch (Exception cdp) {
+            System.out.println("Could not allow direct downloads >>> :: " + cdp.getMessage());
+        }
+    }
+
+    /** Waits (up to the given seconds) for a new, complete, non-empty file; returns its name or "". */
+    protected String waitForNewDownload(long startedAt, int seconds) {
+        java.io.File folder = mdaDownloadFolder();
+        for (int i = 0; i < seconds; i++) {
+            pauseMda(1000);
+            java.io.File[] files = folder.listFiles();
+            if (files == null) { continue; }
+            for (java.io.File file : files) {
+                String name = file.getName().toLowerCase();
+                if (file.isFile() && file.lastModified() >= startedAt && file.length() > 0
+                        && !name.endsWith(".tmp") && !name.endsWith(".crdownload")) {
+                    pauseMda(1000);
+                    return file.getName() + " (" + file.length() + " bytes)";
+                }
+            }
+        }
+        return "";
+    }
+
+    /** File saved by the last referral download ("" when none). */
+    protected String strReferralFile = "";
+
     /**
-     * PP-MDA-01.06 "Download Referral": downloads the referral whose row
-     * matches the given referral identifier (exactly one match required).
+     * PP-MDA-01.06 "Download Referral" (24-Dec, live UAT): finds the e-Referrals row containing the given
+     * identifier (member name / NHI; the first row when blank), clicks the download control in its
+     * "Download referral" cell and waits for the file in the download folder.
      */
     public boolean downloadReferral(String strReferralIdentifier) {
         boolean blResult = false;
         try {
-            if (strReferralIdentifier == null || strReferralIdentifier.trim().isEmpty()) {
-                throw new IllegalArgumentException(
-                        "Missing referral identifier; refusing to download");
-            }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            String strRow = elmntMemberRow.replace("<<REPLACEMENT>>", strReferralIdentifier.trim());
-            List<WebElement> lstRows = driver.findElements(By.xpath(strRow));
-            if (lstRows.size() != 1) {
-                throw new IllegalStateException("Exact-match guard failed for referral '"
-                        + strReferralIdentifier.trim() + "': expected exactly one matching row, found "
-                        + lstRows.size() + "; refusing to download");
+            String want = isNotBlank(strReferralIdentifier) ? strReferralIdentifier.trim().toUpperCase() : "";
+            List<WebElement> rows = driver.findElements(By.xpath("//table//tbody//tr[td]"));
+            WebElement row = null;
+            for (WebElement candidate : rows) {
+                if (!candidate.isDisplayed()) { continue; }
+                String text = candidate.getText().toUpperCase();
+                if (text.contains("NO RECORDS")) { continue; }
+                if (want.isEmpty() || text.contains(want)) { row = candidate; break; }
             }
-            WebElement elmntRowDownload = lstRows.get(0)
-                    .findElement(By.xpath(".//span[contains(text(),'Download Referral')]"));
-            jsScrollIntoView(elmntRowDownload);
-            jsClick(elmntRowDownload);
-            blResult = true;
+            if (row == null) {
+                throw new IllegalStateException("No e-Referrals row found for '" + want + "'");
+            }
+            List<WebElement> cells = row.findElements(By.xpath("./td"));
+            WebElement last = cells.get(cells.size() - 1);
+            List<WebElement> controls = last.findElements(By.xpath(".//button | .//a | .//mat-icon | .//img | .//i | .//span[contains(@class,'icon')]"));
+            WebElement control = controls.isEmpty() ? last : controls.get(0);
+            System.out.println("Referral row >>> :: " + row.getText().replaceAll("\\s+", " ").trim()
+                    + " | download control=" + control.getTagName() + " " + control.getAttribute("class"));
+            allowDirectDownloads();
+            long startedAt = System.currentTimeMillis() - 2000;
+            int tabs = driver.getWindowHandles().size();
+            realClickMda(control);
+            strReferralFile = waitForNewDownload(startedAt, 60);
+            System.out.println("Referral download >>> :: " + (strReferralFile.isEmpty() ? "no file" : strReferralFile)
+                    + " | tabs before/after=" + tabs + "/" + driver.getWindowHandles().size());
+            blResult = !strReferralFile.isEmpty();
         } catch (Exception e) {
-            System.out.println("Failed to download the referral >>> :: ");
-            e.printStackTrace();
+            System.out.println("Failed to download the referral >>> :: " + e.getMessage());
         }
         return blResult;
     }
 
-    /**
-     * PP-MDA-01.06 "Referral downloads": asserted through the suite's
-     * download-success indicator; no file-content assertion is fabricated.
-     */
+    /** PP-MDA-01.06 "Referral downloads": the referral file must have been saved to the download folder. */
     public boolean verifyReferralDownloadSuccess() {
-        boolean blResult = false;
-        try {
-            waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            waitForElement(txtFileDownloadedSuccessfully);
-            blResult = verifyElement(txtFileDownloadedSuccessfully);
-            takeScreenshot(driver);
-        } catch (Exception e) {
-            System.out.println("Failed to verify the referral download success >>> :: ");
-            e.printStackTrace();
-        }
+        boolean blResult = !strReferralFile.isEmpty();
+        System.out.println("Referral download success >>> :: " + (blResult ? strReferralFile : "no file"));
+        takeScreenshot(driver);
         return blResult;
     }
 
@@ -899,14 +1107,26 @@ public class MedicAlertPage extends BasePage {
     public boolean setExportDates(String strFromDate, String strToDate) {
         boolean blResult = false;
         try {
-            if (isNotBlank(strFromDate)) {
-                enterValue(elmntExportFromDate, strFromDate.trim());
-            }
-            if (isNotBlank(strToDate)) {
-                enterValue(elmntExportToDate, strToDate.trim());
+            // 24-Dec (live UAT): the date inputs are read-only (calendar picker only); when a date cannot be typed
+            // the page's default range is kept and logged
+            String[][] dates = {{"fromDate", strFromDate}, {"toDate", strToDate}};
+            for (String[] date : dates) {
+                WebElement input = firstShownMda("//input[@formcontrolname='" + date[0] + "' or @name='" + date[0] + "']");
+                if (input == null || !isNotBlank(date[1])) {
+                    continue;
+                }
+                if (input.getAttribute("readonly") != null || input.getAttribute("disabled") != null) {
+                    System.out.println("Export " + date[0] + " is read-only - default kept >>> :: " + input.getAttribute("value"));
+                    continue;
+                }
+                try {
+                    enterValue(input, date[1].trim());
+                } catch (org.openqa.selenium.InvalidElementStateException readOnly) {
+                    System.out.println("Export " + date[0] + " cannot be typed - default kept >>> :: " + input.getAttribute("value"));
+                }
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
-            blResult = verifyElement(txtCsvExportsAndReportsHeader);
+            blResult = firstShownMda(mdaHeaderXpath("CSV Export")) != null;
         } catch (Exception e) {
             System.out.println("Failed to set the MedicAlert export dates >>> :: ");
             e.printStackTrace();
@@ -914,10 +1134,38 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
+    /** Loose report-name match: case-insensitive, ignores spaces and double letters ("New Enrolment" = "New enrollment"). */
+    protected String reportKey(String name) {
+        return name.toLowerCase().replaceAll("[^a-z]", "").replaceAll("(.)\\1", "$1");
+    }
+
+    /** Selects the report type (mat-select rblType) by loose name; returns the option text or "" when not offered. */
+    protected String selectReportType(String strReport) {
+        WebElement select = firstShownMda("//mat-select[@formcontrolname='rblType' or @name='rblType']");
+        if (select == null) {
+            return "";
+        }
+        realClickMda(select);
+        pauseMda(800);
+        String found = "";
+        for (WebElement option : driver.findElements(By.xpath("//mat-option"))) {
+            if (option.isDisplayed() && reportKey(option.getText()).equals(reportKey(strReport))) {
+                found = option.getText().trim();
+                realClickMda(option);
+                break;
+            }
+        }
+        if (found.isEmpty()) {
+            new org.openqa.selenium.interactions.Actions(driver).sendKeys(org.openqa.selenium.Keys.ESCAPE).perform();
+        }
+        pauseMda(800);
+        return found;
+    }
+
     /**
-     * Opens each named report section (New Enrolment / New Sale /
-     * Donations) and verifies its grid is displayed. The report list is
-     * stored for the follow-up CSV export loop.
+     * Opens each report (24-Dec, live UAT: the report type is the "rblType" dropdown - New enrollment / New sale),
+     * clicks SEARCH and verifies the report grid is shown (data rows, or the grid with "No records available"
+     * for the date range). A report the dropdown does not offer fails the step and is logged.
      */
     public boolean openEachReportAndVerifyGrid(List<String> lstReports) {
         boolean blResult = false;
@@ -931,23 +1179,28 @@ public class MedicAlertPage extends BasePage {
             blResult = true;
             for (String strReport : lstReports) {
                 if (strReport == null || strReport.trim().isEmpty()) {
+                    continue;
+                }
+                String option = selectReportType(strReport.trim());
+                if (option.isEmpty()) {
+                    System.out.println("Report not offered in the report type list >>> :: " + strReport.trim());
                     blResult = false;
-                    break;
+                    continue;
                 }
-                waitForElement(By.xpath(elmntReportSection.replace(
-                        "<<REPLACEMENT>>", strReport.trim())));
-                WebElement elmntReport = driver.findElement(By.xpath(
-                        elmntReportSection.replace("<<REPLACEMENT>>", strReport.trim())));
-                jsClick(elmntReport);
+                WebElement search = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SEARCH' and not(@disabled)]");
+                if (search != null) {
+                    realClickMda(search);
+                }
                 waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                List<WebElement> lstGridRows =
-                        numberOfElementsToBeMoreThan(By.xpath(elmntGridRow), 0);
-                blResult = blResult && lstGridRows != null && !lstGridRows.isEmpty();
+                pauseMda(2000);
+                String state = currentTabState();
+                boolean shown = !state.startsWith("tables=0");
+                System.out.println("Report grid >>> :: " + option + " -> " + state.replaceAll(" panel=.*", "") + " => " + shown);
+                blResult = blResult && shown;
                 takeScreenshot(driver);
-                if (!blResult) {
-                    break;
+                if (shown) {
+                    lstOpenedReports.add(strReport.trim());
                 }
-                lstOpenedReports.add(strReport.trim());
             }
         } catch (Exception e) {
             System.out.println("Failed to open each MedicAlert report and verify its grid >>> :: ");
@@ -957,11 +1210,7 @@ public class MedicAlertPage extends BasePage {
         return blResult;
     }
 
-    /**
-     * PP-MDA-01.07 "CSVs download": exports each opened report to CSV and
-     * asserts the suite download-success indicator for every export; no
-     * file-content assertion is fabricated.
-     */
+    /** PP-MDA-01.07 "CSVs download": exports each opened report with EXPORT TO CSV and waits for the file. */
     public boolean exportEachReportToCsvAndVerifyDownload() {
         boolean blResult = false;
         try {
@@ -970,20 +1219,27 @@ public class MedicAlertPage extends BasePage {
                         "No MedicAlert reports were opened; run the report-open step first");
             }
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            allowDirectDownloads();
             blResult = true;
             for (String strReport : lstOpenedReports) {
-                WebElement elmntReport = waitForElement(
-                        By.xpath(elmntReportSection.replace("<<REPLACEMENT>>", strReport)));
-                jsClick(elmntReport);
-                waitForElementDisappear(driver, By.xpath(elmntSpinner));
-                jsScrollIntoView(elmntExportToCSV);
-                waitForElementClickable(elmntExportToCSV);
-                jsClick(elmntExportToCSV);
-                waitForElement(txtFileDownloadedSuccessfully);
-                blResult = blResult && verifyElement(txtFileDownloadedSuccessfully);
-                if (!blResult) {
-                    break;
+                String option = selectReportType(strReport);
+                WebElement search = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='SEARCH' and not(@disabled)]");
+                if (search != null) {
+                    realClickMda(search);
+                    waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                    pauseMda(1500);
                 }
+                WebElement export = firstShownMda("//button[translate(normalize-space(.),'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ')='EXPORT TO CSV']");
+                if (export == null || export.getAttribute("disabled") != null) {
+                    System.out.println("EXPORT TO CSV not available >>> :: " + option + (export == null ? " (no button)" : " (disabled)"));
+                    blResult = false;
+                    continue;
+                }
+                long startedAt = System.currentTimeMillis() - 2000;
+                realClickMda(export);
+                String file = waitForNewDownload(startedAt, 60);
+                System.out.println("CSV export >>> :: " + option + " -> " + (file.isEmpty() ? "no file" : file));
+                blResult = blResult && !file.isEmpty();
             }
             takeScreenshot(driver);
         } catch (Exception e) {

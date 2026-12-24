@@ -85,9 +85,8 @@ Feature: Video Consultations
     Then the provider signs in without a verification code and chooses "ASK FOR A CODE EVERY TIME" if asked to trust the device
     And As a Provider I am on HomePage and navigate to My Appointment page
     When I search the provider My Appointments for the video appointments of today "<Search_Details>"
-    And I click Join on the provider My Appointments video appointment of the patient "<Patient_Name>"
-    Then I should see the provider video consultation call opened
-    And I close the provider video consultation call window
+    # 24-Dec-2026 (user): don't open the call - only verify the Join button is displayed.
+    Then I should see the Join button on the provider My Appointments video appointment of the patient "<Patient_Name>"
 
     Examples:
       | Provider_Email     | Provider_Password | Search_Details                           | Patient_Name      |

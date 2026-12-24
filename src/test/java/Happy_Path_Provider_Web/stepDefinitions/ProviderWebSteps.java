@@ -2202,6 +2202,20 @@ public class ProviderWebSteps {
         Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickSaveButton());
     }
 
+    @Then("I should see all the merchant account details displayed and filled without entering any details")
+    public void iShouldSeeAllTheMerchantAccountDetailsDisplayedAndFilledWithoutEnteringAnyDetails() {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyMerchantAccountDetailsDisplayed(),
+                "All merchant account details (trading name, customer ID, PxPay user ID, PxPay key) must be displayed and filled");
+    }
+
+    @Then("I select the merchant health centre {string} and verify the merchant account details of every location are displayed and filled")
+    public void iSelectTheMerchantHealthCentreAndVerifyTheMerchantAccountDetailsOfEveryLocation(String strHealthCentre) {
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.selectMerchantHealthCentre(TestDataUtil.getValue(strHealthCentre)),
+                "The health centre must be selectable on Merchant AC Setup");
+        Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.verifyMerchantAccountDetailsForAllLocations(),
+                "Every location's merchant account details must be displayed and filled");
+    }
+
     @When("I click Activate and Submit Request for the merchant account")
     public void iClickActivateAndSubmitRequestForTheMerchantAccount() {
         Assert.assertTrue(providerPageContainer.merchantAccountSetupPage.clickActivateAndSubmitRequest());
@@ -3844,6 +3858,13 @@ public class ProviderWebSteps {
                 TestDataUtil.getValue(strUserName)));
     }
 
+    /** 24-Dec: Ministry Reports page - summary grid plus the "Username: <name> , <date time>" line. */
+    @Then("the report {string} summary grid is shown with the username and the date and time")
+    public void theReportSummaryGridIsShownWithTheUsernameAndTheDateAndTime(String strReport) {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.verifyReportSummaryGridShown(
+                TestDataUtil.getValue(strReport), ""));
+    }
+
     @When("I download the report as Excel")
     public void iDownloadTheReportAsExcel() {
         Assert.assertTrue(providerPageContainer.reportAdminPage.downloadReportAsExcel());
@@ -3851,7 +3872,17 @@ public class ProviderWebSteps {
 
     @When("I download the report as PDF")
     public void iDownloadTheReportAsPdf() {
-        Assert.assertTrue(providerPageContainer.reportAdminPage.downloadReportAsPdf());
+        boolean blDownloaded = providerPageContainer.reportAdminPage.downloadReportAsPdf();
+        if (!blDownloaded) {
+            // the clean-up step is skipped after a failed step, so clean the Downloads folder here as well
+            providerPageContainer.reportAdminPage.cleanUpDownloadsFolder();
+        }
+        Assert.assertTrue(blDownloaded);
+    }
+
+    @When("I clean up the Downloads folder")
+    public void iCleanUpTheDownloadsFolder() {
+        Assert.assertTrue(providerPageContainer.reportAdminPage.cleanUpDownloadsFolder());
     }
 
     // ===================== PP-PAT-06.20 (batch pat06) — Search Patient: Send a Message =====================
@@ -4999,6 +5030,11 @@ public class ProviderWebSteps {
                 && providerPageContainer.providerPatientRecordsPages.clickSearch());
     }
 
+    @Then("the patient search results must show the message {string}")
+    public void thePatientSearchResultsMustShowTheMessage(String strMessage) {
+        patAssert(providerPageContainer.providerPatientRecordsPages.verifySearchMessageDisplayed(strMessage));
+    }
+
     @Then("the advanced search results must show {string}")
     public void theAdvancedSearchResultsMustShow(String strExpectedKey) {
         patAssert(providerPageContainer.providerPatientRecordsPages.verifySearchResultsContain(patDataList(strExpectedKey)));
@@ -5132,8 +5168,11 @@ public class ProviderWebSteps {
     @When("I open the health indicator tab {string}")
     public void iOpenTheHealthIndicatorTab(String strIndicatorKey) {
         String tab = strIndicatorKey.startsWith("&") ? patIndicator(strIndicatorKey).get(0) : strIndicatorKey;
+        // 24-Dec: the "Summary" tab holds the graph filters and a chart, not a grid.
         patAssert(providerPageContainer.providerPatientRecordsPages.openExactTab(tab)
-                && providerPageContainer.providerPatientRecordsPages.waitForGrid());
+                && (tab.equalsIgnoreCase("Summary")
+                        ? providerPageContainer.providerPatientRecordsPages.waitForGraphFilters()
+                        : providerPageContainer.providerPatientRecordsPages.waitForGrid()));
     }
 
     @Then("the indicator grid must show the columns {string}")
@@ -6035,6 +6074,12 @@ public class ProviderWebSteps {
     @Then("I should see the provider video consultation call opened")
     public void iShouldSeeTheProviderVideoConsultationCallOpened() {
         Assert.assertTrue(providerPageContainer.videoConsultationsPage.verifyProviderVideoCallOpened(), "The provider must join the call");
+    }
+
+    @Then("I should see the Join button on the provider My Appointments video appointment of the patient {string}")
+    public void iShouldSeeTheJoinButtonOnTheProviderMyAppointmentsVideoAppointmentOfThePatient(String strPatient) {
+        Assert.assertTrue(providerPageContainer.videoConsultationsPage.verifyJoinButtonDisplayedForPatient(TestDataUtil.getValue(strPatient)),
+                "The Join button must be displayed on the patient's video appointment");
     }
 
     @And("I close the provider video consultation call window")

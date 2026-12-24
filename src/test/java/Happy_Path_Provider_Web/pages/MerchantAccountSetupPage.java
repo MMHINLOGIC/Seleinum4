@@ -278,6 +278,154 @@ public class MerchantAccountSetupPage extends BasePage {
     }
 
     /**
+     * User rule (24/12/26, feature 31): don't enter any merchant/card details - only verify that every field
+     * (trading name, customer ID, PxPay user ID, PxPay key) is displayed and already filled. Nothing is typed or
+     * saved. Values are payment credentials: only filled yes/no and the length are logged, and no screenshot is taken.
+     */
+    public boolean verifyMerchantAccountDetailsDisplayed() {
+        boolean blresult = true;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            String[] arrLabels = {"Trading Name", "Customer ID", "PxPay User ID", "PxPay Key"};
+            WebElement[] arrFields = {elmntTradingName, elmntCustomerId, elmntPxPayUserId, elmntPxPayKey};
+            for (int i = 0; i < arrFields.length; i++) {
+                boolean blShown = false;
+                boolean blFilled = false;
+                int inLength = 0;
+                try {
+                    jsScrollIntoView(arrFields[i]);
+                    blShown = arrFields[i].isDisplayed();
+                    String strValue = arrFields[i].getAttribute("value");
+                    inLength = strValue == null ? 0 : strValue.trim().length();
+                    blFilled = inLength > 0;
+                } catch (Exception eField) {
+                    System.out.println(">>> Merchant field '" + arrLabels[i] + "' not found :: " + eField.getClass().getSimpleName());
+                }
+                System.out.println(">>> Merchant field '" + arrLabels[i] + "' displayed = " + blShown + " | filled = " + blFilled
+                        + " (length " + inLength + ")");
+                blresult = blresult && blShown && blFilled;
+            }
+            System.out.println(">>> All merchant account details displayed and filled = " + blresult);
+        } catch (Exception e) {
+            System.out.println("Failed to verify merchant account details >>> :: ");
+            e.printStackTrace();
+            blresult = false;
+        }
+        return blresult;
+    }
+
+    /**
+     * LIVE-OBSERVED (24/12/26, feature 31 fx1, app 9.3.7): Merchant AC Setup shows a Health centre dropdown and, under
+     * it, one row per location (name, address, 'Activated' badge, edit icon). The edit icon opens the details form on
+     * the right (Trading Name, Customer Id, PxPay User Id, PxPay Key, ...). There is no 'Merchant Account Setup' h1.
+     * For every location row: open it with the edit icon, verify the details are displayed and filled, then CANCEL
+     * (nothing is typed or saved).
+     */
+    /**
+     * LIVE-OBSERVED (24/12/26, feature 31 fx2): there is no mat-select[@formcontrolname='healthCenter'] on 9.3.7 Merchant
+     * AC Setup; the 'Health centre' dropdown already shows the provider's health centre. Keep it when it already shows
+     * the wanted one; otherwise open the dropdown under the 'Health centre' label and pick the option.
+     */
+    public boolean selectMerchantHealthCentre(String strHealthCentre) {
+        boolean blresult = false;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            String strSelect = "(//mat-select[ancestor::mat-form-field[.//mat-label[contains(translate(normalize-space(.),'HEALTCNR','healtcnr'),'health centre')]]]"
+                    + " | //mat-select[contains(translate(@aria-label,'HEALTCNR','healtcnr'),'health centre')] | //mat-select)[1]";
+            java.util.List<WebElement> lstSelect = driver.findElements(By.xpath(strSelect));
+            String strShown = lstSelect.isEmpty() ? "" : lstSelect.get(0).getText().trim();
+            System.out.println(">>> Merchant health centre shown :: '" + strShown + "' | wanted :: '" + strHealthCentre + "'");
+            if (strShown.contains(strHealthCentre)) {
+                return true;
+            }
+            if (lstSelect.isEmpty()) {
+                takeScreenshot(driver);
+                return false;
+            }
+            jsScrollIntoView(lstSelect.get(0));
+            jsClick(lstSelect.get(0));
+            WebElement elmntOption = waitForElement(By.xpath("(//mat-option[contains(normalize-space(.),'" + strHealthCentre + "')])[1]"));
+            jsClick(elmntOption);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            waitForSeconds(2);
+            blresult = lstSelect.get(0).getText().contains(strHealthCentre)
+                    || driver.findElement(By.xpath(strSelect)).getText().contains(strHealthCentre);
+            System.out.println(">>> Merchant health centre selected = " + blresult);
+        } catch (Exception e) {
+            System.out.println("Failed to select the merchant health centre >>> :: " + e.getMessage());
+            takeScreenshot(driver);
+        }
+        return blresult;
+    }
+
+    public boolean verifyMerchantAccountDetailsForAllLocations() {
+        boolean blresult = true;
+        int inChecked = 0;
+        try {
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+            String strBadge = "//*[normalize-space(text())='Activated' or normalize-space(text())='Inactivated'"
+                    + " or normalize-space(text())='Inactive' or normalize-space(text())='Not Activated' or normalize-space(text())='Deactivated']";
+            for (int inWait = 0; inWait < 20 && driver.findElements(By.xpath(strBadge)).isEmpty(); inWait++) {
+                waitForSeconds(1);
+            }
+            int inRows = driver.findElements(By.xpath(strBadge)).size();
+            System.out.println(">>> Merchant location rows found :: " + inRows);
+            if (inRows == 0) {
+                takeScreenshot(driver);
+                return false;
+            }
+            for (int i = 1; i <= inRows; i++) {
+                WebElement elmntBadge = driver.findElement(By.xpath("(" + strBadge + ")[" + i + "]"));
+                // The location row = nearest ancestor that also holds the edit icon.
+                WebElement elmntRow = elmntBadge.findElement(By.xpath("./ancestor::*[.//*[self::mat-icon or self::button or self::img"
+                        + " or local-name()='svg' or contains(@class,'edit')]][1]"));
+                String strRow = elmntRow.getText().replace("\n", " | ").trim();
+                java.util.List<WebElement> lstIcons = elmntRow.findElements(By.xpath(".//*[self::button or self::mat-icon or self::img"
+                        + " or local-name()='svg' or contains(@class,'edit')][not(ancestor::*[self::button or self::mat-icon])]"));
+                if (lstIcons.isEmpty()) {
+                    System.out.println(">>> No edit icon in merchant row :: " + strRow);
+                    blresult = false;
+                    continue;
+                }
+                WebElement elmntEdit = lstIcons.get(lstIcons.size() - 1);
+                jsScrollIntoView(elmntEdit);
+                jsClick(elmntEdit);
+                waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                boolean blForm = false;
+                for (int inWait = 0; inWait < 15 && !blForm; inWait++) {
+                    try { blForm = elmntTradingName.isDisplayed(); } catch (Exception eWait) { waitForSeconds(1); }
+                }
+                System.out.println(">>> Merchant location " + i + "/" + inRows + " :: " + strRow + " :: details form opened = " + blForm);
+                boolean blDetails = blForm && verifyMerchantAccountDetailsDisplayed();
+                blresult = blresult && blDetails;
+                inChecked++;
+                // Leave the form without saving.
+                for (WebElement elmntCancel : driver.findElements(By.xpath("//button[contains(translate(normalize-space(.),'CANEL','canel'),'cancel')]"))) {
+                    try {
+                        if (elmntCancel.isDisplayed()) {
+                            jsClick(elmntCancel);
+                            waitForElementDisappear(driver, By.xpath(elmntSpinner));
+                            waitForSeconds(1);
+                            break;
+                        }
+                    } catch (Exception eCancel) {
+                        // re-rendered
+                    }
+                }
+            }
+            System.out.println(">>> Merchant locations checked :: " + inChecked + " | all details displayed and filled = " + blresult);
+            blresult = blresult && inChecked > 0;
+        } catch (Exception e) {
+            System.out.println("Failed to verify the merchant account details of the locations >>> :: ");
+            e.printStackTrace();
+            blresult = false;
+        }
+        return blresult;
+    }
+
+    /**
      * Saves the merchant account details. Mirrors OnlinePaymentSettingsPage.ClickSaveButton()
      * including the "Changes saved successfully" popup verification.
      */

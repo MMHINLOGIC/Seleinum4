@@ -396,6 +396,20 @@ public class ProviderPatientRecordsPages extends BasePage {
         return true;
     }
 
+    /** Search results area ("Back to search" view): the message (e.g. "No records available") must be displayed. */
+    public boolean verifySearchMessageDisplayed(String strMessage) {
+        By message = By.xpath("//*[not(self::script)][contains(normalize-space(text()),'" + strMessage + "')]");
+        try {
+            WebElement element = new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> firstDisplayed(message));
+            centre(element);
+            takeScreenshot(driver);
+            System.out.println("Search results message displayed >>> :: " + collapse(element.getText()));
+            return true;
+        } catch (Exception e) {
+            return fail("The search results do not show the message '" + strMessage + "'");
+        }
+    }
+
     /** Advanced search results: the page (card or list) must show every expected text. */
     public boolean verifySearchResultsContain(List<String> lstExpected) {
         try {
@@ -561,6 +575,19 @@ public class ProviderPatientRecordsPages extends BasePage {
         }
     }
 
+    /** Health Indicators "Summary" tab: waits for the graph filter panel (Apply Filter) and the chart. */
+    public boolean waitForGraphFilters() {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(30)).until(d ->
+                    firstDisplayed(By.xpath("//button[normalize-space(.)='Apply Filter']")) != null
+                            && firstDisplayed(By.xpath("//kendo-chart")) != null);
+            pause(1000);
+            return true;
+        } catch (Exception e) {
+            return fail("The Health Indicators Summary graph filters did not load");
+        }
+    }
+
     public List<String> getGridHeaders() {
         List<String> headers = new ArrayList<String>();
         for (WebElement th : driver.findElements(By.xpath(scope() + elmntGridHeaders))) {
@@ -644,6 +671,17 @@ public class ProviderPatientRecordsPages extends BasePage {
     /** Selects the "Entries From Health Centre(s)" or the patient entries radio of the active tab. */
     public boolean selectEntriesSource(boolean blHealthCentre) {
         WebElement radio = findEntriesRadio(blHealthCentre);
+        if (radio == null && blHealthCentre) {
+            // 24-Dec (9.3.7): Lab Results and Recalls have no source radios; the tab shows only the
+            // plain label "Entries From Health Centre(s)" and the grid already lists those entries.
+            String scope = scope();
+            WebElement label = firstDisplayed(By.xpath((scope.isEmpty() ? "" : scope)
+                    + "//*[not(self::mat-radio-button)][normalize-space(text())='Entries From Health Centre(s)']"));
+            if (label != null) {
+                System.out.println(">>> Only Health Centre entries on this tab (no source radio) :: ");
+                return true;
+            }
+        }
         if (radio == null) {
             return fail("The " + (blHealthCentre ? "Health Centre" : "patient") + " entries option is not displayed on this tab");
         }
@@ -807,6 +845,56 @@ public class ProviderPatientRecordsPages extends BasePage {
         return fail("The Add New form has no '" + strControl + "' field");
     }
 
+    /**
+     * Survey indicators (Anxiety Severity, Drinking Survey, Depression Severity): clicks ONE answer of the
+     * visible question (index inAnswer, the last answer when the question has fewer) and checks it is selected.
+     */
+    private boolean selectSurveyAnswer(int inAnswer, int inQuestion) {
+        for (int inTry = 0; inTry < 3; inTry++) {
+            try {
+                WebElement group = firstDisplayed(By.xpath("//div[contains(@class,'slide-tray-content')]//mat-radio-group"));
+                if (group == null) {
+                    pause(1000);
+                    continue;
+                }
+                List<WebElement> lstAnswers = new ArrayList<WebElement>();
+                for (WebElement radio : group.findElements(By.xpath(".//mat-radio-button"))) {
+                    if (radio.isDisplayed()) {
+                        lstAnswers.add(radio);
+                    }
+                }
+                if (lstAnswers.isEmpty()) {
+                    pause(1000);
+                    continue;
+                }
+                WebElement pick = lstAnswers.get(Math.min(inAnswer, lstAnswers.size() - 1));
+                List<WebElement> lstLabels = pick.findElements(By.xpath(".//label"));
+                WebElement target = lstLabels.isEmpty() ? pick : lstLabels.get(0);
+                centre(target);
+                try {
+                    target.click();
+                } catch (Exception intercepted) {
+                    jsClick(target);
+                }
+                pause(400);
+                WebElement input = pick.findElement(By.xpath(".//input[@type='radio']"));
+                if (!input.isSelected()) {
+                    jsClick(input);
+                    pause(400);
+                }
+                if (input.isSelected() || String.valueOf(pick.getAttribute("class")).contains("radio-checked")) {
+                    System.out.println(">>> Survey question " + inQuestion + " :: answer selected '" + collapse(pick.getText()) + "'");
+                    return true;
+                }
+            } catch (StaleElementReferenceException stale) {
+                // question re-rendered: try again
+            }
+            pause(800);
+        }
+        System.out.println(">>> Survey question " + inQuestion + " :: no answer could be selected");
+        return false;
+    }
+
     private WebElement trayButton(String strPattern) {
         Object button = js().executeScript(
                 "var c=Array.from(document.querySelectorAll('div.slide-tray-content')).filter(e=>e.getBoundingClientRect().width>0)[0];"
@@ -852,30 +940,57 @@ public class ProviderPatientRecordsPages extends BasePage {
                     break;
                 case "SURVEY":
                     int answer = Integer.parseInt(lstValues.get(0));
+                    int inReAnswers = 0;
                     for (int question = 0; question < 40; question++) {
-                        js().executeScript(
-                                "var c=Array.from(document.querySelectorAll('div.slide-tray-content')).filter(e=>e.getBoundingClientRect().width>0)[0];"
-                                        + "var g=Array.from(c.querySelectorAll('mat-radio-group')).filter(e=>e.getBoundingClientRect().width>0);"
-                                        + "if(g[0]){var r=g[0].querySelectorAll('mat-radio-button')[arguments[0]];var i=g[0].querySelectorAll('input')[arguments[0]];"
-                                        + "var l=r&&(r.querySelector('label')||r);if(l)l.click();if(i&&!i.checked)i.click();}", answer);
+                        // 24-Dec: the survey questions render a moment after the tray opens (and after each NEXT);
+                        // answering before the radio group exists leaves "You must select an answer".
+                        try {
+                            new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> Boolean.TRUE.equals(js().executeScript(
+                                    "var c=Array.from(document.querySelectorAll('div.slide-tray-content')).filter(e=>e.getBoundingClientRect().width>0)[0];"
+                                            + "return !!(c&&Array.from(c.querySelectorAll('mat-radio-group mat-radio-button')).find(e=>e.getBoundingClientRect().width>0));")));
+                        } catch (Exception notYet) {
+                            System.out.println(">>> Survey question " + (question + 1) + " answers not shown after 15s");
+                        }
                         pause(500);
+                        // 24-Dec (user): every question - choose ONE answer first, then click NEXT.
+                        if (!selectSurveyAnswer(answer, question + 1)) {
+                            dismissInfoDialogs();
+                            pause(800);
+                            if (!selectSurveyAnswer(answer, question + 1)) {
+                                return fail("Survey question " + (question + 1) + ": the answer could not be selected");
+                            }
+                        }
                         if (trayButton("confirm") != null) {
+                            // last question answered: CONFIRM & SAVE is clicked below
                             break;
                         }
                         WebElement next = trayButton("^\\s*next\\s*$");
                         if (next == null) {
                             return fail("The survey has neither NEXT nor CONFIRM & SAVE after question " + (question + 1));
                         }
-                        if (!next.isEnabled() || String.valueOf(next.getAttribute("class")).contains("disabled")) {
-                            // The JS answer click was not registered: click the answer natively.
-                            for (WebElement radio : driver.findElements(By.xpath("//div[contains(@class,'slide-tray-content')]//mat-radio-group//mat-radio-button"))) {
-                                try { if (radio.isDisplayed()) { java.util.List<WebElement> lstRadios = radio.findElements(By.xpath("./ancestor::mat-radio-group[1]//mat-radio-button")); WebElement pick = lstRadios.get(Math.min(answer, lstRadios.size() - 1)); centre(pick); pick.click(); break; } } catch (Exception ignore) { }
+                        WebElement previousQuestion = firstDisplayed(By.xpath("//div[contains(@class,'slide-tray-content')]//mat-radio-group"));
+                        safeClick(next);
+                        System.out.println(">>> Survey question " + (question + 1) + " :: NEXT clicked");
+                        if (previousQuestion != null) {
+                            try {
+                                // wait for the answered question to be replaced before answering the next one
+                                new WebDriverWait(driver, Duration.ofSeconds(5)).until(d -> {
+                                    try { return !previousQuestion.isDisplayed(); } catch (StaleElementReferenceException gone) { return true; }
+                                });
+                            } catch (Exception sameElement) {
+                                // the app re-uses the element for the next question
                             }
-                            pause(500);
-                            System.out.println(">>> Survey question " + (question + 1) + " answered natively; NEXT enabled = " + next.isEnabled());
                         }
-                        jsClick(next);
                         pause(1200);
+                        if (firstDisplayed(By.xpath("//mat-dialog-container[contains(normalize-space(.),'must select an answer')]")) != null) {
+                            if (++inReAnswers > 3) {
+                                return fail("Survey question " + (question + 1) + ": 'You must select an answer' kept showing after selecting an answer");
+                            }
+                            // the app did not take the answer: close the popup and answer this question again
+                            dismissInfoDialogs();
+                            System.out.println(">>> Survey question " + (question + 1) + " :: 'You must select an answer' shown, answering again");
+                            question--;
+                        }
                     }
                     break;
                 default:
@@ -890,6 +1005,19 @@ public class ProviderPatientRecordsPages extends BasePage {
                 return fail("The Confirm & Save button is not displayed");
             }
             jsClick(confirm);
+            if ("SURVEY".equalsIgnoreCase(strType)) {
+                pause(1200);
+                if (firstDisplayed(By.xpath("//mat-dialog-container[contains(normalize-space(.),'must select an answer')]")) != null) {
+                    // 24-Dec: the last answer was not taken - answer the last question again, then Confirm & Save
+                    dismissInfoDialogs();
+                    System.out.println(">>> Survey last question :: 'You must select an answer' on Confirm & Save, answering again");
+                    selectSurveyAnswer(Integer.parseInt(lstValues.get(0)), 0);
+                    WebElement confirmAgain = trayButton("confirm");
+                    if (confirmAgain != null) {
+                        jsClick(confirmAgain);
+                    }
+                }
+            }
             String toast = waitForSuccessToast("saved");
             if (!toast.toLowerCase().contains("saved successfully")) {
                 return fail("Saving the indicator showed '" + toast + "' instead of 'Data saved Successfully'");
@@ -1005,10 +1133,16 @@ public class ProviderPatientRecordsPages extends BasePage {
     // ------------------------------------------------------------------
 
     private boolean clickRadio(String strLabel) {
-        WebElement radio = firstDisplayed(By.xpath(scope() + "//mat-radio-button[normalize-space(.)='" + strLabel + "']//input"));
-        if (radio == null) {
+        // 24-Dec: the MDC native radio input is visually hidden (opacity 0) - find the displayed
+        // mat-radio-button by its label, then click its input.
+        WebElement button = firstDisplayed(By.xpath(scope() + "//mat-radio-button[normalize-space(.)='" + strLabel + "']"));
+        if (button == null) {
+            button = firstDisplayed(By.xpath("//mat-radio-button[normalize-space(.)='" + strLabel + "']"));
+        }
+        if (button == null) {
             return fail("The graph option '" + strLabel + "' is not displayed");
         }
+        WebElement radio = button.findElement(By.xpath(".//input"));
         jsClick(radio);
         pause(500);
         return true;
@@ -1057,8 +1191,15 @@ public class ProviderPatientRecordsPages extends BasePage {
     public String getChartState() {
         Object state = js().executeScript(
                 "var k=Array.from(document.querySelectorAll('kendo-chart')).filter(e=>e.getBoundingClientRect().width>0)[0];"
-                        + "if(!k)return '';return 'markers='+k.querySelectorAll('svg circle').length+';paths='+k.querySelectorAll('svg path').length"
-                        + "+';text='+k.textContent.replace(/\\s+/g,' ').trim();");
+                        + "if(!k)return '';"
+                        // 24-Dec: kendo keeps a hidden "No data available" overlay in the DOM even when data is
+                        // plotted - keep that text only when the overlay is actually visible.
+                        + "var nd=Array.from(k.querySelectorAll('*')).filter(e=>e.children.length==0&&/No data available/.test(e.textContent));"
+                        + "var vis=nd.some(e=>{var r=e.getBoundingClientRect();var s=getComputedStyle(e);"
+                        + "return r.width>0&&r.height>0&&s.visibility!='hidden'&&s.display!='none'&&s.opacity!='0';});"
+                        + "var t=k.textContent.replace(/\\s+/g,' ').trim();if(!vis){t=t.replace(/No data available/g,'').trim();}"
+                        + "return 'markers='+k.querySelectorAll('svg circle').length+';paths='+k.querySelectorAll('svg path').length"
+                        + "+';noDataShown='+vis+';text='+t;");
         return state == null ? "" : state.toString();
     }
 
