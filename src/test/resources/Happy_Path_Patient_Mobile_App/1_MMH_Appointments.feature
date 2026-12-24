@@ -1,11 +1,7 @@
 Feature: Mobile_Appointments_Scenarios
 
   @MOBILE @RELAUNCH @Mobile_Appointment @HAPPY_PATH_MOBILE @LOGIN
-  # The explicit sign-in test: always exercises the full credential path
-  # (verifyMMHLoginScreen signs the app out first when it is signed in).
-  # Every case's first step now routes through the shared first step
-  # (LoginScreen.ensureSignedInAsExpectedAccount*), which skips the redundant
-  # sign-in when the expected account is already signed in.
+
   Scenario Outline: S1 - User login with valid credential and verifies MMH Home screen
 
     Given I am on MMH Login screen

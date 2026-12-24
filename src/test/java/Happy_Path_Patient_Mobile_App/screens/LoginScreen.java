@@ -1,5 +1,6 @@
 package Happy_Path_Patient_Mobile_App.screens;
 
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import cap.utilities.TestDataUtil;
 import io.appium.java_client.android.AndroidDriver;
@@ -23,44 +24,51 @@ import java.util.Locale;
 
 public class LoginScreen extends BaseScreen {
 
-    // Shared popup/alternative-path handler (MMH-881 shared fix 3): exit prompt
-    // dismissal (Job F stale-button logic) and blocking app modal dismissal.
-    private final AppPopupHandler appPopups;
+
+    private static final int LOGIN_OUTCOME_WAIT_SECONDS = 120;
+
+
+    private static final String MMH_APP = "managemyhealth.co.nz";
+
+
+    private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 180;
+
+    private static final int SIGNIN_SKIP_SETTLE_SECONDS = 8;
+
+    private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
+    private static final int PATIENT_HOME_VERIFY_WAIT_SECONDS = 60;
+    private static final int PATIENT_HOME_VERIFY_POLL_SECONDS = 2;
+
+    private static Scenario scenarioContext;
+    private static ScenarioStartTarget scenarioStartTarget;
+    private static String lastEnsureOutcome = "";
 
     public LoginScreen(WebDriver driver) {
         super(driver);
-        this.appPopups = new AppPopupHandler(driver);
     }
+
+
 
     @AndroidFindBy(xpath = "//android.widget.Image[@text='loginLogo']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoMMH;
 
 
-    // The signed-in Home header's log-out control. MMH app 8.8.1 publishes it as a
-    // caption-less android.widget.Button ([973,170][1068,260] in
-    // 881home-probe1-home.xml; same node for ALEX in
-    // 881home2-survey-current1-home.xml where the greeting is "Hi" alone); the
-    // 8.7.6 'log out outline' caption is kept first. See HomeScreen.iconLogout:
-    // this exact union resolved 1 node through Appium find_element on the
-    // signed-in default Home and its tap opened the logout dialog (Yes/No).
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoSignOut;
 
-
     @AndroidFindBy(xpath = "//android.widget.Button[@text='Yes']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoSignOutYesButton;
 
-//   (//android.view.View/following::android.widget.Image)[1]
+    //   (//android.view.View/following::android.widget.Image)[1]
 
     @AndroidFindBy(xpath = "(//android.widget.EditText)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[@name=\"person\"]/following::XCUIElementTypeTextField")
     protected WebElement txtUserName;
-
 
     @AndroidFindBy(xpath = "(//android.widget.EditText)[2]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[@name=\"person\"]/following::XCUIElementTypeSecureTextField[@value='Password']")
@@ -73,11 +81,6 @@ public class LoginScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.view.View[@content-desc='Patient Support']")
     @iOSXCUITFindBy(accessibility = "Patient Support")
     protected WebElement patientSupportLink;
-
-    public void openSignedOutPatientSupport() {
-        waitForElement(btnSignIn);
-        Assert.assertTrue(click(patientSupportLink), "Could not open Patient Support from the sign-in screen");
-    }
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
@@ -92,11 +95,9 @@ public class LoginScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Yes\"]")
     protected WebElement btnYes;
 
-
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Email verification' or @text='Verify your identity']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Two-step verification\"]")
     protected WebElement HeadingTwoStepVerification;
-
 
     @AndroidFindBy(xpath = "(//android.widget.EditText)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Two-step verification\"]")
@@ -122,6 +123,71 @@ public class LoginScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Two-step verification\"]")
     protected WebElement EnterVerificationCode6;
 
+    // ---------- Locators ----------
+
+    private static final By ANDROID_VERIFY_BUTTON =
+            By.xpath("//android.widget.Button[@text='VERIFY & CONTINUE']");
+    // 8.8.1 Home: the page WebView must show the Home greeting ("Hi <name>" for
+    // the default patient, or the ALEX "Hi" alone - 881home2-survey-current1-home.xml)
+    // with the bottom Home tab selected; the Settings tab keeps the Home tab
+    // unselected (881home2-alexnav2-settings.xml). 8.7.6 alternatives stay.
+    private static final By ANDROID_VERIFICATION_COMPLETE = By.xpath(
+            "//*[@text='home Home' or @text='log out outline' or @text='Confirm!']"
+            + " | //android.webkit.WebView[.//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]]"
+            + "//android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']");
+
+    // Same dashboard proof as HomeScreen: legacy heading outside the tab
+    // widget, or the 8.8.1 greeting, together with the selected Home tab.
+    // Never classify a blank shell or another tab as the Home dashboard.
+    private static final By ANDROID_HOME_HEADING = By.xpath(
+            "//android.widget.TextView[@text='Home' and not(ancestor::android.widget.TabWidget)]"
+            + " | //android.view.View[@text='Home' and not(ancestor::android.widget.TabWidget)]"
+            + " | //android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]");
+    private static final By ANDROID_HOME_TAB = By.xpath(
+            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
+            + "/android.view.View[@text='Home' and @selected='true']");
+    private static final By ANDROID_LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
+    private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
+    private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
+
+    private static final By PROVIDER_HOME_TILES =
+            By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
+
+    // ------------------------------------------------------------------
+    // HP-LOG-02.01 - Email OTP login of the OTP patient. ADDITIVE ONLY: the
+    // shared sign-in path above is left byte-untouched (every other mobile case
+    // depends on it). The two small blocks that mirror signInWithVerification
+    // are duplicated deliberately, with a cross-reference at each block,
+    // because extracting them would change that shared method's contract.
+    // ------------------------------------------------------------------
+
+    private static final By ANDROID_EMAIL_VERIFICATION_HEADING = By.xpath(
+            "//android.widget.TextView[@text='Email verification' or @text='Verify your identity']");
+
+    // The optional "Trust This Device" page/dialog. Its heading and buttons are
+    // located by their visible text, case-insensitively, exactly like the web
+    // portal's proven flow (Happy_Path_Patient_Web/pages/HomePage.java).
+    private static final By ANDROID_TRUST_THIS_DEVICE_TEXT = By.xpath(
+            "(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')"
+                    + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')])[1]");
+
+    private static final By HOME_TAB = By.xpath("//*[@resource-id='tab-button-home']");
+    private static final By ACCOUNT_TAB = By.xpath("//*[@resource-id='tab-button-account']");
+    private static final String strAnyTextLocator =
+            "//*[@text=<<TEXT>>]";
+    private static final String strContainsTextViewLocator =
+            "//android.widget.TextView[contains(@text,<<TEXT>>)]";
+    private static final String strTextOrDescriptionIgnoreCaseLocator =
+            "(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),<<TEXT>>)"
+                    + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),<<TEXT>>)])[1]";
+
+    // ---------- Functions ----------
+
+    public void openSignedOutPatientSupport() {
+        waitForElement(btnSignIn);
+        Assert.assertTrue(click(patientSupportLink), "Could not open Patient Support from the sign-in screen");
+    }
 
     public boolean verifyMMHLoginScreen() {
         waitForSecond(2);
@@ -138,7 +204,7 @@ public class LoginScreen extends BaseScreen {
         }
         // 8.8.1 shared sign-out path: taps the logout control once and handles
         // either the direct sign-in screen or the real confirmation control.
-        appPopups.signOutThroughAppToLoginScreen();
+        DemoScreenContainer.appPopupHandler.signOutThroughAppToLoginScreen();
         waitForElement(logoMMH);
         return verifyElement(logoMMH);
     }
@@ -193,24 +259,6 @@ public class LoginScreen extends BaseScreen {
         }
         return dataKey;
     }
-
-    private static final By ANDROID_VERIFY_BUTTON =
-            By.xpath("//android.widget.Button[@text='VERIFY & CONTINUE']");
-    // 8.8.1 Home: the page WebView must show the Home greeting ("Hi <name>" for
-    // the default patient, or the ALEX "Hi" alone - 881home2-survey-current1-home.xml)
-    // with the bottom Home tab selected; the Settings tab keeps the Home tab
-    // unselected (881home2-alexnav2-settings.xml). 8.7.6 alternatives stay.
-    private static final By ANDROID_VERIFICATION_COMPLETE = By.xpath(
-            "//*[@text='home Home' or @text='log out outline' or @text='Confirm!']"
-            + " | //android.webkit.WebView[.//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]]"
-            + "//android.view.View[@resource-id='tab-button-home']"
-            + "/android.view.View[@text='Home' and @selected='true']");
-    // After SIGN IN the app either shows the email-verification (OTP) screen or
-    // goes straight to Home. One bounded wait covers whichever appears first; a
-    // fixed 30 s OTP-only wait is known too short on the remote emulators
-    // (.local\android-test-tools\ha-hi0104-probe3), so this is the single,
-    // longer bound for the either/or state.
-    private static final int LOGIN_OUTCOME_WAIT_SECONDS = 120;
 
     public void tapSignIn() {
         signInWithVerification("OTP");
@@ -285,57 +333,6 @@ public class LoginScreen extends BaseScreen {
         }
     }
 
-
-    // ------------------------------------------------------------------
-    // Shared first step for every Android case (SHARED-SIGNIN-SKIP, unparked
-    // per f253). One entry point brings the app to a verified signed-in Home
-    // before a case continues:
-    //   1. activate the app;
-    //   2. Home with the EXPECTED test account -> proceed (the sign-in skip);
-    //   3. sign-in page -> sign in (OTP when prompted);
-    //   4. inner page -> back out to Home;
-    //   5. DIFFERENT account -> sign out and sign in again.
-    // Signed out, a different account, or an unidentified screen all take the
-    // same sign-in path as before; every check the previous flows ran against
-    // an unverified state still runs. The @LOGIN scenario stays the explicit
-    // full-credential sign-in test.
-    // ------------------------------------------------------------------
-
-    // The app under test; the existing constant pattern (see BaseScreen and
-    // HealthIndicatorsValueScreen.MMH_APP).
-    private static final String MMH_APP = "managemyhealth.co.nz";
-
-    // Same dashboard proof as HomeScreen: legacy heading outside the tab
-    // widget, or the 8.8.1 greeting, together with the selected Home tab.
-    // Never classify a blank shell or another tab as the Home dashboard.
-    private static final By ANDROID_HOME_HEADING = By.xpath(
-            "//android.widget.TextView[@text='Home' and not(ancestor::android.widget.TabWidget)]"
-            + " | //android.view.View[@text='Home' and not(ancestor::android.widget.TabWidget)]"
-            + " | //android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]");
-    private static final By ANDROID_HOME_TAB = By.xpath(
-            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
-            + "/android.view.View[@text='Home' and @selected='true']");
-    private static final By ANDROID_LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
-    private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
-    private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
-
-    // Bounds the whole state classification, including the bounded
-    // back-navigation used to leave an inner page, before the flow gives up
-    // and fails loudly. A cold app start (fresh launch after an emulator
-    // restart, f251) is also covered by this budget: the loop keeps polling
-    // while the app renders and never presses back into a launching app.
-    // i090 (verify runs 881home2-recFix-verify-v1/v2 at 4be423f): backing out
-    // from a failed payment page to Home took 98-100 s inside this budget, so
-    // the budget is raised to 180 s to leave headroom for deeper inner pages
-    // (the loop stays bounded and logs each recovery step as before).
-    private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 180;
-    // How long the current screen is given to settle before the first back
-    // press and between back presses.
-    private static final int SIGNIN_SKIP_SETTLE_SECONDS = 8;
-    // How long the Home greeting is given to render before the signed-in
-    // account is treated as unverifiable (and the flow signs in as before).
-    private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
-
     // ------------------------------------------------------------------
     // Scenario-flow (22 Dec 2026): ONE start owner. The first Given calls
     // startScenario(target, ...); the @Before hook only records the scenario
@@ -344,15 +341,6 @@ public class LoginScreen extends BaseScreen {
     // popup and sign-in helpers above; there is no second copy of them.
     // ------------------------------------------------------------------
     public enum ScenarioStartTarget { LOGIN, PATIENT_HOME, PROVIDER_HOME, CONTINUES }
-
-    private static final By PROVIDER_HOME_TILES =
-            By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
-    private static final int PATIENT_HOME_VERIFY_WAIT_SECONDS = 60;
-    private static final int PATIENT_HOME_VERIFY_POLL_SECONDS = 2;
-
-    private static Scenario scenarioContext;
-    private static ScenarioStartTarget scenarioStartTarget;
-    private static String lastEnsureOutcome = "";
 
     /**
      * The shared first step with the account data resolved from the mobile
@@ -411,7 +399,7 @@ public class LoginScreen extends BaseScreen {
     // target-aware patient start (startPatientHomeTarget) for PATIENT_HOME
     // scenarios: a signed-in provider (doctor) Home is a DIFFERENT account there,
     // so it is signed out and the expected patient signs in. The public legacy
-    // overloads keep keepProviderSession=true (e.g. the hidden HealthRecordsScreen
+    // overloads keep keepProviderSession=true (e.g. the hidden AlexHealthRecordsScreen
     // re-sign-in path, which must not emit a [scenario-start] marker).
     private void ensureSignedInAsExpectedAccount(String email, String password, String expectedAccountName,
                                                 boolean keepProviderSession) {
@@ -515,7 +503,7 @@ public class LoginScreen extends BaseScreen {
     private void signOutThroughApp() {
         // MMH-881 shared fix 4a: one shared sign-out path (direct login screen
         // or real confirmation control; visible texts logged).
-        appPopups.signOutThroughAppToLoginScreen();
+        DemoScreenContainer.appPopupHandler.signOutThroughAppToLoginScreen();
         waitForElement(logoMMH);
     }
 
@@ -523,7 +511,7 @@ public class LoginScreen extends BaseScreen {
      * Classifies the app's screen with a bounded back-navigation recovery: a
      * few back presses (declining the app's own exit prompt when it appears)
      * bring an inner page to either the sign-in screen or Home. Mirrors the
-     * recovery shape HealthIndicatorsValueScreen.verifySignedInHome uses.
+     * recovery shape HealthIndicatorsScreen.verifySignedInHome uses.
      *
      * @return "sign-in", "home", or "unknown" when neither is reachable in the
      *         bound
@@ -554,14 +542,14 @@ public class LoginScreen extends BaseScreen {
             // MMH-881 fix 4c: an Android ANR dialog ('ManageMyHealth isn't
             // responding' with Close app / Wait) can cover the login/Home page
             // on a slow device; dismiss it with Wait before classifying.
-            if (appPopups.dismissAnrDialogIfShown()) {
+            if (DemoScreenContainer.appPopupHandler.dismissAnrDialogIfShown()) {
                 continue;
             }
-            if (appPopups.dismissExitPromptIfShown()) {
+            if (DemoScreenContainer.appPopupHandler.dismissExitPromptIfShown()) {
                 continue;
             }
             if (modalsDismissed < AppPopupHandler.MAX_MODAL_DISMISSALS_PER_RECOVERY
-                    && appPopups.dismissBlockingAppModal()) {
+                    && DemoScreenContainer.appPopupHandler.dismissBlockingAppModal()) {
                 modalsDismissed++;
                 continue;
             }
@@ -661,7 +649,7 @@ public class LoginScreen extends BaseScreen {
         }
         // Re-select the Home tab once and poll a little longer before falling
         // back to the My Profile check.
-        WebElement homeTab = findDisplayedWithin(By.xpath("//*[@resource-id='tab-button-home']"), 2);
+        WebElement homeTab = findDisplayedWithin(HOME_TAB, 2);
         if (homeTab != null) {
             try {
                 homeTab.click();
@@ -688,7 +676,7 @@ public class LoginScreen extends BaseScreen {
                     + " (&DOCTOR_EMAIL&); the provider session cannot be verified through My Profile");
             return false;
         }
-        By myProfileTab = By.xpath("//*[@resource-id='tab-button-account']");
+        By myProfileTab = ACCOUNT_TAB;
         WebElement profileTab = findDisplayedWithin(myProfileTab, 2);
         if (profileTab == null) {
             return false;
@@ -696,7 +684,7 @@ public class LoginScreen extends BaseScreen {
         boolean provider = false;
         try {
             profileTab.click();
-            By profileEmail = By.xpath("//*[@text=" + xpathLiteral(doctorEmail.trim()) + "]");
+            By profileEmail = By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(doctorEmail.trim())));
             provider = findDisplayedWithin(profileEmail, 15) != null;
             if (provider) {
                 System.out.println("[signin-skip] the My Profile tab shows the provider account email"
@@ -707,7 +695,7 @@ public class LoginScreen extends BaseScreen {
                     + " account: " + profileCheckFailed.getClass().getSimpleName());
             provider = false;
         }
-        By homeTab = By.xpath("//*[@resource-id='tab-button-home']");
+        By homeTab = HOME_TAB;
         WebElement home = findDisplayedWithin(homeTab, 3);
         if (home != null) {
             try {
@@ -726,8 +714,7 @@ public class LoginScreen extends BaseScreen {
                     + " the signed-in account cannot be verified");
             return false;
         }
-        By greeting = By.xpath("//android.widget.TextView[contains(@text,"
-                + xpathLiteral(expectedAccountName.trim()) + ")]");
+        By greeting = By.xpath(strContainsTextViewLocator.replace("<<TEXT>>", xpathLiteral(expectedAccountName.trim())));
         return findDisplayedWithin(greeting, seconds) != null;
     }
 
@@ -799,7 +786,7 @@ public class LoginScreen extends BaseScreen {
         } catch (RuntimeException | AssertionError failed) {
             String visible = "";
             try {
-                visible = appPopups.visibleTextSummaryCapped(1200);
+                visible = DemoScreenContainer.appPopupHandler.visibleTextSummaryCapped(1200);
             } catch (RuntimeException ignored) {
                 // best-effort diagnostics only
             }
@@ -846,16 +833,16 @@ public class LoginScreen extends BaseScreen {
     private void verifyPatientHomeAfterRecovery() {
         long deadline = System.currentTimeMillis() + PATIENT_HOME_VERIFY_WAIT_SECONDS * 1000L;
         while (System.currentTimeMillis() < deadline) {
-            if (appPopups.dismissAnrDialogIfShown()) {
+            if (DemoScreenContainer.appPopupHandler.dismissAnrDialogIfShown()) {
                 continue;
             }
-            if (appPopups.isConfirmPopUpShown()) {
-                appPopups.dismissConfirmPopUpIfShown();
+            if (DemoScreenContainer.appPopupHandler.isConfirmPopUpShown()) {
+                DemoScreenContainer.appPopupHandler.dismissConfirmPopUpIfShown();
             }
-            if (appPopups.dismissExitPromptIfShown()) {
+            if (DemoScreenContainer.appPopupHandler.dismissExitPromptIfShown()) {
                 continue;
             }
-            if (appPopups.dismissBlockingAppModal()) {
+            if (DemoScreenContainer.appPopupHandler.dismissBlockingAppModal()) {
                 continue;
             }
             boolean heading = findDisplayedWithin(ANDROID_HOME_HEADING, 2) != null;
@@ -933,24 +920,24 @@ public class LoginScreen extends BaseScreen {
             }
             // 1. close popups (reuse the shared AppPopupHandler; a popup problem is logged separately)
             try {
-                if (appPopups.dismissAnrDialogIfShown()) {
+                if (DemoScreenContainer.appPopupHandler.dismissAnrDialogIfShown()) {
                     System.out.println("[scenario-cleanup] " + name + ": closed the Android ANR dialog");
                 }
-                if (appPopups.isConfirmPopUpShown()) {
-                    appPopups.dismissConfirmPopUpIfShown();
+                if (DemoScreenContainer.appPopupHandler.isConfirmPopUpShown()) {
+                    DemoScreenContainer.appPopupHandler.dismissConfirmPopUpIfShown();
                     System.out.println("[scenario-cleanup] " + name + ": closed the Confirm! popup");
                 }
-                if (appPopups.dismissExitPromptIfShown()) {
+                if (DemoScreenContainer.appPopupHandler.dismissExitPromptIfShown()) {
                     System.out.println("[scenario-cleanup] " + name + ": closed the exit prompt");
                 }
-                if (appPopups.dismissBlockingAppModal()) {
+                if (DemoScreenContainer.appPopupHandler.dismissBlockingAppModal()) {
                     System.out.println("[scenario-cleanup] " + name + ": closed a blocking app modal");
                 }
             } catch (RuntimeException popupProblem) {
                 System.out.println("[scenario-cleanup] " + name + ": popup close problem ("
                         + popupProblem.getClass().getSimpleName() + "): " + popupProblem.getMessage());
             }
-            if (appPopups.isLoginScreenShown()) {
+            if (DemoScreenContainer.appPopupHandler.isLoginScreenShown()) {
                 System.out.println("[scenario-cleanup] " + name
                         + ": the app is on the sign-in screen - cleanup leaves it signed out (no sign-in during cleanup)");
                 logCleanup(name, "sign-in-screen-left-as-is", startedAt, System.currentTimeMillis());
@@ -969,7 +956,7 @@ public class LoginScreen extends BaseScreen {
                 System.out.println("[scenario-cleanup] " + name
                         + ": cleanup could not return to Home (state=" + state
                         + "); the next scenario's start check must recover; visible texts: "
-                        + appPopups.visibleTextSummaryCapped(1200));
+                        + DemoScreenContainer.appPopupHandler.visibleTextSummaryCapped(1200));
                 logCleanup(name, "not-home", startedAt, now);
             }
         } catch (RuntimeException | AssertionError cleanupProblem) {
@@ -997,7 +984,7 @@ public class LoginScreen extends BaseScreen {
 
     private WebElement findDisplayedWithin(By locator, int seconds) {
         // Single implementation lives in the shared popup handler.
-        return appPopups.findDisplayedWithin(locator, seconds);
+        return DemoScreenContainer.appPopupHandler.findDisplayedWithin(locator, seconds);
     }
 
     private static String xpathLiteral(String value) {
@@ -1013,24 +1000,6 @@ public class LoginScreen extends BaseScreen {
     private static long elapsedSeconds(long startedAt) {
         return (System.currentTimeMillis() - startedAt) / 1000;
     }
-
-    // ------------------------------------------------------------------
-    // HP-LOG-02.01 - Email OTP login of the OTP patient. ADDITIVE ONLY: the
-    // shared sign-in path above is left byte-untouched (every other mobile case
-    // depends on it). The two small blocks that mirror signInWithVerification
-    // are duplicated deliberately, with a cross-reference at each block,
-    // because extracting them would change that shared method's contract.
-    // ------------------------------------------------------------------
-
-    private static final By ANDROID_EMAIL_VERIFICATION_HEADING = By.xpath(
-            "//android.widget.TextView[@text='Email verification' or @text='Verify your identity']");
-
-    // The optional "Trust This Device" page/dialog. Its heading and buttons are
-    // located by their visible text, case-insensitively, exactly like the web
-    // portal's proven flow (Happy_Path_Patient_Web/pages/HomePage.java).
-    private static final By ANDROID_TRUST_THIS_DEVICE_TEXT = By.xpath(
-            "(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')"
-                    + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz','ABCDEFGHIJKLMNOPQRSTUVWXYZ'),'TRUST THIS DEVICE')])[1]");
 
     /**
      * Taps SIGN IN for the email-OTP patient and returns the moment the tap was
@@ -1145,10 +1114,7 @@ public class LoginScreen extends BaseScreen {
             throw new IllegalStateException(
                     "This scenario must never answer 'Trust this device'; it keeps the account un-trusted");
         }
-        By answerControl = By.xpath("(//*[contains(translate(@text,'abcdefghijklmnopqrstuvwxyz',"
-                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ')," + xpathLiteral(answer.toUpperCase(Locale.ROOT)) + ")"
-                + " or contains(translate(@content-desc,'abcdefghijklmnopqrstuvwxyz',"
-                + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ')," + xpathLiteral(answer.toUpperCase(Locale.ROOT)) + ")])[1]");
+        By answerControl = By.xpath(strTextOrDescriptionIgnoreCaseLocator.replace("<<TEXT>>", xpathLiteral(answer.toUpperCase(Locale.ROOT))));
 
         long deadline = System.currentTimeMillis() + seconds * 1000L;
         while (System.currentTimeMillis() < deadline) {
@@ -1218,6 +1184,6 @@ public class LoginScreen extends BaseScreen {
 
     private boolean isShown(WebElement element) {
         // Single implementation lives in the shared popup handler.
-        return appPopups.isShown(element);
+        return DemoScreenContainer.appPopupHandler.isShown(element);
     }
 }

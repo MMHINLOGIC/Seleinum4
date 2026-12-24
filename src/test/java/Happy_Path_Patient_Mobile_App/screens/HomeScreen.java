@@ -1,5 +1,6 @@
 package Happy_Path_Patient_Mobile_App.screens;
 
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
@@ -13,29 +14,18 @@ import java.time.Duration;
 
 public class HomeScreen extends BaseScreen {
 
-    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
-    // optional post-authentication 'Confirm!' popup dismissal lives there.
-    private final AppPopupHandler appPopups;
+    private static final int MAX_HOME_BACK_PRESSES = 5;
+
+
+    private static final int INBOX_OPTION_TOTAL_WAIT_SECONDS = 75;
+    private static final int INBOX_OPTION_ATTEMPT_POLL_SECONDS = 15;
 
     public HomeScreen(WebDriver driver) {
 
         super(driver);
-        this.appPopups = new AppPopupHandler(driver);
     }
 
-    // 8.8.1 native sources: 881home-probe1-home.xml (default patient, greeting
-    // "Hi Auto Autochrisc1") and 881home2-survey-current1-home.xml (ALEX,
-    // greeting "Hi" alone - the name is absent on 8.8.1). Both header controls
-    // are unlabeled android.widget.Button nodes; the log-out control is the
-    // last empty-text Button inside the greeting TextView's own parent, which
-    // excludes the bell and any Button elsewhere on the page. Greeting
-    // predicate: exact "Hi" OR "Hi <name>". 8.7.6 'log out outline' kept first.
-    // This exact union resolved 1 node through Appium's own find_element /
-    // find_elements (UiAutomator2 xpath) on the signed-in default Home
-    // (appium-mcp check 2026-12-18 15:28) and its tap opened the
-    // "Are you sure you want to logout?" dialog (Yes/No; No returned to Home);
-    // the same expression matched the ALEX Home logout Button in
-    // 881home2-alexnav2 (matches=1, dialog shown=True).
+
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
@@ -53,14 +43,7 @@ public class HomeScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement iconHome;
 
-    // Signed-in Home proof on 8.8.1: the page WebView must show the Home
-    // header greeting (default "Hi Auto Autochrisc1" in 881home-probe1-home.xml;
-    // ALEX "Hi" alone in 881home2-survey-current1-home.xml) AND the bottom Home
-    // tab must be the selected tab. The Settings tab keeps the Home tab in the
-    // tab bar with selected='false' (881home2-alexnav2-settings.xml), so this
-    // excludes other tabs. The 8.7.6 'home Home' caption branch stays first.
-    // On ALEX 8.8.1 the dashboard tiles are absent (app state reported
-    // separately), so greeting + selected Home tab is the native Home proof.
+
     @AndroidFindBy(xpath = "//*[@text='home Home']"
             + " | //android.webkit.WebView[.//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]]"
             + "//android.view.View[@resource-id='tab-button-home']"
@@ -72,11 +55,11 @@ public class HomeScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"home Home\"]")
     protected WebElement NavigateToBack;
 
-
-
     @AndroidFindBy(xpath = "//android.widget.Button[@text='Yes']")
     @iOSXCUITFindBy(id = "Yes")
     protected WebElement btnYes;
+
+    // ---------- Locators ----------
 
     String strOptionsInHomeScreenLocator = new StringBuilder()
             .append("//android.widget.TextView[@text='")
@@ -86,15 +69,15 @@ public class HomeScreen extends BaseScreen {
             .append("//XCUIElementTypeStaticText[@name='")
             .append("<<OPTION>>").append("']/parent::XCUIElementTypeOther").toString();
 
+    private static final By HOME_TAB = By.xpath("//*[@resource-id='tab-button-home']");
+    private static final By ALL_NON_EMPTY_TEXTS = By.xpath("//*[@text!='']");
+
+    // ---------- Functions ----------
+
     public boolean verifyMMHHomeScreen() {
-        appPopups.dismissConfirmPopUpIfShown();
+        DemoScreenContainer.appPopupHandler.dismissConfirmPopUpIfShown();
         return verifyElement(iconHome) && verifyElement(iconHomeTab);
     }
-
-    // Upper bound for backing out to Home before failing loudly. The previous
-    // loop tested `i <= 10000` inside the negation, so a screen that never
-    // publishes iconHome spun forever pressing back.
-    private static final int MAX_HOME_BACK_PRESSES = 5;
 
     public boolean gotoAndVerifyMMHHomeScreen() {
         waitForSecond(1);
@@ -114,21 +97,6 @@ public class HomeScreen extends BaseScreen {
         waitForElement(iconLogout);
         return verifyElement(iconLogout) && verifyElement(iconNotification);
     }
-
-    // i087 (lead follow-up #30; appium-mcp probe 2026-12-20 00:31-00:35 IST):
-    // MMH 8.8.1 provider (doctor) Home can open with only its static shell - bare
-    // "Hi" greeting, bell/logout buttons, bottom tabs (Home/Settings/My
-    // Profile/More) and empty ad iframes, no dashboard tiles - and stayed blank
-    // for 3.5+ min (4.5+ min in the earlier 23:5x probes). In the live probe,
-    // re-tapping the Home tab, pull-to-refresh swipe, Settings/More round trips,
-    // the Notifications bell and background/foreground did not bring the tiles
-    // back (terminate+activate lost the session and returned to sign-in). The
-    // Inbox option tap therefore retries a bounded wait with a Home-tab
-    // re-select / pull-to-refresh between attempts, logging what Home shows,
-    // before the original waitForElement timeout fails loudly. The real 'Inbox'
-    // option must still be displayed and is the element clicked.
-    private static final int INBOX_OPTION_TOTAL_WAIT_SECONDS = 75;
-    private static final int INBOX_OPTION_ATTEMPT_POLL_SECONDS = 15;
 
     public void tapOptionsInHomeScreen(String strOptions) {
 //        reLaunchAppAndroid();
@@ -182,7 +150,7 @@ public class HomeScreen extends BaseScreen {
 
     private void refreshHomeTab(int attempt) {
         try {
-            WebElement homeTab = findDisplayedWithin(By.xpath("//*[@resource-id='tab-button-home']"), 2);
+            WebElement homeTab = findDisplayedWithin(HOME_TAB, 2);
             if (homeTab != null) {
                 homeTab.click();
             }
@@ -197,7 +165,7 @@ public class HomeScreen extends BaseScreen {
     private String visibleHomeTextSummary() {
         try {
             StringBuilder summary = new StringBuilder();
-            for (WebElement element : driver.findElements(By.xpath("//*[@text!='']"))) {
+            for (WebElement element : driver.findElements(ALL_NON_EMPTY_TEXTS)) {
                 try {
                     if (element.isDisplayed()) {
                         String text = element.getText();

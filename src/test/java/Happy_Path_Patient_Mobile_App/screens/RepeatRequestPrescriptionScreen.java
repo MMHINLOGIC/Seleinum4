@@ -1,5 +1,6 @@
 package Happy_Path_Patient_Mobile_App.screens;
 
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import io.appium.java_client.pagefactory.*;
 import org.openqa.selenium.By;
@@ -19,16 +20,53 @@ import java.util.regex.Pattern;
 
 public class RepeatRequestPrescriptionScreen extends BaseScreen {
 
-    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
-    // repeat-prescription Information dialog locator/wait lives there.
-    private final AppPopupHandler appPopups;
+    // ---------- Variables ----------
+
+    @AndroidFindAll({
+            @AndroidBy(xpath = "//android.widget.Button[@text='Next']"),
+            @AndroidBy(xpath = "//android.widget.Button[@text='NEXT']"),
+            @AndroidBy(xpath = "//android.widget.TextView[@text='Next']")
+    })
+    @iOSXCUITFindAll({
+            @iOSXCUITBy(xpath = "//XCUIElementTypeLink[@name='Next']"),
+            @iOSXCUITBy(xpath = "//XCUIElementTypeButton[@name='NEXT']")
+    })
+    protected WebElement btnNext;
+
+    //    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: Approved')]")
+//    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Payment Staus:']/following-sibling::XCUIElementTypeStaticText[@name='Approved']")
+//    protected WebElement elmntStatusApproved;
+
+    @AndroidFindAll({
+            @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: APPROVED')]"),
+            @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: Approved')]")
+    })
+    @iOSXCUITFindAll({
+            @iOSXCUITBy(xpath = "//XCUIElementTypeStaticText[@name='Payment Staus:']/following-sibling::XCUIElementTypeStaticText[@name='Approved']"),
+    })
+    protected WebElement elmntStatusApproved;
+
+
+    private static final String RP_PAGE_LANDING = "landing";
+    private static final String RP_PAGE_LOCATION = "location";
+    private static final String RP_PAGE_PROVIDER = "provider";
+    private static final String RP_PAGE_MEDICATIONS = "medications";
+    private static final String RP_PAGE_LATER = "later";
+
+    private static final String RP_PAGE_STATUS = "status";
+    private static final String RP_PAGE_UNKNOWN = "unknown";
+
+
+    private static final String PAYMENT_APPROVED_UPPER = "APPROVED";
+    private static final String PAYMENT_APPROVED_MIXED = "Approved";
 
     public RepeatRequestPrescriptionScreen(WebDriver driver) {
         super(driver);
-        this.appPopups = new AppPopupHandler(driver);
     }
 
-//    public static String strTransactionRef = null;
+    // ---------- Elements ----------
+
+    //    public static String strTransactionRef = null;
 
     @AndroidFindBy(xpath = "//android.widget.Button[@text='Repeat Prescriptions']")
     @iOSXCUITFindBy(id = "Repeat Prescriptions")
@@ -49,7 +87,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select Medications']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Medications']")
     protected WebElement elmntSelectMedications;
-
 
     @AndroidFindBy(xpath = "(//android.widget.CheckBox)[1]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select Medications']")
@@ -95,11 +132,9 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
     protected WebElement elmntSelectPickupMethodPTCS;
 
-
     @AndroidFindBy(xpath = "(//android.widget.RadioButton)[7]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select pickup method']")
     protected WebElement elmntSelectPickupMethodSSBP;
-
 
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Select script urgency']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Select script urgency']")
@@ -143,7 +178,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Repeat Prescriptions')]")
     @iOSXCUITFindBy(id = "Repeat prescription status")
     protected WebElement elmntRepeatPrescription;
-
 
     @AndroidFindBy(xpath = "(//android.view.View[@text='medkit Services'])[1]")
     @iOSXCUITFindBy(id = "medkit Services")
@@ -235,33 +269,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Back to address list")
     protected WebElement elmntBackToAddress;
 
-    @AndroidFindAll({
-            @AndroidBy(xpath = "//android.widget.Button[@text='Next']"),
-            @AndroidBy(xpath = "//android.widget.Button[@text='NEXT']"),
-            @AndroidBy(xpath = "//android.widget.TextView[@text='Next']")
-    })
-    @iOSXCUITFindAll({
-            @iOSXCUITBy(xpath = "//XCUIElementTypeLink[@name='Next']"),
-            @iOSXCUITBy(xpath = "//XCUIElementTypeButton[@name='NEXT']")
-    })
-    protected WebElement btnNext;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Payment Success')]")
     protected WebElement txtPaymentSuccess;
-
-//    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: Approved')]")
-//    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Payment Staus:']/following-sibling::XCUIElementTypeStaticText[@name='Approved']")
-//    protected WebElement elmntStatusApproved;
-
-    @AndroidFindAll({
-            @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: APPROVED')]"),
-            @AndroidBy(xpath = "//android.widget.TextView[contains(@text,'Payment Status: Approved')]")
-    })
-    @iOSXCUITFindAll({
-            @iOSXCUITBy(xpath = "//XCUIElementTypeStaticText[@name='Payment Staus:']/following-sibling::XCUIElementTypeStaticText[@name='Approved']"),
-    })
-    protected WebElement elmntStatusApproved;
-
 
     @AndroidFindBy(xpath = "//android.widget.CheckBox")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='I have read and accepted the']")
@@ -274,16 +283,23 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Done")
     protected WebElement btnDone;
 
+    @AndroidFindBy(xpath = "(//android.view.View[@resource-id='PxPayAccount2AccountAuth_1']/android.view.View/android.view.View/android.view.View)[2]")
+    @iOSXCUITFindBy(id = "Please enter the A2A test credentials:")
+    protected WebElement SelectAvailableBank;
+
+    @AndroidFindBy(xpath = "(//android.widget.RadioButton[@checked='true'])[3]")
+    @iOSXCUITFindBy(xpath = "//android.widget.TextView[contains(@text,'Select script urgency')]")
+    protected WebElement elmntSelectscripturgencyText;
+
+    // ---------- Locators ----------
 
     String strViewPickUpMethodTextLocator = new StringBuilder()
             .append("(//android.widget.TextView[@text='")
             .append("<<TEXT>>").append("'])[1]").toString();
 
-
     String strViewPickUpMethodTextLocatorIOS = new StringBuilder()
             .append("(//XCUIElementTypeStaticText[@name='")
             .append("<<TEXT>>").append("']//following::XCUIElementTypeStaticText[@name='View'])[1]").toString();
-
 
     String strContainsTextViewLocator = new StringBuilder()
             .append("//android.widget.TextView[contains(@text,\"")
@@ -324,11 +340,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("//android.widget.CheckedTextView[contains(@text,'")
             .append("<<TEXT>>").append("')]").toString();
 
-    @AndroidFindBy(xpath = "(//android.view.View[@resource-id='PxPayAccount2AccountAuth_1']/android.view.View/android.view.View/android.view.View)[2]")
-    @iOSXCUITFindBy(id = "Please enter the A2A test credentials:")
-    protected WebElement SelectAvailableBank;
-
-
     String strRdoBtnSelectBankIOS = new StringBuilder()
             .append("//XCUIElementTypeStaticText[@name='")
             .append("<<TEXT>>").append("']").toString();
@@ -342,13 +353,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("(//android.widget.TextView[contains(@text,'")
             .append("<<TEXT>>").append("')])[1]").toString();
 
-
-    @AndroidFindBy(xpath = "(//android.widget.RadioButton[@checked='true'])[3]")
-    @iOSXCUITFindBy(xpath = "//android.widget.TextView[contains(@text,'Select script urgency')]")
-    protected WebElement elmntSelectscripturgencyText;
-
     //android.widget.RadioButton[@checked='true']
-
 
     String strContainsOtherTextLocatorIOS = new StringBuilder()
             .append("//XCUIElementTypeOther[contains(@name,'")
@@ -362,29 +367,56 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             .append("//XCUIElementTypeSwitch[contains(@name,'")
             .append("<<TEXT>>").append("')]").toString();
 
+    private static final By PICKUP_METHOD_HEADER = By.xpath(
+            "//android.widget.TextView[@text='Select pickup method']");
+    private static final By SCRIPT_URGENCY_HEADER = By.xpath(
+            "//android.widget.TextView[@text='Select script urgency']");
+    private static final By SEND_PRESCRIPTION_REQUEST_BUTTON = By.xpath(
+            "//android.widget.Button[@text='SEND PRESCRIPTION REQUEST']");
+    private static final By SELECT_PHARMACY_HEADER = By.xpath("//android.widget.TextView[@text='Select Pharmacy']");
+    private static final By SELECT_MEDICATIONS_HEADER = By.xpath(
+            "//android.widget.TextView[@text='Select Medications']");
+    private static final By SELECT_PROVIDER_HEADER = By.xpath("//android.widget.TextView[@text='Select Provider']");
+    private static final By SELECT_LOCATION_HEADER = By.xpath("//android.widget.TextView[@text='Select Location']");
+    private static final By NEW_PRESCRIPTION_HEADER = By.xpath(
+            "//android.widget.TextView[@text='Repeat New Prescription']");
+    private static final By REPEAT_PRESCRIPTIONS_BACK_BUTTON = By.xpath(
+            "//android.widget.Button[@text='Repeat Prescriptions']");
+    private static final By STEP_TWO_BUTTON = By.xpath("//android.view.View[@clickable='true' and @text='2']");
+    private static final By TERMS_SWITCH = By.xpath("//android.view.View/android.widget.Switch");
+    private static final By TERMS_TOGGLE = By.xpath("(//android.widget.ToggleButton)[1]");
+    private static final By FAVOURITES_TAB = By.xpath("//android.view.View[@text='Favourites']");
+    private static final By FIND_A_PHARMACY_TAB = By.xpath("//android.view.View[@text='Find A Pharmacy']");
+    private static final By BACK_TO_PHARMACY_LIST = By.xpath(
+            "//android.widget.TextView[@text='Back to pharmacy list']");
+    private static final By FIRST_CHECKBOX = By.xpath("(//android.widget.CheckBox)[1]");
+    private static final By CONTINUE_BUTTON = By.xpath("//android.widget.Button[@text='CONTINUE']");
+    private static final By PAGE_TEXTS_AND_CHECKBOXES = By.xpath(
+            "//*[@text!='' or @class='android.widget.CheckBox']");
+    private static final By DOCTOR_NAME_OR_SEND_REQUEST = By.xpath(
+            "//*[@text='Doctor name' or @text='SEND PRESCRIPTION REQUEST']");
+    private static final By ADD_DELIVERY_ADDRESS = By.xpath("//android.view.View[@text='Add Delivery Address']");
+    private static final By SELECT_BUTTON = By.xpath("//android.widget.Button[@text='SELECT']");
+    private static final By ALL_TEXTS_AND_DESCRIPTIONS = By.xpath("//*[@text!='' or @content-desc!='']");
+    private static final By APPROVED_PAYMENT_STATUS = By.xpath("//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))"
+            + " and (contains(@text,'APPROVED') or contains(@text,'Approved')"
+            + " or contains(@content-desc,'APPROVED') or contains(@content-desc,'Approved'))]");
+    private static final By APPROVED_AFTER_PAYMENT_STATUS = By.xpath("//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))]"
+            + "/following-sibling::*[1][@text='APPROVED' or @text='Approved'"
+            + " or @content-desc='APPROVED' or @content-desc='Approved']");
+    private static final By APPROVED_BEFORE_PAYMENT_STATUS = By.xpath("//*[@text='APPROVED' or @text='Approved' or @content-desc='APPROVED' or @content-desc='Approved']"
+            + "/preceding-sibling::*[1][contains(@text,'Payment Status') or contains(@content-desc,'Payment Status')]");
+    private static final String strMedicationCheckBoxLocator =
+            "(//android.widget.TextView[@text=<<TEXT>>]"
+                    + "/ancestor::android.view.View[.//android.widget.CheckBox][1]//android.widget.CheckBox)[1]";
+    private static final String strAnyTextLocator =
+            "//*[@text=<<TEXT>>]";
+    private static final String strContainsAnyTextLocator =
+            "//*[contains(@text,<<TEXT>>)]";
+    private static final String strPharmacyNameLocator =
+            "//android.widget.TextView[@text=<<TEXT>>]";
 
-    // 8.8.1 (MMH-881 Job A survey probe 881home2-jobA-probe2, 2026-12-20): the RRP
-    // wizard is a WebView SPA. After a tap the app normally opens the next step
-    // page, but in some runs it either drops the tap (stays on the same page) or
-    // races ahead and lands further down the wizard without the test's tap (a
-    // single tap on 'Repeat New Prescription' was seen on Select Medications with
-    // steps 1 and 2 green; v2 failures of S1/S2/S5/Rule A/Rule C/Named Provider all
-    // ended on Select Medications while the test still looked for the provider or
-    // for Select Location). The three selection methods below therefore wait for
-    // the real page instead of a fixed 4 s sleep, re-tap (bounded) only while the
-    // app is still on the same page, and when the app skipped a page they go back
-    // (wizard stepper circle '2' -> Select Provider, header back button -> landing)
-    // and select the data's location/provider. A skipped page is never accepted.
-    private static final String RP_PAGE_LANDING = "landing";
-    private static final String RP_PAGE_LOCATION = "location";
-    private static final String RP_PAGE_PROVIDER = "provider";
-    private static final String RP_PAGE_MEDICATIONS = "medications";
-    private static final String RP_PAGE_LATER = "later";
-    // MMH-881 fix 3b (full run v3 evidence): the dedicated 'Repeat Prescription
-    // Status' page (header back control + title; body 'No records found.' or
-    // the request cards list) is a known alternative page, not 'unknown'.
-    private static final String RP_PAGE_STATUS = "status";
-    private static final String RP_PAGE_UNKNOWN = "unknown";
+    // ---------- Functions ----------
 
     private void pauseMillis(long millis) {
         try {
@@ -405,28 +437,28 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     private String currentRpPage() {
-        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select pickup method']"))
-                || isRpShown(By.xpath("//android.widget.TextView[@text='Select script urgency']"))
-                || isRpShown(By.xpath("//android.widget.Button[@text='SEND PRESCRIPTION REQUEST']"))
-                || isRpShown(By.xpath("//android.widget.TextView[@text='Select Pharmacy']"))) {
+        if (isRpShown(PICKUP_METHOD_HEADER)
+                || isRpShown(SCRIPT_URGENCY_HEADER)
+                || isRpShown(SEND_PRESCRIPTION_REQUEST_BUTTON)
+                || isRpShown(SELECT_PHARMACY_HEADER)) {
             return RP_PAGE_LATER;
         }
-        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Medications']"))) {
+        if (isRpShown(SELECT_MEDICATIONS_HEADER)) {
             return RP_PAGE_MEDICATIONS;
         }
-        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Provider']"))) {
+        if (isRpShown(SELECT_PROVIDER_HEADER)) {
             return RP_PAGE_PROVIDER;
         }
-        if (isRpShown(By.xpath("//android.widget.TextView[@text='Select Location']"))) {
+        if (isRpShown(SELECT_LOCATION_HEADER)) {
             return RP_PAGE_LOCATION;
         }
         // MMH-881 fix 3b: positively identified 'Repeat Prescription Status'
         // page via the shared handler (header/title, or 'No records found.'
         // without the landing option); both empty and list variants.
-        if (appPopups.isRepeatPrescriptionStatusPageShown()) {
+        if (DemoScreenContainer.appPopupHandler.isRepeatPrescriptionStatusPageShown()) {
             return RP_PAGE_STATUS;
         }
-        if (isRpShown(By.xpath("//android.widget.TextView[@text='Repeat New Prescription']"))) {
+        if (isRpShown(NEW_PRESCRIPTION_HEADER)) {
             return RP_PAGE_LANDING;
         }
         return RP_PAGE_UNKNOWN;
@@ -503,7 +535,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     private boolean tapHeaderBackToLanding() {
-        if (isRpShown(By.xpath("//android.widget.Button[@text='Repeat Prescriptions']"))) {
+        if (isRpShown(REPEAT_PRESCRIPTIONS_BACK_BUTTON)) {
             click(elmntRepeatPrescriptions);
             System.out.println("[rrp] tapped the RRP header back button ('Repeat Prescriptions') to return to the landing page");
             return true;
@@ -521,7 +553,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         if (RP_PAGE_STATUS.equals(page)) {
             System.out.println("[rrp] Repeat Prescription Status page shown before Select Location; recovering to the landing page through the shared handler");
-            String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+            String statusRecovery = DemoScreenContainer.appPopupHandler.recoverFromRepeatPrescriptionStatusPageToLanding();
             page = currentRpPage();
             System.out.println("[rrp] after Repeat Prescription Status page recovery: " + statusRecovery + " -> page=" + page);
         }
@@ -542,7 +574,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             }
         }
         if (!RP_PAGE_LOCATION.equals(page)) {
-            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            String visibleTexts = DemoScreenContainer.appPopupHandler.visibleTextSummaryCapped(1500);
             System.out.println("[rrp] Select Location page is not displayed before selecting the location (page=" + page
                     + "); visible texts: " + visibleTexts);
             throw new IllegalStateException("Select Location page is not displayed before selecting the location (page="
@@ -567,7 +599,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
                 if (recoveries > 3) {
                     break;
                 }
-                String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+                String statusRecovery = DemoScreenContainer.appPopupHandler.recoverFromRepeatPrescriptionStatusPageToLanding();
                 page = currentRpPage();
                 history = history + " -> " + page;
                 System.out.println("[rrp] after Repeat Prescription Status page recovery: " + statusRecovery + " -> page=" + page);
@@ -617,7 +649,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             System.out.println("[rrp] still on Select Location after the location tap (dropped tap) - re-tapping");
         }
         if (!RP_PAGE_PROVIDER.equals(page) && !RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
-            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            String visibleTexts = DemoScreenContainer.appPopupHandler.visibleTextSummaryCapped(1500);
             System.out.println("[rrp] Location selection did not advance the RRP wizard (page history: " + history
                     + "); visible texts: " + visibleTexts);
             throw new IllegalStateException("Location selection did not advance the RRP wizard (page history: "
@@ -635,7 +667,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         verifyElement(elmntLocation2);
         System.out.println("All Location Displayed");
     }
-
 
     public void verifyDefaultLocationDisplayed(List<String> strLocation) {
         waitForElement(elmntSelectLocation);
@@ -672,7 +703,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
                 // Location page is still required.
                 System.out.println("[rrp] Repeat Prescription Status page shown instead of Select Location (attempt " + tap
                         + "); recovering to the landing page through the shared handler");
-                String statusRecovery = appPopups.recoverFromRepeatPrescriptionStatusPageToLanding();
+                String statusRecovery = DemoScreenContainer.appPopupHandler.recoverFromRepeatPrescriptionStatusPageToLanding();
                 page = currentRpPage();
                 history = history + " [status:" + statusRecovery + "] -> " + page;
                 System.out.println("[rrp] after Repeat Prescription Status page recovery: page=" + page);
@@ -711,7 +742,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             }
         }
         if (!RP_PAGE_LOCATION.equals(page)) {
-            String visibleTexts = appPopups.visibleTextSummaryCapped(1500);
+            String visibleTexts = DemoScreenContainer.appPopupHandler.visibleTextSummaryCapped(1500);
             System.out.println("[rrp] Select Location guard failed; page history: " + history
                     + "; visible texts: " + visibleTexts);
             throw new IllegalStateException("Select Location page did not stay displayed after tapping Repeat New Prescription (page history: "
@@ -737,7 +768,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private String goBackToRpProvider() {
         String page = currentRpPage();
         String history = page;
-        By stepper2 = By.xpath("//android.view.View[@clickable='true' and @text='2']");
+        By stepper2 = STEP_TWO_BUTTON;
         for (int cycle = 1; cycle <= 3; cycle++) {
             if (!RP_PAGE_MEDICATIONS.equals(page) && !RP_PAGE_LATER.equals(page)) {
                 break;
@@ -840,8 +871,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // expected medication (e.g. Miochol-E above Trasylol), so select the
         // checkbox of the medication row named in the data. The 8.7.6
         // first-checkbox branch is kept when the named row is not found.
-        By medCheckBox = By.xpath("(//android.widget.TextView[@text=" + xpathLiteral(strMedications)
-                + "]/ancestor::android.view.View[.//android.widget.CheckBox][1]//android.widget.CheckBox)[1]");
+        By medCheckBox = By.xpath(strMedicationCheckBoxLocator.replace("<<TEXT>>", xpathLiteral(strMedications)));
         if (verifyElement(medCheckBox)) {
             click(medCheckBox);
         } else {
@@ -931,7 +961,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         waitForSecond(3);
     }
 
-
     public void selectPickUpMethodIOS(String strPickUpMethod) {
         System.out.println("PickUpMethod: " + strPickUpMethod);
         attachStepLog("PickUpMethod", strPickUpMethod);
@@ -942,7 +971,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         click(elmntPickUpMethod);
     }
 
-//    public static String strAmount = null;
+    //    public static String strAmount = null;
 
     public void selectUrgency(String strUrgency) {
         System.out.println("Urgency: " + strUrgency);
@@ -1022,10 +1051,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // accepts the request, while with the switch off SEND shows the
         // 'Please select the terms and conditions for this service.' dialog).
         // The 8.7.6 Switch branch stays first.
-        if (driver.findElements(By.xpath("//android.view.View/android.widget.Switch")).size() > 0) {
+        if (driver.findElements(TERMS_SWITCH).size() > 0) {
             click(toggleTermsAndConditions);
         } else {
-            By toggle = By.xpath("(//android.widget.ToggleButton)[1]");
+            By toggle = TERMS_TOGGLE;
             waitForElement(toggle);
             click(toggle);
         }
@@ -1099,12 +1128,12 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // 'Repeat prescription request sent successfully!' + Button 'OK').
         long startTime = System.currentTimeMillis();
         while (System.currentTimeMillis() - startTime < 90000L) {
-            if (appPopups.isRepeatPrescriptionRequestSentDialogShown()) {
+            if (DemoScreenContainer.appPopupHandler.isRepeatPrescriptionRequestSentDialogShown()) {
                 break;
             }
             waitForSecond(2);
         }
-        WebElement rprInfo = appPopups.waitForRepeatPrescriptionRequestSentDialog();
+        WebElement rprInfo = DemoScreenContainer.appPopupHandler.waitForRepeatPrescriptionRequestSentDialog();
         System.out.println("RPR Information: " + rprInfo.getText());
         attachStepLog("RPR Information", rprInfo.getText());
         takeScreenshot(driver);
@@ -1187,19 +1216,19 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // pharmacy list', CheckBox, 'Add to my favourite list' ToggleButton,
         // Button 'CONTINUE') and ticking the CheckBox + CONTINUE continues the
         // flow with that pharmacy (request page shows Pharmacy name/address).
-        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
-        By tabFindPharmacy = By.xpath("//android.view.View[@text='Find A Pharmacy']");
-        By pharmacyDetailLink = By.xpath("//android.widget.TextView[@text='Back to pharmacy list']");
+        By tabFavourites = FAVOURITES_TAB;
+        By tabFindPharmacy = FIND_A_PHARMACY_TAB;
+        By pharmacyDetailLink = BACK_TO_PHARMACY_LIST;
         if (verifyElement(tabFavourites) && verifyElement(tabFindPharmacy)
                 && !verifyElement(elmntSelectSuburbTown)) {
             click(tabFindPharmacy);
             waitForElement(pharmacyDetailLink);
             waitForSecond(2);
-            By pharmacyCheckBox = By.xpath("(//android.widget.CheckBox)[1]");
+            By pharmacyCheckBox = FIRST_CHECKBOX;
             waitForElement(pharmacyCheckBox);
             click(pharmacyCheckBox);
             waitForSecond(1);
-            By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
+            By continueButton = CONTINUE_BUTTON;
             waitForElement(continueButton);
             click(continueButton);
             waitForSecond(4);
@@ -1272,14 +1301,14 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     // and saved with Button SELECT; the saved address list then shows the new
     // address with CheckBox + CONTINUE leading back to the request page.
     private void waitForSelectPharmacyHeader() {
-        By header = By.xpath("//android.widget.TextView[@text='Select Pharmacy']");
+        By header = SELECT_PHARMACY_HEADER;
         for (int i = 0; i < 12 && !verifyElement(header); i++) {
             waitForSecond(1);
         }
     }
 
     private boolean tapFirstCheckBoxCentre() {
-        By checkBox = By.xpath("(//android.widget.CheckBox)[1]");
+        By checkBox = FIRST_CHECKBOX;
         // Wait in bounded steps: after SELECT the saved-address list is still
         // rendering, and a too-early check (run 881home2-rrpS4-v5) skipped the
         // tick and CONTINUE then answered '* Please select Delivery Address.'.
@@ -1320,8 +1349,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     private boolean clickContinueForNextPage(String expectedNextText) {
-        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
-        By nextPage = By.xpath("//*[@text=" + xpathLiteral(expectedNextText) + "]");
+        By continueButton = CONTINUE_BUTTON;
+        By nextPage = By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(expectedNextText)));
         for (int attempt = 0; attempt < 3; attempt++) {
             for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
                 swipeUpShort();
@@ -1348,7 +1377,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     // Poll until the saved-address row is displayed and the visible page
     // signature is identical across two consecutive 1 s polls, bounded to 20 s.
     private void waitForSavedAddressSettle(String addressStreet) {
-        By addressRow = By.xpath("//*[contains(@text," + xpathLiteral(addressStreet) + ")]");
+        By addressRow = By.xpath(strContainsAnyTextLocator.replace("<<TEXT>>", xpathLiteral(addressStreet)));
         long startTime = System.currentTimeMillis();
         String previousSignature = null;
         int polls = 0;
@@ -1370,8 +1399,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private String currentPageSignature() {
         try {
             StringBuilder signature = new StringBuilder();
-            for (WebElement element : driver.findElements(By.xpath(
-                    "//*[@text!='' or @class='android.widget.CheckBox']"))) {
+            for (WebElement element : driver.findElements(PAGE_TEXTS_AND_CHECKBOXES)) {
                 try {
                     org.openqa.selenium.Rectangle rect = element.getRect();
                     signature.append(element.getText()).append('@').append(rect.getY())
@@ -1394,8 +1422,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     // re-tick the located CheckBox (runtime centre, W3C tap) and click
     // CONTINUE again, bounded to maxCycles tick+CONTINUE cycles.
     private boolean tickCheckBoxAndContinueToRequestPage(int maxCycles) {
-        By continueButton = By.xpath("//android.widget.Button[@text='CONTINUE']");
-        By requestPage = By.xpath("//*[@text='Doctor name' or @text='SEND PRESCRIPTION REQUEST']");
+        By continueButton = CONTINUE_BUTTON;
+        By requestPage = DOCTOR_NAME_OR_SEND_REQUEST;
         for (int cycle = 1; cycle <= maxCycles; cycle++) {
             if (verifyElement(requestPage)) {
                 System.out.println("Request page already displayed before cycle " + cycle);
@@ -1404,7 +1432,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             boolean ticked = tapFirstCheckBoxCentre();
             System.out.println("Address CheckBox cycle " + cycle + ": ticked=" + ticked
                     + " continueVisible=" + verifyElement(continueButton)
-                    + " checkboxPresent=" + verifyElement(By.xpath("(//android.widget.CheckBox)[1]")));
+                    + " checkboxPresent=" + verifyElement(FIRST_CHECKBOX));
             for (int scrolls = 0; scrolls < 6 && !verifyElement(continueButton); scrolls++) {
                 swipeUpShort();
                 waitForSecond(1);
@@ -1451,7 +1479,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     }
 
     private void fillDeliveryAddressForm(String unitNo, String street, String city) {
-        By addDeliveryAddress = By.xpath("//android.view.View[@text='Add Delivery Address']");
+        By addDeliveryAddress = ADD_DELIVERY_ADDRESS;
         waitForElement(addDeliveryAddress);
         waitForSecond(2);
         click(addDeliveryAddress);
@@ -1467,7 +1495,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         swipeUp();
         swipeUp();
         waitForSecond(2);
-        By selectButton = By.xpath("//android.widget.Button[@text='SELECT']");
+        By selectButton = SELECT_BUTTON;
         for (int scrolls = 0; scrolls < 4 && !verifyElement(selectButton); scrolls++) {
             swipeUpShort();
             waitForSecond(1);
@@ -1482,10 +1510,10 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         System.out.println("lstPharmacy >> ::" + lstPharmacy);
         waitForSecond(5);
         waitForSelectPharmacyHeader();
-        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
-        By tabFindPharmacy = By.xpath("//android.view.View[@text='Find A Pharmacy']");
+        By tabFavourites = FAVOURITES_TAB;
+        By tabFindPharmacy = FIND_A_PHARMACY_TAB;
         if (verifyElement(tabFavourites) && verifyElement(tabFindPharmacy)) {
-            By deliveryPharmacy = By.xpath("//android.widget.TextView[@text=" + xpathLiteral(lstPharmacy.get(0)) + "]");
+            By deliveryPharmacy = By.xpath(strPharmacyNameLocator.replace("<<TEXT>>", xpathLiteral(lstPharmacy.get(0))));
             waitForElement(deliveryPharmacy);
             waitForSecond(2);
             click(deliveryPharmacy);
@@ -1512,7 +1540,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         waitForElement(elmntCity);
         click(elmntCity);
         waitForSecond(2);
-
 
 //        waitForElement(elmntFindAPharmacydata);
 //        click(elmntFindAPharmacydata);
@@ -1591,23 +1618,6 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         click(btnContinueInPharmacy);
     }
 
-
-    // 8.8.1 Job D (2026-12-20; v2 run S2 line 47 / S3 line 77 and jobD-s2base1
-    // at 89396c0): the 8.8.1 payment status page shows 'Payment Status: APPROVED'
-    // below 'Transaction Ref: ...'. In the earlier passing runs the WebView
-    // published ONE TextView carrying both paragraphs ("Transaction Ref: ...\n\n
-    // Payment Status: APPROVED", log 881home2-apptS2pay-v1.log), but in the
-    // failing runs no TextView contained that joined string, so the old
-    // single-TextView contains(@text,'Payment Status: APPROVED') locator timed
-    // out for 30 s while the screen clearly showed 'Payment Status: APPROVED'.
-    // The check below requires BOTH the 'Payment Status' label AND the APPROVED
-    // value - on the same node (earlier passing shape) or as label directly
-    // followed / preceded by the value node (split nodes) - so a bare 'APPROVED'
-    // or a bare label can never pass. Payment page nodes are dumped while
-    // waiting (log marker [payment-status]).
-    private static final String PAYMENT_APPROVED_UPPER = "APPROVED";
-    private static final String PAYMENT_APPROVED_MIXED = "Approved";
-
     private boolean paymentTextHasLabelAndApproved(String text) {
         if (text == null) {
             return false;
@@ -1649,7 +1659,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private String paymentPageFullDump() {
         StringBuilder sb = new StringBuilder();
         try {
-            List<WebElement> all = driver.findElements(By.xpath("//*[@text!='' or @content-desc!='']"));
+            List<WebElement> all = driver.findElements(ALL_TEXTS_AND_DESCRIPTIONS);
             sb.append("nodes-with-text-or-desc=").append(all.size()).append(" | ");
             int count = 0;
             for (WebElement el : all) {
@@ -1683,10 +1693,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     private WebElement findApprovedPaymentStatus() {
         // 1. one node carrying both the label and the APPROVED value (earlier passing shape)
         try {
-            for (WebElement el : driver.findElements(By.xpath(
-                    "//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))"
-                            + " and (contains(@text,'APPROVED') or contains(@text,'Approved')"
-                            + " or contains(@content-desc,'APPROVED') or contains(@content-desc,'Approved'))]"))) {
+            for (WebElement el : driver.findElements(APPROVED_PAYMENT_STATUS)) {
                 try {
                     String combined = paymentNodeText(el);
                     if (el.isDisplayed() && paymentTextHasLabelAndApproved(combined)) {
@@ -1703,10 +1710,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         // 2. label node directly followed by the APPROVED value node (split nodes)
         try {
-            for (WebElement el : driver.findElements(By.xpath(
-                    "//*[(contains(@text,'Payment Status') or contains(@content-desc,'Payment Status'))]"
-                            + "/following-sibling::*[1][@text='APPROVED' or @text='Approved'"
-                            + " or @content-desc='APPROVED' or @content-desc='Approved']"))) {
+            for (WebElement el : driver.findElements(APPROVED_AFTER_PAYMENT_STATUS)) {
                 try {
                     if (el.isDisplayed()) {
                         System.out.println("[payment-status] matched 'Payment Status' label followed by value node '"
@@ -1722,9 +1726,7 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         // 3. APPROVED value node directly preceded by the label node (reverse order)
         try {
-            for (WebElement el : driver.findElements(By.xpath(
-                    "//*[@text='APPROVED' or @text='Approved' or @content-desc='APPROVED' or @content-desc='Approved']"
-                            + "/preceding-sibling::*[1][contains(@text,'Payment Status') or contains(@content-desc,'Payment Status')]"))) {
+            for (WebElement el : driver.findElements(APPROVED_BEFORE_PAYMENT_STATUS)) {
                 try {
                     if (el.isDisplayed()) {
                         System.out.println("[payment-status] matched value node APPROVED preceded by 'Payment Status' label");
@@ -1881,8 +1883,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         // Meds flow: fill Unit No / Street / City, SELECT, tick the saved
         // address CheckBox and CONTINUE to the request page. The legacy 8.7.6
         // branch stays for older layouts.
-        By tabFavourites = By.xpath("//android.view.View[@text='Favourites']");
-        By addDeliveryAddress = By.xpath("//android.view.View[@text='Add Delivery Address']");
+        By tabFavourites = FAVOURITES_TAB;
+        By addDeliveryAddress = ADD_DELIVERY_ADDRESS;
         for (int i = 0; i < 12 && !(verifyElement(tabFavourites) && verifyElement(addDeliveryAddress)); i++) {
             waitForSecond(1);
         }
@@ -1956,7 +1958,8 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
             e.printStackTrace();
         }
     }
-//    public boolean clickNext() {
+
+    //    public boolean clickNext() {
 //        boolean blResult=false;
 //
 //        try {
@@ -2024,6 +2027,4 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
         }
         return blResult;
     }
-
-
 }

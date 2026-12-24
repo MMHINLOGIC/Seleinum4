@@ -24,12 +24,17 @@ public class DemoScreenContainer extends SharedDriver {
     private WebDriver driver;
 
     //Demo Mobile Application Screens
+    public static AppPopupHandler appPopupHandler;
     public static LoginScreen loginScreen;
     public static HomeScreen homeScreen;
     public static AppointmentsScreen appointmentsScreen;
     public static HealthRecordsScreen healthRecordsScreen;
     public static RepeatRequestPrescriptionScreen repeatRequestPrescriptionScreen;
     public static MessageScreen messageScreen;
+    public static ConnectedSerivceScreen connectedServicesScreen;
+    public static HelpSupportScreen helpSupportScreen;
+    public static HealthIndicatorsScreen healthIndicatorsScreen;
+    public static AlexHealthRecordsScreen alexHealthRecordsScreen;
 
     public static Scenario myScenario;
     public static LinkedHashMap<String, String> printTestDataMap = new LinkedHashMap<String, String>();
@@ -72,12 +77,17 @@ public class DemoScreenContainer extends SharedDriver {
 
     private void initScreens() {
         // Mobile Application Screens
+        appPopupHandler = new AppPopupHandler(driver);
         loginScreen = new LoginScreen(driver);
         homeScreen = new HomeScreen(driver);
         appointmentsScreen = new AppointmentsScreen(driver);
         healthRecordsScreen = new HealthRecordsScreen(driver);
         repeatRequestPrescriptionScreen = new RepeatRequestPrescriptionScreen(driver);
         messageScreen = new MessageScreen(driver);
+        connectedServicesScreen = new ConnectedSerivceScreen(driver);
+        helpSupportScreen = new HelpSupportScreen(driver);
+        healthIndicatorsScreen = new HealthIndicatorsScreen(driver);
+        alexHealthRecordsScreen = new AlexHealthRecordsScreen(driver);
     }
 
     @After("@MOBILE")

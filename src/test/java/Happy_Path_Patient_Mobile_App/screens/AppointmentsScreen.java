@@ -1,5 +1,6 @@
 package Happy_Path_Patient_Mobile_App.screens;
 
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import cap.utilities.DateUtil;
 import cap.utilities.TestDataUtil;
@@ -25,15 +26,12 @@ import java.util.Locale;
 import static cap.utilities.SharedDriver.strExecutionID;
 
 public class AppointmentsScreen extends BaseScreen {
+
+    // ---------- Variables ----------
+
     public static String strTimeSlot;
 
-    // 8.8.1 MMH-881 shared fix 2 (21 Dec 2026): scenario context for the date
-    // and time actually chosen by the day-by-day availability search. The
-    // workbook Future_Date token only gives the START of the search; the
-    // Confirm Appointment and Service-tab checks verify the date stored here
-    // (formatted with the same patterns as before) instead of re-deriving a
-    // fixed offset from today. Cleared at the start of selectAppointmentDateAndSlot
-    // (every Android appointment entry) and of selectAppointmentDate.
+
     private static volatile LocalDate chosenAppointmentDate;
     private static final DateTimeFormatter DATE_CHIP_FORMAT = DateTimeFormatter.ofPattern("MMMM E d", Locale.ENGLISH);
     private static final DateTimeFormatter CONFIRM_DAY_FORMAT = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
@@ -48,34 +46,17 @@ public class AppointmentsScreen extends BaseScreen {
     private static final long TYPE_RESULT_TIMEOUT_MS = 15000L;
     private static final long TYPE_RESULT_STABLE_MS = 2500L;
     private static final long TYPE_RESULT_MIN_AFTER_CLICK_MS = 1000L;
-    private static final By APPT_SLOT_TIME_LOCATOR = By.xpath(
-            "//android.widget.TextView[contains(@text,'AM') or contains(@text,'PM')]");
-    private static final By APPT_NO_SLOTS_LOCATOR = By.xpath("//android.widget.TextView[@text='No slots available.']");
-    private static final By APPT_PAGE_BUSY_LOCATOR = By.xpath(
-            "//android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
 
-    // The footer the Appointments Future list publishes after its last row
-    // (8.8.1: 'Book an Appointment with previously consulted doctor.'), used to
-    // stop the Service-tab row search without matching a row.
-    private static final By SERVICE_TAB_FOOTER = By.xpath(
-            "//android.widget.TextView[@text='Book an Appointment with previously consulted doctor.']");
 
-    // Shared popup/alternative-path handler (MMH-881 shared fix 3): Job C
-    // after-CONTINUE states and CONTINUE / PAY AT HEALTH CENTRE handling, the
-    // appointment Information dialogs and the OK popup button.
-    private final AppPopupHandler appPopups;
+    private static final int DATE_STRIP_MAX_SWIPES = 6;
+
+    public static String strAmount;
 
     public AppointmentsScreen(WebDriver driver) {
         super(driver);
-        this.appPopups = new AppPopupHandler(driver);
     }
 
-    //    public static String strTransactionRef = null;
 
-    // 8.8.1 (appium-mcp probe 2026-12-19): the Appointments page header is a
-    // Button with text='Appointments' [7,184][485,270] (no content-desc) and
-    // the Past tab is an android.view.View text='Past' (Future is a View too).
-    // The 8.7.6 branches stay first.
     @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Appointments\"] | //android.widget.Button[@text=\"Appointments\"]")
     @iOSXCUITFindBy(id = "Appointments")
     protected WebElement elmntAppointments;
@@ -91,7 +72,6 @@ public class AppointmentsScreen extends BaseScreen {
     @AndroidFindBy(xpath = "(//android.widget.Button)[2]")
     @iOSXCUITFindBy(xpath = "(//XCUIElementTypeButton)[2]")
     protected WebElement btnBookAppointment;
-
 
     // 8.8.1 Select Practice header: Button text='Select Practice' [7,170][498,260].
     @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Select Practice\"] | //android.widget.Button[@text=\"Select Practice\"]")
@@ -170,7 +150,6 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name='Select Reason']")
     protected WebElement elmntAppointmentReasonDropdowm;
 
-
     @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Confirm Appointment']")
     protected WebElement elmntConfirmAppointment;
@@ -227,7 +206,6 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Pay Now']/following::XCUIElementTypeOther/XCUIElementTypeStaticText[contains(@name,'$')]")
     protected WebElement elmntAmountInPaymentOption;
 
-
     @AndroidFindBy(xpath = "//android.widget.Button[contains(@text,'PAY NOW')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Pay Now']/following:: XCUIElementTypeButton[1]")
     protected WebElement btnPayNow;
@@ -239,7 +217,6 @@ public class AppointmentsScreen extends BaseScreen {
     @AndroidFindBy(xpath = "//android.widget.Button[contains(@text,'Credit Card')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'$')]")
     protected WebElement elmntCreditCardOption;
-
 
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Payment Checkout']")
     @iOSXCUITFindBy(xpath = "(//XCUIElementTypeStaticText[@name='Payment Checkout'])[1]")
@@ -312,6 +289,28 @@ public class AppointmentsScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Done")
     protected WebElement btnDone;
 
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='HEALTH SUMMARY']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'HEALTH SUMMARY')]")
+    protected WebElement elmntHealthSummaryHeader;
+
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='SHARE']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Export')]")
+    protected WebElement elmntExportButtonButton;
+
+    // ---------- Locators ----------
+
+    private static final By APPT_SLOT_TIME_LOCATOR = By.xpath(
+            "//android.widget.TextView[contains(@text,'AM') or contains(@text,'PM')]");
+    private static final By APPT_NO_SLOTS_LOCATOR = By.xpath("//android.widget.TextView[@text='No slots available.']");
+    private static final By APPT_PAGE_BUSY_LOCATOR = By.xpath(
+            "//android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
+
+    // The footer the Appointments Future list publishes after its last row
+    // (8.8.1: 'Book an Appointment with previously consulted doctor.'), used to
+    // stop the Service-tab row search without matching a row.
+    private static final By SERVICE_TAB_FOOTER = By.xpath(
+            "//android.widget.TextView[@text='Book an Appointment with previously consulted doctor.']");
+
     String strButtonTextLocator = new StringBuilder()
             .append("//android.view.View[@text='")
             .append("<<TEXT>>").append("']").toString();
@@ -356,7 +355,6 @@ public class AppointmentsScreen extends BaseScreen {
             .append("//android.widget.TextView[@text='")
             .append("<<LOCATION>>").append("']").toString();
 
-
     String strBannerMessage = new StringBuilder()
             .append("//android.view.View[@text='")
             .append("<<BANNERMESSAGE>>").append("']").toString();
@@ -372,7 +370,7 @@ public class AppointmentsScreen extends BaseScreen {
             .append("(//android.widget.CheckBox[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='")
             .append("<<TEXT>>").append("']//android.widget.TextView)[2]").toString();
 
-//    (//android.widget.CheckBox[@text='A new issue']//android.widget.TextView)[1]
+    //    (//android.widget.CheckBox[@text='A new issue']//android.widget.TextView)[1]
 
     String strOtherTextLocatorIOS = new StringBuilder()
             .append("//XCUIElementTypeSwitch[@name='")
@@ -455,14 +453,22 @@ public class AppointmentsScreen extends BaseScreen {
             .append("<<REASON>>")
             .append("']").toString();
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='HEALTH SUMMARY']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'HEALTH SUMMARY')]")
-    protected WebElement elmntHealthSummaryHeader;
+    public static By elmntAppointmentDetails = null;
 
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='SHARE']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Export')]")
-    protected WebElement elmntExportButtonButton;
+    private static final By DATE_STRIP_CHIPS = By.xpath(
+            "//android.view.View[starts-with(@text,'January ') or starts-with(@text,'February ') or starts-with(@text,'March ') or starts-with(@text,'April ') or starts-with(@text,'May ') or starts-with(@text,'June ') or starts-with(@text,'July ') or starts-with(@text,'August ') or starts-with(@text,'September ') or starts-with(@text,'October ') or starts-with(@text,'November ') or starts-with(@text,'December ')]");
+    private static final By APPOINTMENT_TYPE_IMAGES = By.xpath(
+            "//android.widget.Image[@text='Visit' or @text='Phone' or @text='Video']");
+    private static final String strServiceRowLocator =
+            "(//android.widget.TextView[@text=<<DATE>>]/ancestor::android.view.View["
+                    + ".//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<STATUS>>)]"
+                    + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<PROVIDER>>)]"
+                    + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<LOCATION>>)]"
+                    + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<PAYMENTSTATUS>>)]"
+                    + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<REASON>>)]"
+                    + "][1]/android.widget.TextView[@text=<<DATE>>])";
 
+    // ---------- Functions ----------
 
     public boolean verifyFutureAndPastTab() {
         waitForElement(elmntAppointments);
@@ -529,6 +535,7 @@ public class AppointmentsScreen extends BaseScreen {
         WebElement elmntLocation3= waitForElement(By.xpath(VeriflyLocation.replace("<<LOCATION>>",strLocationDetails.get(6))));
         verifyElement(elmntLocation3);
     }
+
     public boolean VerifydefaultLocationDisplayed(List<String> strLocationDetails) {
         boolean blresults=false;
         boolean blresults1=false;
@@ -548,9 +555,7 @@ public class AppointmentsScreen extends BaseScreen {
 
     }
 
-
     public void selectAppointmentsPolicy() {
-
 
         waitForElement(elmntSelectAppointmentPolicy);
         verifyElement(elmntSelectAppointmentPolicy);
@@ -584,22 +589,8 @@ public class AppointmentsScreen extends BaseScreen {
         click(elmntProvider);
     }
 
-    // 8.8.1 Job E (survey probe 881home2-jobE-probe1, 2026-12-20): the booking
-    // date strip is a horizontal row of android.view.View chips ('December Sun
-    // 20' .. 'December Thu 24', bounds y 520-758, x 42-1042; the right-hand chips
-    // are clipped by the strip). The S0 workbook date 'December Fri 25' (date
-    // directive AFTER_FIVE_DAYS, format 'MMMM E d' unchanged) is off screen to
-    // the right; ONE left swipe inside the strip row brings it fully into view
-    // (x 354-593) and the Video slot list then shows slots (12:15 AM .. 2:45 AM).
-    // selectAppointmentDate keeps the old direct path when the chip is already
-    // on screen, otherwise scrolls the strip sideways in bounded steps (max 6
-    // swipes, swipe bounds computed at run time from the located date-chip
-    // nodes) until the target chip is fully visible, then clicks it by its
-    // visible text xpath (//android.view.View[@text='<date>']) exactly as before.
-    private static final int DATE_STRIP_MAX_SWIPES = 6;
-
     private By dateStripChipsLocator() {
-        return By.xpath("//android.view.View[starts-with(@text,'January ') or starts-with(@text,'February ') or starts-with(@text,'March ') or starts-with(@text,'April ') or starts-with(@text,'May ') or starts-with(@text,'June ') or starts-with(@text,'July ') or starts-with(@text,'August ') or starts-with(@text,'September ') or starts-with(@text,'October ') or starts-with(@text,'November ') or starts-with(@text,'December ')]");
+        return DATE_STRIP_CHIPS;
     }
 
     private List<WebElement> findDateStripChips() {
@@ -917,8 +908,7 @@ public class AppointmentsScreen extends BaseScreen {
                 // slot re-rendering
             }
         }
-        for (WebElement icon : displayedElements(By.xpath(
-                "//android.widget.Image[@text='Visit' or @text='Phone' or @text='Video']"))) {
+        for (WebElement icon : displayedElements(APPOINTMENT_TYPE_IMAGES)) {
             try {
                 String text = icon.getText();
                 if (text != null && !text.trim().isEmpty() && !snap.slotIconTypes.contains(text.trim())) {
@@ -1147,7 +1137,6 @@ public class AppointmentsScreen extends BaseScreen {
         click(elmntVideocallOptionsOkButton);
     }
 
-
     public void selectAvailableTimeSlot() {
         waitForElement(elmntVisit);
         waitForSecond(2);
@@ -1222,7 +1211,6 @@ public class AppointmentsScreen extends BaseScreen {
         click(btnOk);
     }
 
-
     public boolean verifyDetailsOfConfirmAppointment(List<String> lstDetails, String strFutureDate) {
         boolean blResult = false;
          waitForElementIgnoreStale(elmntConfirmAppointment);
@@ -1249,10 +1237,8 @@ public class AppointmentsScreen extends BaseScreen {
         System.out.println("Appointment Date & Time: " + strDateTime);
 //        System.out.println("Appointment Date: " + strDateValue2);
 
-
         lstDetails.add(strDateTime);
 //        lstDetails.add(strDateValue2);
-
 
         waitForSecond(5);
         for (String strDetails : lstDetails) {
@@ -1267,8 +1253,7 @@ public class AppointmentsScreen extends BaseScreen {
         return blResult;
     }
 
-
-//    public void tapSendAppointmentRequest() {
+    //    public void tapSendAppointmentRequest() {
 //        waitForSecond(3);
 //        waitForElement(btnSendAppointmentRequest);
 //        click(btnSendAppointmentRequest);
@@ -1304,20 +1289,21 @@ public class AppointmentsScreen extends BaseScreen {
     // single shared AppPopupHandler (unchanged in behaviour).
 
     public void tabContinueButton() {
-        appPopups.tabContinueButton();
+        DemoScreenContainer.appPopupHandler.tabContinueButton();
     }
 
     public void tapPayHealthCentre() {
-        appPopups.tapPayHealthCentre();
+        DemoScreenContainer.appPopupHandler.tapPayHealthCentre();
     }
 
     public boolean verifyAppointmentInformation() {
-        WebElement appointmentInfo = appPopups.waitForAppointmentRequestSentDialog();
+        WebElement appointmentInfo = DemoScreenContainer.appPopupHandler.waitForAppointmentRequestSentDialog();
         System.out.println("Information: " + appointmentInfo.getText());
         attachStepLog("Information", appointmentInfo.getText());
         takeScreenshot(driver);
         return verifyElement(appointmentInfo);
     }
+
     public void verifyAppointmentInformationios() {
 waitForSecond(3);
     tapByCoordinates(189,479);
@@ -1325,15 +1311,13 @@ waitForSecond(3);
 
     public void tapOK() {
         waitForSecond(5);
-        appPopups.tapOk();
+        DemoScreenContainer.appPopupHandler.tapOk();
     }
 
     public void tapOKIOS() {
         waitForSecond(3);
        tapByCoordinates(210,497);
     }
-
-    public static By elmntAppointmentDetails = null;
 
     public boolean verifyCreatedAppointmentInServiceTab(List<String> lstDetails, String strFutureDate, String strAppointment) {
 
@@ -1369,7 +1353,6 @@ System.out.println(">>>>"+lstDetails);
         waitForSecond(2);
         swipeDown();
         waitForSecond(2);
-
 
         if (strAppointment.equals("VISIT")) {
             System.out.println("Enter " + strAppointment);
@@ -1429,7 +1412,6 @@ System.out.println(">>>>"+lstDetails);
 //        click(btnDone);
     }
 
-
     public boolean verifyPaymentOptions() {
         waitForSecond(5);
         waitForElementIgnoreStale(elmntPaymentOptions);
@@ -1454,10 +1436,7 @@ System.out.println(">>>>"+lstDetails);
 //
 //        };
 
-
     }
-
-    public static String strAmount;
 
     public void tapPayNow() {
         waitForElement(elmntPaymentOptions);
@@ -1471,7 +1450,7 @@ System.out.println(">>>>"+lstDetails);
 
     public boolean verifyPaymentInformation() {
         waitForSecond(4);
-        WebElement paymentInfo = appPopups.waitForAppointmentPaymentInformationDialog();
+        WebElement paymentInfo = DemoScreenContainer.appPopupHandler.waitForAppointmentPaymentInformationDialog();
         System.out.println("Payment Information: " + paymentInfo.getText());
         attachStepLog("Payment Information", paymentInfo.getText());
         return verifyElement(paymentInfo);
@@ -1495,13 +1474,13 @@ System.out.println(">>>>"+lstDetails);
         waitForSecond(5);
         driver.switchTo().activeElement().sendKeys(strCardNumber);
 
-
     }
 
     public void enterCardName(String strCardName) {
         waitForElement(txtCardName);
         enterValue(txtCardName, strCardName);
     }
+
     public void enterCardNameIOS(String strCardName) {
         waitForSecond(5);
         tapByCoordinates(160,339);
@@ -1539,10 +1518,12 @@ System.out.println(">>>>"+lstDetails);
         waitForElement(btnSubmit);
         click(btnSubmit);
     }
+
     public void tapSubmitIOS() {
         waitForSecond(3);
         tapByCoordinates(194,610);
     }
+
     public boolean verifyTransactionApproved() {
         waitForSecond(5);
         waitForElement(elmntTransactionApproved);
@@ -1586,7 +1567,6 @@ System.out.println(">>>>"+lstDetails);
 
 //        reLaunchAppAndroid();
         navigateToBack();
-
 
         waitForElement(elmntAppointmentBookIcon);
         click(elmntAppointmentBookIcon);
@@ -1669,15 +1649,13 @@ System.out.println(">>>>"+lstDetails);
                 .replace("<<LOCATION>>", location)
                 .replace("<<PAYMENTSTATUS>>", paymentStatus)
                 .replace("<<REASON>>", reason);
-        String lower = "translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
-        String modern = "(//android.widget.TextView[@text=" + xpathLiteral(date) + "]"
-                + "/ancestor::android.view.View["
-                + ".//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(status)) + ")]"
-                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(provider)) + ")]"
-                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(location)) + ")]"
-                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(paymentStatus)) + ")]"
-                + " and .//android.widget.TextView[contains(" + lower + "," + xpathLiteral(lowerOf(reason)) + ")]"
-                + "][1]/android.widget.TextView[@text=" + xpathLiteral(date) + "])";
+        String modern = strServiceRowLocator
+                .replace("<<DATE>>", xpathLiteral(date))
+                .replace("<<STATUS>>", xpathLiteral(lowerOf(status)))
+                .replace("<<PROVIDER>>", xpathLiteral(lowerOf(provider)))
+                .replace("<<LOCATION>>", xpathLiteral(lowerOf(location)))
+                .replace("<<PAYMENTSTATUS>>", xpathLiteral(lowerOf(paymentStatus)))
+                .replace("<<REASON>>", xpathLiteral(lowerOf(reason)));
         return By.xpath(legacy + " | " + modern);
     }
 
@@ -1824,9 +1802,6 @@ System.out.println(">>>>"+lstDetails);
 
     }
 
-
-
-
     public boolean verifyCreatedAppointmentInServiceTabIOS(List<String> lstDetails, String strFutureDate, String strAppointment) {
         waitForSecond(2);
         waitForElementIgnoreStale(elmntAppointmentBookIcon);
@@ -1849,7 +1824,6 @@ System.out.println(">>>>"+lstDetails);
         System.out.println("Before Swipe");
         waitForSecond(2);
         waitForElement(elmntAppointmentDate);
-
 
         if (strAppointment.equals("VISIT")) {
             System.out.println("Enter " + strAppointment);
@@ -1879,7 +1853,6 @@ System.out.println(">>>>"+lstDetails);
                     .replace("<<LOCATION>>", lstDetails.get(3))
                     .replace("<<PAYMENTSTATUS>>", lstDetails.get(4))
                     .replace("<<REASON>>", lstDetails.get(5)));
-
 
             System.out.println(By.xpath(strPhoneAppointmentDetailsLocatorIOS
                     .replace("<<DATE>>", lstDetails.get(6))
@@ -1933,11 +1906,9 @@ click(btntermsiagreebutton);
         String strDateTime = strDateValue2 +" | " + strDateValue;
         System.out.println("Appointment Date & Time: " + strDateTime);
 
-
 //        lstDetails.add(strDateValue);
 //        lstDetails.add(strDateValue2);
         lstDetails.add(strDateTime);
-
 
         waitForSecond(5);
         for (String strDetails : lstDetails) {
@@ -1951,7 +1922,6 @@ click(btntermsiagreebutton);
 
         return blResult;
     }
-
 
     public boolean verifyCreatedPaymentAppointmentInServiceTabIOS(List<String> lstDetails, String strFutureDate, String strAppointment) {
         waitForSecond(2);
@@ -2033,7 +2003,6 @@ click(btntermsiagreebutton);
         takeScreenshot(driver);
         return verifyElement(elmntAppointmentDetails);
     }
-
 
     public void selectHealthSummaryExport() {
         waitForSecond(5);

@@ -1,5 +1,6 @@
 package Happy_Path_Patient_Mobile_App.screens;
 
+import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import cap.utilities.TestDataUtil;
 import io.appium.java_client.pagefactory.AndroidFindBy;
@@ -12,14 +13,22 @@ import java.util.List;
 
 public class MessageScreen extends BaseScreen {
 
-    // Shared popup/alternative-path handler (MMH-881 shared fix 3): the
-    // Information dialog locator/wait lives there.
-    private final AppPopupHandler appPopups;
+
+    private static final String SEND_SUCCESS_MESSAGE = "Your Message has been sent Successfully";
+    private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
+    private static final long SEND_SUCCESS_GRACE_MILLIS = 10000L;
+    private boolean sendSuccessMessageSeen = false;
+    private String sendSuccessMessageText = null;
+
+
+    private static final long SEND_POLL_FAST_WAIT_MILLIS = 100L;
+    private static final long SEND_POLL_PAUSE_MILLIS = 50L;
 
     public MessageScreen(WebDriver driver) {
         super(driver);
-        this.appPopups = new AppPopupHandler(driver);
     }
+
+    // ---------- Elements ----------
 
     @AndroidFindBy(xpath = "(//android.widget.Button[@text='Inbox'])[1]")
     @iOSXCUITFindBy(xpath = "(//XCUIElementTypeButton[@name='Inbox'])[2]")
@@ -141,6 +150,8 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(id = "Done")
     protected WebElement btnDone;
 
+    // ---------- Locators ----------
+
     String strSentMessageLocator = new StringBuilder()
             .append("//android.widget.TextView[@text='")
             .append("<<STAFF>>")
@@ -181,7 +192,6 @@ public class MessageScreen extends BaseScreen {
             .append("')]//following::XCUIElementTypeStaticText[contains(@name,'")
             .append("<<MESSAGE>>")
             .append("')]").toString();
-
 
     String strInboxTabLocator = new StringBuilder()
             .append("//android.view.View[@text='")
@@ -225,6 +235,10 @@ public class MessageScreen extends BaseScreen {
             .append("//XCUIElementTypeImage[@name='cart']/preceding::XCUIElementTypeStaticText[@name='")
             .append("<<LOCATION>>").append("'][1]").toString();
 
+    private static final By SEND_SUCCESS_TEXT = By.xpath(
+            "//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
+
+    // ---------- Functions ----------
 
     public void tapTabInInbox(String strTab) {
         waitForSecond(6);
@@ -248,7 +262,7 @@ public class MessageScreen extends BaseScreen {
             // Shared handler taps the compose icon again, bounded, until the
             // compose 'Select Location' page appears; unknown pages fail strict
             // with their visible texts logged.
-            appPopups.ensureMessageComposeLocationOpensAfterComposeTap();
+            DemoScreenContainer.appPopupHandler.ensureMessageComposeLocationOpensAfterComposeTap();
         }
     }
 
@@ -258,7 +272,7 @@ public class MessageScreen extends BaseScreen {
             // MMH-881 fix 3b: shared handler wait for the compose 'Select
             // Location' page; a still-shown Inbox list page gets one bounded
             // compose recovery, any other page fails strict with visible texts.
-            appPopups.waitForMessageComposeLocationPage(30000L, "selectLocation");
+            DemoScreenContainer.appPopupHandler.waitForMessageComposeLocationPage(30000L, "selectLocation");
         }
         waitForElement(elmntSelectLocation);
         WebElement elmntLocation = null;
@@ -283,7 +297,7 @@ public class MessageScreen extends BaseScreen {
 
     public void verifyInformation() {
         waitForSecond(5);
-        WebElement informationDialog = appPopups.waitForInformationDialogHeader();
+        WebElement informationDialog = DemoScreenContainer.appPopupHandler.waitForInformationDialogHeader();
         takeScreenshot(driver);
         verifyElement(informationDialog);
     }
@@ -377,22 +391,6 @@ public class MessageScreen extends BaseScreen {
         click(btnAdd);
     }
 
-    // Lead follow-up #30 (i087) live appium-mcp probe on 8.8.1, 2026-12-20
-    // 00:07-00:12: after SEND the Request compose page stays dimmed ~35-45 s and
-    // then returns to the Inbox list, where the app publishes a transient
-    // android.widget.TextView 'Your Message has been sent Successfully'
-    // (bounds [63,2249][1021,2307], displayed=true) at the same moment the
-    // Inbox/Sent/Archive tabs appear; it stays only a short toast-like window
-    // (seen at 35.3 s and 36.5 s after SEND, gone before 43 s). The old loop
-    // returned on the poll that saw the Inbox/Sent tab appear, before checking
-    // for the success text, and verifySuccessfullMessage() looked for it 3+ s
-    // later when it was already gone.
-    private static final String SEND_SUCCESS_MESSAGE = "Your Message has been sent Successfully";
-    private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
-    private static final long SEND_SUCCESS_GRACE_MILLIS = 10000L;
-    private boolean sendSuccessMessageSeen = false;
-    private String sendSuccessMessageText = null;
-
     public void tapSend() {
         sendSuccessMessageSeen = false;
         sendSuccessMessageText = null;
@@ -401,36 +399,6 @@ public class MessageScreen extends BaseScreen {
         click(btnSend);
         waitForSendToSettle();
     }
-
-    // 8.8.1 (lead follow-up #28; Pre-Req 4 run 881home2-msgPre34-v2 run 1 at
-    // 95e91b6, failure screenshots 84687/86934 bytes): after tapping SEND the
-    // Request compose page is dimmed with the app-logo loading spinner over the
-    // message box and the Inbox tab bar (Inbox/Sent/Archive) is not published
-    // yet. Wait, bounded, for the Request page to close (the SEND button no
-    // longer displayed) or the Sent tab view to be published, polling for the
-    // transient success TextView in the same loop (and for a short grace window
-    // after the page settles), and logging what the screen publishes every 10 s.
-    // 8.8.1 Job B (probe 881home2-jobB-probe3 and run 881home2-jobB-patient1,
-    // 2026-12-20): the transient success TextView 'Your Message has been sent
-    // Successfully' is published when the compose page closes and stays only
-    // ~2 s (probe send1: compose settled at 41.8 s, success TextView still
-    // displayed at 43.8 s, gone by ~45 s). Each driver.findElements round trip
-    // on this WebView costs ~0.7-1.3 s (up to ~3.3 s at the page swap), and the
-    // old loop's diagnostic visibleTextSummary() (findElements of every
-    // TextView + isDisplayed + getText over HTTP for ~100 nodes) took ~8-10 s
-    // per call every 10 s and once more at settle, so the success TextView was
-    // blind-polled across the whole toast window (patient1 run: ok call ended
-    // at 52 s during the page swap, the settle log summary then blocked until
-    // 63 s and the toast was gone; v2: successFeedbackSeen=false in 3 of 4
-    // sends, caught only when the page swap happened to fall inside an ok
-    // poll). For THIS loop only: clear the implicit wait and lower the
-    // UiAutomator2 idle wait (both restored in finally), poll the success
-    // TextView on every round trip with no expensive tree dump inside the loop,
-    // log the time of every poll, detect the settle from the SEND button alone
-    // (two consecutive polls without it) and after settle poll the success
-    // TextView alone with a 50 ms pause. The assertion is unchanged.
-    private static final long SEND_POLL_FAST_WAIT_MILLIS = 100L;
-    private static final long SEND_POLL_PAUSE_MILLIS = 50L;
 
     private Object readWaitForIdleTimeout() {
         try {
@@ -477,7 +445,7 @@ public class MessageScreen extends BaseScreen {
         long toastCallTotalMs = 0L;
         long toastCallMaxMs = 0L;
         String lastError = null;
-        By successMessage = By.xpath("//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
+        By successMessage = SEND_SUCCESS_TEXT;
         java.time.Duration previousImplicitWait = null;
         Object previousIdleTimeout = null;
         try {
@@ -639,7 +607,7 @@ public class MessageScreen extends BaseScreen {
     // did not capture it (direct call), make a short bounded check for it.
     public boolean verifySuccessfullMessage() {
         if (!sendSuccessMessageSeen) {
-            By successMessage = By.xpath("//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
+            By successMessage = SEND_SUCCESS_TEXT;
             long until = System.currentTimeMillis() + 5000L;
             while (System.currentTimeMillis() < until && !sendSuccessMessageSeen) {
                 pollSuccessMessage(successMessage);
@@ -718,7 +686,6 @@ click(elmntPatientSent);
         click(elmntRole);
     }
 
-
     public boolean verifyReceivedMessage(List<String> lstReceiveMessage) {
         By elmntReceivedMessageInfo = null;
         if (System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
@@ -729,7 +696,6 @@ click(elmntPatientSent);
             elmntReceivedMessageInfo = By.xpath(strReceivedMessageLocator
                     .replace("<<SERVICE>>", lstReceiveMessage.get(0))
                     .replace("<<MESSAGE>>", TestDataUtil.getValue(lstReceiveMessage.get(1))));
-
 
         } else if (System.getProperty("PLATFORM").equalsIgnoreCase("ios")) {
             System.out.println("elmntReceivedMessageInfo>> "+By.xpath(strReceivedMessageLocatorIOS
@@ -884,8 +850,6 @@ click(elmntPatientSent);
         return blResult;
     }
 
-
-
     public void tapAttachedFile() {
         waitForElement(lnkAttachedFile);
         click(lnkAttachedFile);
@@ -927,6 +891,4 @@ click(elmntPatientSent);
         waitForElement(iconNotification);
         click(iconNotification);
     }
-
-
 }

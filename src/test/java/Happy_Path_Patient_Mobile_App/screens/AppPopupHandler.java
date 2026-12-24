@@ -14,36 +14,126 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-/**
- * One shared handler for the Manage My Health app's popups and alternative
- * paths on Android (MMH-881 shared fix 3, 21 Dec 2026).
- *
- * <p>It owns the single copy of:</p>
- * <ul>
- *   <li>the exit prompt dismissal with the Job F stale-button retry logic
- *       (previously LoginScreen.dismissExitPromptIfShown; also used now by
- *       HealthIndicatorsValueScreen instead of its own stale-prone tap);</li>
- *   <li>the blocking app modal dismissal: the 'Information' alert with OK and
- *       the 'Payment Options' bottom sheet with Close (previously private in
- *       LoginScreen.dismissBlockingAppModal);</li>
- *   <li>the Information dialogs' locators and waits:
- *       'Your appointment request for ... was sent.' (appointment sent),
- *       'All payments made are collected...' (payment information),
- *       'Repeat prescription request sent successfully!' and the
- *       'Information' header;</li>
- *   <li>the Job C after-CONTINUE state classification and CONTINUE / PAY AT
- *       HEALTH CENTRE handling (previously private in AppointmentsScreen),
- *       unchanged in behaviour: same locators, timeouts, attempts, messages,
- *       states, return values and [appt-continue] log lines;</li>
- *   <li>the optional post-authentication 'Confirm!' popup dismissal
- *       (previously HomeScreen.dismissConfirmPopUpIfShown).</li>
- * </ul>
- */
+
 public class AppPopupHandler extends BaseScreen {
+
+    // ---------- Variables ----------
+
+    private static final int MODAL_DISMISS_SETTLE_SECONDS = 10;
+    public static final int MAX_MODAL_DISMISSALS_PER_RECOVERY = 4;
+
+    private static final int MODAL_NOT_FOUND = 0;
+    private static final int MODAL_DISMISSED = 1;
+    private static final int MODAL_DISMISS_FAILED = 2;
+
+    // ------------------------------------------------------------------
+    // Job C: Confirm Appointment CONTINUE -> Payment Options / sent dialog
+    // (previously private in AppointmentsScreen; unchanged in behaviour).
+    // ------------------------------------------------------------------
+    private static final long APPT_CONTINUE_POLL_MILLIS = 300L;
+    private static final long APPT_CONFIRM_STUCK_MILLIS = 4000L;
+    private static final long APPT_CONTINUE_STATE_TIMEOUT_MILLIS = 20000L;
+    private static final int MAX_MESSAGE_COMPOSE_TAPS = 3;
+    private static final long MESSAGE_COMPOSE_WAIT_MS = 90000L;
+    private static final long MESSAGE_INBOX_STUCK_MS = 20000L;
+    private static final long MESSAGE_UNKNOWN_PAGE_WAIT_MS = 30000L;
+    private static final long SIGNOUT_CONFIRM_WAIT_MS = 30000L;
+    private static final long SIGNOUT_LOGIN_WAIT_MS = 30000L;
 
     public AppPopupHandler(WebDriver driver) {
         super(driver);
     }
+
+    // ---------- Locators ----------
+
+    private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
+
+
+    private static final By ANDROID_ALERT_OK_BUTTON = By.xpath("//android.widget.Button[@text='OK']");
+    private static final By ANDROID_ALERT_INFORMATION_HEADER =
+            By.xpath("//android.widget.TextView[@text='Information']");
+    private static final By ANDROID_PAYMENT_SHEET_CLOSE_BUTTON =
+            By.xpath("//android.widget.Button[@text='Close']");
+    private static final By ANDROID_PAYMENT_SHEET_TITLE =
+            By.xpath("//android.widget.TextView[@text='Payment Options']");
+
+
+    private static final By APPOINTMENT_REQUEST_SENT_DIALOG = By.xpath(
+            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
+    private static final By APPOINTMENT_PAYMENT_INFORMATION_DIALOG = By.xpath(
+            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'All payments made are collected')]");
+    private static final By REPEAT_PRESCRIPTION_REQUEST_SENT_DIALOG = By.xpath(
+            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']");
+
+
+    private static final By CONFIRM_POPUP_TEXT = By.xpath("//android.widget.TextView[@text='Confirm!']");
+    private static final By CONFIRM_POPUP_CLICKABLE =
+            By.xpath("//*[@text='Confirm!']/ancestor-or-self::*[@clickable='true'][1]");
+    private static final By PAYMENT_PAGE_TITLE = By.xpath("//android.widget.TextView[@text='Payment Options']");
+    private static final By PAY_AT_HEALTH_CENTRE_BUTTON =
+            By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
+    private static final By ANY_DIALOG_OR_SPINNER = By.xpath(
+            "//android.widget.TextView[@text='Information'] | //android.widget.Button[@text='OK']"
+                    + " | //android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
+    private static final By CONFIRM_APPOINTMENT_HEADER = By.xpath(
+            "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]");
+    private static final By CONTINUE_BUTTON = By.xpath("//android.widget.Button[@text='CONTINUE']");
+
+
+    private static final By RP_STATUS_HEADER = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status']"
+                    + " | //*[@content-desc='Repeat Prescription Status' or @content-desc='Repeat prescription status']"
+                    + " | //*[@text='Repeat Prescription Status']");
+    private static final By RP_STATUS_NO_RECORDS =
+            By.xpath("//android.widget.TextView[@text='No records found.']");
+    private static final By RP_LANDING_NEW_PRESCRIPTION =
+            By.xpath("//android.widget.TextView[@text='Repeat New Prescription']");
+    private static final By HOME_TAB_SELECTED = By.xpath(
+            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']/android.view.View[@text='Home' and @selected='true']");
+    private static final By HOME_REPEAT_PRESCRIPTIONS_TILE =
+            By.xpath("//android.widget.TextView[@text='Repeat Prescriptions']");
+
+    private static final By MESSAGE_INBOX_HEADER = By.xpath("//android.widget.Button[@text='Inbox']");
+    private static final By MESSAGE_INBOX_TAB_INBOX_SELECTED =
+            By.xpath("//android.view.View[@text='Inbox' and @selected='true']");
+    private static final By MESSAGE_INBOX_TAB_SENT = By.xpath("//android.view.View[@text='Sent']");
+    private static final By MESSAGE_INBOX_TAB_ARCHIVE = By.xpath("//android.view.View[@text='Archive']");
+    private static final By MESSAGE_COMPOSE_ICON = By.xpath("(//android.widget.Button)[2]");
+
+    private static final By MESSAGE_SELECT_LOCATION_PAGE =
+            By.xpath("//*[@text='Select Location' or @content-desc='Select Location']");
+
+
+    private static final By ANR_DIALOG_TEXT = By.xpath(
+            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'responding')"
+                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'close app')]");
+    private static final By ANR_WAIT_BUTTON = By.xpath(
+            "//*[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait']");
+
+    private static final By LOGOUT_CONTROL = By.xpath(
+            "//android.widget.Button[@text='log out outline']"
+                    + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
+                    + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]");
+    private static final By LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
+    private static final By LOGIN_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
+    private static final By LOGOUT_CONFIRM_YES = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes']");
+    private static final By LOGOUT_DIALOG_OK = By.xpath(
+            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok'"
+                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok']");
+    private static final By LOGOUT_DIALOG_TEXT = By.xpath(
+            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'log out')"
+                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'logout')]");
+
+    private static final String strAnyTextLocator =
+            "//*[@text=<<TEXT>>]";
+    private static final String strButtonTextLocator =
+            "//android.widget.Button[@text=<<TEXT>>]";
+
+    // ---------- Functions ----------
 
     // ------------------------------------------------------------------
     // Shared UI wait primitives (the single implementation; LoginScreen
@@ -116,16 +206,14 @@ public class AppPopupHandler extends BaseScreen {
     private By byTextFromKey(String dataKey) {
         String value = TestDataUtil.getValue(dataKey);
         return value == null || value.trim().isEmpty()
-                ? null : By.xpath("//*[@text=" + xpathLiteral(value.trim()) + "]");
+                ? null : By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(value.trim())));
     }
 
     private By byButtonTextFromKey(String dataKey) {
         String value = TestDataUtil.getValue(dataKey);
         return value == null || value.trim().isEmpty()
-                ? null : By.xpath("//android.widget.Button[@text=" + xpathLiteral(value.trim()) + "]");
+                ? null : By.xpath(strButtonTextLocator.replace("<<TEXT>>", xpathLiteral(value.trim())));
     }
-
-    private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
 
     public String visibleTextSummary() {
         try {
@@ -212,20 +300,6 @@ public class AppPopupHandler extends BaseScreen {
                 + "dismissal button (HP_HI_EXIT_DISMISS, stale or vanished); visible texts: " + visibleTextSummary());
     }
 
-    // ------------------------------------------------------------------
-    // Blocking app modals: Information alert with OK, Payment Options
-    // bottom sheet with Close (previously private in LoginScreen).
-    // ------------------------------------------------------------------
-    private static final By ANDROID_ALERT_OK_BUTTON = By.xpath("//android.widget.Button[@text='OK']");
-    private static final By ANDROID_ALERT_INFORMATION_HEADER =
-            By.xpath("//android.widget.TextView[@text='Information']");
-    private static final By ANDROID_PAYMENT_SHEET_CLOSE_BUTTON =
-            By.xpath("//android.widget.Button[@text='Close']");
-    private static final By ANDROID_PAYMENT_SHEET_TITLE =
-            By.xpath("//android.widget.TextView[@text='Payment Options']");
-    private static final int MODAL_DISMISS_SETTLE_SECONDS = 10;
-    public static final int MAX_MODAL_DISMISSALS_PER_RECOVERY = 4;
-
     public boolean isInformationDialogShown() {
         return firstDisplayedNow(ANDROID_ALERT_INFORMATION_HEADER) != null;
     }
@@ -234,10 +308,6 @@ public class AppPopupHandler extends BaseScreen {
         return firstDisplayedNow(ANDROID_PAYMENT_SHEET_CLOSE_BUTTON) != null
                 && firstDisplayedNow(ANDROID_PAYMENT_SHEET_TITLE) != null;
     }
-
-    private static final int MODAL_NOT_FOUND = 0;
-    private static final int MODAL_DISMISSED = 1;
-    private static final int MODAL_DISMISS_FAILED = 2;
 
     private int tryDismissInformationDialog() {
         WebElement ok = firstDisplayedNow(ANDROID_ALERT_OK_BUTTON);
@@ -312,17 +382,6 @@ public class AppPopupHandler extends BaseScreen {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Information dialogs (single copy of the dialog locators/waits).
-    // Screens still print/attach and assert the dialog text in their steps.
-    // ------------------------------------------------------------------
-    private static final By APPOINTMENT_REQUEST_SENT_DIALOG = By.xpath(
-            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
-    private static final By APPOINTMENT_PAYMENT_INFORMATION_DIALOG = By.xpath(
-            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'All payments made are collected')]");
-    private static final By REPEAT_PRESCRIPTION_REQUEST_SENT_DIALOG = By.xpath(
-            "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']");
-
     public WebElement waitForInformationDialogHeader() {
         return waitForElement(ANDROID_ALERT_INFORMATION_HEADER);
     }
@@ -351,14 +410,6 @@ public class AppPopupHandler extends BaseScreen {
         WebElement ok = waitForElement(ANDROID_ALERT_OK_BUTTON);
         click(ok);
     }
-
-    // ------------------------------------------------------------------
-    // Optional post-authentication 'Confirm!' popup (previously
-    // HomeScreen.dismissConfirmPopUpIfShown).
-    // ------------------------------------------------------------------
-    private static final By CONFIRM_POPUP_TEXT = By.xpath("//android.widget.TextView[@text='Confirm!']");
-    private static final By CONFIRM_POPUP_CLICKABLE =
-            By.xpath("//*[@text='Confirm!']/ancestor-or-self::*[@clickable='true'][1]");
 
     /** Cheap, wait-free check for the optional post-authentication 'Confirm!' popup. */
     public boolean isConfirmPopUpShown() {
@@ -406,23 +457,6 @@ public class AppPopupHandler extends BaseScreen {
             // The popup disappeared while being dismissed.
         }
     }
-
-    // ------------------------------------------------------------------
-    // Job C: Confirm Appointment CONTINUE -> Payment Options / sent dialog
-    // (previously private in AppointmentsScreen; unchanged in behaviour).
-    // ------------------------------------------------------------------
-    private static final long APPT_CONTINUE_POLL_MILLIS = 300L;
-    private static final long APPT_CONFIRM_STUCK_MILLIS = 4000L;
-    private static final long APPT_CONTINUE_STATE_TIMEOUT_MILLIS = 20000L;
-    private static final By PAYMENT_PAGE_TITLE = By.xpath("//android.widget.TextView[@text='Payment Options']");
-    private static final By PAY_AT_HEALTH_CENTRE_BUTTON =
-            By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
-    private static final By ANY_DIALOG_OR_SPINNER = By.xpath(
-            "//android.widget.TextView[@text='Information'] | //android.widget.Button[@text='OK']"
-                    + " | //android.widget.ProgressBar | //*[contains(@text,'Please wait') or contains(@text,'Loading')]");
-    private static final By CONFIRM_APPOINTMENT_HEADER = By.xpath(
-            "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]");
-    private static final By CONTINUE_BUTTON = By.xpath("//android.widget.Button[@text='CONTINUE']");
 
     private void pauseAppt(long millis) {
         try {
@@ -575,37 +609,6 @@ public class AppPopupHandler extends BaseScreen {
         click(payAtHealthCentre);
     }
 
-    // ------------------------------------------------------------------
-    // MMH-881 shared fix 3b (21 Dec 2026): the 'Select Location' alternative
-    // pages found in full run v3.
-    //  * RRP: tapping 'Repeat New Prescription' sometimes opens the
-    //    'Repeat Prescription Status' page (header back control with the title
-    //    'Repeat Prescription Status'; body either 'No records found.' or the
-    //    request cards list) instead of Select Location. Positive header/title
-    //    identification only; recover to the RRP landing page via its header
-    //    back control (or app back navigation) bounded, then the RRP guard
-    //    enters Repeat New Prescription again; only the real Select Location
-    //    page is accepted.
-    //  * Message: tapping the compose icon sometimes leaves the app on the
-    //    Inbox list page (Inbox header + Inbox/Sent/Archive tabs with Inbox
-    //    selected + compose icon). Positive identification only; tap the
-    //    compose icon again bounded until the compose 'Select Location' page
-    //    is displayed. Unknown pages fail strict with their visible texts.
-    // ------------------------------------------------------------------
-    private static final By RP_STATUS_HEADER = By.xpath(
-            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status'"
-                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status']"
-                    + " | //*[@content-desc='Repeat Prescription Status' or @content-desc='Repeat prescription status']"
-                    + " | //*[@text='Repeat Prescription Status']");
-    private static final By RP_STATUS_NO_RECORDS =
-            By.xpath("//android.widget.TextView[@text='No records found.']");
-    private static final By RP_LANDING_NEW_PRESCRIPTION =
-            By.xpath("//android.widget.TextView[@text='Repeat New Prescription']");
-    private static final By HOME_TAB_SELECTED = By.xpath(
-            "//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']/android.view.View[@text='Home' and @selected='true']");
-    private static final By HOME_REPEAT_PRESCRIPTIONS_TILE =
-            By.xpath("//android.widget.TextView[@text='Repeat Prescriptions']");
-
     public boolean isRepeatPrescriptionLandingPageShown() {
         return firstDisplayedNow(RP_LANDING_NEW_PRESCRIPTION) != null;
     }
@@ -716,27 +719,6 @@ public class AppPopupHandler extends BaseScreen {
         System.out.println("[app-popup] could not return from the Repeat Prescription Status page to the RRP landing page; visible texts: " + visible);
         return isRepeatPrescriptionStatusPageShown() ? "status" : "unknown";
     }
-
-    // Message Inbox list page (8.8.1 survey 881home2-jobB-survey1-03-inbox-before-send2):
-    // header Button 'Inbox' [7,170][288,260], compose icon is the second
-    // Button [950,170][1068,260] (existing MessageScreen.iconCompose locator),
-    // tabs are clickable Views Inbox (selected) | Sent | Archive.
-    private static final By MESSAGE_INBOX_HEADER = By.xpath("//android.widget.Button[@text='Inbox']");
-    private static final By MESSAGE_INBOX_TAB_INBOX_SELECTED =
-            By.xpath("//android.view.View[@text='Inbox' and @selected='true']");
-    private static final By MESSAGE_INBOX_TAB_SENT = By.xpath("//android.view.View[@text='Sent']");
-    private static final By MESSAGE_INBOX_TAB_ARCHIVE = By.xpath("//android.view.View[@text='Archive']");
-    private static final By MESSAGE_COMPOSE_ICON = By.xpath("(//android.widget.Button)[2]");
-    // MMH-881 fix 4a: the compose 'Select Location' page marker is matched by
-    // its exact visible text/content-desc across node classes (TextView / View
-    // / Button), not a TextView-only xpath (the 21 Dec log showed the page with
-    // 'Select Location' visible but the TextView-only check missed it).
-    private static final By MESSAGE_SELECT_LOCATION_PAGE =
-            By.xpath("//*[@text='Select Location' or @content-desc='Select Location']");
-    private static final int MAX_MESSAGE_COMPOSE_TAPS = 3;
-    private static final long MESSAGE_COMPOSE_WAIT_MS = 90000L;
-    private static final long MESSAGE_INBOX_STUCK_MS = 20000L;
-    private static final long MESSAGE_UNKNOWN_PAGE_WAIT_MS = 30000L;
 
     public boolean isMessageInboxListPageShown() {
         return firstDisplayedNow(MESSAGE_INBOX_HEADER) != null
@@ -882,31 +864,6 @@ public class AppPopupHandler extends BaseScreen {
                 + "; inboxListShown=" + isMessageInboxListPageShown() + "); visible texts: " + visible);
     }
 
-    // ------------------------------------------------------------------
-    // MMH-881 shared fix 4a (22 Dec 2026): shared sign-out path.
-    // 8.8.1 evidence: tapping the Home logout control can either land directly
-    // on the sign-in screen (no 'Yes' confirmation appeared within 30 s in the
-    // 21 Dec run) or show the 'Are you sure you want to logout?' dialog
-    // (Information / Yes / No, ALEX probe dump). The shared path taps the
-    // logout control once and then polls, bounded, for the login screen or a
-    // real confirmation button (case-insensitive Yes/YES text or content-desc,
-    // or OK/Logout-style confirm only while a logout dialog text is shown),
-    // logs the real visible texts and fails loud with those texts if neither
-    // the login screen nor a confirm appears.
-    // ------------------------------------------------------------------
-    // ------------------------------------------------------------------
-    // MMH-881 shared fix 4c (22 Dec 2026): Android system ANR dialog
-    // "ManageMyHealth isn't responding" with "Close app" / "Wait" (seen in
-    // the 22 Dec start-screen screenshots over the Welcome/login page). Tap
-    // "Wait" to keep the app running; only when the ANR wording is displayed.
-    // ------------------------------------------------------------------
-    private static final By ANR_DIALOG_TEXT = By.xpath(
-            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'responding')"
-                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'close app')]");
-    private static final By ANR_WAIT_BUTTON = By.xpath(
-            "//*[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait'"
-                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='wait']");
-
     public boolean dismissAnrDialogIfShown() {
         try {
             if (firstDisplayedNow(ANR_DIALOG_TEXT) == null) {
@@ -939,24 +896,6 @@ public class AppPopupHandler extends BaseScreen {
             return false;
         }
     }
-
-    private static final By LOGOUT_CONTROL = By.xpath(
-            "//android.widget.Button[@text='log out outline']"
-                    + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
-                    + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]");
-    private static final By LOGIN_LOGO = By.xpath("//android.widget.Image[@text='loginLogo']");
-    private static final By LOGIN_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
-    private static final By LOGOUT_CONFIRM_YES = By.xpath(
-            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes'"
-                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='yes']");
-    private static final By LOGOUT_DIALOG_OK = By.xpath(
-            "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok'"
-                    + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='ok']");
-    private static final By LOGOUT_DIALOG_TEXT = By.xpath(
-            "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'log out')"
-                    + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'logout')]");
-    private static final long SIGNOUT_CONFIRM_WAIT_MS = 30000L;
-    private static final long SIGNOUT_LOGIN_WAIT_MS = 30000L;
 
     public boolean isLoginScreenShown() {
         return firstDisplayedNow(LOGIN_LOGO) != null || firstDisplayedNow(LOGIN_SIGN_IN_BUTTON) != null;
