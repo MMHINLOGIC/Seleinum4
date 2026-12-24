@@ -2117,11 +2117,44 @@ public class MessagesPage extends BasePage {
                 + "[starts-with(" + upperOf("normalize-space(text())") + ",'GROUP MESSAGE')]"
                 + "[not(contains(translate(normalize-space(.),'HYBRID','hybrid'),'hybrid'))][not(ancestor::button)]";
         waitForElementToAppear(driver, By.xpath(strGroupXpath), 30);
+        // LIVE-OBSERVED (23/12/26, feature 16 fx4): the first match was the LEFT-MENU 'Group Messages' entry, which
+        // opens /authentication/404. User rule: never click the left-menu entry - open Inbox, then click the GROUP
+        // MESSAGES tab shown at the top of the Inbox page. Skip side-menu items; if unsure, take the right-most match.
+        String strSideMenu = "ancestor::nav or ancestor::aside or ancestor::mat-sidenav or ancestor::*[contains(@class,'sidebar')"
+                + " or contains(@class,'side-nav') or contains(@class,'sidenav') or contains(@class,'side-menu') or contains(@class,'left-menu')]";
+        java.util.List<WebElement> lstTabs = new java.util.ArrayList<>();
+        WebElement elmntRightMost = null;
         for (WebElement elmnt : driver.findElements(By.xpath(strGroupXpath))) {
+            try {
+                if (!elmnt.isDisplayed()) {
+                    continue;
+                }
+                boolean blSideMenu = elmnt.findElements(By.xpath("self::*[" + strSideMenu + "]")).size() > 0;
+                org.openqa.selenium.Rectangle rect = elmnt.getRect();
+                System.out.println(">>> Group Messages candidate :: tag=" + elmnt.getTagName() + " x=" + rect.getX()
+                        + " y=" + rect.getY() + " sideMenu=" + blSideMenu);
+                if (!blSideMenu) {
+                    lstTabs.add(elmnt);
+                }
+                if (elmntRightMost == null || rect.getX() > elmntRightMost.getRect().getX()) {
+                    elmntRightMost = elmnt;
+                }
+            } catch (Exception ignored) {
+                // re-rendered
+            }
+        }
+        if (lstTabs.isEmpty() && elmntRightMost != null) {
+            lstTabs.add(elmntRightMost);
+        } else if (lstTabs.size() > 1) {
+            // Several non-menu matches: the page tab is the right-most one.
+            lstTabs.sort((a, b) -> Integer.compare(b.getRect().getX(), a.getRect().getX()));
+        }
+        for (WebElement elmnt : lstTabs) {
             try {
                 if (elmnt.isDisplayed()) {
                     System.out.println(">>> Group Messages tab :: " + elmnt.getText().trim() + " :: tag=" + elmnt.getTagName()
-                            + " href=" + elmnt.getAttribute("href") + " routerLink=" + elmnt.getAttribute("ng-reflect-router-link"));
+                            + " x=" + elmnt.getRect().getX() + " href=" + elmnt.getAttribute("href")
+                            + " routerLink=" + elmnt.getAttribute("ng-reflect-router-link"));
                     // LIVE-OBSERVED (23/12/26, feature 16 fx3): the JS click on the tab landed on /authentication/404.
                     // Use a real mouse click first (lets the Angular router handle it); JS click only as a fallback.
                     try {
@@ -5727,10 +5760,21 @@ public class MessagesPage extends BasePage {
             jsClick(elmntInboxPatient);
             waitForElementDisappear(driver, By.xpath(elmntSpinner));
             waitForSeconds(2);
-            clickGroupMessagesTab();
+            System.out.println(">>> Inbox opened :: " + driver.getCurrentUrl());
+            boolean blTabClicked = clickGroupMessagesTab();
+            // User rule (23/12/26): after clicking the top GROUP MESSAGES tab, wait 5 seconds, then verify.
+            waitForSeconds(5);
+            waitForElementDisappear(driver, By.xpath(elmntSpinner));
             String pageTitle = driver.getCurrentUrl();
             System.out.println("pageTitle >>> : " + pageTitle);
-            blResult = pageTitle.toLowerCase().contains("group") && !pageTitle.contains("404");
+            boolean blHeading = driver.findElements(By.xpath("//h1[contains(translate(normalize-space(.),'GROUPMESAG','groupmesag'),'group message')]"
+                    + " | //*[contains(@class,'active') or @aria-selected='true'][starts-with(" + upperOf("normalize-space(.)") + ",'GROUP MESSAGE')]"))
+                    .stream().anyMatch(e -> { try { return e.isDisplayed(); } catch (Exception x) { return false; } });
+            System.out.println(">>> Group Messages tab clicked = " + blTabClicked + " | heading/active tab shown = " + blHeading);
+            blResult = blTabClicked && !pageTitle.contains("404") && (pageTitle.toLowerCase().contains("group") || blHeading);
+            if (!blResult) {
+                takeScreenshot(driver);
+            }
             System.out.println("Navigated to Patient Group messages >>>>> :: " + blResult);
         } catch (Exception e) {
             System.out.println("Failed navigate to Patient Group messages >>>>> :: " + blResult);
