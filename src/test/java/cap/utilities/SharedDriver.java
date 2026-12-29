@@ -103,7 +103,6 @@ public class SharedDriver {
 
 
 
-
     static {
         Runtime.getRuntime().addShutdownHook(CLOSE_THREAD);
     }

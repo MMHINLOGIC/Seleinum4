@@ -1003,6 +1003,23 @@ public class ProviderMessagesPage extends BasePage {
                         }
                     }
                 }
+                // LIVE-OBSERVED (29-Dec-2026, report Provider_QAResults_29 Dec 26, PP-MSG-07.04/05 and 04.x): on 9.3.7 the
+                // "deliver in regular work hours" choice is the radio "... schedule the delivery of secure message during
+                // regular work hours", and the RRP / secure message allow-restrict choices are CHECKBOXES
+                // ("Enable patients to request repeat prescriptions ..." / "Enable patients to submit Secure messages ...").
+                if (optionRadio == null && (strLowerOpt.contains("regular work hours") || strLowerOpt.contains("schedule"))) {
+                    for (WebElement e : driver.findElements(By.xpath("//mat-radio-button[contains(" + String.format(strLow, ".") + ",'regular work hours')]"))) {
+                        try { if (e.isDisplayed()) { optionRadio = e; System.out.println(">>> Out Of Office option matched 'regular work hours' radio :: " + e.getText().trim()); break; } } catch (Exception ignore) { }
+                    }
+                }
+                if (optionRadio == null) {
+                    Boolean blCheckbox = setOutOfOfficeCheckboxForOption(strLowerOpt);
+                    if (blCheckbox != null) {
+                        takeScreenshot(driver);
+                        System.out.println("Provider Out Of Office option selected (checkbox) >>> :: " + strOption + " :: " + blCheckbox);
+                        return blCheckbox;
+                    }
+                }
                 if (optionRadio == null) {
                     takeScreenshot(driver);
                     throw new RuntimeException("Out Of Office option not found :: " + strOption);
@@ -1052,6 +1069,70 @@ public class ProviderMessagesPage extends BasePage {
             e.printStackTrace();
         }
         return blResult;
+    }
+
+    /**
+     * 9.3.7 Out of Office: allow / restrict choices for RRP requests and patient secure messages are checkboxes.
+     * Ticks the matching checkbox for "allow", unticks it for "restrict" / "do not allow".
+     * Returns null when the option is not an allow/restrict choice or no matching checkbox is shown.
+     */
+    private Boolean setOutOfOfficeCheckboxForOption(String strLowerOpt) {
+        try {
+            boolean blRrp = strLowerOpt.contains("rrp") || strLowerOpt.contains("repeat") || strLowerOpt.contains("prescription");
+            boolean blMsg = !blRrp && strLowerOpt.contains("message");
+            if (!blRrp && !blMsg) return null;
+            boolean blWant;
+            if (strLowerOpt.contains("do not") || strLowerOpt.contains("not allow") || strLowerOpt.contains("restrict")
+                    || strLowerOpt.contains("block") || strLowerOpt.contains("disallow")) {
+                blWant = false;
+            } else if (strLowerOpt.contains("allow") || strLowerOpt.contains("enable")) {
+                blWant = true;
+            } else {
+                return null;
+            }
+            String strLow = "translate(normalize-space(.),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+            String[] arrKeys = blRrp ? new String[]{"repeat prescription", "rrp", "prescription"}
+                    : new String[]{"secure message", "send message", "submit secure", "message"};
+            WebElement checkbox = null;
+            StringBuilder sbSeen = new StringBuilder();
+            for (WebElement c : driver.findElements(By.xpath("//mat-checkbox"))) {
+                try { if (c.isDisplayed()) sbSeen.append("[").append(c.getText().trim()).append("] "); } catch (Exception ignore) { }
+            }
+            System.out.println(">>> Out Of Office checkboxes shown :: " + sbSeen);
+            outer:
+            for (String strKey : arrKeys) {
+                for (WebElement c : driver.findElements(By.xpath("//mat-checkbox[contains(" + strLow + ",'" + strKey + "')]"))) {
+                    try { if (c.isDisplayed()) { checkbox = c; break outer; } } catch (Exception ignore) { }
+                }
+            }
+            if (checkbox == null) return null;
+            jsScrollIntoView(checkbox);
+            System.out.println(">>> Out Of Office checkbox matched :: " + checkbox.getText().trim() + " :: want checked=" + blWant);
+            List<WebElement> lstInput = checkbox.findElements(By.xpath(".//input[@type='checkbox']"));
+            for (int i = 0; i < 3; i++) {
+                boolean blOn = String.valueOf(checkbox.getAttribute("class")).contains("checkbox-checked")
+                        || (!lstInput.isEmpty() && lstInput.get(0).isSelected());
+                if (blOn == blWant) {
+                    System.out.println(">>> Out Of Office checkbox state OK (checked=" + blOn + ")");
+                    return true;
+                }
+                if (i == 0 && !lstInput.isEmpty()) {
+                    ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("arguments[0].click();", lstInput.get(0));
+                } else {
+                    List<WebElement> lstLabel = checkbox.findElements(By.xpath(".//label"));
+                    WebElement target = lstLabel.isEmpty() ? checkbox : lstLabel.get(0);
+                    try { new org.openqa.selenium.interactions.Actions(driver).moveToElement(target).click().perform(); } catch (Exception ignore) { jsClick(target); }
+                }
+                waitForSeconds(1);
+            }
+            boolean blOn = String.valueOf(checkbox.getAttribute("class")).contains("checkbox-checked")
+                    || (!lstInput.isEmpty() && lstInput.get(0).isSelected());
+            System.out.println(">>> Out Of Office checkbox final state checked=" + blOn + " (wanted " + blWant + ")");
+            return blOn == blWant;
+        } catch (Exception e) {
+            System.out.println(">>> Out Of Office checkbox not set :: " + e.getMessage());
+            return null;
+        }
     }
 
     /** Enters the out-of-office auto reply text into the Out Of Office editor iframe and verifies the typed text. */
