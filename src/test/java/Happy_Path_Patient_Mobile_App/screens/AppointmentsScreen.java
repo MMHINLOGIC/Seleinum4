@@ -31,7 +31,13 @@ public class AppointmentsScreen extends BaseScreen {
 
     public static String strTimeSlot;
 
-
+    // 8.8.1 MMH-881 shared fix 2 (21 Dec 2026): scenario context for the date
+    // and time actually chosen by the day-by-day availability search. The
+    // workbook Future_Date token only gives the START of the search; the
+    // Confirm Appointment and Service-tab checks verify the date stored here
+    // (formatted with the same patterns as before) instead of re-deriving a
+    // fixed offset from today. Cleared at the start of selectAppointmentDateAndSlot
+    // (every Android appointment entry) and of selectAppointmentDate.
     private static volatile LocalDate chosenAppointmentDate;
     private static final DateTimeFormatter DATE_CHIP_FORMAT = DateTimeFormatter.ofPattern("MMMM E d", Locale.ENGLISH);
     private static final DateTimeFormatter CONFIRM_DAY_FORMAT = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH);
@@ -47,7 +53,18 @@ public class AppointmentsScreen extends BaseScreen {
     private static final long TYPE_RESULT_STABLE_MS = 2500L;
     private static final long TYPE_RESULT_MIN_AFTER_CLICK_MS = 1000L;
 
-
+    // 8.8.1 Job E (survey probe 881home2-jobE-probe1, 2026-12-20): the booking
+    // date strip is a horizontal row of android.view.View chips ('December Sun
+    // 20' .. 'December Thu 24', bounds y 520-758, x 42-1042; the right-hand chips
+    // are clipped by the strip). The S0 workbook date 'December Fri 25' (date
+    // directive AFTER_FIVE_DAYS, format 'MMMM E d' unchanged) is off screen to
+    // the right; ONE left swipe inside the strip row brings it fully into view
+    // (x 354-593) and the Video slot list then shows slots (12:15 AM .. 2:45 AM).
+    // selectAppointmentDate keeps the old direct path when the chip is already
+    // on screen, otherwise scrolls the strip sideways in bounded steps (max 6
+    // swipes, swipe bounds computed at run time from the located date-chip
+    // nodes) until the target chip is fully visible, then clicks it by its
+    // visible text xpath (//android.view.View[@text='<date>']) exactly as before.
     private static final int DATE_STRIP_MAX_SWIPES = 6;
 
     public static String strAmount;
@@ -56,7 +73,14 @@ public class AppointmentsScreen extends BaseScreen {
         super(driver);
     }
 
+    // ---------- Elements ----------
 
+    //    public static String strTransactionRef = null;
+
+    // 8.8.1 (appium-mcp probe 2026-12-19): the Appointments page header is a
+    // Button with text='Appointments' [7,184][485,270] (no content-desc) and
+    // the Past tab is an android.view.View text='Past' (Future is a View too).
+    // The 8.7.6 branches stay first.
     @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Appointments\"] | //android.widget.Button[@text=\"Appointments\"]")
     @iOSXCUITFindBy(id = "Appointments")
     protected WebElement elmntAppointments;
@@ -288,14 +312,6 @@ public class AppointmentsScreen extends BaseScreen {
 
     @iOSXCUITFindBy(id = "Done")
     protected WebElement btnDone;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='HEALTH SUMMARY']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'HEALTH SUMMARY')]")
-    protected WebElement elmntHealthSummaryHeader;
-
-    @AndroidFindBy(xpath = "//android.widget.Button[@text='SHARE']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Export')]")
-    protected WebElement elmntExportButtonButton;
 
     // ---------- Locators ----------
 
@@ -2002,14 +2018,5 @@ click(btntermsiagreebutton);
 
         takeScreenshot(driver);
         return verifyElement(elmntAppointmentDetails);
-    }
-
-    public void selectHealthSummaryExport() {
-        waitForSecond(5);
-        waitForElement(elmntHealthSummaryHeader);
-        verifyElement(elmntHealthSummaryHeader);
-        waitForElement(elmntExportButtonButton);
-        click(elmntExportButtonButton);
-
     }
 }

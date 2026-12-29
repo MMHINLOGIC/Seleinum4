@@ -46,17 +46,42 @@ public class RepeatRequestPrescriptionScreen extends BaseScreen {
     })
     protected WebElement elmntStatusApproved;
 
-
+    // 8.8.1 (MMH-881 Job A survey probe 881home2-jobA-probe2, 2026-12-20): the RRP
+    // wizard is a WebView SPA. After a tap the app normally opens the next step
+    // page, but in some runs it either drops the tap (stays on the same page) or
+    // races ahead and lands further down the wizard without the test's tap (a
+    // single tap on 'Repeat New Prescription' was seen on Select Medications with
+    // steps 1 and 2 green; v2 failures of S1/S2/S5/Rule A/Rule C/Named Provider all
+    // ended on Select Medications while the test still looked for the provider or
+    // for Select Location). The three selection methods below therefore wait for
+    // the real page instead of a fixed 4 s sleep, re-tap (bounded) only while the
+    // app is still on the same page, and when the app skipped a page they go back
+    // (wizard stepper circle '2' -> Select Provider, header back button -> landing)
+    // and select the data's location/provider. A skipped page is never accepted.
     private static final String RP_PAGE_LANDING = "landing";
     private static final String RP_PAGE_LOCATION = "location";
     private static final String RP_PAGE_PROVIDER = "provider";
     private static final String RP_PAGE_MEDICATIONS = "medications";
     private static final String RP_PAGE_LATER = "later";
-
+    // MMH-881 fix 3b (full run v3 evidence): the dedicated 'Repeat Prescription
+    // Status' page (header back control + title; body 'No records found.' or
+    // the request cards list) is a known alternative page, not 'unknown'.
     private static final String RP_PAGE_STATUS = "status";
     private static final String RP_PAGE_UNKNOWN = "unknown";
 
-
+    // 8.8.1 Job D (2026-12-20; v2 run S2 line 47 / S3 line 77 and jobD-s2base1
+    // at 89396c0): the 8.8.1 payment status page shows 'Payment Status: APPROVED'
+    // below 'Transaction Ref: ...'. In the earlier passing runs the WebView
+    // published ONE TextView carrying both paragraphs ("Transaction Ref: ...\n\n
+    // Payment Status: APPROVED", log 881home2-apptS2pay-v1.log), but in the
+    // failing runs no TextView contained that joined string, so the old
+    // single-TextView contains(@text,'Payment Status: APPROVED') locator timed
+    // out for 30 s while the screen clearly showed 'Payment Status: APPROVED'.
+    // The check below requires BOTH the 'Payment Status' label AND the APPROVED
+    // value - on the same node (earlier passing shape) or as label directly
+    // followed / preceded by the value node (split nodes) - so a bare 'APPROVED'
+    // or a bare label can never pass. Payment page nodes are dumped while
+    // waiting (log marker [payment-status]).
     private static final String PAYMENT_APPROVED_UPPER = "APPROVED";
     private static final String PAYMENT_APPROVED_MIXED = "Approved";
 

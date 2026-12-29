@@ -17,17 +17,43 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
+/** Screen for 10_MMH_alex_health_records.feature: every record list, record details, Refresh and the Health Centre banner. */
 public class AlexHealthRecordsScreen extends BaseScreen {
 
+    // ---------- Variables ----------
 
+    // ------------------------------------------------------------------
+    // Stage 14 (HP-HR) - current Health Records UI.
+    //
+    // Surveyed live under the ALEX patient login on remoteemulator2
+    // (emulator-5562) on 2026-12-11 (probes hr0101-probe2/3/5/6/7). The legacy
+    // locators above belong to an older build of this page and stay untouched.
+    //
+    // The pages are web content inside the app's WebView:
+    //  - the Health Records landing lists the record types with an entry count;
+    //  - the Prescriptions list publishes a Health Centre banner, one record row
+    //    (item + date) and a View control;
+    //  - View expands the record in place: Hide + Prescribed By + More
+    //    Information with the record's Item Name / Date Given / Directions /
+    //    Period / Quantity / Dosage / Status lines.
+    // No record selection and no Export/Excel/PDF control exists on these pages
+    // (probe dumps hr0101-probe3..7), so HP-HR-01.01 records those checklist
+    // steps NOT COVERED; nothing below stands in for them.
+    // ------------------------------------------------------------------
 
     private static final int HR_WAIT_SECONDS = 20;
-
+    // The landing page's WebView can take noticeably longer than the tile lookup
+    // on a cold app (observed after the emulator host restart, 2026-12-14): the
+    // tile tap succeeds but the app bar renders later.
     private static final int HR_LANDING_WAIT_SECONDS = 45;
-
+    // The WebView attaches the row/link handlers a moment after the labels
+    // render, and a 0 ms down/up tap is sometimes ignored (probe5 vs probe6);
+    // a short hold is the mechanism probe6 proved.
     private static final int HR_TAP_HOLD_MILLIS = 120;
-
+    // A record below the fold is published in the tree as a zero-height
+    // placeholder at the bottom edge (y=2363) and is not displayed until the
+    // list is scrolled (survey 881home2-survey-presc1-home-deep.xml: the
+    // '13 Feb 2025' row sits at [78,2363][346,2363]). Bounded scroll-down steps.
     private static final int MAX_RECORD_LIST_SWIPES = 10;
 
     private List<String> hrLastMissing = new ArrayList<>();
@@ -71,7 +97,15 @@ public class AlexHealthRecordsScreen extends BaseScreen {
      * Records landing page is shown (its app-bar control carries the same
      * caption as the Home tile).
      */
-
+    // 8.8.1 (user check 881home2-alexpw-try2, 2026-12-20 01:54; lead follow-up
+    // #31): after a fresh ALEX sign-in the Home can come up as its blank shell
+    // (bare 'Hi' + bell/logout + bottom tabs only: [Hi, Home, Settings, My
+    // Profile, More]), so the Health Records tile was absent when this method
+    // looked for it. The same intermittent blank-Home shell was seen on the
+    // provider Home (f444). Like HomeScreen.tapOptionsInHomeScreen (277f7e3),
+    // when the tile is not shown the retry re-selects the Home bottom tab (and
+    // pulls the dashboard down from the second retry); the real tile must still
+    // be displayed and is the element tapped, and the final failure is the same.
     private void refreshHomeTabForTile(int attempt) {
         try {
             WebElement homeTab = waitForElementWithin(
@@ -88,7 +122,21 @@ public class AlexHealthRecordsScreen extends BaseScreen {
         }
     }
 
-
+    // i088 (2026-12-20 02:27-02:49 IST; logs 881home2-alex-hr0102-v1/v2/v3,
+    // probes holder37/38/39 + 881home2-alexBlankSurvey1):
+    //  - After a fresh ALEX sign-in that follows a killed/force-launched app
+    //    session, the Home can stay the blank shell (bare 'Hi' + bottom tabs
+    //    [Hi, Home, Settings, My Profile, More]) for 5+ min. Home-tab re-tap,
+    //    pull-to-refresh, scroll, Settings/My Profile/More round trips and
+    //    background/foreground did not restore the tiles (v1/v2 FAILED).
+    //  - Signing out through the app's own logout control (Information ->
+    //    'Are you sure you want to logout?' -> Yes) and signing in again
+    //    rendered the dashboard tiles and HP-HR-01.02 passed 7/7 (v3 at
+    //    925b6e1; same clean-logout sequence passed at 02:31).
+    // So when the tile is still missing after the bounded retries, sign out
+    // through the app logout and sign in again with the ALEX workbook keys
+    // once, then retry the tile. The real tile must still be displayed and is
+    // the element tapped; the landing page assertion is unchanged.
     private boolean reSignInAlexAfterBlankHome() {
         try {
             DemoScreenContainer.homeScreen.tapLogout();
@@ -114,7 +162,11 @@ public class AlexHealthRecordsScreen extends BaseScreen {
             for (int attempt = 0; attempt < 3; attempt++) {
                 WebElement element = waitForElementWithin(tile, HR_WAIT_SECONDS);
                 if (element == null) {
-
+                    // The previous tap may already have opened the page while the
+                    // WebView was still rendering its app bar (observed on a cold
+                    // app after the emulator host restart: the landing took longer
+                    // than the first wait). Accept the page when it is now shown
+                    // rather than waiting for a Home tile that has gone.
                     if (tappedOnce && waitForElementWithin(landing, HR_LANDING_WAIT_SECONDS) != null) {
                         return;
                     }
@@ -230,7 +282,12 @@ public class AlexHealthRecordsScreen extends BaseScreen {
                         + bannerDate);
             }
         }
-
+        // i088 (881home2-alex-hr01-all-v1, 2026-12-20 02:53): the Allergies list
+        // opened with the banner already shown (new upload 20 Dec 2026) while
+        // the record row rendered just after the 20 s item wait expired - the
+        // date lookup that followed found its node and the failure screenshot
+        // shows the row on screen. Give the row/item and date the same 45 s
+        // bound as the landing page (the row must still be displayed).
         WebElement item = waitForElementWithin(
                 By.xpath(strTextViewLocator.replace("<<TEXT>>", xpathLiteral(itemCaption))),
                 HR_LANDING_WAIT_SECONDS);
@@ -264,7 +321,9 @@ public class AlexHealthRecordsScreen extends BaseScreen {
             try {
                 tapCentre(link, HR_TAP_HOLD_MILLIS);
             } catch (StaleElementReferenceException staleLink) {
-
+                // 8.8.1 (881home2-alexProbeA-v1, 2026-12-20 02:27): the Allergies
+                // WebView re-rendered around the row read; re-locate the control
+                // and retry instead of failing the scenario on a stale node.
                 System.out.println("The '" + viewCaption + "' control for '" + itemCaption
                         + "' re-rendered before the tap on attempt " + (attempt + 1)
                         + "; re-locating");

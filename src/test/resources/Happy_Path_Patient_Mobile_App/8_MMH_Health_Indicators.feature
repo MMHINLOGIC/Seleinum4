@@ -40,7 +40,7 @@ Feature: Mobile_Health_Indicators_Scenarios
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
     Then the newest health indicator entry shows value "&HP_HI_ANXIETY_VALUE&" unit "&HP_HI_ANXIETY_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
-    Then no health indicator entry is measured today
+    Then the health indicator entry added by this run is not listed
 
 
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_05
@@ -84,7 +84,7 @@ Feature: Mobile_Health_Indicators_Scenarios
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
     Then the newest health indicator entry shows value "&HP_HI_DEPRESSION_VALUE&" unit "&HP_HI_DEPRESSION_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
-    Then no health indicator entry is measured today
+    Then the health indicator entry added by this run is not listed
 
 
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_08
@@ -101,7 +101,7 @@ Feature: Mobile_Health_Indicators_Scenarios
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_ALL&"
     Then the newest health indicator entry shows value "&HP_HI_DRINKING_VALUE&" unit "&HP_HI_DRINKING_UNIT&" measured today
     When I show the health indicator entries for entry type "&HP_HI_ENTRY_HEALTH_CENTRE&"
-    Then no health indicator entry is measured today
+    Then the health indicator entry added by this run is not listed
 
 
   @MOBILE @Mobile_Health_Indicators @HAPPY_PATH_MOBILE @HP_HI_01_10

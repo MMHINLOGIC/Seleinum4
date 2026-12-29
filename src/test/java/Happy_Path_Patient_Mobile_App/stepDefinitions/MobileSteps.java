@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -66,6 +67,9 @@ public class MobileSteps {
     @When("I open Patient Support from the signed-out MMH screen")
     public void openSignedOutPatientSupport() {
         demoScreenContainer.loginScreen.openSignedOutPatientSupport();
+        if (DemoScreenContainer.getMobileDriver() instanceof AndroidDriver) {
+            demoScreenContainer.helpSupportScreen.openSupportFromSignInHelp();
+        }
     }
 
     @When("I open the Help and Support page from the MMH Home screen")
@@ -838,8 +842,8 @@ public class MobileSteps {
 
     @Then("I should see Health Summary Page and Click Export icon")
     public void iShouldSeeHealthSummaryPageAndClickExportIcon() {
-        demoScreenContainer.appointmentsScreen.selectHealthSummaryExport();
-
+        Assert.assertTrue(demoScreenContainer.healthRecordsScreen.exportHealthSummary(),
+                "Export on Health Summary did not open the summary PDF");
     }
 
     @And("I enter the {string} {string} based on Rule A")
@@ -1081,9 +1085,9 @@ public class MobileSteps {
 
     @And("I follow the Seek My Health link {string} on {string} and land on {string}")
     public void iFollowTheSeekReturnLinkAndLandOnTheDestination(String linkKey, String siteKey,
-                                                                String destinationKey) {
+                                                                String destination) {
         demoScreenContainer.connectedServicesScreen.followReturnLink(value(siteKey), value(linkKey),
-                value(destinationKey));
+                destination.startsWith("&") ? value(destination) : destination);
     }
 
     // Help and Support footer steps
@@ -1103,9 +1107,10 @@ public class MobileSteps {
     }
 
     @When("I open the footer link {string}")
-    public void iOpenTheFooterLink(String labelKey) {
+    public void iOpenTheFooterLink(String label) {
         openFooterPage();
-        demoScreenContainer.helpSupportScreen.openFooterLink(value(labelKey));
+        // A test-data key, or the link text itself.
+        demoScreenContainer.helpSupportScreen.openFooterLink(label.startsWith("&") ? value(label) : label);
     }
 
     @When("I follow the link {string} on the open page")
@@ -1241,7 +1246,7 @@ public class MobileSteps {
         Assert.assertNotNull(healthIndicator, "The health indicator was not opened before adding a value");
         int questions = Integer.parseInt(value(questionsKey));
         Assert.assertTrue(questions > 0, "The questionnaire must have at least one question");
-        demoScreenContainer.healthIndicatorsScreen.answerQuestionnaire(value(formTitleKey), value(answerKey), value(scoreKey), questions);
+        demoScreenContainer.healthIndicatorsScreen.answerQuestionnaire(value(formTitleKey), Collections.nCopies(questions, value(answerKey)), value(scoreKey));
     }
 
     /**
@@ -1259,7 +1264,7 @@ public class MobileSteps {
         Assert.assertNotNull(healthIndicator, "The health indicator was not opened before adding a value");
         int questions = Integer.parseInt(value(questionsKey));
         Assert.assertTrue(questions > 0, "The questionnaire must have at least one question");
-        demoScreenContainer.healthIndicatorsScreen.answerDrawnQuestionnaire(value(formTitleKey), value(answerKey), value(scoreKey), questions);
+        demoScreenContainer.healthIndicatorsScreen.answerQuestionnaire(value(formTitleKey), Collections.nCopies(questions, value(answerKey)), value(scoreKey));
     }
 
     /**
@@ -1286,7 +1291,7 @@ public class MobileSteps {
             answers.add(trimmed);
         }
         Assert.assertFalse(answers.isEmpty(), "The drinking survey answer list is empty");
-        demoScreenContainer.healthIndicatorsScreen.answerDrinkingSurvey(value(formTitleKey), answers, value(scoreKey));
+        demoScreenContainer.healthIndicatorsScreen.answerQuestionnaire(value(formTitleKey), answers, value(scoreKey));
     }
 
     /**
@@ -1434,9 +1439,9 @@ public class MobileSteps {
         demoScreenContainer.healthIndicatorsScreen.verifyNewestEntryToday(value(valueKey), value(unitKey));
     }
 
-    @Then("no health indicator entry is measured today")
-    public void noHealthIndicatorEntryIsMeasuredToday() {
-        demoScreenContainer.healthIndicatorsScreen.verifyNoEntryMeasuredToday();
+    @Then("the health indicator entry added by this run is not listed")
+    public void theHealthIndicatorEntryAddedByThisRunIsNotListed() {
+        demoScreenContainer.healthIndicatorsScreen.verifyNewEntryNotListed();
     }
 
     @Then("the new health indicator entry is not listed with comment {string}")

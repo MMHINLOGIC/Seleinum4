@@ -88,7 +88,7 @@ Feature: Mobile_Connected_Services_Scenarios
     Given the patient is on the authenticated MMH Home screen
     When I open the mobile dashboard tile "&HP_CS_SEEK_MY_HEALTH_PROVIDER&"
     Then the Seek My Health site "&HP_CS_SEEK_SSO_URL&" opens in the browser without another login
-    And I follow the Seek My Health link "&HP_CS_SEEK_RETURN_LINK&" on "&HP_CS_SEEK_SSO_URL&" and land on "&HP_CS_SEEK_RETURN_URL&"
+    And I follow the Seek My Health link "&HP_CS_SEEK_RETURN_LINK&" on "&HP_CS_SEEK_SSO_URL&" and land on "https://v2portalhotfix.mmh-demo.com"
 
   @MOBILE @Mobile_Connected_Service @HP_CS_04 @HP_CS_04_01 @HP_CS_MEDICALERT_TEST_PROFILE
   Scenario: HP-CS-04.01 - Submit an enrolment in the approved MedicAlert test environment

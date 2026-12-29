@@ -38,6 +38,20 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
 
+/**
+ * Health Indicators values as the Manage My Health Android app renders them.
+ *
+ * <p>Every screen of this area lives inside the app's WebView, so controls are
+ * reached through the native accessibility tree by their text and are tapped
+ * with a coordinate fallback when the WebView replaces its nodes. Two controls
+ * carry no caption: the app-bar pencil that opens the "Add value" form (found by
+ * its position in the app bar) and the chart, which is drawn on a canvas and is
+ * therefore verified from the rendered pixels of the chart region.</p>
+ *
+ * <p>Text fields are filled with {@code sendKeys} without tapping first: the
+ * device's handwriting keyboard opens a floating input pad on focus and covers
+ * the form, while the value is committed when the element receives the text.</p>
+ */
 public class HealthIndicatorsScreen extends BaseScreen {
 
     // ---------- Variables ----------
@@ -45,51 +59,52 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private static final String MMH_APP = "managemyhealth.co.nz";
 
     private static final DateTimeFormatter ENTRY_DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+            DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
-
+    // The chart card sits between the indicator title and the period pills. The
+    // crop excludes the pills and the tabs so only rendered chart pixels count.
     private static final int CHART_LEFT = 40;
     private static final int CHART_TOP = 300;
     private static final int CHART_RIGHT = 1040;
     private static final int CHART_BOTTOM = 1000;
 
-
+    // The series is drawn in the app's teal green. The region is sampled every
+    // other pixel, so a rendered chart yields well over a thousand samples.
     private static final int MIN_SERIES_PIXELS = 1500;
 
     private final java.util.Map<String, Long> chartSignatures = new java.util.LinkedHashMap<>();
 
+    // Cards measured today that were listed before this run added its value, and the card
+    // this run added. The questionnaire forms carry no comment field, so the one new card
+    // is what attributes the saved entry to this run.
+    private Set<String> notedTodayEntries;
+    private String savedEntryKey;
 
-    private int notedTodayEntries = -1;
+    // Answer circles of the questionnaire pages. The pages stop publishing their questions and
+    // answers to the accessibility tree after the second one, so the circles are found in the
+    // screenshot: a ring of about 53 px at the left edge, one per answer row.
+    private static final int CIRCLE_SCAN_LEFT = 40;
+    private static final int CIRCLE_SCAN_RIGHT = 170;
+    private static final int CIRCLE_SCAN_TOP = 600;
+    private static final int CIRCLE_SCAN_BOTTOM = 2200;
+    private static final int CIRCLE_MIN_SIZE = 44;
+    private static final int CIRCLE_MAX_SIZE = 62;
+    private static final int CIRCLE_DARK_LIMIT = 140;
+    private static final int CIRCLE_MIN_PIXELS_PER_LINE = 3;
 
+    private static final int MAX_ENTRY_LIST_SWIPES = 10;
 
-    private static final int ANSWER_X = 500;
-    private static final int ANSWER_FIRST_ROW_Y = 888;
-    private static final int ANSWER_PROBE_Y = 1000;
-
-
-    private static final int DRINKING_ROW_PITCH_MIN = 100;
-    private static final int DRINKING_ROW_PITCH_MAX = 160;
-    // Never tap above the app bar when extrapolating a row position.
-    private static final int DRINKING_ROW_MIN_EXTRAPOLATED_Y = 300;
-
-
-    private static final int INK_SCAN_LEFT = 300;
-    private static final int INK_SCAN_RIGHT = 1040;
-    private static final int INK_SCAN_TOP = 600;
-    private static final int INK_SCAN_BOTTOM = 1600;
-    private static final int INK_DARK_LIMIT = 128;
-    private static final int INK_MIN_PER_LINE = 8;
-    private static final int INK_MIN_BAND_HEIGHT = 20;
-    private static final int ROW_SPACING_MIN = 115;
-    private static final int ROW_SPACING_MAX = 135;
-
-
+    // The question card and its answers, hashed to prove the carousel
+    // moved to another question after Next (the collapsed accessibility
+    // tree publishes the same skeleton on every page, so only the drawn
+    // ink can show the page changed).
     private static final int QUESTION_SIG_LEFT = 40;
-    private static final int QUESTION_SIG_TOP = 700;
+    private static final int QUESTION_SIG_TOP = 300;
     private static final int QUESTION_SIG_RIGHT = 1040;
-    private static final int QUESTION_SIG_BOTTOM = 840;
+    private static final int QUESTION_SIG_BOTTOM = 1500;
 
-
+    // UI captions: name used in this class -> workbook key. Read on first use, so the
+    // screen can be created in DemoScreenContainer like every other screen.
     private static final java.util.Map<String, String> LABEL_KEYS = new java.util.LinkedHashMap<>();
 
     static {
@@ -117,6 +132,7 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private static final String ENTRIES_TAB = "Entries";
     private static final String ABOUT_TAB = "About";
     private static final String ENTRY_TYPE = "Entry Type";
+    private static final String MEASURED_DATE = "Measured Date";
 
     // Measured dates inside the summary entry cards, e.g. "18 Aug 2026 11:57 PM",
     // and the shorter date shown on the category cards, e.g. "18 Aug 2026".
@@ -134,8 +150,10 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private static final By ANDROID_HEALTH_INDICATORS_TILE =
             AppiumBy.androidUIAutomator("new UiSelector().text(\"Health Indicators\")");
     private static final By ENTRY_TYPE_BUTTON =
-            By.xpath("//*[@clickable='true' and contains(@text,'" + ENTRY_TYPE + "')]");
+            By.xpath("//*[@clickable='true' and contains(@text,'" + ENTRY_TYPE + "')]"
+                    + " | //*[@text='" + ENTRY_TYPE + "']/following::android.widget.Button[1]");
 
+    private static final By HOME_TAB = By.xpath("//*[@resource-id='tab-button-home']");
     private static final By ALL_BUTTONS = By.xpath("//android.widget.Button");
     private static final By FIRST_INPUT = By.xpath("(//android.widget.EditText)[1]");
     private static final By SECOND_INPUT = By.xpath("(//android.widget.EditText)[2]");
@@ -143,6 +161,11 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private static final By LAST_INPUT = By.xpath("(//android.widget.EditText)[last()]");
     private static final By ALL_IMAGES = By.xpath("//android.widget.Image");
     private static final By ALL_NON_EMPTY_TEXTS = By.xpath("//*[@text!='']");
+    private static final By ENTRY_CARDS =
+            By.xpath("//android.widget.TextView[@text='" + MEASURED_DATE + "']/parent::android.view.View");
+    private static final By ENTRY_CARDS_OR_EMPTY_LIST =
+            By.xpath("//android.widget.TextView[@text='" + MEASURED_DATE + "' or @text='No records available']");
+    private static final By CARD_TEXTS = By.className("android.widget.TextView");
     private static final By SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
     private static final String strContainsTextIgnoreCaseLocator =
             "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), <<TEXT>>)]";
@@ -159,8 +182,16 @@ public class HealthIndicatorsScreen extends BaseScreen {
             "//*[starts-with(@text,<<TEXT>>)]";
     private static final String strInputByPositionLocator =
             "(//android.widget.EditText)[<<POSITION>>]";
-    private static final String strClickableContainsTextLocator =
-            "//*[@clickable='true' and contains(@text,<<TEXT>>)]";
+    // App 8.7.6 publishes "All, Entry Type" on the filter button itself. App 8.8.1 publishes
+    // "Entry Type" as plain text and the selected value on the button after it.
+    private static final String strEntryTypeFilterLocator =
+            "//*[@clickable='true' and contains(@text,<<TEXT>>)]"
+                    + " | //*[@text=<<TEXT>>]/following::android.widget.Button[1]";
+    // Only the circle selects an option on app 8.8.1; a tap on its text does nothing.
+    private static final String strOptionCircleLocator =
+            "//android.widget.TextView[@text=<<TEXT>>]/ancestor::android.view.View"
+                    + "[preceding-sibling::android.widget.RadioButton][1]"
+                    + "/preceding-sibling::android.widget.RadioButton[1]";
     private static final String strTextOrDescriptionLocator =
             "//*[@text=<<TEXT>> or @content-desc=<<TEXT>>]";
 
@@ -364,31 +395,18 @@ public class HealthIndicatorsScreen extends BaseScreen {
      * @return true when the app was signed out and the sign-in was performed
      */
     private boolean recoverIfSignedOut() {
-        if (waitForElementWithin(byButtonText(label("signIn")), 10) == null) {
+        if (waitForElementWithin(byButtonText(label("signIn")), 3) == null) {
             return false;
         }
         System.out.println("The app signed out; signing in again with the workbook account");
         signIn(signInEmail, signInPassword, signInOtp, byButtonText(label("signIn")));
-        Assert.assertNotNull(waitForElementWithin(
-                        By.xpath(strAnyTextQuotedLocator.replace("<<TEXT>>", label("homeTab"))), 40),
+        Assert.assertNotNull(waitForElementWithin(HOME_TAB, 40),
                 "The Home screen did not return after signing in again. Visible: " + visibleTexts());
         return true;
     }
 
     private boolean isSignInScreenShown() {
         return waitForElementWithin(byButtonText(label("signIn")), 5) != null;
-    }
-
-    private WebElement waitForTextContainingWithin(String fragment, int seconds) {
-        long deadline = System.currentTimeMillis() + seconds * 1000L;
-        while (System.currentTimeMillis() < deadline) {
-            WebElement element = waitForTextContaining(fragment);
-            if (element != null) {
-                return element;
-            }
-            waitForSecond(2);
-        }
-        return null;
     }
 
     /**
@@ -452,6 +470,9 @@ public class HealthIndicatorsScreen extends BaseScreen {
         openAddValueForm(formTitle);
         enterFormValueByIndex(1, systolic);
         enterFormValueByIndex(2, diastolic);
+        // The comments field sits below the fold and is not in the tree until the form is
+        // scrolled; before that, the last field is the diastolic one.
+        scrollUntilShown(saveButton());
         enterComment(note);
         saveForm();
         wait.until(ignored -> waitForText(label("entriesTab")) != null && waitForText(indicator) != null);
@@ -487,212 +508,137 @@ public class HealthIndicatorsScreen extends BaseScreen {
     }
 
     /**
-     * Completes a questionnaire-style indicator form (for example the GAD-7
-     * anxiety form) by answering the same option to every question. The running
-     * score shown in the form is asserted after each answer, and the final Next
-     * submits the questionnaire back to the indicator summary.
+     * Completes a questionnaire form (anxiety, depression, drinking survey) with one
+     * answer per question, then submits it.
      *
-     * <p>These forms carry no comment field, so the saved entry is identified by
-     * its value and today's measured date instead of a note.</p>
+     * <p>Every answer is proven through the running score in the app bar: another answer
+     * is picked first and the score must leave the expected label, then the wanted answer
+     * is picked and the score must return to it. Next only works on an answered question
+     * and the drawn page must change after it, so a missed tap cannot go unnoticed.</p>
+     *
+     * <p>These forms carry no comment field, so the saved entry is identified by its
+     * value and measured date instead of a note.</p>
      */
-    public void answerQuestionnaire(String formTitle, String answer, String scoreLabel, int questions) {
+    public void answerQuestionnaire(String formTitle, List<String> answers, String scoreLabel) {
         openForm(formTitle);
-        for (int question = 1; question <= questions; question++) {
+        for (int question = 1; question <= answers.size(); question++) {
             Assert.assertNotNull(waitForTextContaining(formTitle),
                     "The questionnaire closed before question " + question + " was answered. Visible: "
                             + visibleTexts());
-            By answerLocator = byText(answer);
-            WebElement choice = waitForElementWithin(answerLocator, 10);
-            if (choice != null) {
-                tap(choice);
-            } else {
-                // This build stops publishing the question body to uiautomator
-                // after the first questions, although the rows keep their order
-                // and size. The first row is therefore selected with a probe:
-                // a tap low in the answer block lands on the second row of a
-                // one-line question (the running score moves) and on the first
-                // row of a taller question (the score holds). The score decides
-                // which layout is on screen and the row is corrected to the
-                // answer under test, so the saved score is the expected one.
-                System.out.println("Question " + question
-                        + " kept its answers out of the accessibility tree; selecting the answer by row");
-                tapAt(ANSWER_X, ANSWER_PROBE_Y);
-                if (waitForTextContaining(scoreLabel) == null) {
-                    tapAt(ANSWER_X, ANSWER_FIRST_ROW_Y);
-                }
-            }
-            Assert.assertNotNull(waitForTextContaining(scoreLabel),
-                    "The questionnaire score did not stay at '" + scoreLabel + "' after question "
-                            + question + ". Visible: " + visibleTexts());
-            By nextLocator = byText(label("next"));
-            By finishLocator = byText(label("finished"));
-            if (waitForElementWithin(nextLocator, 10) != null) {
-                tap(nextLocator);
-            } else {
-                // The last step of the questionnaire carries a finish button
-                // instead of Next.
-                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
-                        "Question " + question + " offers neither " + label("next") + " nor "
-                                + label("finished") + ". Visible: " + visibleTexts());
-                tap(finishLocator);
-            }
-        }
-        // The submit can be lost while the page repaints, so it is retried
-        // while the form is still open. A control that vanishes mid-retry
-        // means the submission went through and the form is closing, so the
-        // missing button is not an error here; the assertion below proves the
-        // form really closed.
-        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
-            if (!tryTap(byText(label("finished")))) {
-                tryTap(byText(label("next")));
-            }
-            waitForSecond(3);
-        }
-        Assert.assertNull(waitForTextContaining(formTitle),
-                "The questionnaire did not submit back to the indicator summary. Visible: "
-                        + visibleTexts());
-        wait.until(ignored -> waitForText(label("entriesTab")) != null);
-        System.out.println("Answered '" + answer + "' to all " + questions + " questions; score shown as '"
-                + scoreLabel + "'");
-    }
-
-    /**
-     * HP-HI-01.07 (Depression form): completes a questionnaire whose pages
-     * stop publishing their question and answer texts to the accessibility
-     * tree after the first questions and whose question cards sit at a
-     * different x offset per page, so no fixed row coordinate can reach the
-     * answers.
-     *
-     * <p>Every question is answered through the page's own published answer
-     * text when the tree still carries it, and otherwise through the answer
-     * rows located from the rendered label ink of that page (the row band
-     * projection), scrolling when the rows sit below the scanned band. The
-     * running score in the app bar — always published — proves positively
-     * that each answer registered: the second row is selected first and the
-     * score must leave the expected label, then the first row is selected and
-     * the score must return to it exactly. A missed tap can never satisfy
-     * that pair of checks. After Next, the drawn question ink must change,
-     * which proves the carousel really advanced; a page that does not move
-     * is re-answered and Next is retried before the step fails.</p>
-     *
-     * <p>These forms carry no comment field, so the saved entry is identified
-     * by its value and today's measured date instead of a note.</p>
-     */
-    public void answerDrawnQuestionnaire(String formTitle, String answer, String scoreLabel, int questions) {
-        openForm(formTitle);
-        for (int question = 1; question <= questions; question++) {
-            Assert.assertNotNull(waitForTextContaining(formTitle),
-                    "The questionnaire closed before question " + question + " was answered. Visible: "
-                            + visibleTexts());
-            // Diagnostics (lead instruction 2026-12-09): the page title and
-            // every published text on each question page, so a walk that
-            // sticks shows exactly where it stopped. Logging only.
-            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
-                    + visibleTexts());
-            answerCurrentQuestion(formTitle, answer, scoreLabel, question);
-            Assert.assertNotNull(waitForTextContaining(scoreLabel),
-                    "The questionnaire score did not stay at '" + scoreLabel + "' after question "
-                            + question + ". Visible: " + visibleTexts());
-            By nextLocator = byText(label("next"));
-            By finishLocator = byText(label("finished"));
-            if (waitForElementWithin(nextLocator, 10) == null) {
-                // The last step of the questionnaire carries a finish button
-                // instead of Next.
-                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
-                        "Question " + question + " offers neither " + label("next") + " nor "
-                                + label("finished") + ". Visible: " + visibleTexts());
-                tap(finishLocator);
+            settledQuestionSignature();
+            answerQuestion(answers.get(question - 1), scoreLabel, question);
+            boolean lastQuestion = question == answers.size();
+            By advance = byText(label(lastQuestion ? "finished" : "next"));
+            Assert.assertNotNull(waitForElementWithin(advance, 10), "Question " + question + " of "
+                    + answers.size() + " does not offer " + label(lastQuestion ? "finished" : "next")
+                    + ". Visible: " + visibleTexts());
+            if (lastQuestion) {
+                tap(advance);
                 break;
             }
-            long settledPage = settledQuestionSignature();
-            tap(nextLocator);
-            if (!waitForQuestionChange(settledPage)) {
-                // The page did not move: the answer may not have registered
-                // or the Next tap was lost. Re-answer (the score-proven path)
-                // and tap Next again before giving up on this question.
-                for (int attempt = 1; attempt <= 2 && !waitForQuestionChange(settledPage); attempt++) {
-                    System.out.println("Question " + question + " did not advance after "
-                            + label("next") + "; re-answering and retrying (attempt " + attempt + ")");
-                    answerCurrentQuestion(formTitle, answer, scoreLabel, question);
-                    settledPage = settledQuestionSignature();
-                    tap(nextLocator);
-                }
-                Assert.assertTrue(waitForQuestionChange(settledPage),
+            long answeredPage = settledQuestionSignature();
+            tap(advance);
+            if (!waitForQuestionChange(answeredPage)) {
+                System.out.println("Question " + question + " did not advance; tapping " + label("next") + " again");
+                tap(advance);
+                Assert.assertTrue(waitForQuestionChange(answeredPage),
                         "Question " + question + " did not advance to the next question page. Visible: "
                                 + visibleTexts());
             }
         }
-        // The submit can be lost while the page repaints, so it is retried
-        // while the form is still open (the 01.03-proven tail).
-        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
-            if (!tryTap(byText(label("finished")))) {
-                tryTap(byText(label("next")));
-            }
+        // The submit can be lost while the page repaints, so it is retried while the form
+        // is still open. The assertion below proves the form really closed.
+        for (int attempt = 0; attempt < 3 && waitForTextContainingWithin(formTitle, 2) != null; attempt++) {
+            tryTap(byText(label("finished")));
             waitForSecond(3);
         }
-        Assert.assertNull(waitForTextContaining(formTitle),
+        Assert.assertNull(waitForTextContainingWithin(formTitle, 2),
                 "The questionnaire did not submit back to the indicator summary. Visible: "
                         + visibleTexts());
         wait.until(ignored -> waitForText(label("entriesTab")) != null);
-        System.out.println("Answered '" + answer + "' to all " + questions + " questions; score shown as '"
-                + scoreLabel + "'");
+        System.out.println("Answered " + answers.size() + " questions of '" + formTitle
+                + "'; score shown as '" + scoreLabel + "'");
     }
 
     /**
-     * Answers the questionnaire page currently on screen. The published
-     * answer text is tapped when the accessibility tree still carries it
-     * (the first pages); otherwise the page's drawn answer rows are located
-     * and the answer is proven through the running score.
+     * Picks the answer on the question page on screen. The answer's row is read from the
+     * page while its text is published; otherwise it is the first row, which is where the
+     * zero-score answers of these forms sit, and the score proves it.
      */
-    private void answerCurrentQuestion(String formTitle, String answer, String scoreLabel, int question) {
-        WebElement choice = waitForElementWithin(byText(answer), 10);
-        if (choice != null) {
-            tap(choice);
-            return;
-        }
+    private void answerQuestion(String answer, String scoreLabel, int question) {
         String scorePrefix = scoreLabel.substring(0, scoreLabel.indexOf(':') + 1);
         for (int attempt = 1; attempt <= 3; attempt++) {
-            List<Integer> rows = drawnAnswerRows(currentScreenshot());
-            if (rows.size() < 2) {
-                // The rows may sit below the scanned band on a tall question;
-                // scroll the page and read the drawn rows again.
-                swipePageUp();
-                waitForSecond(1);
-                rows = drawnAnswerRows(currentScreenshot());
-            }
-            Assert.assertFalse(rows.isEmpty(),
-                    "Question " + question + " of '" + formTitle + "' draws no answer rows. Visible: "
-                            + visibleTexts());
-            if (rows.size() < 2) {
+            List<int[]> circles = answerCircles(currentScreenshot());
+            if (circles.size() < 2) {
+                waitForSecond(2);
                 continue;
             }
-            int rowOne = rows.get(0);
-            int rowTwo = rows.get(1);
-            // Select the second row first: the score must leave the expected
-            // label, which proves the taps reach the live rows of THIS page.
-            tapAt(ANSWER_X, rowTwo);
+            int wanted = 0;
+            WebElement caption = waitForElementWithin(byText(answer), 2);
+            if (caption != null) {
+                Rectangle bounds = caption.getRect();
+                int captionY = bounds.getY() + bounds.getHeight() / 2;
+                for (int row = 1; row < circles.size(); row++) {
+                    if (Math.abs(circles.get(row)[1] - captionY) < Math.abs(circles.get(wanted)[1] - captionY)) {
+                        wanted = row;
+                    }
+                }
+            }
+            int[] other = circles.get(wanted == 0 ? 1 : 0);
+            tapAt(other[0], other[1]);
             waitForSecond(1);
             String moved = scoreCaption(scorePrefix);
-            if (moved == null || moved.equals(scoreLabel)) {
-                System.out.println("Question " + question + ": the row tap at y=" + rowTwo
-                        + " did not move the score (read '" + moved + "'); locating the rows again");
-                continue;
-            }
-            // Select the first row: the score must return to the expected
-            // label exactly, which proves the intended answer registered.
-            tapAt(ANSWER_X, rowOne);
+            tapAt(circles.get(wanted)[0], circles.get(wanted)[1]);
             waitForSecond(1);
-            String restored = scoreCaption(scorePrefix);
-            if (restored != null && restored.equals(scoreLabel)) {
-                System.out.println("Question " + question + " answered through the drawn rows at y="
-                        + rowOne + "; score shown as '" + restored + "'");
+            String shown = scoreCaption(scorePrefix);
+            if (moved != null && !moved.equals(scoreLabel) && scoreLabel.equals(shown)) {
+                System.out.println("Question " + question + " answered '" + answer + "' on row " + (wanted + 1)
+                        + "; score went " + moved + " -> " + shown);
                 return;
             }
-            System.out.println("Question " + question + ": the row tap at y=" + rowOne
-                    + " left the score at '" + restored + "'; retrying");
+            System.out.println("Question " + question + ": the score read '" + moved + "' then '" + shown
+                    + "'; locating the answers again");
         }
-        Assert.fail("The drawn answer rows of question " + question + " could not be selected: the score"
-                + " never returned to '" + scoreLabel + "'. Visible: " + visibleTexts());
+        Assert.fail("Question " + question + " could not be answered with '" + answer
+                + "': the score did not prove the choice. Visible: " + visibleTexts());
+    }
+
+    /**
+     * The centres {x, y} of the answer circles drawn on the page, top to bottom. Question
+     * text at the same left edge is ignored because its lines are lower than a circle.
+     */
+    private List<int[]> answerCircles(BufferedImage image) {
+        List<int[]> circles = new ArrayList<>();
+        int bottom = Math.min(CIRCLE_SCAN_BOTTOM, image.getHeight());
+        int top = -1;
+        int left = 0;
+        int right = 0;
+        for (int y = CIRCLE_SCAN_TOP; y <= bottom; y++) {
+            int dark = 0;
+            int lineLeft = CIRCLE_SCAN_RIGHT;
+            int lineRight = CIRCLE_SCAN_LEFT;
+            for (int x = CIRCLE_SCAN_LEFT; y < bottom && x < CIRCLE_SCAN_RIGHT; x++) {
+                if ((image.getRGB(x, y) & 0xFF) < CIRCLE_DARK_LIMIT) {
+                    dark++;
+                    lineLeft = Math.min(lineLeft, x);
+                    lineRight = Math.max(lineRight, x);
+                }
+            }
+            if (dark >= CIRCLE_MIN_PIXELS_PER_LINE) {
+                left = top < 0 ? lineLeft : Math.min(left, lineLeft);
+                right = top < 0 ? lineRight : Math.max(right, lineRight);
+                top = top < 0 ? y : top;
+            } else if (top >= 0) {
+                int height = y - 1 - top;
+                int width = right - left;
+                if (height >= CIRCLE_MIN_SIZE && height <= CIRCLE_MAX_SIZE
+                        && width >= CIRCLE_MIN_SIZE && width <= CIRCLE_MAX_SIZE) {
+                    circles.add(new int[]{(left + right) / 2, top + height / 2});
+                }
+                top = -1;
+            }
+        }
+        return circles;
     }
 
     /**
@@ -711,64 +657,7 @@ public class HealthIndicatorsScreen extends BaseScreen {
     }
 
     /**
-     * The y centres of the answer rows drawn on the questionnaire page in the
-     * screenshot: the dark label ink of the zone below the question card is
-     * projected per screen line, banded, and the bands are chained by the
-     * answer-row spacing. A one-line question's text band joins the chain
-     * ahead of the four rows, so the chain's last four bands are the rows.
-     */
-    private List<Integer> drawnAnswerRows(BufferedImage image) {
-        List<Integer> bands = new ArrayList<>();
-        int[] run = null;
-        int scanBottom = Math.min(INK_SCAN_BOTTOM, image.getHeight());
-        int scanRight = Math.min(INK_SCAN_RIGHT, image.getWidth());
-        for (int y = INK_SCAN_TOP; y < scanBottom; y++) {
-            int dark = 0;
-            for (int x = INK_SCAN_LEFT; x < scanRight; x += 2) {
-                if ((image.getRGB(x, y) & 0xFF) < INK_DARK_LIMIT) {
-                    dark++;
-                }
-            }
-            if (dark >= INK_MIN_PER_LINE) {
-                if (run == null) {
-                    run = new int[]{y, y};
-                } else {
-                    run[1] = y;
-                }
-            } else if (run != null) {
-                if (run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
-                    bands.add((run[0] + run[1]) / 2);
-                }
-                run = null;
-            }
-        }
-        if (run != null && run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
-            bands.add((run[0] + run[1]) / 2);
-        }
-        List<Integer> chain = new ArrayList<>();
-        for (int start = 0; start < bands.size(); start++) {
-            List<Integer> candidate = new ArrayList<>();
-            candidate.add(bands.get(start));
-            for (int next = start + 1; next < bands.size(); next++) {
-                int spacing = bands.get(next) - candidate.get(candidate.size() - 1);
-                if (spacing >= ROW_SPACING_MIN && spacing <= ROW_SPACING_MAX) {
-                    candidate.add(bands.get(next));
-                } else if (spacing > ROW_SPACING_MAX) {
-                    break;
-                }
-            }
-            if (candidate.size() > chain.size()) {
-                chain = candidate;
-            }
-        }
-        if (chain.size() > 4) {
-            chain = new ArrayList<>(chain.subList(chain.size() - 4, chain.size()));
-        }
-        return chain;
-    }
-
-    /**
-     * The signature of the question card's first text lines, taken twice and
+     * The signature of the question card and its answers, taken twice and
      * returned once two consecutive captures agree, so a signature is never
      * read while the card is mid-render.
      */
@@ -801,7 +690,7 @@ public class HealthIndicatorsScreen extends BaseScreen {
     }
 
     /**
-     * A hash over the question card's first text lines. Every question page
+     * A hash over the question card and its answers. Every question page
      * draws its own question there, so the signature changes exactly when
      * the carousel shows another question.
      */
@@ -815,222 +704,6 @@ public class HealthIndicatorsScreen extends BaseScreen {
             }
         }
         return hash;
-    }
-
-    /**
-     * HP-HI-01.08 (Drinking Survey form): completes the WHO AUDIT
-     * questionnaire (probe-confirmed hi0108-probe1: ten pages, one question
-     * per page, option texts published only on the first two pages) through
-     * the live-proven HP-HI-01.07 approach: each question is answered with
-     * its own caption from the ordered list when the page still publishes
-     * its texts, and otherwise through the drawn answer rows with the answer
-     * positively proven through the running score; every page advance is
-     * proven through the drawn question ink.
-     *
-     * <p>The AUDIT pages carry five answer rows (questions 1-8) or three
-     * (questions 9-10), and the three-answer pages draw their zero row "No"
-     * with ink too short for the band projection, so the rows are located by
-     * a score-proven scan over all drawn bands instead of a fixed band
-     * count: a band pair is accepted only when tapping the lower band moves
-     * the running score away from the expected label and tapping the upper
-     * band returns it exactly, and when the pair proves to be two live rows
-     * whose zero row draws no band, the row one pitch above the pair is
-     * accepted only when the score returns exactly. A missed tap can never
-     * satisfy those checks.</p>
-     *
-     * <p>These pages carry no comment field, so the saved entry is
-     * identified by its value and today's measured date instead of a
-     * note.</p>
-     */
-    public void answerDrinkingSurvey(String formTitle, List<String> answers, String scoreLabel) {
-        openForm(formTitle);
-        for (int question = 1; question <= answers.size(); question++) {
-            String answer = answers.get(question - 1);
-            Assert.assertNotNull(waitForTextContaining(formTitle),
-                    "The drinking survey closed before question " + question + " was answered. Visible: "
-                            + visibleTexts());
-            // Diagnostics: the page title and every published text on each
-            // question page, so a walk that sticks shows exactly where it
-            // stopped. Logging only.
-            System.out.println("Question " + question + " page title '" + formTitle + "' visible: "
-                    + visibleTexts());
-            answerCurrentDrinkingQuestion(formTitle, answer, scoreLabel, question);
-            Assert.assertNotNull(waitForTextContaining(scoreLabel),
-                    "The drinking survey score did not stay at '" + scoreLabel + "' after question "
-                            + question + ". Visible: " + visibleTexts());
-            By nextLocator = byText(label("next"));
-            By finishLocator = byText(label("finished"));
-            if (waitForElementWithin(nextLocator, 10) == null) {
-                // The last step of the questionnaire carries a finish button
-                // instead of Next.
-                Assert.assertNotNull(waitForElementWithin(finishLocator, 10),
-                        "Question " + question + " offers neither " + label("next") + " nor "
-                                + label("finished") + ". Visible: " + visibleTexts());
-                tap(finishLocator);
-                break;
-            }
-            long settledPage = settledQuestionSignature();
-            tap(nextLocator);
-            if (!waitForQuestionChange(settledPage)) {
-                // The page did not move: the answer may not have registered
-                // or the Next tap was lost. Re-answer (the score-proven path)
-                // and tap Next again before giving up on this question.
-                for (int attempt = 1; attempt <= 2 && !waitForQuestionChange(settledPage); attempt++) {
-                    System.out.println("Question " + question + " did not advance after "
-                            + label("next") + "; re-answering and retrying (attempt " + attempt + ")");
-                    answerCurrentDrinkingQuestion(formTitle, answer, scoreLabel, question);
-                    settledPage = settledQuestionSignature();
-                    tap(nextLocator);
-                }
-                Assert.assertTrue(waitForQuestionChange(settledPage),
-                        "Question " + question + " did not advance to the next question page. Visible: "
-                                + visibleTexts());
-            }
-        }
-        // The submit can be lost while the page repaints, so it is retried
-        // while the form is still open (the 01.03-proven tail). A control
-        // that vanishes mid-retry means the submission went through and the
-        // form is closing, so the missing button is not an error here; the
-        // assertion below proves the form really closed.
-        for (int attempt = 0; attempt < 3 && waitForTextContaining(formTitle) != null; attempt++) {
-            if (!tryTap(byText(label("finished")))) {
-                tryTap(byText(label("next")));
-            }
-            waitForSecond(3);
-        }
-        Assert.assertNull(waitForTextContaining(formTitle),
-                "The drinking survey did not submit back to the indicator summary. Visible: "
-                        + visibleTexts());
-        wait.until(ignored -> waitForText(label("entriesTab")) != null);
-        System.out.println("Answered the drinking survey's " + answers.size() + " questions with "
-                + answers + "; score shown as '" + scoreLabel + "'");
-    }
-
-    /**
-     * Answers the drinking survey page currently on screen. The question's
-     * own published answer text is tapped when the accessibility tree still
-     * carries it (the first two pages); otherwise the page's drawn bands are
-     * scanned for the first two answer rows and a pair is accepted only when
-     * the running score proves both taps registered on live rows of this
-     * page.
-     */
-    private void answerCurrentDrinkingQuestion(String formTitle, String answer, String scoreLabel, int question) {
-        WebElement choice = waitForElementWithin(byText(answer), 10);
-        if (choice != null) {
-            tap(choice);
-            return;
-        }
-        String scorePrefix = scoreLabel.substring(0, scoreLabel.indexOf(':') + 1);
-        for (int attempt = 1; attempt <= 3; attempt++) {
-            List<Integer> bands = drawnDrinkingRows(currentScreenshot());
-            if (bands.size() < 2) {
-                // The rows may sit below the scanned band on a tall question;
-                // scroll the page and read the drawn bands again.
-                swipePageUp();
-                waitForSecond(1);
-                bands = drawnDrinkingRows(currentScreenshot());
-            }
-            Assert.assertFalse(bands.isEmpty(),
-                    "Question " + question + " of '" + formTitle + "' draws no answer rows. Visible: "
-                            + visibleTexts());
-            if (bands.size() < 2) {
-                continue;
-            }
-            for (int pair = 1; pair < bands.size(); pair++) {
-                int upperBand = bands.get(pair - 1);
-                int lowerBand = bands.get(pair);
-                // Select the lower band first: the score must leave the
-                // expected label, which proves the taps reach the live rows
-                // of THIS page. Question ink, the zero row itself and gaps
-                // between rows can never move the score away.
-                tapAt(ANSWER_X, lowerBand);
-                waitForSecond(1);
-                String moved = scoreCaption(scorePrefix);
-                if (moved == null || moved.equals(scoreLabel)) {
-                    continue;
-                }
-                // Select the upper band: the score must return to the
-                // expected label exactly, which proves the intended zero
-                // answer registered on this question.
-                tapAt(ANSWER_X, upperBand);
-                waitForSecond(1);
-                String restored = scoreCaption(scorePrefix);
-                if (restored != null && restored.equals(scoreLabel)) {
-                    System.out.println("Question " + question + " answered through the drawn rows at y="
-                            + upperBand + "; score shown as '" + restored + "'");
-                    return;
-                }
-                // The upper band did not restore the score, so it is not the
-                // zero row. The three-answer pages of this survey draw their
-                // zero row "No" with ink too short for the band projection
-                // (attempt 1, question 9: rows two and three were the only
-                // bands), so when the pair moves the score like two live
-                // rows with a row-sized pitch, the row ABOVE the pair is
-                // tapped at the same pitch and accepted only when the score
-                // returns exactly - the extrapolated row is proven through
-                // the score, never assumed.
-                int pitch = lowerBand - upperBand;
-                if (pitch >= DRINKING_ROW_PITCH_MIN && pitch <= DRINKING_ROW_PITCH_MAX) {
-                    int rowAbove = upperBand - pitch;
-                    if (rowAbove > DRINKING_ROW_MIN_EXTRAPOLATED_Y) {
-                        tapAt(ANSWER_X, rowAbove);
-                        waitForSecond(1);
-                        String above = scoreCaption(scorePrefix);
-                        if (above != null && above.equals(scoreLabel)) {
-                            System.out.println("Question " + question + " answered through the drawn row at y="
-                                    + rowAbove + ", one row pitch above the band pair at y=" + upperBand
-                                    + "/" + lowerBand + "; score shown as '" + above + "'");
-                            return;
-                        }
-                    }
-                }
-            }
-            System.out.println("Question " + question + ": no drawn band pair of '" + formTitle
-                    + "' proved the zero answer yet; locating the bands again (attempt " + attempt + ")");
-        }
-        Assert.fail("The drawn answer rows of question " + question + " could not be selected: the score"
-                + " never returned to '" + scoreLabel + "'. Visible: " + visibleTexts());
-    }
-
-    /**
-     * The y centres of the ink bands drawn on the drinking survey page in the
-     * screenshot — the same band projection the depression form uses, but
-     * returning every band instead of that form's four-row chain, because
-     * the AUDIT questions carry five answer rows (questions 1-8) or three
-     * (questions 9-10) and their zero rows can draw ink too short for the
-     * projection (the "No" answers). Question ink may sit among the bands;
-     * the pair scan in {@link #answerCurrentDrinkingQuestion} rejects every
-     * band that is not a live answer row through the running score.
-     */
-    private List<Integer> drawnDrinkingRows(BufferedImage image) {
-        List<Integer> bands = new ArrayList<>();
-        int[] run = null;
-        int scanBottom = Math.min(INK_SCAN_BOTTOM, image.getHeight());
-        int scanRight = Math.min(INK_SCAN_RIGHT, image.getWidth());
-        for (int y = INK_SCAN_TOP; y < scanBottom; y++) {
-            int dark = 0;
-            for (int x = INK_SCAN_LEFT; x < scanRight; x += 2) {
-                if ((image.getRGB(x, y) & 0xFF) < INK_DARK_LIMIT) {
-                    dark++;
-                }
-            }
-            if (dark >= INK_MIN_PER_LINE) {
-                if (run == null) {
-                    run = new int[]{y, y};
-                } else {
-                    run[1] = y;
-                }
-            } else if (run != null) {
-                if (run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
-                    bands.add((run[0] + run[1]) / 2);
-                }
-                run = null;
-            }
-        }
-        if (run != null && run[1] - run[0] >= INK_MIN_BAND_HEIGHT) {
-            bands.add((run[0] + run[1]) / 2);
-        }
-        return bands;
     }
 
     /**
@@ -1070,157 +743,162 @@ public class HealthIndicatorsScreen extends BaseScreen {
     }
 
     /**
-     * Asserts the newest entry card holds the value, today's measured date and
-     * the automation comment. The parts of the card are read together and the
-     * read is repeated while the WebView re-renders the list after a filter
-     * change, so a comment left over on another card cannot satisfy the check.
+     * Asserts one entry card measured today holds the value and the automation comment.
+     * The health centre can add entries for the same day above it, so every card of today
+     * is read, not only the first one.
      */
     public void verifyNewestEntry(String value, String unit, String comment) {
-        String expectedValue = value + " " + unit;
-        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
-
-        By valueLocator = By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(expectedValue)));
-        By dateLocator = By.xpath(strStartsWithTextLocator.replace("<<TEXT>>", xpathLiteral(expectedDate)));
-        By commentLocator = By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(comment)));
-
-        for (int attempt = 0; attempt < 8; attempt++) {
-            try {
-                WebElement valueElement = waitForElementWithin(valueLocator, 3);
-                WebElement dateElement = waitForElementWithin(dateLocator, 3);
-                WebElement commentElement = waitForElementWithin(commentLocator, 3);
-                if (valueElement == null || dateElement == null || commentElement == null) {
-                    continue;
-                }
-                int valueY = valueElement.getRect().getY();
-                int dateY = dateElement.getRect().getY();
-                int commentY = commentElement.getRect().getY();
-                Assert.assertTrue(valueY < dateY && dateY < commentY && commentY - valueY < 600,
-                        "The value '" + expectedValue + "', the measured date '" + expectedDate
-                                + "' and the comment '" + comment + "' are not on the same entry card"
-                                + " (y " + valueY + "/" + dateY + "/" + commentY + ")");
-                System.out.println("Newest entry card: " + expectedValue + " | " + safeText(dateElement)
-                        + " | " + comment);
-                return;
-            } catch (org.openqa.selenium.StaleElementReferenceException listRerendered) {
-                pause(1);
-            }
-        }
-        Assert.fail("The entry list does not show one card with the value '" + expectedValue
-                + "', the measured date '" + expectedDate + "' and the comment '" + comment
-                + "'. Visible: " + visibleTexts());
+        verifyTodayCard(value + " " + unit, comment);
     }
 
     /**
-     * Asserts the newest entry card holds the value and today's measured date.
-     * Used for forms without a comment field, where the value plus the run's
-     * date identifies the entry created by this scenario.
+     * Asserts one entry card measured today holds the value. Used for forms without a
+     * comment field; {@link #verifyOneMoreTodayEntry()} attributes the card to this run.
      */
     public void verifyNewestEntryToday(String value, String unit) {
-        String expectedValue = value + " " + unit;
-        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
+        verifyTodayCard(value + " " + unit, null);
+    }
 
-        By valueLocator = By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(expectedValue)));
-        By dateLocator = By.xpath(strStartsWithTextLocator.replace("<<TEXT>>", xpathLiteral(expectedDate)));
-
-        for (int attempt = 0; attempt < 8; attempt++) {
-            try {
-                WebElement valueElement = waitForElementWithin(valueLocator, 3);
-                WebElement dateElement = waitForElementWithin(dateLocator, 3);
-                if (valueElement == null || dateElement == null) {
-                    continue;
+    private void verifyTodayCard(String expectedValue, String comment) {
+        java.util.Map<String, List<String>> cards = java.util.Collections.emptyMap();
+        for (int attempt = 0; attempt < 4; attempt++) {
+            cards = todayEntryCards();
+            for (java.util.Map.Entry<String, List<String>> card : cards.entrySet()) {
+                if (card.getValue().contains(expectedValue)
+                        && (comment == null || card.getValue().contains(comment))) {
+                    System.out.println("Entry card: " + card.getKey() + (comment == null ? "" : " | " + comment));
+                    return;
                 }
-                int valueY = valueElement.getRect().getY();
-                int dateY = dateElement.getRect().getY();
-                Assert.assertTrue(valueY < dateY && dateY - valueY < 400,
-                        "The value '" + expectedValue + "' and the measured date '" + expectedDate
-                                + "' are not on the same entry card (y " + valueY + "/" + dateY + ")");
-                System.out.println("Newest entry card: " + expectedValue + " | " + safeText(dateElement));
-                return;
-            } catch (org.openqa.selenium.StaleElementReferenceException listRerendered) {
-                pause(1);
             }
+            waitForSecond(2);
         }
-        Assert.fail("The entry list does not show one card with the value '" + expectedValue
-                + "' measured " + expectedDate + ". Visible: " + visibleTexts());
+        Assert.fail("No entry card of today shows the value '" + expectedValue + "'"
+                + (comment == null ? "" : " with the comment '" + comment + "'")
+                + ". Cards of today: " + cards.values());
     }
 
     /**
-     * Asserts no entry card is measured today, which is how an entry created by
-     * this run is proven absent from a filtered list when the form carries no
-     * comment.
-     */
-    public void verifyNoEntryMeasuredToday() {
-        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
-        WebElement sameDay = waitForElementWithin(
-                By.xpath(strStartsWithTextLocator.replace("<<TEXT>>", xpathLiteral(expectedDate))), 3);
-        Assert.assertNull(sameDay, "An entry measured " + expectedDate
-                + " is still listed for this entry type. Visible: " + visibleTexts());
-        System.out.println("Filtered list holds no entry measured " + expectedDate);
-    }
-
-    /**
-     * Records how many entry cards measured today the entries list currently
-     * shows. This is the baseline for {@link #verifyOneMoreTodayEntry()}: the
-     * questionnaire forms carry no comment field, so the count increase is what
-     * attributes the saved entry to this run.
+     * Records the entry cards measured today that the list currently shows. This is the
+     * baseline for {@link #verifyOneMoreTodayEntry()}.
      */
     public void noteTodayEntryCount() {
-        notedTodayEntries = todayEntryCount();
-        System.out.println("Noted " + notedTodayEntries
+        waitForSecond(2);
+        notedTodayEntries = new LinkedHashSet<>(todayEntryCards().keySet());
+        savedEntryKey = null;
+        System.out.println("Noted " + notedTodayEntries.size()
                 + " health indicator entries measured today before adding the new value");
     }
 
     /**
-     * Asserts the entries list now shows exactly one more card measured today
-     * than the count noted before this run saved its value, which proves the
-     * new card is the entry created by this scenario.
+     * Asserts the entries list shows exactly one card of today that was not there before
+     * this run saved its value, and remembers it as this run's entry.
      */
     public void verifyOneMoreTodayEntry() {
-        Assert.assertTrue(notedTodayEntries >= 0,
-                "No health indicator entry count was noted before the value was added");
-        int current = todayEntryCount();
-        Assert.assertEquals(current, notedTodayEntries + 1,
-                "The entries measured today went from " + notedTodayEntries + " to " + current
-                        + ", but this run should have added exactly one. Visible: " + visibleTexts());
-        System.out.println("Entries measured today increased by one: " + notedTodayEntries
-                + " -> " + current + "; the new card is this run's entry");
+        Assert.assertNotNull(notedTodayEntries,
+                "The health indicator entries were not noted before the value was added");
+        Set<String> added = new LinkedHashSet<>(todayEntryCards().keySet());
+        added.removeAll(notedTodayEntries);
+        Assert.assertEquals(added.size(), 1, "This run should have added exactly one entry, but the new cards are "
+                + added + "; noted before: " + notedTodayEntries);
+        savedEntryKey = added.iterator().next();
+        System.out.println("This run's entry card: " + savedEntryKey);
     }
 
     /**
-     * Counts the entry cards whose measured date starts with today's date. The
-     * read is retried while the WebView re-renders the list after a filter
-     * change.
+     * Asserts the filtered list does not show the entry this run added. Entries the health
+     * centre added today are allowed.
      */
-    private int todayEntryCount() {
-        String expectedDate = LocalDate.now().format(ENTRY_DATE_FORMAT);
-        By dateLocator = By.xpath(strStartsWithTextLocator.replace("<<TEXT>>", xpathLiteral(expectedDate)));
-        for (int attempt = 0; attempt < 8; attempt++) {
-            try {
-                int count = 0;
-                for (WebElement element : driver.findElements(dateLocator)) {
-                    if (isDisplayed(element)) {
-                        count++;
+    public void verifyNewEntryNotListed() {
+        Assert.assertNotNull(savedEntryKey, "This run's entry was not identified before this check");
+        waitForFilteredList();
+        Set<String> cards = todayEntryCards().keySet();
+        Assert.assertFalse(cards.contains(savedEntryKey),
+                "The entry '" + savedEntryKey + "' is still listed for this entry type");
+        System.out.println("Filtered list does not hold '" + savedEntryKey + "'; cards of today: " + cards);
+    }
+
+    /**
+     * Asserts the filtered list does not show this run's entry, which is identified by its
+     * comment.
+     */
+    public void verifyNewEntryNotListed(String comment) {
+        waitForFilteredList();
+        for (List<String> card : todayEntryCards().values()) {
+            Assert.assertFalse(card.contains(comment),
+                    "The comment '" + comment + "' is still listed for this entry type: " + card);
+        }
+        System.out.println("Filtered list holds no entry commented '" + comment + "'");
+    }
+
+    /**
+     * Waits until the list for the chosen entry type is drawn: cards, or the app's own
+     * "No records available". A blank page must not pass a "not listed" check.
+     */
+    private void waitForFilteredList() {
+        waitForSecond(3);
+        Assert.assertNotNull(waitForElementWithin(ENTRY_CARDS_OR_EMPTY_LIST, 20),
+                "The entry list did not load for this entry type. Visible: " + visibleTexts());
+    }
+
+    /**
+     * Reads every entry card measured today, scrolling until an older card or the end of
+     * the list shows, then scrolls back to the entry filter. The list is sorted by measured
+     * date, newest first. Key: value and measured date and time; value: the card's texts.
+     */
+    private java.util.Map<String, List<String>> todayEntryCards() {
+        java.util.Map<String, List<String>> today = new java.util.LinkedHashMap<>();
+        List<List<String>> previous = null;
+        for (int swipe = 0; swipe <= MAX_ENTRY_LIST_SWIPES; swipe++) {
+            List<List<String>> shown = entryCardsOnScreen();
+            boolean olderShown = false;
+            for (List<String> card : shown) {
+                int dateIndex = card.indexOf(MEASURED_DATE) + 1;
+                // A card cut off by the screen edge is read again after the next swipe.
+                if (dateIndex < 2 || dateIndex >= card.size() || !ENTRY_DATE.matcher(card.get(dateIndex)).matches()) {
+                    continue;
+                }
+                LocalDate measured = LocalDate.parse(
+                        card.get(dateIndex).replaceAll(" \\d{1,2}:\\d{2} [AP]M$", ""), ENTRY_DATE_FORMAT);
+                olderShown |= measured.isBefore(LocalDate.now());
+                if (measured.equals(LocalDate.now())) {
+                    String key = card.get(0) + " | " + card.get(dateIndex);
+                    if (!today.containsKey(key) || today.get(key).size() < card.size()) {
+                        today.put(key, card);
                     }
                 }
-                return count;
-            } catch (org.openqa.selenium.StaleElementReferenceException listRerendered) {
+            }
+            if (olderShown || shown.equals(previous)) {
+                break;
+            }
+            previous = shown;
+            swipePageUp();
+            waitForSecond(1);
+        }
+        for (int swipe = 0; swipe <= MAX_ENTRY_LIST_SWIPES && entryTypeFilters().isEmpty(); swipe++) {
+            swipePage(0.35, 0.82);
+            waitForSecond(1);
+        }
+        return today;
+    }
+
+    private List<List<String>> entryCardsOnScreen() {
+        for (int attempt = 0; attempt < 5; attempt++) {
+            try {
+                List<List<String>> cards = new ArrayList<>();
+                for (WebElement card : driver.findElements(ENTRY_CARDS)) {
+                    List<String> texts = new ArrayList<>();
+                    for (WebElement text : card.findElements(CARD_TEXTS)) {
+                        texts.add(text.getText().trim());
+                    }
+                    cards.add(texts);
+                }
+                return cards;
+            } catch (org.openqa.selenium.WebDriverException listRerendered) {
                 pause(1);
             }
         }
-        Assert.fail("Could not count the health indicator entries measured " + expectedDate
-                + " while the list was re-rendering");
-        return -1;
-    }
-
-    /**
-     * Asserts the filtered list no longer shows this run's entry, which is the
-     * expected outcome outside My Entries.
-     */
-    public void verifyNewEntryNotListed(String comment) {
-        Assert.assertNull(waitForElementWithin(By.xpath(strAnyTextLocator.replace("<<TEXT>>", xpathLiteral(comment))), 3),
-                "The comment '" + comment + "' is still listed for this entry type. Visible: "
-                        + visibleTexts());
-        System.out.println("Filtered list holds no entry commented '" + comment + "'");
+        Assert.fail("Could not read the entry cards while the list was re-rendering");
+        return Collections.emptyList();
     }
 
     /**
@@ -1306,33 +984,34 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private void openForm(String formTitle) {
         Assert.assertNotNull(waitForTextContaining(label("entryType")),
                 "The indicator summary is not shown before opening the add value form");
-        for (int attempt = 0; attempt < 2 && waitForTextContaining(formTitle) == null; attempt++) {
+        for (int attempt = 0; attempt < 2 && waitForTextContainingWithin(formTitle, 1) == null; attempt++) {
             Rectangle pencil = addValueButton();
             Assert.assertNotNull(pencil, "The indicator summary does not show the Add value button");
             tapAt(pencil.getX() + pencil.getWidth() / 2, pencil.getY() + pencil.getHeight() / 2);
-            waitForTextContaining(formTitle);
+            waitForTextContainingWithin(formTitle, 15);
         }
         Assert.assertNotNull(waitForTextContaining(formTitle),
                 "The add value form '" + formTitle + "' did not open. Visible: " + visibleTexts());
     }
 
     /**
-     * The app-bar pencil has no caption, so it is the empty button on the right
-     * of the indicator title.
+     * The app-bar pencil has no caption. App 8.8.1 shows an uncaptioned lock button
+     * (privacy) before it, so the pencil is the right-most uncaptioned button.
      */
     private Rectangle addValueButton() {
+        Rectangle pencil = null;
         for (WebElement button : driver.findElements(ALL_BUTTONS)) {
             try {
-                String caption = safeText(button);
                 Rectangle bounds = button.getRect();
-                if (caption.isEmpty() && bounds.getY() < 320 && bounds.getX() > 700) {
-                    return bounds;
+                if (safeText(button).isEmpty() && bounds.getY() < 320 && bounds.getX() > 700
+                        && (pencil == null || bounds.getX() > pencil.getX())) {
+                    pencil = bounds;
                 }
             } catch (RuntimeException ignored) {
                 // Element replaced while being inspected; keep scanning.
             }
         }
-        return null;
+        return pencil;
     }
 
     /**
@@ -1389,7 +1068,8 @@ public class HealthIndicatorsScreen extends BaseScreen {
         Assert.assertNotNull(waitForElementWithin(optionLocator, 10),
                 "The Add value form does not offer the comment option '" + commentOption
                         + "'. Visible: " + visibleTexts());
-        tap(optionLocator);
+        By circleLocator = By.xpath(strOptionCircleLocator.replace("<<TEXT>>", xpathLiteral(commentOption)));
+        tap(waitForElementWithin(circleLocator, 5) != null ? circleLocator : optionLocator);
         Assert.assertNotNull(waitForElementWithin(ALL_INPUTS, 10),
                 "The comment option did not reveal a comment field");
     }
@@ -1436,10 +1116,14 @@ public class HealthIndicatorsScreen extends BaseScreen {
     }
 
     private void swipePageUp() {
+        swipePage(0.82, 0.35);
+    }
+
+    private void swipePage(double fromHeight, double toHeight) {
         Dimension size = driver.manage().window().getSize();
         int x = (int) (size.width * 0.93);
-        int startY = (int) (size.height * 0.82);
-        int endY = (int) (size.height * 0.35);
+        int startY = (int) (size.height * fromHeight);
+        int endY = (int) (size.height * toHeight);
 
         PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
         Sequence swipe = new Sequence(finger, 1);
@@ -1481,7 +1165,7 @@ public class HealthIndicatorsScreen extends BaseScreen {
     private List<WebElement> entryTypeFilters() {
         List<WebElement> filters = new ArrayList<>();
         for (WebElement element : driver.findElements(
-                By.xpath(strClickableContainsTextLocator.replace("<<TEXT>>", xpathLiteral(label("entryType")))))) {
+                By.xpath(strEntryTypeFilterLocator.replace("<<TEXT>>", xpathLiteral(label("entryType")))))) {
             if (isDisplayed(element)) {
                 filters.add(element);
             }
@@ -1501,13 +1185,21 @@ public class HealthIndicatorsScreen extends BaseScreen {
      * fragment, ignoring case and whitespace differences.
      */
     private WebElement waitForTextContaining(String fragment) {
+        return waitForTextContainingWithin(fragment, 30);
+    }
+
+    /**
+     * The same lookup with its own limit, for texts that may rightly be absent.
+     */
+    private WebElement waitForTextContainingWithin(String fragment, int seconds) {
         String needle = normalize(fragment);
         By locator = By.xpath(strContainsTextOrDescriptionLocator.replace("<<TEXT>>", xpathLiteral(needle)));
         try {
-            return wait.until(ignored -> driver.findElements(locator).stream()
-                    .filter(HealthIndicatorsScreen::isDisplayed)
-                    .filter(element -> normalize(safeText(element)).contains(needle))
-                    .findFirst().orElse(null));
+            return new WebDriverWait(driver, Duration.ofSeconds(seconds))
+                    .until(ignored -> driver.findElements(locator).stream()
+                            .filter(HealthIndicatorsScreen::isDisplayed)
+                            .filter(element -> normalize(safeText(element)).contains(needle))
+                            .findFirst().orElse(null));
         } catch (TimeoutException notFound) {
             return null;
         }

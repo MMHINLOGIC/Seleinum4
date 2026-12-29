@@ -58,5 +58,5 @@ Feature: Mobile_Help_And_Support_Scenarios
   @MOBILE @Mobile_Help_Support @HAPPY_PATH_MOBILE @HP_HS_03_03
   Scenario: HP-HS-03.03 - FAQ footer link opens the FAQ page
     Given I am on the signed-in MMH Home screen for the Help and Support footer
-    When I open the footer link "&HP_HS_FOOTER_FAQ_LABEL&"
+    When I open the footer link "FAQ"
     Then Chrome shows the footer destination "&HP_HS_FOOTER_FAQ_URL&"
