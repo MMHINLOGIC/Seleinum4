@@ -14,7 +14,31 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-
+/**
+ * One shared handler for the Manage My Health app's popups and alternative
+ * paths on Android (MMH-881 shared fix 3, 21 Dec 2026).
+ *
+ * <p>It owns the single copy of:</p>
+ * <ul>
+ *   <li>the exit prompt dismissal with the Job F stale-button retry logic
+ *       (previously LoginScreen.dismissExitPromptIfShown; also used now by
+ *       HealthIndicatorsScreen instead of its own stale-prone tap);</li>
+ *   <li>the blocking app modal dismissal: the 'Information' alert with OK and
+ *       the 'Payment Options' bottom sheet with Close (previously private in
+ *       LoginScreen.dismissBlockingAppModal);</li>
+ *   <li>the Information dialogs' locators and waits:
+ *       'Your appointment request for ... was sent.' (appointment sent),
+ *       'All payments made are collected...' (payment information),
+ *       'Repeat prescription request sent successfully!' and the
+ *       'Information' header;</li>
+ *   <li>the Job C after-CONTINUE state classification and CONTINUE / PAY AT
+ *       HEALTH CENTRE handling (previously private in AppointmentsScreen),
+ *       unchanged in behaviour: same locators, timeouts, attempts, messages,
+ *       states, return values and [appt-continue] log lines;</li>
+ *   <li>the optional post-authentication 'Confirm!' popup dismissal
+ *       (previously HomeScreen.dismissConfirmPopUpIfShown).</li>
+ * </ul>
+ */
 public class AppPopupHandler extends BaseScreen {
 
     // ---------- Variables ----------
@@ -48,7 +72,10 @@ public class AppPopupHandler extends BaseScreen {
 
     private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
 
-
+    // ------------------------------------------------------------------
+    // Blocking app modals: Information alert with OK, Payment Options
+    // bottom sheet with Close (previously private in LoginScreen).
+    // ------------------------------------------------------------------
     private static final By ANDROID_ALERT_OK_BUTTON = By.xpath("//android.widget.Button[@text='OK']");
     private static final By ANDROID_ALERT_INFORMATION_HEADER =
             By.xpath("//android.widget.TextView[@text='Information']");
@@ -57,7 +84,10 @@ public class AppPopupHandler extends BaseScreen {
     private static final By ANDROID_PAYMENT_SHEET_TITLE =
             By.xpath("//android.widget.TextView[@text='Payment Options']");
 
-
+    // ------------------------------------------------------------------
+    // Information dialogs (single copy of the dialog locators/waits).
+    // Screens still print/attach and assert the dialog text in their steps.
+    // ------------------------------------------------------------------
     private static final By APPOINTMENT_REQUEST_SENT_DIALOG = By.xpath(
             "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[contains(@text,'Your appointment request for')]");
     private static final By APPOINTMENT_PAYMENT_INFORMATION_DIALOG = By.xpath(
@@ -65,7 +95,10 @@ public class AppPopupHandler extends BaseScreen {
     private static final By REPEAT_PRESCRIPTION_REQUEST_SENT_DIALOG = By.xpath(
             "//android.widget.TextView[@text='Information']/following-sibling::android.widget.TextView[@text='Repeat prescription request sent successfully!']");
 
-
+    // ------------------------------------------------------------------
+    // Optional post-authentication 'Confirm!' popup (previously
+    // HomeScreen.dismissConfirmPopUpIfShown).
+    // ------------------------------------------------------------------
     private static final By CONFIRM_POPUP_TEXT = By.xpath("//android.widget.TextView[@text='Confirm!']");
     private static final By CONFIRM_POPUP_CLICKABLE =
             By.xpath("//*[@text='Confirm!']/ancestor-or-self::*[@clickable='true'][1]");
@@ -79,7 +112,23 @@ public class AppPopupHandler extends BaseScreen {
             "//android.widget.Button[@content-desc=\"Confirm Appointment\"] | //android.widget.Button[@text=\"Confirm Appointment\"]");
     private static final By CONTINUE_BUTTON = By.xpath("//android.widget.Button[@text='CONTINUE']");
 
-
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 3b (21 Dec 2026): the 'Select Location' alternative
+    // pages found in full run v3.
+    //  * RRP: tapping 'Repeat New Prescription' sometimes opens the
+    //    'Repeat Prescription Status' page (header back control with the title
+    //    'Repeat Prescription Status'; body either 'No records found.' or the
+    //    request cards list) instead of Select Location. Positive header/title
+    //    identification only; recover to the RRP landing page via its header
+    //    back control (or app back navigation) bounded, then the RRP guard
+    //    enters Repeat New Prescription again; only the real Select Location
+    //    page is accepted.
+    //  * Message: tapping the compose icon sometimes leaves the app on the
+    //    Inbox list page (Inbox header + Inbox/Sent/Archive tabs with Inbox
+    //    selected + compose icon). Positive identification only; tap the
+    //    compose icon again bounded until the compose 'Select Location' page
+    //    is displayed. Unknown pages fail strict with their visible texts.
+    // ------------------------------------------------------------------
     private static final By RP_STATUS_HEADER = By.xpath(
             "//android.widget.Button[translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status'"
                     + " or translate(@content-desc,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='repeat prescription status']"
@@ -94,17 +143,41 @@ public class AppPopupHandler extends BaseScreen {
     private static final By HOME_REPEAT_PRESCRIPTIONS_TILE =
             By.xpath("//android.widget.TextView[@text='Repeat Prescriptions']");
 
+    // Message Inbox list page (8.8.1 survey 881home2-jobB-survey1-03-inbox-before-send2):
+    // header Button 'Inbox' [7,170][288,260], compose icon is the second
+    // Button [950,170][1068,260] (existing MessageScreen.iconCompose locator),
+    // tabs are clickable Views Inbox (selected) | Sent | Archive.
     private static final By MESSAGE_INBOX_HEADER = By.xpath("//android.widget.Button[@text='Inbox']");
     private static final By MESSAGE_INBOX_TAB_INBOX_SELECTED =
             By.xpath("//android.view.View[@text='Inbox' and @selected='true']");
     private static final By MESSAGE_INBOX_TAB_SENT = By.xpath("//android.view.View[@text='Sent']");
     private static final By MESSAGE_INBOX_TAB_ARCHIVE = By.xpath("//android.view.View[@text='Archive']");
     private static final By MESSAGE_COMPOSE_ICON = By.xpath("(//android.widget.Button)[2]");
-
+    // MMH-881 fix 4a: the compose 'Select Location' page marker is matched by
+    // its exact visible text/content-desc across node classes (TextView / View
+    // / Button), not a TextView-only xpath (the 21 Dec log showed the page with
+    // 'Select Location' visible but the TextView-only check missed it).
     private static final By MESSAGE_SELECT_LOCATION_PAGE =
             By.xpath("//*[@text='Select Location' or @content-desc='Select Location']");
 
-
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 4a (22 Dec 2026): shared sign-out path.
+    // 8.8.1 evidence: tapping the Home logout control can either land directly
+    // on the sign-in screen (no 'Yes' confirmation appeared within 30 s in the
+    // 21 Dec run) or show the 'Are you sure you want to logout?' dialog
+    // (Information / Yes / No, ALEX probe dump). The shared path taps the
+    // logout control once and then polls, bounded, for the login screen or a
+    // real confirmation button (case-insensitive Yes/YES text or content-desc,
+    // or OK/Logout-style confirm only while a logout dialog text is shown),
+    // logs the real visible texts and fails loud with those texts if neither
+    // the login screen nor a confirm appears.
+    // ------------------------------------------------------------------
+    // ------------------------------------------------------------------
+    // MMH-881 shared fix 4c (22 Dec 2026): Android system ANR dialog
+    // "ManageMyHealth isn't responding" with "Close app" / "Wait" (seen in
+    // the 22 Dec start-screen screenshots over the Welcome/login page). Tap
+    // "Wait" to keep the app running; only when the ANR wording is displayed.
+    // ------------------------------------------------------------------
     private static final By ANR_DIALOG_TEXT = By.xpath(
             "//*[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'responding')"
                     + " or contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),'close app')]");

@@ -11,6 +11,10 @@ import org.json.JSONObject;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Rectangle;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -40,7 +44,8 @@ public class ConnectedSerivceScreen extends BaseScreen {
     private static final String[] CHROME_FIRST_RUN_PROMPTS = {"Use without an account", "No thanks",
             "Accept all", "Got it", "Not now", "Stay signed out"};
 
-    private String articlePath;
+    // The number at the end of the opened article's address; it is the same from search and from bookmarks.
+    private String articleId;
 
     public ConnectedSerivceScreen(WebDriver driver) {
         super(driver);
@@ -50,13 +55,20 @@ public class ConnectedSerivceScreen extends BaseScreen {
 
     // Chrome's Android package declares this address-bar resource.
     private static final By CHROME_ADDRESS = By.id(CHROME_APP + ":id/url_bar");
-
+    // 8.8.1 publishes the bottom Home tab as the clickable android.view.View
+    // text='Home' inside tab-button-home with selected='true' on Home
+    // (881home-probe1-home.xml); the Settings tab keeps the Home tab with
+    // selected='false' (881home2-alexnav2-settings.xml). The 8.7.6 'home Home'
+    // container stays first in the OR.
     private static final By ANDROID_HOME =
             AppiumBy.xpath("//*[@text='home Home'] | //android.view.View[@resource-id='tab-button-home']"
                     + "/android.view.View[@text='Home' and @selected='true']");
     private static final By ANDROID_CONNECTED_SERVICES_TILE =
             AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"Connected Services\")");
-
+    // The Connected Services page renders one "GO TO WEBSITE" action per
+    // provider card. The page's top-bar back button is a WebView node that
+    // Appium's native reflection does not expose, so the card actions are the
+    // reliable signal that the page has loaded.
     private static final By ANDROID_WEBSITE_ACTION_TEXT =
             By.xpath("//android.widget.TextView[@text='GO TO WEBSITE']");
     private static final By CARDS = By.cssSelector("ion-card.card-css ion-card-title.title-text");
@@ -74,21 +86,29 @@ public class ConnectedSerivceScreen extends BaseScreen {
             By.xpath("//app-referral-form//ion-button[normalize-space(.)='Submit']");
     private static final By SUBMISSION_ALERT = By.cssSelector("ion-alert");
     private static final By ALERT_OK = By.xpath("//ion-alert//button[normalize-space(.)='OK']");
-    private static final By SEEK_SEARCH = By.id("myInput");
-    private static final By SEEK_SEARCH_BUTTON = By.cssSelector(".flex.wid button[type='submit']");
-    private static final By SEEK_SIGN_OUT = By.cssSelector("img[src$='/sign-out.svg'], img[src='sign-out.svg']");
-    private static final By SEEK_MENU = By.cssSelector("button.sidebar-toggle");
-    private static final By SEEK_BOOKMARKS = By.linkText("My Bookmarks");
-    private static final By SEEK_RETURN = By.linkText("Manage My Health");
-    private static final By ARTICLE_TITLE = By.cssSelector("h5.title-info");
-    private static final By ARTICLE_PRINT = By.cssSelector("div.print-icon");
-    private static final By ARTICLE_BOOKMARK = By.xpath(
-            "//div[contains(concat(' ',normalize-space(@class),' '),' action-cursor ')]"
-                    + "[span[normalize-space(.)='Bookmark'] and .//i[contains(@class,'fa-bookmark-o')]]");
-    private static final By WEB_PASSWORD = By.cssSelector("input[type='password']");
+    // Seek My Health in Chrome, read from the phone's screen, so no Chromedriver is needed.
+    private static final By SEEK_SEARCH = By.xpath("//android.widget.EditText[@resource-id='myInput']");
+    private static final By SEEK_SEARCH_BUTTON =
+            By.xpath("(//android.widget.EditText[@resource-id='myInput']/following::android.widget.Button)[1]");
+    // Signed in, the header has a profile button and a sign-out button; signed out it has JOIN and LOGIN.
+    private static final By SEEK_ACCOUNT_BUTTONS =
+            By.xpath("//android.webkit.WebView//android.widget.Button[@text='Manage My Health']");
+    private static final By SEEK_LOGIN = By.xpath("//android.webkit.WebView//android.widget.Button[contains(@text,'LOGIN')]");
+    private static final By SEEK_MENU = By.xpath("(//android.webkit.WebView//android.widget.Button)[1]");
+    private static final By SEEK_BOOKMARKS = By.xpath("//android.widget.TextView[@text='My Bookmarks']");
+    private static final By SEEK_BOOKMARKS_LOADED = By.xpath("//android.widget.Button[@text='bookmark-icon-filled']"
+            + " | //android.widget.TextView[@text='Your bookmark list is empty']");
+    private static final By SEEK_DECLINE_COOKIES = By.xpath("//android.widget.Button[@text='Decline']");
+    // Opens by itself some seconds after an article does and covers the page.
+    private static final By SEEK_FEEDBACK = By.xpath("//android.widget.TextView[@text='Was this article useful?']");
+    private static final By SEEK_FEEDBACK_CLOSE = By.xpath("//android.widget.Button[@text='\u2715']");
+    private static final By ARTICLE_PRINT = By.xpath("//android.widget.TextView[@text='Print']");
+    private static final By ARTICLE_BOOKMARK = By.xpath("//android.widget.TextView[normalize-space(@text)='Bookmark']");
+    private static final By ARTICLE_BOOKMARKED = By.xpath("//android.widget.TextView[normalize-space(@text)='Bookmarked']");
+    private static final By PRINT_FIRST_PAGE =
+            By.xpath("//*[starts-with(@content-desc,'Page 1 of') or starts-with(@text,'Page 1 of')]");
 
     private static final By ENCLOSING_CARD = By.xpath("ancestor::ion-card[1]");
-    private static final By DECLINE_COOKIES_BUTTON = By.xpath("//button[normalize-space(.)='Decline']");
     private static final By DATE_OF_BIRTH_TEXT =
             AppiumBy.androidUIAutomator("new UiSelector().textContains(\"Date of Birth\")");
     private static final String strUiTextLocator =
@@ -101,8 +121,10 @@ public class ConnectedSerivceScreen extends BaseScreen {
     private static final String strTileNewBadgeLocator =
             "//android.widget.TextView[normalize-space(@text)=<<TILE>>]/parent::*/descendant::android.widget.TextView"
                     + "[translate(normalize-space(@text),'NEW','new')='new']";
-    private static final String strArticleTitleLocator =
-            "//*[contains(concat(' ',normalize-space(@class),' '),' card-title ') and normalize-space(.)=<<TEXT>>]";
+    private static final String strSeekTextLocator =
+            "//android.webkit.WebView//android.widget.TextView[normalize-space(@text)=<<TEXT>>]";
+    private static final String strSeekLinkLocator =
+            "//android.webkit.WebView//*[@clickable='true' and normalize-space(@content-desc)=<<TEXT>>]";
     private static final String strAnyTextLocator =
             "//*[@text=<<TEXT>>]";
 
@@ -149,6 +171,17 @@ public class ConnectedSerivceScreen extends BaseScreen {
         }
     }
 
+    private void drag(int fromY, int toY) {
+        int x = driver.manage().window().getSize().getWidth() / 5;
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        Sequence move = new Sequence(finger, 1)
+                .addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), x, fromY))
+                .addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()))
+                .addAction(finger.createPointerMove(Duration.ofMillis(600), PointerInput.Origin.viewport(), x, toY))
+                .addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        ((RemoteWebDriver) driver).perform(List.of(move));
+    }
+
     private WebElement findAndroidCardAction(String provider, String caption) {
         // Resolve the action in a single root XPath. A second element-relative
         // lookup can include a neighboring WebView card in the native snapshot.
@@ -160,6 +193,14 @@ public class ConnectedSerivceScreen extends BaseScreen {
                     .collect(java.util.stream.Collectors.toList());
             Assert.assertTrue(visibleActions.size() <= 1, "Multiple visible website actions for " + provider);
             if (!visibleActions.isEmpty()) {
+                // A button cut off by the header or the bottom edge does not take the tap.
+                int height = driver.manage().window().getSize().getHeight();
+                Rectangle button = visibleActions.get(0).getRect();
+                if (button.getY() < height * 0.13 || button.getY() + button.getHeight() > height * 0.9) {
+                    drag(height / 2, height / 2 + (button.getY() < height / 2 ? height / 5 : -height / 5));
+                    waitForSecond(1);
+                    return waitForElement(actionLocator);
+                }
                 return visibleActions.get(0);
             }
             if (swipe < MAX_PROVIDER_SWIPES) {
@@ -343,16 +384,22 @@ public class ConnectedSerivceScreen extends BaseScreen {
         AndroidDriver android = (AndroidDriver) driver;
         wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
         AtomicReference<String> observed = new AtomicReference<>("no address exposed");
-        new WebDriverWait(driver, Duration.ofSeconds(30))
+        int[] polls = {0};
+        new WebDriverWait(driver, Duration.ofSeconds(45))
                 .withMessage(() -> "Expected " + expected.getHost() + expected.getPath() + "; Chrome showed " + observed.get())
-                .until(ignored -> driver.findElements(CHROME_ADDRESS).stream().anyMatch(address -> {
-                    String value = address.getText();
-                    URI parsed = parseWebsite(value);
-                    if (parsed != null) {
-                        observed.set(parsed.getHost() + parsed.getPath());
+                .until(ignored -> {
+                    if (++polls[0] % 20 == 0 && chromeAddress() == null) {
+                        refreshChromeContent();
                     }
-                    return matchesWebsite(expected, value);
-                }));
+                    return driver.findElements(CHROME_ADDRESS).stream().anyMatch(address -> {
+                        String value = address.getText();
+                        URI parsed = parseWebsite(value);
+                        if (parsed != null) {
+                            observed.set(parsed.getHost() + parsed.getPath());
+                        }
+                        return matchesWebsite(expected, value);
+                    });
+                });
     }
 
     private String findAppWebview(SupportsContextSwitching contexts) {
@@ -426,71 +473,57 @@ public class ConnectedSerivceScreen extends BaseScreen {
     }
 
     public void verifySeekSession(String expectedSite) {
-        if (driver instanceof AndroidDriver) {
-            wait.until(ignored -> "com.android.chrome".equals(((AndroidDriver) driver).getCurrentPackage()));
-        }
-        withBrowser(expectedSite, () -> {
-            declineCookies();
-            waitForElement(SEEK_SEARCH);
-            wait.until(ignored -> driver.findElements(SEEK_SIGN_OUT).stream()
-                    .anyMatch(WebElement::isDisplayed));
-            Assert.assertTrue(driver.findElements(WEB_PASSWORD).stream().noneMatch(WebElement::isDisplayed),
-                    "Seek My Health displayed a second login");
-        });
+        Assert.assertTrue(driver instanceof AndroidDriver, "Seek My Health is verified on Android only");
+        wait.until(ignored -> CHROME_APP.equals(((AndroidDriver) driver).getCurrentPackage()));
+        dismissChromePrompts();
+        new WebDriverWait(driver, Duration.ofSeconds(60)).withMessage("Chrome did not open " + hostOf(expectedSite))
+                .until(ignored -> sameHost(expectedSite, chromeAddress()));
+        seekElement(SEEK_SEARCH);
+        new WebDriverWait(driver, Duration.ofSeconds(30)).withMessage("Seek My Health is not signed in")
+                .until(ignored -> shown(SEEK_ACCOUNT_BUTTONS).size() >= 2);
+        Assert.assertTrue(shown(SEEK_LOGIN).isEmpty(), "Seek My Health displayed a second login");
     }
 
     public void searchAndOpenArticle(String expectedSite, String search, String title) {
-        withBrowser(expectedSite, () -> {
-            declineCookies();
-            WebElement input = waitForElement(SEEK_SEARCH);
-            input.clear();
-            input.sendKeys(search);
-            wait.until(ignored -> search.equals(waitForElement(SEEK_SEARCH).getDomProperty("value")));
-            wait.until(ExpectedConditions.elementToBeClickable(SEEK_SEARCH_BUTTON)).click();
-            By result = By.xpath(strArticleTitleLocator.replace("<<TEXT>>", xpathText(title)));
-            wait.until(ExpectedConditions.elementToBeClickable(result)).click();
-            verifyArticleTitle(title);
-            articlePath = pathOf(driver.getCurrentUrl());
-        });
+        tapOnSeek(SEEK_SEARCH);
+        WebElement input = seekElement(SEEK_SEARCH);
+        input.clear();
+        input.sendKeys(search);
+        wait.until(ignored -> shown(SEEK_SEARCH).stream().anyMatch(field -> search.equals(field.getText())));
+        tapOnSeek(SEEK_SEARCH_BUTTON);
+        tapOnSeek(seekText(title));
+        articleId = openedArticleId(expectedSite, title);
     }
 
     public void bookmarkAndPrint(String expectedSite, String title) {
-        withBrowser(expectedSite, () -> {
-            verifyArticleTitle(title);
-            openBookmarks();
-            boolean bookmarked = driver.findElements(articleLink(title)).stream().anyMatch(WebElement::isDisplayed);
-            driver.navigate().back();
-            verifyArticleTitle(title);
-            if (!bookmarked) {
-                wait.until(ExpectedConditions.elementToBeClickable(ARTICLE_BOOKMARK)).click();
-            }
-            wait.until(ExpectedConditions.elementToBeClickable(ARTICLE_PRINT)).click();
-        });
+        openBookmarks();
+        boolean bookmarked = !shown(seekText(title)).isEmpty();
+        driver.navigate().back();
+        Assert.assertEquals(openedArticleId(expectedSite, title), articleId, "Going back opened a different article");
+        if (!bookmarked && shown(ARTICLE_BOOKMARKED).isEmpty()) {
+            tapOnSeek(ARTICLE_BOOKMARK);
+        }
+        tapOnSeek(ARTICLE_PRINT);
         verifyAndroidPrintPreview();
     }
 
     public void reopenBookmarkedArticle(String expectedSite, String title) {
-        Assert.assertNotNull(articlePath, "The article must be opened before checking My Bookmarks");
-        withBrowser(expectedSite, () -> {
-            openBookmarks();
-            wait.until(ExpectedConditions.elementToBeClickable(articleLink(title))).click();
-            verifyArticleTitle(title);
-            Assert.assertEquals(pathOf(driver.getCurrentUrl()), articlePath, "My Bookmarks opened a different article");
-        });
+        Assert.assertNotNull(articleId, "The article must be opened before checking My Bookmarks");
+        openBookmarks();
+        tapOnSeek(seekText(title));
+        Assert.assertEquals(openedArticleId(expectedSite, title), articleId, "My Bookmarks opened a different article");
     }
 
     public void openSharedArticle(String expectedSite, URI url, String title) {
-        withBrowser(expectedSite, () -> {
-            Assert.assertTrue(sameOrigin(expectedSite, url.toString()), "Shared link is outside Seek My Health");
-            driver.navigate().to(url.toString());
-            verifyArticleTitle(title);
-            Assert.assertTrue(driver.findElements(WEB_PASSWORD).stream().noneMatch(WebElement::isDisplayed),
-                    "The shared article requires a separate browser login");
-        });
+        Assert.assertTrue(sameOrigin(expectedSite, url.toString()), "Shared link is outside Seek My Health");
+        driver.get(url.toString());
+        openedArticleId(expectedSite, title);
+        Assert.assertTrue(shown(SEEK_LOGIN).isEmpty(), "The shared article requires a separate browser login");
     }
 
     public void returnToMmh(String expectedSite) {
-        withBrowser(expectedSite, () -> wait.until(ExpectedConditions.elementToBeClickable(SEEK_RETURN)).click());
+        wait.until(ignored -> sameHost(expectedSite, chromeAddress()));
+        tapOnSeek(seekLink("Manage My Health"));
         verifyAuthenticatedHome();
     }
 
@@ -504,24 +537,8 @@ public class ConnectedSerivceScreen extends BaseScreen {
         Assert.assertTrue(driver instanceof AndroidDriver,
                 "The Seek My Health return link is verified on Android only");
         String target = requireHttpsUrl(destination, "Configure the Seek My Health return destination");
-        AtomicReference<String> href = new AtomicReference<>();
-        withBrowser(expectedSite, () -> {
-            declineCookies();
-            WebElement link = wait.until(ExpectedConditions.elementToBeClickable(By.linkText(linkText)));
-            href.set(link.getDomProperty("href"));
-            try {
-                link.click();
-            } catch (RuntimeException e) {
-                // The navigation can invalidate the current browsing context
-                // while the click response is still in flight; the address bar
-                // assertion below is the authoritative check.
-                System.out.println("Seek My Health return link navigation started: " + e.getMessage());
-            }
-        });
-        System.out.println("Seek My Health return link >>> :: " + linkText + " href " + href.get());
-        Assert.assertTrue(href.get() == null || sameHost(target, href.get()),
-                "The Seek My Health return link points at " + href.get() + " instead of the MMH destination "
-                        + hostOf(target));
+        Assert.assertTrue(sameHost(expectedSite, chromeAddress()), "Chrome is not on Seek My Health");
+        tapOnSeek(seekLink(linkText));
         String observed = awaitChromeAddress(target);
         System.out.println("Seek My Health return destination >>> :: " + observed);
     }
@@ -529,7 +546,7 @@ public class ConnectedSerivceScreen extends BaseScreen {
     public void openMedicAlertJoin(String expectedSite) {
         Assert.assertTrue(driver instanceof AndroidDriver, "The MedicAlert join control is verified on Android only");
         Assert.assertTrue(click(androidLabel("JOIN NOW")), "Could not open MedicAlert Join Now");
-        withWebSession(expectedSite, true, () -> Assert.assertTrue(sameOrigin(expectedSite, driver.getCurrentUrl()),
+        withWebSession(expectedSite, () -> Assert.assertTrue(sameOrigin(expectedSite, driver.getCurrentUrl()),
                 "MedicAlert did not open its enrolment site"));
     }
 
@@ -537,7 +554,7 @@ public class ConnectedSerivceScreen extends BaseScreen {
         requireMedicAlertTestFixture();
         Assert.assertFalse(sameOrigin(expectedSite, testSite), "A separate approved MedicAlert test origin is required");
         Assert.assertTrue(sameOrigin(testSite, testSite), "The approved MedicAlert test URL must use HTTPS");
-        withWebSession(testSite, true, () -> {
+        withWebSession(testSite, () -> {
             submitConfiguredForm(new JSONObject(form), fixture);
         });
     }
@@ -555,7 +572,7 @@ public class ConnectedSerivceScreen extends BaseScreen {
     public void activateAndPrintTestProfile(String site, String form, Function<String, String> fixture) {
         requireMedicAlertTestFixture();
         JSONObject profile = new JSONObject(form);
-        withWebSession(site, true, () -> {
+        withWebSession(site, () -> {
             submitConfiguredForm(profile, fixture);
             JSONArray tabs = profile.getJSONArray("emergencyTabs");
             Assert.assertTrue(tabs.length() > 0, "Configure the expected emergency tabs for the test profile");
@@ -602,31 +619,137 @@ public class ConnectedSerivceScreen extends BaseScreen {
     }
 
     private void openBookmarks() {
-        if (driver.findElements(SEEK_BOOKMARKS).stream().noneMatch(WebElement::isDisplayed)) {
-            wait.until(ExpectedConditions.elementToBeClickable(SEEK_MENU)).click();
+        tapOnSeek(SEEK_MENU);
+        tapOnSeek(SEEK_BOOKMARKS);
+        seekElement(SEEK_BOOKMARKS_LOADED);
+    }
+
+    private static By seekText(String text) {
+        return By.xpath(strSeekTextLocator.replace("<<TEXT>>", xpathText(text)));
+    }
+
+    private static By seekLink(String label) {
+        return By.xpath(strSeekLinkLocator.replace("<<TEXT>>", xpathText(label)));
+    }
+
+    /**
+     * Waits for the article page and returns the number at the end of its address.
+     * The feedback popup is closed here: opened later it hides behind the menu, and
+     * a print preview made while it is open shows only the popup.
+     */
+    private String openedArticleId(String expectedSite, String title) {
+        String id = new WebDriverWait(driver, Duration.ofSeconds(40))
+                .withMessage(() -> "Chrome did not open an article; it shows " + chromeAddress())
+                .until(ignored -> {
+                    String address = asHttpsUrl(chromeAddress());
+                    if (address == null || !sameHost(expectedSite, address)) {
+                        return null;
+                    }
+                    String number = null;
+                    for (String part : URI.create(address.split("\\?")[0]).getPath().split("/")) {
+                        number = part.matches("\\d+") ? part : number;
+                    }
+                    return number;
+                });
+        seekElement(seekText(title));
+        waitAndCloseFeedback();
+        return id;
+    }
+
+    /**
+     * The first match on the Seek My Health page once it has stopped moving (the
+     * menu slides in). The cookie banner and the feedback popup are closed when
+     * they are in the way.
+     */
+    private WebElement seekElement(By locator) {
+        AtomicReference<Rectangle> last = new AtomicReference<>();
+        int[] misses = {0};
+        return new WebDriverWait(driver, Duration.ofSeconds(60), Duration.ofMillis(700))
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("Seek My Health did not show " + locator)
+                .until(ignored -> {
+                    if (tapIfShown(SEEK_DECLINE_COOKIES) || closeFeedback()) {
+                        last.set(null);
+                        return null;
+                    }
+                    List<WebElement> matches = shown(locator);
+                    if (!matches.isEmpty()) {
+                        Rectangle now = matches.get(0).getRect();
+                        return now.equals(last.getAndSet(now)) ? matches.get(0) : null;
+                    }
+                    last.set(null);
+                    if (++misses[0] % 8 == 0) {
+                        refreshChromeContent();
+                    }
+                    return null;
+                });
+    }
+
+    /**
+     * Chrome can keep publishing the previous page or nothing at all; leaving it
+     * and coming back makes it publish the page again.
+     */
+    private void refreshChromeContent() {
+        ((AndroidDriver) driver).activateApp(MMH_APP);
+        ((AndroidDriver) driver).activateApp(CHROME_APP);
+    }
+
+    private void tapOnSeek(By locator) {
+        try {
+            seekElement(locator).click();
+        } catch (StaleElementReferenceException redrawn) {
+            // The page redrew the element between finding and tapping it.
+            seekElement(locator).click();
         }
-        wait.until(ExpectedConditions.elementToBeClickable(SEEK_BOOKMARKS)).click();
     }
 
-    private By articleLink(String title) {
-        return By.xpath(strArticleTitleLocator.replace("<<TEXT>>", xpathText(title)));
+    private void waitAndCloseFeedback() {
+        for (int second = 0; second < 20; second++) {
+            if (closeFeedback()) {
+                return;
+            }
+            waitForSecond(1);
+        }
     }
 
-    private void verifyArticleTitle(String expectedTitle) {
-        wait.until(ignored -> driver.findElements(ARTICLE_TITLE).stream().anyMatch(title ->
-                title.isDisplayed() && expectedTitle.equalsIgnoreCase(title.getText().trim())));
+    private boolean closeFeedback() {
+        return !shown(SEEK_FEEDBACK).isEmpty() && tapIfShown(SEEK_FEEDBACK_CLOSE) && shown(SEEK_FEEDBACK).isEmpty();
     }
 
-    private void declineCookies() {
-        driver.findElements(DECLINE_COOKIES_BUTTON).stream()
-                .filter(WebElement::isDisplayed).findFirst().ifPresent(WebElement::click);
+    private boolean tapIfShown(By locator) {
+        List<WebElement> matches = shown(locator);
+        if (matches.isEmpty()) {
+            return false;
+        }
+        try {
+            matches.get(0).click();
+        } catch (StaleElementReferenceException gone) {
+            return false;
+        }
+        waitForSecond(1);
+        return true;
+    }
+
+    private List<WebElement> shown(By locator) {
+        try {
+            return driver.findElements(locator).stream()
+                    .filter(element -> element.isDisplayed() && element.getRect().getHeight() > 0)
+                    .collect(java.util.stream.Collectors.toList());
+        } catch (StaleElementReferenceException redrawn) {
+            return List.of();
+        }
+    }
+
+    private String chromeAddress() {
+        return driver.findElements(CHROME_ADDRESS).stream().map(WebElement::getText)
+                .filter(text -> text != null && !text.trim().isEmpty()).findFirst().orElse(null);
     }
 
     private void verifyAndroidPrintPreview() {
         Assert.assertTrue(driver instanceof AndroidDriver, "The PDF print preview is verified on Android only");
         AndroidDriver android = (AndroidDriver) driver;
         wait.until(ignored -> "com.android.printspooler".equals(android.getCurrentPackage()));
-        waitForElement(androidLabel("Save as PDF"));
+        waitForElement(PRINT_FIRST_PAGE);
         driver.navigate().back();
     }
 
@@ -695,37 +818,26 @@ public class ConnectedSerivceScreen extends BaseScreen {
         return observed.get();
     }
 
-    private void withBrowser(String site, Runnable action) {
-        if (driver instanceof AndroidDriver) {
-            AndroidDriver android = (AndroidDriver) driver;
-            wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
-            dismissChromePrompts();
-        }
-        withWebSession(site, false, action);
-    }
-
-    private void withWebSession(String site, boolean inApp, Runnable action) {
+    private void withWebSession(String site, Runnable action) {
         SupportsContextSwitching contexts = (SupportsContextSwitching) driver;
         try {
             new WebDriverWait(driver, Duration.ofSeconds(30))
-                    .withMessage(inApp
-                            ? "The approved MedicAlert site was not found in the app WebView. Use the native app profile "
-                                    + "without a Chrome-only device socket and configure the approved test route."
-                            : "External browser context unavailable. Enable Chrome/Safari webview discovery "
-                                    + "and use a matching browser driver.").until(ignored -> {
+                    .withMessage("The approved MedicAlert site was not found in the app WebView. Use the native app profile "
+                            + "without a Chrome-only device socket and configure the approved test route.")
+                    .until(ignored -> {
                 for (String handle : contexts.getContextHandles()) {
                     String name = handle.toLowerCase(Locale.ROOT);
                     boolean external = name.contains("chrome") || name.contains("chromium") || name.contains("safari");
-                    if (inApp ? external || !name.startsWith("webview") : !external) {
+                    if (external || !name.startsWith("webview")) {
                         continue;
                     }
                     contexts.context(handle);
-                    if (isExpectedWebPage(site, inApp)) {
+                    if (sameOrigin(site, driver.getCurrentUrl())) {
                         return true;
                     }
                     for (String tab : driver.getWindowHandles()) {
                         driver.switchTo().window(tab);
-                        if (isExpectedWebPage(site, inApp)) {
+                        if (sameOrigin(site, driver.getCurrentUrl())) {
                             return true;
                         }
                     }
@@ -737,11 +849,6 @@ public class ConnectedSerivceScreen extends BaseScreen {
         } finally {
             contexts.context(NATIVE);
         }
-    }
-
-    private boolean isExpectedWebPage(String site, boolean inApp) {
-        return sameOrigin(site, driver.getCurrentUrl())
-                && (inApp || driver.findElements(SEEK_SIGN_OUT).stream().anyMatch(WebElement::isDisplayed));
     }
 
     private static void requireMedicAlertTestFixture() {
@@ -761,10 +868,6 @@ public class ConnectedSerivceScreen extends BaseScreen {
         }
         Assert.assertFalse(text.contains("\""), "Use a label without mixed quote characters");
         return "\"" + text + "\"";
-    }
-
-    private static String pathOf(String url) {
-        return URI.create(url).getPath();
     }
 
     private static String requireHttpsUrl(String address, String message) {

@@ -24,17 +24,49 @@ import java.util.Locale;
 
 public class LoginScreen extends BaseScreen {
 
+    // ---------- Variables ----------
 
+    // After SIGN IN the app either shows the email-verification (OTP) screen or
+    // goes straight to Home. One bounded wait covers whichever appears first; a
+    // fixed 30 s OTP-only wait is known too short on the remote emulators
+    // (.local\android-test-tools\ha-hi0104-probe3), so this is the single,
+    // longer bound for the either/or state.
     private static final int LOGIN_OUTCOME_WAIT_SECONDS = 120;
 
+    // ------------------------------------------------------------------
+    // Shared first step for every Android case (SHARED-SIGNIN-SKIP, unparked
+    // per f253). One entry point brings the app to a verified signed-in Home
+    // before a case continues:
+    //   1. activate the app;
+    //   2. Home with the EXPECTED test account -> proceed (the sign-in skip);
+    //   3. sign-in page -> sign in (OTP when prompted);
+    //   4. inner page -> back out to Home;
+    //   5. DIFFERENT account -> sign out and sign in again.
+    // Signed out, a different account, or an unidentified screen all take the
+    // same sign-in path as before; every check the previous flows ran against
+    // an unverified state still runs. The @LOGIN scenario stays the explicit
+    // full-credential sign-in test.
+    // ------------------------------------------------------------------
 
+    // The app under test; the existing constant pattern (see BaseScreen and
+    // HealthIndicatorsScreen.MMH_APP).
     private static final String MMH_APP = "managemyhealth.co.nz";
 
-
+    // Bounds the whole state classification, including the bounded
+    // back-navigation used to leave an inner page, before the flow gives up
+    // and fails loudly. A cold app start (fresh launch after an emulator
+    // restart, f251) is also covered by this budget: the loop keeps polling
+    // while the app renders and never presses back into a launching app.
+    // i090 (verify runs 881home2-recFix-verify-v1/v2 at 4be423f): backing out
+    // from a failed payment page to Home took 98-100 s inside this budget, so
+    // the budget is raised to 180 s to leave headroom for deeper inner pages
+    // (the loop stays bounded and logs each recovery step as before).
     private static final int SIGNIN_SKIP_STATE_BUDGET_SECONDS = 180;
-
+    // How long the current screen is given to settle before the first back
+    // press and between back presses.
     private static final int SIGNIN_SKIP_SETTLE_SECONDS = 8;
-
+    // How long the Home greeting is given to render before the signed-in
+    // account is treated as unverifiable (and the flow signs in as before).
     private static final int SIGNIN_SKIP_GREETING_WAIT_SECONDS = 20;
     private static final int PATIENT_HOME_VERIFY_WAIT_SECONDS = 60;
     private static final int PATIENT_HOME_VERIFY_POLL_SECONDS = 2;
@@ -47,13 +79,19 @@ public class LoginScreen extends BaseScreen {
         super(driver);
     }
 
-
+    // ---------- Elements ----------
 
     @AndroidFindBy(xpath = "//android.widget.Image[@text='loginLogo']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[@name=\"main\"]/XCUIElementTypeOther[1]/XCUIElementTypeImage")
     protected WebElement logoMMH;
 
-
+    // The signed-in Home header's log-out control. MMH app 8.8.1 publishes it as a
+    // caption-less android.widget.Button ([973,170][1068,260] in
+    // 881home-probe1-home.xml; same node for ALEX in
+    // 881home2-survey-current1-home.xml where the greeting is "Hi" alone); the
+    // 8.7.6 'log out outline' caption is kept first. See HomeScreen.iconLogout:
+    // this exact union resolved 1 node through Appium find_element on the
+    // signed-in default Home and its tap opened the logout dialog (Yes/No).
     @AndroidFindBy(xpath = "//android.widget.Button[@text='log out outline']"
             + " | (//android.widget.TextView[(@text='Hi' or starts-with(@text,'Hi '))]"
             + "/parent::android.view.View/android.view.View/android.widget.Button[@text=''])[last()]")
@@ -78,7 +116,8 @@ public class LoginScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Sign-In\"]")
     protected WebElement btnSignIn;
 
-    @AndroidFindBy(xpath = "//android.view.View[@content-desc='Patient Support']")
+    // 8.8.1 has no Patient Support link here; its help link leads to the Support page.
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='Having trouble signing in?']")
     @iOSXCUITFindBy(accessibility = "Patient Support")
     protected WebElement patientSupportLink;
 
@@ -807,12 +846,41 @@ public class LoginScreen extends BaseScreen {
     private String startProviderHomeTarget() {
         ((AndroidDriver) driver).activateApp(MMH_APP);
         String state = classifyAppState();
+        if ("sign-in".equals(state)) {
+            System.out.println("[provider-home] the app is signed out; signing the doctor in");
+            String outcome = signInProvider();
+            return "provider-home-still-blank".equals(outcome) ? signInProviderAgainForHomeTiles() : outcome;
+        }
         boolean providerHome = "home".equals(state) && isProviderHomeShown();
         if (!providerHome) {
             throw new AssertionError("SETUP FAILED: provider Home is not shown; state=" + state
                     + ", providerHome=false; the provider session is absent or uncertain and the patient account is never substituted");
         }
-        return "provider-home-verified";
+        if (findDisplayedWithin(PROVIDER_HOME_TILES, 3) != null) {
+            return "provider-home-verified";
+        }
+        return signInProviderAgainForHomeTiles();
+    }
+
+    /**
+     * After the doctor login, Home can stay blank (only "Hi" and the bottom tabs).
+     * Refreshing never brought the tiles back; signing out and in again does, so it
+     * is done once. A Home that stays blank is left for the scenario's own step to report.
+     */
+    private String signInProviderAgainForHomeTiles() {
+        System.out.println("[provider-home] signed in, but Home shows no tiles; signing out and in again once");
+        signOutThroughApp();
+        return signInProvider();
+    }
+
+    private String signInProvider() {
+        enterUserName(TestDataUtil.getValue(resolveDeviceAccountKey("&DOCTOR_EMAIL&")));
+        enterPassword(TestDataUtil.getValue(resolveDeviceAccountKey("&DOCTOR_PASSWORD&")));
+        tapProviderSignIn();
+        DemoScreenContainer.appPopupHandler.dismissConfirmPopUpIfShown();
+        boolean tilesShown = findDisplayedWithin(PROVIDER_HOME_TILES, 60) != null;
+        System.out.println("[provider-home] tiles shown after signing in: " + tilesShown);
+        return tilesShown ? "provider-home-after-sign-in" : "provider-home-still-blank";
     }
 
     /** PATIENT_HOME: ensure the expected patient account with keepProviderSession=false, then verify the target again after recovery. */

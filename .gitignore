@@ -3,3 +3,13 @@
 
 # Excel owner/lock files must never be tracked (introduced accidentally by a workbook append cycle 2026-12-10; flagged by the 01.16 author)
 ~$*
+
+
+reports/
+target/
+docs/
+.agents
+.idea
+
+
+src\test\java\Happy_Path_Patient_Mobile_App\cukes\AndroidMobileCukes.java

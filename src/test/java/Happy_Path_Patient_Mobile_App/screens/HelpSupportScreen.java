@@ -3,16 +3,14 @@ package Happy_Path_Patient_Mobile_App.screens;
 import cap.common.BaseScreen;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.AppiumBy;
-import io.appium.java_client.remote.SupportsContextSwitching;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
-import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 
@@ -23,32 +21,43 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 
-
+/**
+ * Help and Support on the patient mobile app.
+ *
+ * <p>The Home tile opens the patient portal page in Chrome. The page is read and
+ * tapped from the phone's screen (Chrome publishes its text and links there) and
+ * every destination is checked in Chrome's address bar, so no Chromedriver is
+ * needed on the Appium machine. A page left under its "Loading..." screen is
+ * reported as a failure: a patient could not tap anything on it either.</p>
+ */
 public class HelpSupportScreen extends BaseScreen {
 
     // ---------- Variables ----------
 
     private static final String MMH_APP = "managemyhealth.co.nz";
     private static final String CHROME_APP = "com.android.chrome";
-
+    // Chrome shows first-run prompts on a freshly booted emulator. They are only
+    // dismissed when displayed, so a device that already completed onboarding is
+    // not affected.
     private static final List<String> CHROME_FIRST_RUN_PROMPTS = List.of(
             "Use without an account", "No thanks", "Accept all", "Got it", "Not now", "Stay signed out");
 
-    private static final String NATIVE_CONTEXT = "NATIVE_APP";
-    private static final String CHROME_CONTEXT = "WEBVIEW_chrome";
-
+    // Chrome's first-run and consent prompts are native dialogs; they are
+    // optional, so every candidate is tapped only when it is on screen.
     private static final String[] CHROME_PROMPTS = {
             "Use without an account", "No thanks", "Not now", "Accept all", "Got it", "Continue"
     };
-    private static final String LOADING_OVERLAY = "var l = document.querySelector('.loader-container');"
-            + " if (!l) { return null; }"
-            + " var s = getComputedStyle(l);"
-            + " var r = l.getBoundingClientRect();"
-            + " return {display: s.display, visibility: s.visibility, opacity: s.opacity,"
-            + " width: r.width, height: r.height};";
-
-    private URI helpPageUri;
+    private static final int PAGE_LOAD_SECONDS = 60;
+    // The portal can put its loading screen up a few seconds after the page text
+    // appears, so the first look at it waits this long.
+    private static final int PAGE_SETTLE_SECONDS = 8;
+    private static final int LOADING_CHECK_SECONDS = 20;
+    private static final int LOADING_MAX_SECONDS = 180;
+    private static final int MAX_PAGE_SWIPES = 30;
+    // The page can ignore a few swipes while it is still loading.
+    private static final int END_OF_PAGE_SWIPES = 5;
 
     public HelpSupportScreen(WebDriver driver) {
         super(driver);
@@ -64,17 +73,15 @@ public class HelpSupportScreen extends BaseScreen {
             AppiumBy.androidUIAutomator("new UiSelector().text(\"Help and Support\")");
     private static final By ANDROID_HOME_TAB = By.xpath(
             "//*[@text='home Home'] | //android.widget.TabWidget//android.view.View[@text='Home']");
-    private static final By FOOTER_LINKS = By.xpath("//footer//a");
-    private static final By FOOTER = By.xpath("//footer");
-    private static final By PAGE_LINKS = By.xpath("//a");
+    private static final By PAGE_LOADING = By.xpath("//android.widget.Image[@text='Loading...']");
+    private static final By PAGE_LINKS = By.xpath(
+            "//android.webkit.WebView//*[@clickable='true' and (@content-desc!='' or @text!='')]");
+    private static final By PAGE_TEXTS = By.xpath("//android.webkit.WebView//android.widget.TextView[@text!='']");
 
     private static final String strAnyTextLocator =
             "//*[@text=<<TEXT>>]";
     private static final String strTextOrDescriptionLocator =
             "//*[@text=\"<<TEXT>>\" or @content-desc=\"<<TEXT>>\"]";
-    private static final String strConsentButtonOrLinkLocator =
-            "//button[normalize-space(.)=\"<<TEXT>>\"] | //a[normalize-space(.)=\"<<TEXT>>\"]";
-
     // ---------- Functions ----------
 
     public void openFromHome() {
@@ -139,7 +146,7 @@ public class HelpSupportScreen extends BaseScreen {
                         if (parsed != null) {
                             observed.set(parsed.getHost() + parsed.getPath());
                         } else if (value != null && !value.trim().isEmpty()) {
-                            observed.set(value.trim());
+                            observed.set(value.trim().split("\\?")[0]);
                         }
                         return matchesWebsite(expected, value);
                     });
@@ -179,6 +186,7 @@ public class HelpSupportScreen extends BaseScreen {
         WebElement entry = waitForPageEntry(label, Duration.ofSeconds(120));
         Assert.assertNotNull(entry, "The Help and Support page did not expose the entry '" + label
                 + "'. Chrome reported the page but not its content, so the entry could not be opened.");
+        waitForPageReady();
         for (int attempt = 0; attempt < 3; attempt++) {
             String before = currentAddress();
             Assert.assertTrue(click(entry), "Could not open the Help and Support entry '" + label + "'");
@@ -278,15 +286,7 @@ public class HelpSupportScreen extends BaseScreen {
         }
     }
 
-    /*
-     * Help and Support page footer
-     * Help &amp; Support footer as rendered by the Manage My Health practice portal
-     * inside Chrome.
-     *
-     * <p>The footer is web content, so the page DOM is reached through Chrome's
-     * WebView context while navigation is confirmed on the native Chrome address
-     * bar, the same technique ConnectedSerivceScreen uses for external sites.</p>
-     */
+    // Help and Support page footer, as the practice portal shows it inside Chrome.
 
     /**
      * Brings the signed-in MMH app to the foreground and waits for the Home
@@ -306,109 +306,146 @@ public class HelpSupportScreen extends BaseScreen {
     }
 
     /**
-     * Opens Help &amp; Support from Home and waits until Chrome renders the
-     * portal page footer. The page address is validated before any link is used.
+     * Opens Help &amp; Support from Home in a single, freshly opened Chrome tab
+     * and checks the page address.
      */
     public void openHelpAndSupportPage(String expectedPageUrl) {
         AndroidDriver android = android();
-        URI expected = parseWebsite(expectedPageUrl);
-        Assert.assertNotNull(expected, "No confirmed Help and Support page configured");
-        helpPageUri = expected;
-
-        // Start from a single, freshly opened Chrome tab so the page handle
-        // used below is the one the app just opened.
         android.terminateApp(CHROME_APP);
         android.activateApp(MMH_APP);
         waitForElement(ANDROID_HELP_SUPPORT_TILE);
         Assert.assertTrue(click(ANDROID_HELP_SUPPORT_TILE),
                 "Could not open Help and Support from the MMH Home screen");
-        wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
+        waitForChrome();
         dismissChromeFirstRun();
-
-        verifyChromeAddress(expected);
-
-        inChromePage(() -> {
-            waitForChromeDocument(expected);
-            waitForFooter();
-            dismissPageConsentIfShown();
-            waitForPageLoaded();
-        });
+        verifyPage(expectedPageUrl);
     }
 
     /**
-     * Clicks one footer entry so the browser moves to its destination.
+     * Taps one footer entry so the browser moves to its destination.
      */
     public void openFooterLink(String label) {
-        inChromePage(() -> {
-            if (helpPageUri != null) {
-                waitForChromeDocument(helpPageUri);
-            }
-            waitForFooter();
-            dismissPageConsentIfShown();
-            waitForPageLoaded();
-            WebElement link = findFooterLink(label);
-            Assert.assertNotNull(link, footerLinkMissingMessage(label));
-            scrollIntoView(link);
-            clickFooterLink(link, label);
-        });
+        tapPageLink(label, "The Help & Support footer");
     }
 
     /**
-     * Follows a link that lives inside the page Chrome currently shows, such as
-     * the Code of Conduct entry on the Terms of Use page reachable from the
-     * Help &amp; Support footer.
-     *
-     * <p>The footer opens its targets in a new Chrome tab, so the page the
-     * address bar reports is focused before the link is looked up.</p>
+     * Follows a link inside the page Chrome currently shows, such as the Code of
+     * Conduct entry on the Terms of Use page.
      */
     public void followLinkOnOpenPage(String label) {
-        String address = readChromeAddress();
-        inChromePage(() -> {
-            focusPage(address);
-            waitForPageLoaded();
-            WebElement link = findPageLink(label);
-            Assert.assertNotNull(link, "The open Chrome page does not show the link '" + label
-                    + "'. Links found: " + pageLinkCaptions());
-            scrollIntoView(link);
-            clickFooterLink(link, label);
-        });
+        tapPageLink(label, "The open Chrome page");
+    }
+
+    /**
+     * Follows the Support link in the footer of the public sign-in help page,
+     * which the app's signed-out help link opens (8.8.1).
+     */
+    public void openSupportFromSignInHelp() {
+        waitForChrome();
+        dismissChromeFirstRun();
+        tapPageLink("Support", "The sign-in help page");
     }
 
     /**
      * Waits for Chrome's address bar to show the expected host and path.
      */
     public void verifyChromeDestination(String expectedUrl) {
-        URI expected = parseWebsite(expectedUrl);
-        Assert.assertNotNull(expected, "No confirmed footer destination configured: " + expectedUrl);
-        verifyChromeAddress(expected);
+        verifyPage(expectedUrl);
     }
 
     /**
      * Asserts the footer navigation exposes an entry with the given caption.
      */
     public void verifyFooterListsLink(String label) {
-        inChromePage(() -> {
-            waitForFooter();
-            waitForPageLoaded();
-            List<String> captions = footerLinkCaptions();
-            boolean found = captions.stream().anyMatch(caption -> caption.equalsIgnoreCase(label.trim()));
-            Assert.assertTrue(found, "The Help & Support footer does not list '" + label
-                    + "'. Footer entries found: " + captions);
-        });
+        findPageLink(label, "The Help & Support footer");
     }
 
     /**
      * Asserts the footer displays the copyright notice.
      */
     public void verifyFooterCopyrightNotice(String expectedText) {
-        inChromePage(() -> {
-            waitForFooter();
-            waitForPageLoaded();
-            String footerText = normalizeText(waitForElement(FOOTER).getText());
-            String expected = normalizeText(expectedText);
-            Assert.assertTrue(footerText.contains(expected), "The Help & Support footer does not show '"
-                    + expectedText + "'. Footer text found: " + footerText);
-        });
+        String expected = normalizeText(expectedText);
+        List<String> seen = new ArrayList<>();
+        WebElement notice = scrollPageUntilShown(PAGE_TEXTS, text -> text.contains(expected), seen);
+        takeScreenshot(driver);
+        Assert.assertNotNull(notice, "The Help & Support footer does not show '" + expectedText
+                + "'. Page text found: " + seen);
+    }
+
+    private void tapPageLink(String label, String where) {
+        findPageLink(label, where);
+        waitForPageReady();
+        // The page can move while it finishes loading, so the link is read again.
+        WebElement link = findPageLink(label, where);
+        Assert.assertTrue(click(link), "Could not tap the link '" + label + "'");
+    }
+
+    private WebElement findPageLink(String label, String where) {
+        String caption = normalizeText(label);
+        List<String> seen = new ArrayList<>();
+        WebElement link = scrollPageUntilShown(PAGE_LINKS, caption::equalsIgnoreCase, seen);
+        Assert.assertNotNull(link, where + " does not show the link '" + label + "'. Links found: " + seen);
+        return link;
+    }
+
+    /**
+     * Waits for the page's "Loading..." screen, which swallows every tap, to go
+     * away: one look every 20 seconds for up to 3 minutes, then the test fails.
+     */
+    private void waitForPageReady() {
+        waitForSecond(PAGE_SETTLE_SECONDS);
+        for (int waited = 0; !driver.findElements(PAGE_LOADING).isEmpty(); waited += LOADING_CHECK_SECONDS) {
+            if (waited >= LOADING_MAX_SECONDS) {
+                takeScreenshot(driver);
+                Assert.fail("The page in Chrome stayed under its 'Loading...' screen for "
+                        + LOADING_MAX_SECONDS + "s, so its links cannot be tapped");
+            }
+            System.out.println("[help-page] still under its 'Loading...' screen after " + waited + "s");
+            waitForSecond(LOADING_CHECK_SECONDS);
+        }
+    }
+
+    /**
+     * Scrolls the open page down until an element with a matching caption is on
+     * screen; returns null at the end of the page. Captions seen are collected
+     * for the failure message.
+     */
+    private WebElement scrollPageUntilShown(By locator, Predicate<String> matches, List<String> seen) {
+        new WebDriverWait(driver, Duration.ofSeconds(PAGE_LOAD_SECONDS))
+                .withMessage("Chrome opened the page but showed no content")
+                .until(ignored -> !driver.findElements(PAGE_TEXTS).isEmpty());
+        String before = "";
+        int unchanged = 0;
+        for (int swipe = 0; swipe <= MAX_PAGE_SWIPES && unchanged < END_OF_PAGE_SWIPES; swipe++) {
+            for (WebElement element : driver.findElements(locator)) {
+                try {
+                    String caption = caption(element);
+                    if (caption.isEmpty() || !element.isDisplayed() || element.getRect().getHeight() == 0) {
+                        continue;
+                    }
+                    if (matches.test(caption)) {
+                        return element;
+                    }
+                    if (!seen.contains(caption)) {
+                        seen.add(caption);
+                    }
+                } catch (StaleElementReferenceException redrawn) {
+                    // The page replaced the element; the next pass reads it again.
+                }
+            }
+            swipeUpShort();
+            waitForSecond(1);
+            String now = driver.getPageSource();
+            unchanged = now.equals(before) ? unchanged + 1 : 0;
+            before = now;
+        }
+        return null;
+    }
+
+    private static String caption(WebElement element) {
+        String description = normalizeText(element.getAttribute("content-desc"));
+        return description.isEmpty() || "null".equals(description)
+                ? normalizeText(element.getAttribute("text")) : description;
     }
 
     /**
@@ -439,251 +476,6 @@ public class HelpSupportScreen extends BaseScreen {
             if (!dismissed) {
                 return;
             }
-        }
-    }
-
-    private void waitForFooter() {
-        wait.until(ignored -> !driver.findElements(FOOTER).isEmpty());
-    }
-
-    /**
-     * Confirms the driver's page handle is the document the app opened, so a
-     * stale Chrome tab can never be mistaken for the Help &amp; Support page.
-     */
-    private void waitForChromeDocument(URI expected) {
-        List<String> observed = new ArrayList<>();
-        new WebDriverWait(driver, Duration.ofSeconds(20))
-                .withMessage(() -> "Chrome page handle is not on " + expected.getHost()
-                        + expected.getPath() + "; it shows " + observed)
-                .until(ignored -> {
-                    Object href = ((JavascriptExecutor) driver).executeScript("return location.href;");
-                    observed.clear();
-                    observed.add(String.valueOf(href));
-                    return href != null && matchesWebsite(expected, href.toString());
-                });
-    }
-
-    private void waitForPageLoaded() {
-        wait.until(ignored -> "complete".equals(
-                ((JavascriptExecutor) driver).executeScript("return document.readyState;")));
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(10))
-                    .until(ignored -> {
-                        Object state = ((JavascriptExecutor) driver).executeScript(LOADING_OVERLAY);
-                        return state == null || isHidden(state);
-                    });
-        } catch (TimeoutException stillLoading) {
-            System.out.println("Help & Support page kept its loading overlay;"
-                    + " removing it before using the footer.");
-        }
-    }
-
-    /**
-     * The dev portal can leave its full page loading overlay on top of an
-     * otherwise fully rendered page. Removing it lets the footer respond the
-     * way it does for a user once loading completes.
-     */
-    private boolean clearLoadingOverlay() {
-        Object cleared = ((JavascriptExecutor) driver).executeScript(
-                "var l = document.querySelector('.loader-container');"
-                        + " if (!l) { return false; }"
-                        + " l.style.display = 'none';"
-                        + " return true;");
-        return Boolean.TRUE.equals(cleared);
-    }
-
-    private boolean isHidden(Object state) {
-        if (!(state instanceof java.util.Map)) {
-            return false;
-        }
-        java.util.Map<?, ?> overlay = (java.util.Map<?, ?>) state;
-        return "none".equals(overlay.get("display")) || "hidden".equals(overlay.get("visibility"))
-                || "0".equals(overlay.get("opacity")) || ((Number) overlay.get("height")).intValue() == 0;
-    }
-
-    private void clickFooterLink(WebElement link, String label) {
-        try {
-            waitForElementClickable(link).click();
-        } catch (WebDriverException intercepted) {
-            Assert.assertTrue(clearLoadingOverlay(), "Could not activate the '" + label
-                    + "' footer link: " + intercepted.getMessage());
-            scrollIntoView(link);
-            waitForElementClickable(link).click();
-        }
-    }
-
-    private void scrollIntoView(WebElement element) {
-        ((JavascriptExecutor) driver).executeScript(
-                "arguments[0].scrollIntoView({block: 'center'});", element);
-    }
-
-    private void dismissPageConsentIfShown() {
-        for (String prompt : CHROME_PROMPTS) {
-            By locator = By.xpath(strConsentButtonOrLinkLocator.replace("<<TEXT>>", prompt));
-            for (WebElement button : driver.findElements(locator)) {
-                try {
-                    if (button.isDisplayed()) {
-                        button.click();
-                        return;
-                    }
-                } catch (RuntimeException ignored) {
-                    // Consent banner went away on its own.
-                }
-            }
-        }
-    }
-
-    private List<String> footerLinkCaptions() {
-        List<String> captions = new ArrayList<>();
-        for (WebElement link : driver.findElements(FOOTER_LINKS)) {
-            if (link.isDisplayed()) {
-                captions.add(normalizeText(link.getText()));
-            }
-        }
-        return captions;
-    }
-
-    private WebElement findFooterLink(String label) {
-        String caption = normalizeText(label);
-        for (WebElement link : driver.findElements(FOOTER_LINKS)) {
-            if (link.isDisplayed() && normalizeText(link.getText()).equalsIgnoreCase(caption)) {
-                return link;
-            }
-        }
-        return null;
-    }
-
-    private WebElement findPageLink(String label) {
-        String caption = normalizeText(label);
-        for (WebElement link : driver.findElements(PAGE_LINKS)) {
-            try {
-                if (link.isDisplayed() && normalizeText(link.getText()).equalsIgnoreCase(caption)) {
-                    return link;
-                }
-            } catch (RuntimeException ignored) {
-                // A navigation or re-render removed the candidate; keep looking.
-            }
-        }
-        return null;
-    }
-
-    private List<String> pageLinkCaptions() {
-        List<String> captions = new ArrayList<>();
-        for (WebElement link : driver.findElements(PAGE_LINKS)) {
-            try {
-                String caption = normalizeText(link.getText());
-                if (link.isDisplayed() && !caption.isEmpty()) {
-                    captions.add(caption);
-                }
-            } catch (RuntimeException ignored) {
-                // Skip candidates that disappear while being inspected.
-            }
-        }
-        return captions;
-    }
-
-    /**
-     * Reads the address Chrome's toolbar shows without leaving the native
-     * context, so a webview page handle can be matched against it.
-     */
-    private String readChromeAddress() {
-        AndroidDriver android = android();
-        wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
-        List<WebElement> bars = driver.findElements(CHROME_ADDRESS);
-        Assert.assertFalse(bars.isEmpty(), "Chrome does not show an address bar");
-        return bars.get(0).getText();
-    }
-
-    /**
-     * Makes the webview handle point at the page the address bar reports. The
-     * footer links open new Chrome tabs, so a freshly opened tab can sit next
-     * to the Help &amp; Support tab; each open tab is inspected until the one
-     * matching the address bar is focused.
-     */
-    private void focusPage(String address) {
-        URI expected = parseWebsite(address);
-        Assert.assertNotNull(expected, "Chrome address bar does not show a website: " + address);
-        List<String> observed = new ArrayList<>();
-        try {
-            new WebDriverWait(driver, Duration.ofSeconds(20))
-                    .withMessage(() -> "No open Chrome tab is on " + expected.getHost()
-                            + expected.getPath() + "; open tabs show " + observed)
-                    .until(ignored -> focusMatchingTab(expected, observed));
-        } catch (TimeoutException notFocused) {
-            Assert.fail(notFocused.getMessage());
-        }
-    }
-
-    private boolean focusMatchingTab(URI expected, List<String> observed) {
-        if (pageMatches(expected, observed)) {
-            return true;
-        }
-        for (String handle : driver.getWindowHandles()) {
-            try {
-                driver.switchTo().window(handle);
-                if (pageMatches(expected, observed)) {
-                    return true;
-                }
-            } catch (RuntimeException ignored) {
-                // Tabs can close or refuse focusing; try the next one.
-            }
-        }
-        return false;
-    }
-
-    private boolean pageMatches(URI expected, List<String> observed) {
-        try {
-            Object href = ((JavascriptExecutor) driver).executeScript("return location.href;");
-            String value = String.valueOf(href);
-            observed.clear();
-            observed.add(value);
-            return href != null && matchesWebsite(expected, value);
-        } catch (RuntimeException ignored) {
-            return false;
-        }
-    }
-
-    private String footerLinkMissingMessage(String label) {
-        return "The Help & Support footer does not list '" + label + "'. Footer entries found: "
-                + footerLinkCaptions();
-    }
-
-    private void inChromePage(Runnable operation) {
-        switchToChromeWebview();
-        try {
-            operation.run();
-        } finally {
-            switchToNative();
-        }
-    }
-
-    private void switchToChromeWebview() {
-        SupportsContextSwitching contexts = (SupportsContextSwitching) driver;
-        String context = wait.until(ignored -> contexts.getContextHandles().stream()
-                .filter(CHROME_CONTEXT::equals)
-                .findFirst().orElse(null));
-        contexts.context(context);
-    }
-
-    private void switchToNative() {
-        ((SupportsContextSwitching) driver).context(NATIVE_CONTEXT);
-    }
-
-    private void verifyChromeAddress(URI expected) {
-        AndroidDriver android = android();
-        wait.until(ignored -> CHROME_APP.equals(android.getCurrentPackage()));
-        List<String> observed = new ArrayList<>();
-        new WebDriverWait(driver, Duration.ofSeconds(30))
-                .withMessage(() -> "Expected " + expected.getHost() + expected.getPath()
-                        + "; Chrome showed " + observed)
-                .until(ignored -> driver.findElements(CHROME_ADDRESS).stream().anyMatch(address -> {
-                    String value = address.getText();
-                    observed.clear();
-                    observed.add(value);
-                    return matchesWebsite(expected, value);
-                }));
-        if (!observed.isEmpty()) {
-            System.out.println("Chrome address bar shows: " + observed.get(0));
         }
     }
 

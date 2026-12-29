@@ -174,7 +174,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                             | Message       | Repeat Prescription Status                       | Pharmacy Details                            |
       | &DELIVER_VIA_ZOOM_PHARMACY_DETAILS_$0_PAYMENT& | &RPR_MESSAGE& | &RP_DELIVER_VIA_ZOOM_PHARMACY_STATUS_$0_PAYMENT& | &DELIVER_VIA_ZOOM_PHARMACY_ADDRESS_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S16 - Request Repeat Prescription - Pay Online (A2A) - Patient to collect script
     Given I am on MMH Home screen
     And I tap on "Repeat Prescriptions" option in home screen
@@ -186,7 +186,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                          | Message       |
       | &PATIENT_TO_COLLECT_SCRIPT_DETAILS_PAYMENT& | &RPR_MESSAGE& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S16 -Request Repeat Prescription - Pay Online (A2A) - Patient to collect script
 
     Given I am on Payment Options screen
@@ -202,7 +202,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Repeat Prescription Status                    | Details               | Card Details   |
       | &RP_PATIENT_TO_COLLECT_SCRIPT_STATUS_PAYMENT& | &NET_BANKING_DETAILS& | &CARD_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S6 - Patient Send Prescription Request - Patient to collect script
 
     Given I am on MMH Home screen
@@ -215,7 +215,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                          | Message       |
       | &PATIENT_TO_COLLECT_SCRIPT_DETAILS_PAYMENT& | &RPR_MESSAGE& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S6 -Request Repeat Prescription - Patient to collect script - Pay online (card) $X Payment
 
     Given I am on Payment Options screen
@@ -228,7 +228,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Repeat Prescription Status                    | Card Details   |
       | &RP_PATIENT_TO_COLLECT_SCRIPT_STATUS_PAYMENT& | &CARD_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S7 - Patient Send Prescription Request - Send script by post
 
     Given I am on MMH Home screen
@@ -241,7 +241,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                    | Message       |
       | &SEND_SCRIPT_BY_POST_DETAILS_PAYMENT& | &RPR_MESSAGE& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S7 -Request Repeat Prescription - Send script by post - Pay online (card) $X Payment
 
     Given I am on Payment Options screen
@@ -254,7 +254,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Repeat Prescription Status              | Card Details   |
       | &RP_SEND_SCRIPT_BY_POST_STATUS_PAYMENT& | &CARD_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S8 - Patient Send Prescription Request - Send script to Pharmacy
 
     Given I am on MMH Home screen
@@ -268,7 +268,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                        | Message       | Pharmacy Details                                  |
       | &SEND_SCRIPT_TO_PHARMACY_DETAILS_PAYMENT& | &RPR_MESSAGE& | &SEND_SCRIPT_TO_PHARMACY_ADDRESS_DETAILS_PAYMENT& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S8 -Request Repeat Prescription - Send script to Pharmacy - Pay online (card)  $X Payment
 
     Given I am on Payment Options screen
@@ -281,7 +281,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Repeat Prescription Status                  | Card Details   |
       | &RP_SEND_SCRIPT_TO_PHARMACY_STATUS_PAYMENT& | &CARD_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S9 - Patient Send Prescription Request - Delivery Meds by pharmacy
 
     Given I am on MMH Home screen
@@ -295,7 +295,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                         | Message       | Pharmacy Details                                   |
       | &DELIVERY_MED_BY_PHARMACY_DETAILS_PAYMENT& | &RPR_MESSAGE& | &DELIVERY_MED_BY_PHARMACY_ADDRESS_DETAILS_PAYMENT& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S9 - Request Repeat Prescription - Deliver med by Pharmacy - Pay online (card) $X Payment
 
     Given I am on Payment Options screen
@@ -308,7 +308,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Repeat Prescription Status                   | Card Details   |
       | &RP_DELIVERY_MED_BY_PHARMACY_STATUS_PAYMENT& | &CARD_DETAILS& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @KEEP_SCREEN @RRP_ONLINE_PAYMENT
   Scenario Outline: S10 - Patient Send Prescription Request - Deliver via Zoom Pharmacy
 
     Given I am on MMH Home screen
@@ -322,7 +322,7 @@ Feature: Repeat_Request_Prescription_Scenarios
       | Medication Details                           | Message       | Pharmacy Details                                    |
       | &DELIVERY_VIA_ZOOM_PHARMACY_DETAILS_PAYMENT& | &RPR_MESSAGE& | &DELIVER_VIA_ZOOM_PHARMACY_ADDRESS_DETAILS_PAYMENT& |
 
-  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE
+  @MOBILE @Mobile_RRP @HAPPY_PATH_MOBILE @RRP_ONLINE_PAYMENT
   Scenario Outline: S10 - Request Repeat Prescription - Deliver via Zoom Pharmacy - Pay online (card) $X Payment
 
     Given I am on Payment Options screen

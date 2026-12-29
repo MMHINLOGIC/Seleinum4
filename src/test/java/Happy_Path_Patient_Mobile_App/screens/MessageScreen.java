@@ -3,24 +3,80 @@ package Happy_Path_Patient_Mobile_App.screens;
 import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import cap.utilities.TestDataUtil;
+import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.testng.Assert;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
+import java.util.Map;
 
 public class MessageScreen extends BaseScreen {
 
+    // ---------- Variables ----------
 
+    private static final String MMH_APP = "managemyhealth.co.nz";
+    private static final String PHOTOS_APP = "com.google.android.apps.photos";
+    /** Date and time of an open message ("28 Dec 2026 10:09 AM"): there it follows the sender, in the lists it does not. */
+    private static final By OPENED_MESSAGE_DATE = By.xpath("//android.widget.TextView[contains(@text,' 20')"
+            + " and (contains(@text,' AM') or contains(@text,' PM'))]"
+            + "[preceding-sibling::*[1][self::android.widget.TextView]]");
+    private static final By OPENED_PICTURE = By.xpath("//*[starts-with(@content-desc,'Photo taken on')]");
+    private static final String PHONE_DOWNLOADS = "/sdcard/Download/";
+
+    // Lead follow-up #30 (i087) live appium-mcp probe on 8.8.1, 2026-12-20
+    // 00:07-00:12: after SEND the Request compose page stays dimmed ~35-45 s and
+    // then returns to the Inbox list, where the app publishes a transient
+    // android.widget.TextView 'Your Message has been sent Successfully'
+    // (bounds [63,2249][1021,2307], displayed=true) at the same moment the
+    // Inbox/Sent/Archive tabs appear; it stays only a short toast-like window
+    // (seen at 35.3 s and 36.5 s after SEND, gone before 43 s). The old loop
+    // returned on the poll that saw the Inbox/Sent tab appear, before checking
+    // for the success text, and verifySuccessfullMessage() looked for it 3+ s
+    // later when it was already gone.
     private static final String SEND_SUCCESS_MESSAGE = "Your Message has been sent Successfully";
     private static final int SEND_SETTLE_TIMEOUT_SECONDS = 120;
     private static final long SEND_SUCCESS_GRACE_MILLIS = 10000L;
     private boolean sendSuccessMessageSeen = false;
     private String sendSuccessMessageText = null;
 
-
+    // 8.8.1 (lead follow-up #28; Pre-Req 4 run 881home2-msgPre34-v2 run 1 at
+    // 95e91b6, failure screenshots 84687/86934 bytes): after tapping SEND the
+    // Request compose page is dimmed with the app-logo loading spinner over the
+    // message box and the Inbox tab bar (Inbox/Sent/Archive) is not published
+    // yet. Wait, bounded, for the Request page to close (the SEND button no
+    // longer displayed) or the Sent tab view to be published, polling for the
+    // transient success TextView in the same loop (and for a short grace window
+    // after the page settles), and logging what the screen publishes every 10 s.
+    // 8.8.1 Job B (probe 881home2-jobB-probe3 and run 881home2-jobB-patient1,
+    // 2026-12-20): the transient success TextView 'Your Message has been sent
+    // Successfully' is published when the compose page closes and stays only
+    // ~2 s (probe send1: compose settled at 41.8 s, success TextView still
+    // displayed at 43.8 s, gone by ~45 s). Each driver.findElements round trip
+    // on this WebView costs ~0.7-1.3 s (up to ~3.3 s at the page swap), and the
+    // old loop's diagnostic visibleTextSummary() (findElements of every
+    // TextView + isDisplayed + getText over HTTP for ~100 nodes) took ~8-10 s
+    // per call every 10 s and once more at settle, so the success TextView was
+    // blind-polled across the whole toast window (patient1 run: ok call ended
+    // at 52 s during the page swap, the settle log summary then blocked until
+    // 63 s and the toast was gone; v2: successFeedbackSeen=false in 3 of 4
+    // sends, caught only when the page swap happened to fall inside an ok
+    // poll). For THIS loop only: clear the implicit wait and lower the
+    // UiAutomator2 idle wait (both restored in finally), poll the success
+    // TextView on every round trip with no expensive tree dump inside the loop,
+    // log the time of every poll, detect the settle from the SEND button alone
+    // (two consecutive polls without it) and after settle poll the success
+    // TextView alone with a 50 ms pause. The assertion is unchanged.
     private static final long SEND_POLL_FAST_WAIT_MILLIS = 100L;
     private static final long SEND_POLL_PAUSE_MILLIS = 50L;
 
@@ -77,14 +133,6 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Add']")
     protected WebElement btnAdd;
 
-    @AndroidFindBy(xpath = "//android.widget.ImageButton[@content-desc='Show roots']")
-//    @iOSXCUITFindBy(id = "")
-    protected WebElement iconHamburger;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Downloads' and @resource-id='android:id/title']")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"attach outline Attach files\"]/preceding-sibling::XCUIElementTypeTextView[1]")
-    protected WebElement optDownloads;
-
     @AndroidFindBy(xpath = "//android.widget.Button[contains(@text,'SEND')]")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Send')]")
     protected WebElement btnSend;
@@ -116,7 +164,6 @@ public class MessageScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeLink[@name=\"log in outline Log In\"]")
     protected WebElement elmntLoginLink;
 
-    @AndroidFindBy(xpath = "//android.widget.TextView[@text='download successfully']")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='download successfully']")
     protected WebElement elmntAttachedFile;
 
@@ -152,6 +199,12 @@ public class MessageScreen extends BaseScreen {
 
     // ---------- Locators ----------
 
+    private static final By CHOOSE_FROM_GALLERY =
+            By.xpath("//android.widget.Button[contains(@text,'Choose From Gallery')]");
+    private static final By PICKER_MENU = By.xpath("//android.widget.ImageButton[@content-desc='Show roots']");
+    private static final By PICKER_DOWNLOADS =
+            By.xpath("//android.widget.TextView[@text='Downloads' and @resource-id='android:id/title']");
+
     String strSentMessageLocator = new StringBuilder()
             .append("//android.widget.TextView[@text='")
             .append("<<STAFF>>")
@@ -173,11 +226,15 @@ public class MessageScreen extends BaseScreen {
     //XCUIElementTypeStaticText[@name='Gp2White']// following::XCUIElementTypeOther[@name='Lab Result enquiry']//following::XCUIElementTypeStaticText[@name='Test-Message-QCGFLGCESignature Testing-JMQFCWWE']
 
     String strReceivedMessageLocator = new StringBuilder()
-            .append("(//android.widget.TextView[contains(@text,'")
+            // the sender of an unread message is a View, of a read one a TextView
+            .append("(//*[contains(@text,'")
             .append("<<SERVICE>>")
             .append("')]/following-sibling::android.widget.TextView[@text='")
             .append("<<MESSAGE>>")
-            .append("'])[1]").toString();
+            // a group message sent from the website has "-<run code>" after its subject
+            .append("' or starts-with(@text,'")
+            .append("<<MESSAGE>>")
+            .append("-')])[1]").toString();
 
     String strReceivedMessageLocatorIOS = new StringBuilder()
             .append("//XCUIElementTypeStaticText[contains(@name,'")
@@ -351,25 +408,60 @@ public class MessageScreen extends BaseScreen {
         }
     }
 
+    /**
+     * Attaches a picture from config/Images: copies it to the phone's Downloads and
+     * picks it through "Choose From Gallery" and the Android file picker (8.8.1).
+     */
     public void uploadFile(String strImage) {
-//        pushFileToDevice(strImage);
-//        waitForElement(lnkAttachFiles);
-//        click(lnkAttachFiles);
-//        waitForSecond(6);
-//        waitForElement(elmntChooseFromGallery);
-//        click(elmntChooseFromGallery);
+        AndroidDriver android = (AndroidDriver) driver;
+        try {
+            android.pushFile(PHONE_DOWNLOADS + strImage, new File(strImageDirectory, strImage));
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException("Could not copy " + strImage + " to the phone", unreadable);
+        }
+        waitForElement(lnkAttachFiles);
+        click(lnkAttachFiles);
+        waitForSecond(3);
+        tapChooseFromGallery();
+        tapInFilePicker(PICKER_MENU);
+        tapInFilePicker(PICKER_DOWNLOADS);
+        By picture = By.xpath(strTextViewLocator.replace("<<TEXT>>", strImage));
+        tapInFilePicker(picture);
+        wait.until(ignored -> MMH_APP.equals(android.getCurrentPackage()));
+        Assert.assertTrue(waitForElement(picture).isDisplayed(), strImage + " is not shown as attached to the message");
+        takeScreenshot(driver);
+    }
 
-//        tapByCoordinates(72,2211);
-//        waitForSecond(2);
-//        waitForElement(iconHamburger);
-//        click(iconHamburger);
-//        waitForSecond(2);
-//        waitForElementIgnoreStale(optDownloads);
-//        click(optDownloads);
-//        waitForSecond(2);
-//        WebElement elmntImage = waitForElement(By.xpath(strTextViewLocator.replace("<<TEXT>>", strImage)));
-//        click(elmntImage);
+    /** The picker's side menu and list slide in and are redrawn, so a tap that hits a redraw is repeated. */
+    private void tapInFilePicker(By locator) {
+        for (int attempt = 1; ; attempt++) {
+            waitForElement(locator);
+            waitForSecond(1);
+            try {
+                driver.findElement(locator).click();
+                return;
+            } catch (StaleElementReferenceException | NoSuchElementException redrawn) {
+                if (attempt == 3) {
+                    throw redrawn;
+                }
+            }
+        }
+    }
 
+    /**
+     * The app can show the attach menu without publishing its entries, or with no
+     * height; then the last entry is tapped where it stands, at the bottom of the page.
+     */
+    private void tapChooseFromGallery() {
+        for (WebElement entry : driver.findElements(CHOOSE_FROM_GALLERY)) {
+            if (entry.isDisplayed() && entry.getRect().getHeight() > 20) {
+                entry.click();
+                return;
+            }
+        }
+        Dimension screen = driver.manage().window().getSize();
+        ((JavascriptExecutor) driver).executeScript("mobile: clickGesture",
+                Map.of("x", screen.getWidth() / 3, "y", (int) (screen.getHeight() * 0.947)));
     }
 
     public void uploadFileIOS(String strImage) {
@@ -805,6 +897,7 @@ click(elmntPatientSent);
 
     public boolean verifySpecificMsgDetails(List<String> lstMessageDetails) {
         boolean blResult = false;
+        waitForElement(OPENED_MESSAGE_DATE);
         for (String strMessageDetail : lstMessageDetails) {
             WebElement elmntMessageDetail = waitForElement(By.xpath(strContainsTextViewLocator.replace("<<TEXT>>", TestDataUtil.getValue(strMessageDetail))));
             System.out.println("elmntMessageDetail ::"+elmntMessageDetail);
@@ -855,7 +948,17 @@ click(elmntPatientSent);
         click(lnkAttachedFile);
     }
 
+    /** On Android the app downloads the picture and opens it in Photos; Back returns to the message. */
     public boolean verifyDownloadedFile() {
+        if (driver instanceof AndroidDriver) {
+            AndroidDriver android = (AndroidDriver) driver;
+            wait.until(ignored -> PHOTOS_APP.equals(android.getCurrentPackage()));
+            boolean pictureShown = waitForElement(OPENED_PICTURE).isDisplayed();
+            takeScreenshot(driver);
+            driver.navigate().back();
+            wait.until(ignored -> MMH_APP.equals(android.getCurrentPackage()));
+            return pictureShown;
+        }
         waitForElement(elmntAttachedFile);
         return verifyElement(elmntAttachedFile);
     }

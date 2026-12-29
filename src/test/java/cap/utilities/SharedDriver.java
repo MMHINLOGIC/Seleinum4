@@ -12,7 +12,8 @@ public class SharedDriver {
     protected static WebDriver driver;
     protected static WebDriver mobileDriver;
     protected static WebDriver windowsDriver;
-    public static long randomID;
+    /** Replaces _RANDOM in the test data; new for every run, so a test cannot match an old message. */
+    public static long randomID = TestDataUtil.getRandomID();
     public static String strExecutionID;
 
     public static String strExecutionNumber;

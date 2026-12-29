@@ -13,16 +13,43 @@ import java.util.List;
 /** Screen for 2_MMH_Health_Records.feature (the ALEX account has its own AlexHealthRecordsScreen). */
 public class HealthRecordsScreen extends BaseScreen {
 
+    // ---------- Variables ----------
+
+    // ------------------------------------------------------------------
+    // Stage 14 (HP-HR) - current Health Records UI.
+    //
+    // Surveyed live under the ALEX patient login on remoteemulator2
+    // (emulator-5562) on 2026-12-11 (probes hr0101-probe2/3/5/6/7). The legacy
+    // locators above belong to an older build of this page and stay untouched.
+    //
+    // The pages are web content inside the app's WebView:
+    //  - the Health Records landing lists the record types with an entry count;
+    //  - the Prescriptions list publishes a Health Centre banner, one record row
+    //    (item + date) and a View control;
+    //  - View expands the record in place: Hide + Prescribed By + More
+    //    Information with the record's Item Name / Date Given / Directions /
+    //    Period / Quantity / Dosage / Status lines.
+    // No record selection and no Export/Excel/PDF control exists on these pages
+    // (probe dumps hr0101-probe3..7), so HP-HR-01.01 records those checklist
+    // steps NOT COVERED; nothing below stands in for them.
+    // ------------------------------------------------------------------
 
     private static final int HR_WAIT_SECONDS = 20;
-
+    // A record below the fold is published in the tree as a zero-height
+    // placeholder at the bottom edge (y=2363) and is not displayed until the
+    // list is scrolled (survey 881home2-survey-presc1-home-deep.xml: the
+    // '13 Feb 2025' row sits at [78,2363][346,2363]). Bounded scroll-down steps.
     private static final int MAX_RECORD_LIST_SWIPES = 10;
 
     public HealthRecordsScreen(WebDriver driver) {
         super(driver);
     }
 
+    // ---------- Elements ----------
 
+    // 8.8.1 (881home2-survey-hrlanding1-home.xml): the Health Records landing's
+    // header Button publishes text='Health Records' [7,170][509,260] (no
+    // content-desc); the 8.7.6 content-desc branch stays first.
     @AndroidFindBy(xpath = "//android.widget.Button[@content-desc=\"Health Records\"] | //android.widget.Button[@text=\"Health Records\"]")
     @iOSXCUITFindBy(id = "Health Records")
     protected WebElement elmntHealthRecords;
@@ -40,6 +67,18 @@ public class HealthRecordsScreen extends BaseScreen {
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='2' or @name='3']")
     protected List<WebElement> lstHealthRecordNo;
 
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='HEALTH SUMMARY']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'HEALTH SUMMARY')]")
+    protected WebElement elmntHealthSummaryHeader;
+
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='SHARE']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[contains(@name,'Export')]")
+    protected WebElement btnHealthSummaryShare;
+
+    // SHARE opens the summary as a PDF in the phone's PDF viewer, titled Health_Summary<number>.pdf (8.8.1).
+    @AndroidFindBy(xpath = "//android.widget.TextView[starts-with(@text,'Health_Summary') and contains(@text,'.pdf')]")
+    protected WebElement elmntHealthSummaryPdfTitle;
+
     // ---------- Locators ----------
 
     String strContainsTextViewLocator = new StringBuilder()
@@ -54,7 +93,10 @@ public class HealthRecordsScreen extends BaseScreen {
             .append("//XCUIElementTypeStaticText[@name='")
             .append("<<TEXT>>").append("']").toString();
 
-
+    // 8.8.1 record-type pages publish their header Button with text (e.g.
+    // Button text='Lab Results' [7,170][417,260] in
+    // 881home2-hrflow1-labresults.xml / 881home2-hrflow1-details.xml); 8.7.6
+    // used content-desc, kept first.
     String strButtonTextLocator = new StringBuilder()
             .append("//android.widget.Button[contains(@content-desc,'")
             .append("<<TEXT>>").append("') or contains(@text,'")
@@ -165,6 +207,19 @@ public class HealthRecordsScreen extends BaseScreen {
     public void tapClose() {
         waitForElement(iconClose);
         click(iconClose);
+    }
+
+    /** Taps the export button on Health Summary; on Android the summary PDF must open. */
+    public boolean exportHealthSummary() {
+        waitForSecond(5);
+        waitForElement(elmntHealthSummaryHeader);
+        waitForElement(btnHealthSummaryShare);
+        boolean exported = click(btnHealthSummaryShare);
+        if (exported && System.getProperty("PLATFORM").equalsIgnoreCase("android")) {
+            exported = verifyElement(elmntHealthSummaryPdfTitle);
+        }
+        takeScreenshot(driver);
+        return exported;
     }
 
     public void tapHealthRecordOptionIOS(String strHealthRecordOption) {
