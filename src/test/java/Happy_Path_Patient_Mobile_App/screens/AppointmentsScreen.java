@@ -4,16 +4,20 @@ import Happy_Path_Patient_Mobile_App.DemoScreenContainer;
 import cap.common.BaseScreen;
 import cap.utilities.DateUtil;
 import cap.utilities.TestDataUtil;
+import io.appium.java_client.HasSettings;
 import io.appium.java_client.pagefactory.AndroidBy;
 import io.appium.java_client.pagefactory.AndroidFindAll;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
+import org.testng.Assert;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -22,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static cap.utilities.SharedDriver.strExecutionID;
 
@@ -68,6 +73,25 @@ public class AppointmentsScreen extends BaseScreen {
     private static final int DATE_STRIP_MAX_SWIPES = 6;
 
     public static String strAmount;
+
+    // ALEX booking (8.8.1, walked through on the phone 2026-12-29)
+    private static final DateTimeFormatter ALEX_DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy", Locale.ENGLISH);
+    /** For reading: takes "1 January" as well as "01 January". */
+    private static final DateTimeFormatter ALEX_DATE_READ = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter ALEX_CALENDAR_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final int ALEX_FULL_DAYS_TO_SKIP = 10;
+    private static final long ALEX_PAGE_WAIT_MILLIS = 45000L;
+    /**
+     * Nothing may be read while a page slides in: the phone then keeps publishing that half-loaded page
+     * (title there, buttons missing) for as long as it is open. Seen and reproduced 2026-12-29.
+     */
+    private static final int ALEX_QUIET_SECONDS = 3;
+    private static final double ALEX_FOOTER_TOP = 0.88;
+    /** The Confirm page has a higher footer: fee, two payment buttons and Back. */
+    private static final double ALEX_CONFIRM_FOOTER_TOP = 0.67;
+    private String alexTime;
+    private LocalDate alexDate;
+    private String alexProvider;
 
     public AppointmentsScreen(WebDriver driver) {
         super(driver);
@@ -483,6 +507,52 @@ public class AppointmentsScreen extends BaseScreen {
                     + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<PAYMENTSTATUS>>)]"
                     + " and .//android.widget.TextView[contains(translate(@text,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),<<REASON>>)]"
                     + "][1]/android.widget.TextView[@text=<<DATE>>])";
+
+    private static final By ALEX_LOADING = By.xpath("//android.widget.Image[@text='Loading...']");
+    private static final By ALEX_REASON = By.xpath("//android.widget.EditText[@resource-id='reasonAutoComplete']");
+    private static final By ALEX_CONTINUE = By.xpath("//android.widget.Button[starts-with(@text,'CONTINUE')]");
+    /** Only shown when the practice has a pre-screening question, and not on every booking. */
+    private static final By ALEX_PRE_SCREENING_NO = By.xpath(
+            "//*[@text='Do any of these apply to you?']/following::android.widget.Button[contains(@text,'NO')]");
+    private static final By ALEX_FIND_TITLE = By.xpath("//android.widget.TextView[@text='Find an Appointment']");
+    private static final By ALEX_SELECT_TIME = By.xpath("//android.widget.TextView[@text='Select appointment type']");
+    private static final By ALEX_NO_TIMES = By.xpath("//android.widget.TextView[contains(@text,'no available appointments')]");
+    private static final By ALEX_LEAVE_BOOKING = By.xpath("//android.widget.Button[@text='Book Appointment']");
+    private static final By ALEX_HEADER_WITH_DATE = By.xpath("//android.widget.TextView[contains(@text,'Date:')]");
+    private static final By ALEX_FREE_DATES = By.xpath(
+            "//android.widget.ToggleButton[contains(@text,'/20') and @enabled='true']");
+    private static final By ALEX_FIRST_TIME = By.xpath(
+            "(//android.widget.TextView[@text='Select appointment type']/following::android.widget.TextView"
+                    + "[contains(@text,':') and (contains(@text,' AM') or contains(@text,' PM'))])[1]");
+    private static final String strAlexFirstTimeOfProviderLocator =
+            "(//android.widget.TextView[@text='<<TEXT>>']/following::android.widget.TextView"
+                    + "[contains(@text,':') and (contains(@text,' AM') or contains(@text,' PM'))])[1]";
+    private static final By ALEX_ALL_TEXTS = By.xpath("//android.widget.TextView[@text!='']");
+    private static final By ALEX_EARLIEST_TITLE = By.xpath("//android.widget.TextView[@text='Earliest Appointments']");
+    /** The four texts of the first earliest card: time, date, location, provider. */
+    private static final String strAlexEarliestCardLocator =
+            "(//android.widget.TextView[@text='Earliest Appointments']/following::android.widget.TextView[@text!=''])[<<TEXT>>]";
+    private static final String strAlexEarliestTypeLocator =
+            "(//android.widget.TextView[@text='Earliest Appointments']/following::android.widget.TextView[@text='<<TEXT>>'])[1]";
+    private static final By ALEX_EARLIEST_BOOK = By.xpath("(//android.widget.Button[starts-with(@text,'Book ')"
+            + " and not(contains(@text,'Appointment'))])[1]");
+    private static final By ALEX_VIEW_MONTH = By.xpath("//android.widget.Button[starts-with(@text,'VIEW MONTH')]");
+    /** The arrows beside the month's name have no text; the last one goes to the next month. */
+    private static final By ALEX_NEXT_MONTH = By.xpath("(//android.widget.Button[@text=''])[last()]");
+    private static final By ALEX_DAY_IS_FULL = By.xpath(
+            "//android.widget.TextView[contains(@text,'exceeded the maximum number of appointments')]");
+    private static final By ALEX_DAY_IS_FULL_OK = By.xpath(
+            "//android.widget.TextView[contains(@text,'exceeded the maximum number of appointments')]"
+                    + "/following::android.widget.Button[@text='OK']");
+    private static final String strAlexDateLocator = "//android.widget.ToggleButton[@text='<<TEXT>>']";
+    private static final String strAlexReasonOptionLocator = "//android.view.View[@text='<<TEXT>>']";
+    private static final String strAlexCheckBoxLocator = "//android.widget.CheckBox[@text='<<TEXT>>']";
+    private static final By ALEX_CONFIRM_TITLE = By.xpath("//android.widget.TextView[@text='Confirm Appointment']");
+    private static final By ALEX_TERMS_BOX = By.xpath("//android.widget.CheckBox");
+    private static final By ALEX_TERMS_AGREE = By.xpath("//android.widget.Button[@text='I AGREE']");
+    private static final By ALEX_PAY_AT_HEALTH_CENTRE = By.xpath("//android.widget.Button[@text='PAY AT HEALTH CENTRE']");
+    private static final By ALEX_BOOKED_TITLE = By.xpath("//android.widget.TextView[@text='Appointment Confirmed']");
+    private static final By ALEX_GO_TO_APPOINTMENTS = By.xpath("//android.widget.Button[@text='GO TO APPOINTMENTS']");
 
     // ---------- Functions ----------
 
@@ -2018,5 +2088,324 @@ click(btntermsiagreebutton);
 
         takeScreenshot(driver);
         return verifyElement(elmntAppointmentDetails);
+    }
+
+    // ALEX booking: Details -> how to search -> (provider or location) -> time -> Confirm.
+    // The app only publishes the footer buttons (CONTINUE, payment buttons) as "invisible" elements, so
+    // each public function below switches that setting on and puts it back when it ends.
+
+    /** Books up to the Confirm page. The chosen date, time and provider are kept for the later checks. */
+    public void bookAlexAppointment(String strRoute, String strLocation, String strProvider, String strType,
+                                    String strReason, int freeDay) {
+        alexTime = null;
+        alexDate = null;
+        alexProvider = strProvider;
+        showHiddenElements(true);
+        try {
+            if ("By earliest available".equals(strRoute)) {
+                enterAlexDetails(strReason);
+                chooseAlexRoute(strRoute);
+                bookEarliestAlexAppointment(strLocation, strType);
+            } else {
+                openAlexTimes(strRoute, strLocation, strProvider, strReason);
+                chooseAlexTime(strRoute, strLocation, strProvider, strType, freeDay);
+            }
+            waitForAlexPage(ALEX_CONFIRM_TITLE);
+        } finally {
+            takeScreenshot(driver);
+            showHiddenElements(false);
+        }
+    }
+
+    /**
+     * MMH sometimes answers "no available appointments" for a provider or location that has free times; the
+     * answer stays for that booking and a new booking shows the times (seen 2026-12-29). So the booking is
+     * started again, twice at most, and each restart is logged.
+     */
+    private void openAlexTimes(String strRoute, String strLocation, String strProvider, String strReason) {
+        for (int attempt = 1; ; attempt++) {
+            enterAlexDetails(strReason);
+            chooseAlexRoute(strRoute);
+            if ("By provider".equals(strRoute)) {
+                pressAlex(By.xpath(strTextViewLocator.replace("<<TEXT>>", strProvider)), ALEX_FOOTER_TOP);
+            } else if ("By location".equals(strRoute)) {
+                pressAlex(By.xpath(strTextViewLocator.replace("<<TEXT>>", strLocation)), ALEX_FOOTER_TOP);
+            }
+            if (attempt == 3 || !isAlexWithoutTimes()) {
+                waitForAlexPage(ALEX_SELECT_TIME);
+                return;
+            }
+            System.out.println("[alex-booking] MMH shows no available appointments for '" + strRoute + "' at "
+                    + strLocation + " (attempt " + attempt + "); starting the booking again");
+            takeScreenshot(driver);
+            driver.findElement(ALEX_LEAVE_BOOKING).click();
+            waitForSecond(ALEX_QUIET_SECONDS);
+            tapBookAppointmentButton();
+        }
+    }
+
+    /** True when the page still says "no available appointments" 12 seconds after it opened. */
+    private boolean isAlexWithoutTimes() {
+        long startedAt = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startedAt < ALEX_PAGE_WAIT_MILLIS) {
+            waitForAlexToLoad();
+            if (isAlexShown(ALEX_PRE_SCREENING_NO)) {
+                System.out.println("[alex-booking] answering NO to the pre-screening question");
+                driver.findElement(ALEX_PRE_SCREENING_NO).click();
+                startedAt = System.currentTimeMillis();
+            } else if (isAlexShown(ALEX_SELECT_TIME)) {
+                return false;
+            } else if (isAlexShown(ALEX_NO_TIMES) && System.currentTimeMillis() - startedAt > 12000L) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void enterAlexDetails(String strReason) {
+        waitForAlexPage(ALEX_REASON);
+        By option = By.xpath(strAlexReasonOptionLocator.replace("<<TEXT>>", strReason));
+        for (int attempt = 1; attempt <= 3 && !isAlexShown(option); attempt++) {
+            if (attempt > 1) {
+                System.out.println("[alex-booking] the reason list did not open; tapping it again");
+                hideMobileKeyboard();
+                waitForSecond(1);
+            }
+            driver.findElement(ALEX_REASON).click();
+            waitForSecond(ALEX_QUIET_SECONDS);
+        }
+        waitForAlexElement(option);
+        // The on-screen keyboard bar can cover the start of the option, so its right half is tapped.
+        Rectangle place = driver.findElement(option).getRect();
+        tapAt(place.getX() + (place.getWidth() * 2) / 3, place.getY() + place.getHeight() / 2);
+        waitForSecond(1);
+        hideMobileKeyboard();
+        waitForSecond(1);
+        pressAlexButton(ALEX_CONTINUE);
+        waitForAlexToLoad();
+    }
+
+    private void chooseAlexRoute(String strRoute) {
+        waitForAlexPage(ALEX_FIND_TITLE);
+        pressAlex(By.xpath(strTextViewLocator.replace("<<TEXT>>", strRoute)), ALEX_FOOTER_TOP);
+    }
+
+    private void chooseAlexTime(String strRoute, String strLocation, String strProvider, String strType, int freeDay) {
+        if (!"By location".equals(strRoute)) {
+            pressAlex(By.xpath(strTextViewLocator.replace("<<TEXT>>", strLocation)), ALEX_FOOTER_TOP);
+            waitForAlexPage(ALEX_SELECT_TIME);
+        }
+        LocalDate after = LocalDate.MIN;
+        int nthFreeDay = freeDay;
+        for (int skipped = 0; skipped <= ALEX_FULL_DAYS_TO_SKIP; skipped++) {
+            pickAlexDate(after, nthFreeDay);
+            pressAlex(By.xpath(strTextViewLocator.replace("<<TEXT>>", strType)), ALEX_FOOTER_TOP);
+            waitForAlexToLoad();
+            By time = "By location".equals(strRoute)
+                    ? By.xpath(strAlexFirstTimeOfProviderLocator.replace("<<TEXT>>", strProvider)) : ALEX_FIRST_TIME;
+            waitForAlexElement(time);
+            alexTime = driver.findElement(time).getText().trim();
+            pressAlex(time, ALEX_FOOTER_TOP);
+            pressAlexButton(ALEX_CONTINUE);
+            waitForAlexToLoad();
+            if (!isAlexShown(ALEX_DAY_IS_FULL)) {
+                return;
+            }
+            System.out.println("[alex-booking] MMH accepts no more appointments for this patient on " + alexDate
+                    + "; trying the next free day");
+            driver.findElement(ALEX_DAY_IS_FULL_OK).click();
+            waitForAlexToLoad();
+            after = alexDate;
+            nthFreeDay = 1;
+        }
+        Assert.fail("The daily limit is reached on every day tried, up to " + alexDate);
+    }
+
+    /** Chooses the nth free day after a date, moving on to the next months when this one has too few. */
+    private void pickAlexDate(LocalDate after, int nthFreeDay) {
+        int still = nthFreeDay;
+        for (int page = 0; page < 5; page++) {
+            List<LocalDate> free = new ArrayList<>();
+            for (WebElement day : driver.findElements(ALEX_FREE_DATES)) {
+                LocalDate date = LocalDate.parse(day.getText().trim(), ALEX_CALENDAR_DATE);
+                if (date.isAfter(after)) {
+                    free.add(date);
+                }
+            }
+            if (free.size() >= still) {
+                String day = free.get(still - 1).format(ALEX_CALENDAR_DATE);
+                alexDate = null;
+                // A tap while the month is still loading is ignored, so the page's own date decides.
+                for (int attempt = 1; attempt <= 3 && !free.get(still - 1).equals(alexDate); attempt++) {
+                    pressAlex(By.xpath(strAlexDateLocator.replace("<<TEXT>>", day)), ALEX_FOOTER_TOP);
+                    waitForAlexPage(ALEX_SELECT_TIME);
+                    String header = driver.findElement(ALEX_HEADER_WITH_DATE).getText();
+                    alexDate = LocalDate.parse(header.substring(header.indexOf("Date:") + 5).trim(), ALEX_DATE_READ);
+                }
+                Assert.assertEquals(alexDate, free.get(still - 1), "Chosen day");
+                System.out.println("[alex-booking] chosen day " + alexDate);
+                return;
+            }
+            if (isAlexShown(ALEX_VIEW_MONTH)) {
+                pressAlex(ALEX_VIEW_MONTH, ALEX_FOOTER_TOP); // from this week to the whole month
+            } else {
+                still -= free.size();
+                pressAlex(ALEX_NEXT_MONTH, ALEX_FOOTER_TOP);
+            }
+            waitForAlexToLoad();
+        }
+        Assert.fail("No free day found after " + after);
+    }
+
+    private void bookEarliestAlexAppointment(String strLocation, String strType) {
+        pressAlex(By.xpath(strAlexCheckBoxLocator.replace("<<TEXT>>", strLocation)), ALEX_FOOTER_TOP);
+        pressAlexButton(ALEX_CONTINUE);
+        waitForAlexPage(ALEX_EARLIEST_TITLE);
+        By time = By.xpath(strAlexEarliestCardLocator.replace("<<TEXT>>", "1"));
+        waitForAlexElement(time);
+        alexTime = driver.findElement(time).getText().trim();
+        String date = driver.findElement(By.xpath(strAlexEarliestCardLocator.replace("<<TEXT>>", "2"))).getText();
+        alexDate = LocalDate.parse(date.replace(",", "").trim(), ALEX_DATE_READ);
+        Assert.assertEquals(driver.findElement(By.xpath(strAlexEarliestCardLocator.replace("<<TEXT>>", "3"))).getText().trim(),
+                strLocation, "Location of the earliest appointment");
+        alexProvider = driver.findElement(By.xpath(strAlexEarliestCardLocator.replace("<<TEXT>>", "4"))).getText().trim();
+        pressAlex(By.xpath(strAlexEarliestTypeLocator.replace("<<TEXT>>", strType)), ALEX_FOOTER_TOP);
+        pressAlex(ALEX_EARLIEST_BOOK, ALEX_FOOTER_TOP);
+    }
+
+    /** Opens the times of a location and gives every text on the page, the listed providers among them. */
+    public List<String> alexTextsAtLocation(String strLocation, String strReason) {
+        showHiddenElements(true);
+        try {
+            openAlexTimes("By location", strLocation, null, strReason);
+            List<String> texts = new ArrayList<>();
+            for (WebElement text : driver.findElements(ALEX_ALL_TEXTS)) {
+                texts.add(text.getText().trim());
+            }
+            return texts;
+        } finally {
+            takeScreenshot(driver);
+            showHiddenElements(false);
+        }
+    }
+
+    public void verifyAlexConfirmPage(String strLocation, String strType, String strReason) {
+        showHiddenElements(true);
+        try {
+            waitForAlexPage(ALEX_CONFIRM_TITLE);
+            for (String expected : List.of(alexProvider, alexTime + ", " + alexDate.format(ALEX_DATE_FORMAT),
+                    strLocation, strType, strReason)) {
+                Assert.assertTrue(isAlexShown(By.xpath(strTextViewLocator.replace("<<TEXT>>", expected))),
+                        "Not on the Confirm page: " + expected);
+            }
+        } finally {
+            takeScreenshot(driver);
+            showHiddenElements(false);
+        }
+    }
+
+    public void confirmAlexAppointmentPayAtHealthCentre() {
+        showHiddenElements(true);
+        try {
+            pressAlex(ALEX_TERMS_BOX, ALEX_CONFIRM_FOOTER_TOP);
+            waitForAlexElement(ALEX_TERMS_AGREE);
+            driver.findElement(ALEX_TERMS_AGREE).click();
+            waitForSecond(1);
+            pressAlexButton(ALEX_PAY_AT_HEALTH_CENTRE);
+            waitForAlexPage(ALEX_BOOKED_TITLE);
+            takeScreenshot(driver);
+            pressAlexButton(ALEX_GO_TO_APPOINTMENTS);
+            waitForElement(elmntFuture);
+        } finally {
+            takeScreenshot(driver);
+            showHiddenElements(false);
+        }
+    }
+
+    /** The booked appointment in the Future list, with the status the practice's system gave it. */
+    public boolean isAlexAppointmentInFutureList(String strStatus, String strLocation, String strReason) {
+        By row = serviceRowLocator(alexDate.format(SERVICE_DATE_FORMAT) + " " + alexTime, strStatus, alexProvider,
+                strLocation, "Pay at Health Centre", strReason);
+        System.out.println("Future list row locator: " + row);
+        waitForSecond(3);
+        for (int swipes = 0; swipes < 25 && !isRowShown(row); swipes++) {
+            swipeUpShort();
+        }
+        takeScreenshot(driver);
+        return isRowShown(row);
+    }
+
+    private void showHiddenElements(boolean show) {
+        ((HasSettings) driver).setSetting("allowInvisibleElements", show);
+    }
+
+    private boolean isAlexShown(By locator) {
+        return !driver.findElements(locator).isEmpty();
+    }
+
+    private void waitForAlexElement(By locator) {
+        wait.until(ignored -> isAlexShown(locator));
+    }
+
+    private void waitForAlexToLoad() {
+        waitForSecond(ALEX_QUIET_SECONDS);
+        // The spinner can go and come back while a page asks MMH twice, so it has to be away for two checks in a row.
+        long startedAt = System.currentTimeMillis();
+        int checksWithoutSpinner = 0;
+        while (checksWithoutSpinner < 2 && System.currentTimeMillis() - startedAt < ALEX_PAGE_WAIT_MILLIS) {
+            checksWithoutSpinner = isAlexShown(ALEX_LOADING) ? 0 : checksWithoutSpinner + 1;
+            pauseAppt(1000L);
+        }
+    }
+
+    /** Waits for a page and answers NO when the practice's pre-screening question comes first. */
+    private void waitForAlexPage(By page) {
+        long startedAt = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startedAt < ALEX_PAGE_WAIT_MILLIS) {
+            waitForAlexToLoad();
+            if (isAlexShown(ALEX_PRE_SCREENING_NO)) {
+                driver.findElement(ALEX_PRE_SCREENING_NO).click();
+            } else if (isAlexShown(page)) {
+                return;
+            }
+        }
+        List<String> texts = new ArrayList<>();
+        for (WebElement text : driver.findElements(ALEX_ALL_TEXTS)) {
+            texts.add(text.getText().trim());
+        }
+        Assert.fail("The booking page " + page + " did not open; the app shows: " + texts);
+    }
+
+    private void pressAlexButton(By button) {
+        waitForAlexElement(button);
+        wait.until(ignored -> driver.findElement(button).isEnabled());
+        driver.findElement(button).click();
+        waitForSecond(ALEX_QUIET_SECONDS);
+    }
+
+    /** Scrolls until the element is between the header and the footer, then taps it. */
+    private void pressAlex(By locator, double footerTop) {
+        waitForAlexElement(locator);
+        Dimension screen = driver.manage().window().getSize();
+        int top = (int) (screen.getHeight() * 0.13);
+        int bottom = (int) (screen.getHeight() * footerTop);
+        for (int swipes = 0; swipes < 16; swipes++) {
+            Rectangle place = driver.findElement(locator).getRect();
+            if (place.getY() >= top && place.getHeight() > 25 && place.getY() + place.getHeight() <= bottom) {
+                tapAt(place.getX() + place.getWidth() / 2, place.getY() + place.getHeight() / 2);
+                waitForSecond(ALEX_QUIET_SECONDS);
+                return;
+            }
+            ((JavascriptExecutor) driver).executeScript("mobile: swipeGesture", Map.of(
+                    "left", screen.getWidth() / 5, "top", screen.getHeight() / 4,
+                    "width", screen.getWidth() / 2, "height", (int) (screen.getHeight() * (footerTop - 0.27)),
+                    "direction", place.getY() < top ? "down" : "up", "percent", 0.35));
+            waitForSecond(1);
+        }
+        Assert.fail("Could not scroll to " + locator);
+    }
+
+    private void tapAt(int x, int y) {
+        ((JavascriptExecutor) driver).executeScript("mobile: clickGesture", Map.of("x", x, "y", y));
     }
 }

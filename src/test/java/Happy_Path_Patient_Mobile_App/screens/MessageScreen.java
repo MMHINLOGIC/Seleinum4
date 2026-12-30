@@ -10,15 +10,23 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class MessageScreen extends BaseScreen {
@@ -79,6 +87,11 @@ public class MessageScreen extends BaseScreen {
     // TextView alone with a 50 ms pause. The assertion is unchanged.
     private static final long SEND_POLL_FAST_WAIT_MILLIS = 100L;
     private static final long SEND_POLL_PAUSE_MILLIS = 50L;
+
+    /** Date as the Out of office page shows it ("29-12-2026") and as its calendar names a day ("Tuesday, December 29"). */
+    private static final DateTimeFormatter SETTING_DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final DateTimeFormatter CALENDAR_DAY = DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH);
+    private static final long AUTOMATIC_REPLY_WAIT_MILLIS = 180000L;
 
     public MessageScreen(WebDriver driver) {
         super(driver);
@@ -294,6 +307,18 @@ public class MessageScreen extends BaseScreen {
 
     private static final By SEND_SUCCESS_TEXT = By.xpath(
             "//android.widget.TextView[@text='" + SEND_SUCCESS_MESSAGE + "']");
+
+    // Settings tab and its message pages (8.8.1, seen on the phone 2026-12-29)
+    private static final By SETTINGS_TAB = By.xpath("//android.view.View[@text='Settings' and @clickable='true']");
+    private static final By SETTING_SAVE = By.xpath("//android.widget.Button[@text='SAVE']");
+    private static final By SETTING_TEXT = By.xpath("//android.widget.EditText");
+    /** The formatting buttons are ToggleButtons too, but they have a text. */
+    private static final By SETTING_SWITCH = By.xpath("//android.widget.ToggleButton[@text='']");
+    private static final By CALENDAR_TODAY = By.xpath("//android.widget.Button[starts-with(@text,'Today, ')]");
+    private static final By CALENDAR_NEXT_MONTH = By.xpath("//android.widget.Button[@text='Next month']");
+    private static final String strCalendarDayLocator = "//android.widget.Button[@text='<<TEXT>>']";
+    private static final String strSettingDateLocator =
+            "//android.widget.Button[starts-with(@text,'<<TEXT>>')]";
 
     // ---------- Functions ----------
 
@@ -993,5 +1018,151 @@ click(elmntPatientSent);
     public void tapNotification() {
         waitForElement(iconNotification);
         click(iconNotification);
+    }
+
+    /** Opens a message setting ("Signature Settings", "Auto reply Settings", ...) from the Settings tab. */
+    public void openMessageSetting(String strSetting) {
+        waitForElement(SETTINGS_TAB).click();
+        By setting = By.xpath(strTextViewLocator.replace("<<TEXT>>", strSetting));
+        waitForElement(setting).click();
+        waitForElement(SETTING_SAVE);
+        waitForElement(SETTING_TEXT);
+        // The page opens empty and fills in the saved values a moment later.
+        waitForSecond(3);
+    }
+
+    public void enterSettingText(String strText) {
+        WebElement text = waitForElement(SETTING_TEXT);
+        text.click();
+        text.clear();
+        text.sendKeys(strText);
+        wait.until(ignored -> strText.equals(driver.findElement(SETTING_TEXT).getText().trim()));
+        takeScreenshot(driver);
+    }
+
+    /** The app shows no "saved" message: it goes back to the list of settings when the save is done. */
+    public void saveMessageSetting(String strSetting) {
+        waitForElement(SETTING_SAVE).click();
+        waitForElement(By.xpath(strTextViewLocator.replace("<<TEXT>>", strSetting)));
+        wait.until(ignored -> driver.findElements(SETTING_SAVE).isEmpty());
+    }
+
+    public void setMessageSettingSwitch(boolean on) {
+        if (isMessageSettingOn() != on) {
+            waitForElement(SETTING_SWITCH).click();
+            waitForSecond(1);
+        }
+        Assert.assertEquals(isMessageSettingOn(), on, "The setting's switch is on");
+    }
+
+    /** The app does not publish the switch's state (always checked=false), so it is read from its colour: orange is on. */
+    public boolean isMessageSettingOn() {
+        byte[] picture = waitForElement(SETTING_SWITCH).getScreenshotAs(OutputType.BYTES);
+        try {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(picture));
+            int orange = 0;
+            for (int x = 0; x < image.getWidth(); x++) {
+                for (int y = 0; y < image.getHeight(); y++) {
+                    int rgb = image.getRGB(x, y);
+                    int red = (rgb >> 16) & 0xFF;
+                    int green = (rgb >> 8) & 0xFF;
+                    int blue = rgb & 0xFF;
+                    if (red > 200 && green > 60 && green < 140 && blue < 60) {
+                        orange++;
+                    }
+                }
+            }
+            return orange > 200;
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException("Could not read the picture of the switch", unreadable);
+        }
+    }
+
+    /** Sets From Date to today and To Date to tomorrow, so the range also covers New Zealand's date. */
+    public void setOutOfOfficeFromTodayToTomorrow() {
+        LocalDate today = LocalDate.parse(((AndroidDriver) driver).getDeviceTime("YYYY-MM-DD"));
+        LocalDate tomorrow = today.plusDays(1);
+        pickSettingDate("From Date", today, CALENDAR_TODAY, false);
+        pickSettingDate("To Date", tomorrow,
+                By.xpath(strCalendarDayLocator.replace("<<TEXT>>", CALENDAR_DAY.format(tomorrow))),
+                tomorrow.getMonth() != today.getMonth());
+        takeScreenshot(driver);
+    }
+
+    /**
+     * The calendar slides open. When it is read during the slide, the phone keeps publishing the days at
+     * their half-way places and a tap lands on another day (seen 2026-12-29), so nothing is read for the
+     * first seconds. The chosen date is checked and picked again when it is wrong.
+     */
+    private void pickSettingDate(String strDateName, LocalDate date, By day, boolean nextMonth) {
+        String expected = SETTING_DATE.format(date);
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            waitForElement(By.xpath(strSettingDateLocator.replace("<<TEXT>>", strDateName))).click();
+            waitForSecond(3);
+            waitForElementToStandStill(CALENDAR_NEXT_MONTH);
+            if (nextMonth) {
+                driver.findElement(CALENDAR_NEXT_MONTH).click();
+            }
+            waitForElementToStandStill(day).click();
+            String chosen = settingDate(strDateName);
+            if (expected.equals(chosen)) {
+                return;
+            }
+            System.out.println("[message-setting] " + strDateName + " became " + chosen + " instead of " + expected
+                    + " (attempt " + attempt + ")");
+        }
+        Assert.fail(strDateName + " could not be set to " + expected);
+    }
+
+    private WebElement waitForElementToStandStill(By locator) {
+        Rectangle before = waitForElement(locator).getRect();
+        long startedAt = System.currentTimeMillis();
+        while (System.currentTimeMillis() - startedAt < 15000L) {
+            waitForSecond(2);
+            Rectangle now = waitForElement(locator).getRect();
+            if (now.equals(before)) {
+                break;
+            }
+            before = now;
+        }
+        return driver.findElement(locator);
+    }
+
+    /** "From Date * 29-12-2026" gives "29-12-2026". */
+    public String settingDate(String strDateName) {
+        wait.until(ignored -> driver.findElements(CALENDAR_NEXT_MONTH).isEmpty());
+        String text = waitForElement(By.xpath(strSettingDateLocator.replace("<<TEXT>>", strDateName))).getText().trim();
+        return text.substring(text.lastIndexOf(' ') + 1);
+    }
+
+    /** Text of the setting page that is open. */
+    public String settingText() {
+        String text = waitForElement(SETTING_TEXT).getText().trim();
+        takeScreenshot(driver);
+        return text;
+    }
+
+    /** Text already in the message box of a new message. */
+    public String newMessageText() {
+        String text = waitForElement(txtMessage).getText().trim();
+        takeScreenshot(driver);
+        return text;
+    }
+
+    /** Waits for a message with this text in the Inbox list, which is loaded again on each turn. */
+    public boolean waitForMessageInInbox(String strText) {
+        By message = By.xpath(strContainsTextViewLocator.replace("<<TEXT>>", strText));
+        long startedAt = System.currentTimeMillis();
+        do {
+            tapTabInInbox("Sent");
+            tapTabInInbox("Inbox");
+            waitForSecond(5);
+            if (!driver.findElements(message).isEmpty()) {
+                takeScreenshot(driver);
+                return true;
+            }
+        } while (System.currentTimeMillis() - startedAt < AUTOMATIC_REPLY_WAIT_MILLIS);
+        takeScreenshot(driver);
+        return false;
     }
 }

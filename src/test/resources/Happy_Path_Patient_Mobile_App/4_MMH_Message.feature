@@ -169,3 +169,103 @@ Feature: Messages_Scenarios
     Examples:
       | Message           |
       | &RECEIVE_MESSAGE& |
+
+
+  # Message settings: S7 to S9 save them as the patient, S10 lets the doctor write to the patient and checks
+  # the automatic answers, S11 turns Out of office off again so that later runs start without it.
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.02
+  Scenario Outline: S7 - Patient Signature Settings
+
+    Given I am on MMH Home screen
+    When I save "<Signature>" in "Signature Settings" of the Settings tab
+    And I am on MMH Home screen
+    And I tap on "Inbox" option in home screen
+    And I select the "<Message Details>" for Patient Sending Message "<Verify Message Details>"
+    Then the new message should already contain "<Signature>"
+
+    Examples:
+      | Signature               | Message Details        | Verify Message Details          |
+      | Mobile Signature_RANDOM | &SEND_MESSAGE_DETAILS& | &VERIFY_CREATE_MESSAGE_DETAILS& |
+
+
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.04
+  Scenario Outline: S8 - Patient Automatic Reply Settings
+
+    Given I am on MMH Home screen
+    When I turn on "Auto reply Settings" in the Settings tab with the message "<Reply>"
+    Then "Auto reply Settings" in the Settings tab should be on with the message "<Reply>"
+
+    Examples:
+      | Reply                    |
+      | Mobile Auto Reply_RANDOM |
+
+
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03
+  Scenario Outline: S9 - Patient Out of Office Settings
+
+    Given I am on MMH Home screen
+    When I turn on "Out of office Settings" in the Settings tab from today to tomorrow with the message "<Reply>"
+    Then "Out of office Settings" in the Settings tab should be on with the message "<Reply>"
+
+    Examples:
+      | Reply                       |
+      | Mobile Out of Office_RANDOM |
+
+
+  @MOBILE @RELAUNCH @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03 @HP-MSG-07.04
+  Scenario Outline: Pre-Req 6- Doctor login for the automatic answers
+
+    Given I am on MMH Login screen
+    And I enter "<Username>" and "<Password>" in login screen
+    When I tap on Provider Sign-In button
+    Then I should see MMH Home screen
+
+    Examples:
+      | Username       | Password          |
+      | &DOCTOR_EMAIL& | &DOCTOR_PASSWORD& |
+
+
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03 @HP-MSG-07.04
+  Scenario Outline: S10 - Doctor receives the Patient's automatic answers
+
+    Given I am on the provider Home screen
+    And I tap on "Inbox" option in home screen
+    And I tap on "Inbox" tab
+    And I select the "<Message Details>" for Doctor Sending Message
+    And I enter "<Message>" and attach the file
+    When I tap send message button
+    Then I should Message sent Successfully info message
+    And I should see the automatic answer "<Auto Reply>" in the Inbox
+    And I should see the automatic answer "<Out of Office>" in the Inbox
+
+    Examples:
+      | Message Details               | Message               | Auto Reply               | Out of Office               |
+      | &DOCTOR_SEND_MESSAGE_DETAILS& | &DOCTOR_SEND_MESSAGE& | Mobile Auto Reply_RANDOM | Mobile Out of Office_RANDOM |
+
+
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03 @HP-MSG-07.04
+  Scenario: Pre-Req 7- Doctor logout after the automatic answers
+
+    Given I am on the provider Home screen
+    Then I tap on logout icon in Home screen
+
+
+  @MOBILE @RELAUNCH @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03 @HP-MSG-07.04
+  Scenario Outline: Pre-Req 8- Patient login to turn Out of Office off
+
+    Given I am on MMH Login screen
+    And I enter "<Username>" and "<Password>" in login screen
+    When I tap on Sign-In button
+    Then I should see MMH Home screen
+
+    Examples:
+      | Username | Password   |
+      | &EMAIL&  | &PASSWORD& |
+
+
+  @MOBILE @Mobile_Message @HAPPY_PATH_MOBILE @HP-MSG-07.03
+  Scenario: S11 - Patient turns Out of Office off
+
+    Given I am on MMH Home screen
+    When I turn off "Out of office Settings" in the Settings tab
+    Then "Out of office Settings" in the Settings tab should be off

@@ -190,6 +190,7 @@ public class LoginScreen extends BaseScreen {
     private static final By ANDROID_SIGN_IN_BUTTON = By.xpath("//android.widget.Button[@text='SIGN IN']");
     private static final By ANDROID_ANY_TEXT = By.xpath("//*[@text!='']");
 
+    private static final By PATIENT_HOME_TILES = By.xpath("//android.widget.TextView[@text='Book Appointment']");
     private static final By PROVIDER_HOME_TILES =
             By.xpath("//android.widget.TextView[@text='Appointment Book' or @text='Search Patients']");
 
@@ -888,6 +889,17 @@ public class LoginScreen extends BaseScreen {
         String email = TestDataUtil.getValue(emailKey);
         String password = TestDataUtil.getValue(passwordKey);
         String expectedAccountName = TestDataUtil.getValue(expectedAccountNameKey);
+        String outcome = signInPatient(email, password, expectedAccountName);
+        if (findDisplayedWithin(PATIENT_HOME_TILES, 30) == null) {
+            // Same MMH fault as on the doctor's Home (see signInProviderAgainForHomeTiles): only "Hi" and the tabs.
+            System.out.println("[patient-home] signed in, but Home shows no tiles; signing out and in again once");
+            signOutThroughApp();
+            outcome = signInPatient(email, password, expectedAccountName) + "+again-for-tiles";
+        }
+        return outcome;
+    }
+
+    private String signInPatient(String email, String password, String expectedAccountName) {
         ensureSignedInAsExpectedAccount(email, password, expectedAccountName, false);
         String outcome = lastEnsureOutcome;
         if ("already-signed-in".equals(outcome)) {

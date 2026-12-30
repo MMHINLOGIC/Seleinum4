@@ -736,6 +736,65 @@ public class MobileSteps {
         }
     }
 
+    @When("I save {string} in {string} of the Settings tab")
+    public void iSaveTheMessageSetting(String strText, String strSetting) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        demoScreenContainer.messageScreen.enterSettingText(TestDataUtil.getValue(strText));
+        demoScreenContainer.messageScreen.saveMessageSetting(strSetting);
+    }
+
+    @When("I turn on {string} in the Settings tab with the message {string}")
+    public void iTurnOnTheMessageSetting(String strSetting, String strText) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        demoScreenContainer.messageScreen.setMessageSettingSwitch(true);
+        demoScreenContainer.messageScreen.enterSettingText(TestDataUtil.getValue(strText));
+        demoScreenContainer.messageScreen.saveMessageSetting(strSetting);
+    }
+
+    @When("I turn on {string} in the Settings tab from today to tomorrow with the message {string}")
+    public void iTurnOnOutOfOffice(String strSetting, String strText) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        demoScreenContainer.messageScreen.setMessageSettingSwitch(true);
+        demoScreenContainer.messageScreen.setOutOfOfficeFromTodayToTomorrow();
+        demoScreenContainer.messageScreen.enterSettingText(TestDataUtil.getValue(strText));
+        demoScreenContainer.messageScreen.saveMessageSetting(strSetting);
+    }
+
+    @When("I turn off {string} in the Settings tab")
+    public void iTurnOffTheMessageSetting(String strSetting) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        demoScreenContainer.messageScreen.setMessageSettingSwitch(false);
+        demoScreenContainer.messageScreen.saveMessageSetting(strSetting);
+    }
+
+    @Then("{string} in the Settings tab should be on with the message {string}")
+    public void theMessageSettingShouldBeOn(String strSetting, String strText) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        Assert.assertEquals(demoScreenContainer.messageScreen.settingText(), TestDataUtil.getValue(strText),
+                "Saved message of " + strSetting);
+        Assert.assertTrue(demoScreenContainer.messageScreen.isMessageSettingOn(), strSetting + " is not on");
+    }
+
+    @Then("{string} in the Settings tab should be off")
+    public void theMessageSettingShouldBeOff(String strSetting) {
+        demoScreenContainer.messageScreen.openMessageSetting(strSetting);
+        Assert.assertFalse(demoScreenContainer.messageScreen.isMessageSettingOn(), strSetting + " is still on");
+    }
+
+    @Then("the new message should already contain {string}")
+    public void theNewMessageShouldAlreadyContain(String strText) {
+        String text = demoScreenContainer.messageScreen.newMessageText();
+        String expected = TestDataUtil.getValue(strText);
+        Assert.assertTrue(text.contains(expected), "Expected \"" + expected + "\" in the new message, found: " + text);
+    }
+
+    @Then("I should see the automatic answer {string} in the Inbox")
+    public void iShouldSeeTheAutomaticAnswerInTheInbox(String strText) {
+        String expected = TestDataUtil.getValue(strText);
+        Assert.assertTrue(demoScreenContainer.messageScreen.waitForMessageInInbox(expected),
+                "No message with \"" + expected + "\" in the Inbox");
+    }
+
     @And("I tap on Notification icon in Home screen")
     public void iTapOnNotificationIconInHomeScreen() {
 
@@ -790,6 +849,45 @@ public class MobileSteps {
     @When("I Send Prescription Request through pay at health centre for zero payment")
     public void iSendPrescriptionRequestThroughPayAtHealthCentreForZeroPayment() {
         demoScreenContainer.repeatRequestPrescriptionScreen.tapSendPrescriptionRequest();
+    }
+
+    // ALEX appointments. Steps take the values from the feature file.
+    @When("I book an ALEX appointment {string} on free day {int} with {string} at {string} as {string} for the reason {string}")
+    public void iBookAnAlexAppointment(String strRoute, int freeDay, String strProvider, String strLocation,
+                                       String strType, String strReason) {
+        demoScreenContainer.appointmentsScreen.bookAlexAppointment(strRoute, strLocation, strProvider, strType,
+                strReason, freeDay);
+    }
+
+    @Then("the ALEX Confirm page shows the chosen provider, date and time with {string}, {string} and {string}")
+    public void theAlexConfirmPageShows(String strLocation, String strType, String strReason) {
+        demoScreenContainer.appointmentsScreen.verifyAlexConfirmPage(strLocation, strType, strReason);
+    }
+
+    @When("I accept the terms and confirm the ALEX appointment with Pay at Health Centre")
+    public void iConfirmTheAlexAppointment() {
+        demoScreenContainer.appointmentsScreen.confirmAlexAppointmentPayAtHealthCentre();
+    }
+
+    @Then("the ALEX appointment is listed under Future as {string} at {string} for {string}")
+    public void theAlexAppointmentIsListed(String strStatus, String strLocation, String strReason) {
+        Assert.assertTrue(demoScreenContainer.appointmentsScreen.isAlexAppointmentInFutureList(strStatus, strLocation,
+                strReason), "The booked appointment is not in the Future list as " + strStatus);
+    }
+
+    @When("I look up ALEX times at {string} for the reason {string} then {string} is listed and {string} is not")
+    public void onlyProvidersOfTheLocationAreListed(String strLocation, String strReason, String strListed,
+                                                    String strNotListed) {
+        List<String> texts = demoScreenContainer.appointmentsScreen.alexTextsAtLocation(strLocation, strReason);
+        Assert.assertTrue(texts.contains(strListed), strListed + " is not listed at " + strLocation + ": " + texts);
+        Assert.assertFalse(texts.contains(strNotListed), strNotListed + " is listed at " + strLocation);
+    }
+
+    @Then("ALEX times at {string} for the reason {string} can be booked as {string}, {string} and {string}")
+    public void timesCanBeBookedAs(String strLocation, String strReason, String strType1, String strType2,
+                                   String strType3) {
+        List<String> texts = demoScreenContainer.appointmentsScreen.alexTextsAtLocation(strLocation, strReason);
+        Assert.assertTrue(texts.containsAll(List.of(strType1, strType2, strType3)), "Appointment types offered: " + texts);
     }
 
     @And("I tap ok button on popup")

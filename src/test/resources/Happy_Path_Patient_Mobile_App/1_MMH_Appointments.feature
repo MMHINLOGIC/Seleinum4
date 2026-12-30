@@ -617,3 +617,75 @@ Feature: Mobile_Appointments_Scenarios
     Then I tap on logout icon in Home screen
 
 
+  # ---------- ALEX V3 booking (HP-APT-05.x and 07), ALEX patient at Rainbow Medical Centre ----------
+  # Needs service based booking to be off for the health centre: with it on, the app asks for a service first.
+  # MMH allows only a few appointments per patient and day. Each case books its own free day and moves on when a
+  # day is full. 05.03 has to take the earliest day, so the other cases leave that day alone.
+  # Not covered: the PMS Appointment Book cannot be opened from the phone. "Approved" is the status the app shows.
+
+  @MOBILE @Mobile_Alex_Appointment @HAPPY_PATH_MOBILE @HP-APT-05.01
+  Scenario: HP-APT-05.01 - Book with My usual provider and pay at the health centre
+
+    Given the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    When I book an ALEX appointment "My usual provider" on free day 2 with "Dr.GP1" at "Rainbow Medical Centre Loc1" as "In-person" for the reason "fever"
+    Then the ALEX Confirm page shows the chosen provider, date and time with "Rainbow Medical Centre Loc1", "In-person" and "fever"
+    When I accept the terms and confirm the ALEX appointment with Pay at Health Centre
+    Then the ALEX appointment is listed under Future as "Approved" at "Rainbow Medical Centre Loc1" for "fever"
+
+
+  @MOBILE @Mobile_Alex_Appointment @HAPPY_PATH_MOBILE @HP-APT-05.02
+  Scenario: HP-APT-05.02 - Book By provider and pay at the health centre
+
+    Given the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    When I book an ALEX appointment "By provider" on free day 3 with "Dr Beta" at "Rainbow Medical Centre Loc1" as "In-person" for the reason "fever"
+    Then the ALEX Confirm page shows the chosen provider, date and time with "Rainbow Medical Centre Loc1", "In-person" and "fever"
+    When I accept the terms and confirm the ALEX appointment with Pay at Health Centre
+    Then the ALEX appointment is listed under Future as "Approved" at "Rainbow Medical Centre Loc1" for "fever"
+
+
+  @MOBILE @Mobile_Alex_Appointment @HAPPY_PATH_MOBILE @HP-APT-05.03
+  Scenario: HP-APT-05.03 - Book By earliest available and pay at the health centre
+
+    Given the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    When I book an ALEX appointment "By earliest available" on free day 1 with "the first free provider" at "Rainbow Medical Centre Loc1" as "In-person" for the reason "fever"
+    Then the ALEX Confirm page shows the chosen provider, date and time with "Rainbow Medical Centre Loc1", "In-person" and "fever"
+    When I accept the terms and confirm the ALEX appointment with Pay at Health Centre
+    Then the ALEX appointment is listed under Future as "Approved" at "Rainbow Medical Centre Loc1" for "fever"
+
+
+  @MOBILE @Mobile_Alex_Appointment @HAPPY_PATH_MOBILE @HP-APT-05.04
+  Scenario: HP-APT-05.04 - Book By location, where only its own providers are listed
+
+    Given the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    And I look up ALEX times at "Rainbow Medical Centre Loc1" for the reason "fever" then "Rainbow Doctor Loc1" is listed and "Dr. Ben Sam Loc3" is not
+    And the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    When I book an ALEX appointment "By location" on free day 4 with "Dr. Hilary Goh" at "Rainbow Medical Centre Loc1" as "In-person" for the reason "fever"
+    Then the ALEX Confirm page shows the chosen provider, date and time with "Rainbow Medical Centre Loc1", "In-person" and "fever"
+    When I accept the terms and confirm the ALEX appointment with Pay at Health Centre
+    Then the ALEX appointment is listed under Future as "Approved" at "Rainbow Medical Centre Loc1" for "fever"
+
+
+  @MOBILE @Mobile_Alex_Appointment @HAPPY_PATH_MOBILE @HP-APT-07
+  Scenario: HP-APT-07 - Flexible slots can be Visit, Video or Phone, book one as Video
+
+    Given the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    And ALEX times at "Rainbow Medical Centre Loc1" for the reason "fever" can be booked as "In-person", "Video" and "Phone"
+    And the patient is on the signed-in MMH Home screen for health records
+    And I tap on "Book Appointment" option in home screen
+    And I tap Book Appointment under Future tab
+    When I book an ALEX appointment "By location" on free day 5 with "Rainbow Doctor Loc1" at "Rainbow Medical Centre Loc1" as "Video" for the reason "fever"
+    Then the ALEX Confirm page shows the chosen provider, date and time with "Rainbow Medical Centre Loc1", "Video" and "fever"
+    When I accept the terms and confirm the ALEX appointment with Pay at Health Centre
+    Then the ALEX appointment is listed under Future as "Approved" at "Rainbow Medical Centre Loc1" for "fever"
